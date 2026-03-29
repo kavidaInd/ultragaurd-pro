@@ -1,0 +1,240 @@
+<?php
+
+namespace UltraguardPro\modules\compliance_reports\pages;
+
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+use UltraguardPro\Plugin;
+use UltraguardPro\modules\compliance_reports\ReportBuilderEngine;
+use UltraguardPro\modules\core\BasePage;
+
+class ComplianceReportsDashboard extends BasePage {
+
+    private ?ReportBuilderEngine $engine = null;
+
+    public function __construct( Plugin $plugin ) {
+        parent::__construct( $plugin );
+        $this->ajax_nonce_action = 'ultraguard_admin_nonce';
+    }
+
+    public function get_scheme( $context ): array {
+        $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
+
+        $engine   = $this->engine();
+        $table    = $this->plugin->modules->get_db_tables()->get_table( 'generated_reports' );
+        $reports  = $table && method_exists( $table, 'get_recent' ) ? $table->get_recent( 25 ) : [];
+        $sections = $engine->get_available_sections();
+        $stats    = $this->build_stats( $reports );
+
+        return [
+            'type'      => 'page',
+            'id'        => 'compliance-reports-dashboard',
+            'page_slug' => 'compliance-reports',
+            'header'    => [
+                'title'    => __( 'Compliance Reports', 'ultraguard-pro' ),
+                'subtitle' => __( 'Generate audit-ready compliance reports from UltraGuard security activity. Open in browser and use Print → Save as PDF to download.', 'ultraguard-pro' ),
+                'actions'  => [
+                    $this->create_url_button( __( 'Settings', 'ultraguard-pro' ), $this->get_page_url( 'compliance-reports-settings' ), 'secondary', 'dashicons-admin-settings' ),
+                    $this->create_ajax_button( __( 'Generate Security Audit', 'ultraguard-pro' ), 'ultraguard_compliance_generate', [
+                        'report_type' => 'security_audit',
+                        'report_title'=> __( 'Security Audit Report', 'ultraguard-pro' ),
+                        'date_from'   => gmdate( 'Y-m-01' ),
+                        'date_to'     => gmdate( 'Y-m-d' ),
+                        'format'      => 'html',
+                        'sections'    => $engine->get_default_sections_for_type( 'security_audit' ),
+                    ], 'primary', 'dashicons-media-document' ),
+                ],
+            ],
+            'data'      => [
+                // Pro upsell card — shown only to free users, auto-hidden for Pro
+                ! $is_pro ? $this->pro_upsell_card( 'compliance_reports' ) : [],
+
+                [
+                    'type'    => 'grid',
+                    'columns' => 12,
+                    'gap'     => '16px',
+                    'items'   => [
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Reports Generated', 'ultraguard-pro' ), 'value' => $stats['total'], 'format' => 'number', 'icon' => 'dashicons-media-spreadsheet', 'class' => 'info' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Completed', 'ultraguard-pro' ), 'value' => $stats['complete'], 'format' => 'number', 'icon' => 'dashicons-yes-alt', 'class' => 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Failed', 'ultraguard-pro' ), 'value' => $stats['failed'], 'format' => 'number', 'icon' => 'dashicons-warning', 'class' => $stats['failed'] > 0 ? 'danger' : 'secondary' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Available Sections', 'ultraguard-pro' ), 'value' => count( $sections ), 'format' => 'number', 'icon' => 'dashicons-list-view', 'class' => 'secondary' ] ],
+                    ],
+                ],
+                [
+                    'type'    => 'grid',
+                    'columns' => 12,
+                    'gap'     => '18px',
+                    'items'   => [
+                        [ 'span' => 3, 'component' => $this->report_card( 'gdpr', __( 'GDPR Report', 'ultraguard-pro' ), __( 'Privacy, access control, and incident evidence for GDPR-oriented reviews.', 'ultraguard-pro' ), 'dashicons-shield-alt' ) ],
+                        [ 'span' => 3, 'component' => $this->report_card( 'pci_dss', __( 'PCI-DSS Report', 'ultraguard-pro' ), __( 'Patch, firewall, and authentication controls aligned to Level 4 evidence needs.', 'ultraguard-pro' ), 'dashicons-lock' ) ],
+                        [ 'span' => 3, 'component' => $this->report_card( 'security_audit', __( 'Security Audit', 'ultraguard-pro' ), __( 'A broad operational report for security reviews and client hand-offs.', 'ultraguard-pro' ), 'dashicons-search' ) ],
+                        [ 'span' => 3, 'component' => $this->report_card( 'custom', __( 'Custom Report', 'ultraguard-pro' ), __( 'Choose the exact sections and export format you need.', 'ultraguard-pro' ), 'dashicons-admin-generic' ) ],
+                    ],
+                ],
+                [
+                    'type'  => 'card',
+                    'title' => __( 'Report Generator', 'ultraguard-pro' ),
+                    'icon'  => 'dashicons-media-document',
+                    'data'  => [
+                        [
+                            'type'    => 'html',
+                            'content' => '<div class="ug-compliance-generator"><p>' . esc_html__( 'Use the buttons above for one-click reports, or build a custom report by selecting a format and sections below.', 'ultraguard-pro' ) . '</p><p><strong>' . esc_html__( 'Default range:', 'ultraguard-pro' ) . '</strong> ' . esc_html( gmdate( 'Y-m-01' ) . ' to ' . gmdate( 'Y-m-d' ) ) . '</p></div>',
+                        ],
+                        [
+                            'type'    => 'data-table',
+                            'id'      => 'compliance-available-sections',
+                            'columns' => [
+                                'section'      => [ 'title' => __( 'Section', 'ultraguard-pro' ) ],
+                                'availability' => [ 'title' => __( 'Availability', 'ultraguard-pro' ) ],
+                            ],
+                            'data'    => array_map( static function ( $id, $label ) {
+                                return [
+                                    'id'           => 'section-' . $id,
+                                    'section'      => esc_html( $label ),
+                                    'availability' => [ 'content' => esc_html__( 'Ready', 'ultraguard-pro' ), 'class' => 'success' ],
+                                ];
+                            }, array_keys( $sections ), array_values( $sections ) ),
+                        ],
+                    ],
+                ],
+                [
+                    'type'  => 'card',
+                    'title' => __( 'Generated Reports', 'ultraguard-pro' ),
+                    'icon'  => 'dashicons-portfolio',
+                    'data'  => [
+                        [
+                            'type'       => 'data-table',
+                            'id'         => 'compliance-generated-reports',
+                            'columns'    => [
+                                'title'       => [ 'title' => __( 'Title', 'ultraguard-pro' ) ],
+                                'type'        => [ 'title' => __( 'Type', 'ultraguard-pro' ) ],
+                                'date_range'  => [ 'title' => __( 'Date Range', 'ultraguard-pro' ) ],
+                                'generated_by'=> [ 'title' => __( 'Generated By', 'ultraguard-pro' ) ],
+                                'created_at'  => [ 'title' => __( 'Date', 'ultraguard-pro' ) ],
+                                'format'      => [ 'title' => __( 'Format', 'ultraguard-pro' ) ],
+                                'size'        => [ 'title' => __( 'Size', 'ultraguard-pro' ) ],
+                                'actions'     => [ 'title' => __( 'Actions', 'ultraguard-pro' ) ],
+                            ],
+                            'data'       => $this->build_report_rows( $reports ),
+                            'searchable' => true,
+                            'pagination' => [ 'enabled' => true, 'page_size' => 15 ],
+                        ],
+                    ],
+                ],
+            ],
+            'form'      => [ 'enable' => false ],
+        ];
+    }
+
+    private function report_card( string $type, string $title, string $description, string $icon ): array {
+        return [
+            'type'  => 'card',
+            'title' => $title,
+            'icon'  => $icon,
+            'data'  => [
+                [ 'type' => 'paragraph', 'content' => $description ],
+                [ 'type' => 'paragraph', 'content' => __( 'Opens in a new tab. Use Print → Save as PDF to download.', 'ultraguard-pro' ) ],
+                [ 'type' => 'paragraph', 'content' => sprintf( __( 'Includes: %s', 'ultraguard-pro' ), implode( ', ', $this->engine()->get_default_sections_for_type( $type ) ) ) ],
+                [
+                    'type'         => 'button',
+                    'text'         => __( 'Generate', 'ultraguard-pro' ),
+                    'button_style' => 'primary',
+                    'icon'         => 'dashicons-media-document',
+                    'ajax'         => [
+                        'action' => 'ultraguard_compliance_generate',
+                        'nonce'  => $this->create_nonce( 'ultraguard_admin_nonce' ),
+                        'data'   => [
+                            'report_type'  => $type,
+                            'report_title' => $title,
+                            'date_from'    => gmdate( 'Y-m-01' ),
+                            'date_to'      => gmdate( 'Y-m-d' ),
+                            'format'       => 'html', // always HTML; browser print handles PDF
+                        ],
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    private function build_report_rows( array $reports ): array {
+        $rows = [];
+        foreach ( $reports as $index => $report ) {
+            $report_id = (int) ( $report['id'] ?? 0 );
+            $user      = ! empty( $report['generated_by'] ) ? get_userdata( (int) $report['generated_by'] ) : null;
+            $has_file  = ! empty( $report['file_path'] ) && file_exists( $report['file_path'] );
+
+            $rows[] = [
+                'id'           => 'report-' . $index,
+                'title'        => esc_html( (string) $report['report_title'] ),
+                'type'         => [ 'content' => esc_html( strtoupper( str_replace( '_', ' ', (string) $report['report_type'] ) ) ), 'class' => 'info' ],
+                'date_range'   => esc_html( (string) $report['date_range_from'] . ' → ' . (string) $report['date_range_to'] ),
+                'generated_by' => esc_html( $user ? $user->display_name : __( 'System', 'ultraguard-pro' ) ),
+                'created_at'   => esc_html( $this->format_date_time( (string) $report['created_at'] ) ),
+                'format'       => [ 'content' => __( 'HTML (Print)', 'ultraguard-pro' ), 'class' => 'info' ],
+                'size'         => esc_html( size_format( (int) ( $report['file_size'] ?? 0 ) ) ),
+                'actions'      => $this->row_actions( array_filter( [
+                    // Print / Download PDF button — opens the report in a new tab
+                    // with a print toolbar and auto-opens the browser print dialog
+                    $has_file ? [
+                        'type'         => 'button',
+                        'text'         => __( 'Print / Download PDF', 'ultraguard-pro' ),
+                        'button_style' => 'primary',
+                        'icon'         => 'dashicons-media-document',
+                        'url'          => $this->get_print_url( $report_id ),
+                        'target'       => '_blank',
+                    ] : [
+                        'type'         => 'button',
+                        'text'         => __( 'File Missing', 'ultraguard-pro' ),
+                        'button_style' => 'secondary',
+                        'disabled'     => true,
+                    ],
+                    [
+                        'type'         => 'button',
+                        'text'         => __( 'Delete', 'ultraguard-pro' ),
+                        'button_style' => 'secondary',
+                        'ajax'         => [
+                            'action' => 'ultraguard_compliance_delete_report',
+                            'nonce'  => $this->create_nonce( 'ultraguard_admin_nonce' ),
+                            'data'   => [ 'report_id' => $report_id ],
+                        ],
+                    ],
+                ] ) ),
+            ];
+        }
+
+        return $rows;
+    }
+
+    private function build_stats( array $reports ): array {
+        $stats = [ 'total' => count( $reports ), 'complete' => 0, 'failed' => 0 ];
+        foreach ( $reports as $report ) {
+            if ( 'complete' === ( $report['status'] ?? '' ) ) {
+                ++$stats['complete'];
+            } elseif ( 'failed' === ( $report['status'] ?? '' ) ) {
+                ++$stats['failed'];
+            }
+        }
+
+        return $stats;
+    }
+
+    /**
+     * Build the URL that opens the report in a standalone printable page.
+     * The module's maybe_serve_print_view() handles this request on admin_init.
+     */
+    private function get_print_url( int $report_id ): string {
+        return add_query_arg( [
+            'page'             => 'ultraguard-pro-dashboard',
+            'ug_print_report'  => $report_id,
+            'nonce'            => wp_create_nonce( 'ultraguard_print_report_' . $report_id ),
+        ], admin_url( 'admin.php' ) );
+    }
+
+    private function engine(): ReportBuilderEngine {
+        if ( null === $this->engine ) {
+            $this->engine = new ReportBuilderEngine( $this->plugin );
+        }
+
+        return $this->engine;
+    }
+}

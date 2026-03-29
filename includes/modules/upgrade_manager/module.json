@@ -1,0 +1,11 @@
+{
+  "id": "upgrade_manager",
+  "name": "License & Upgrade Center",
+  "description": "Central license dashboard, subscription management, free-vs-pro comparison, and upgrade guidance for UltraGuard.",
+  "class": "UltraguardPro\\modules\\upgrade_manager\\UpgradeManagerModule",
+  "priority": 100,
+  "type": "feature",
+  "icon": "dashicons-awards",
+  "removable": false,
+  "license_required": "free"
+}

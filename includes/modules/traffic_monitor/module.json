@@ -1,0 +1,13 @@
+{
+  "id": "traffic_monitor",
+  "name": "Live Traffic Monitor",
+  "description": "Captures live site traffic with threat labels, geo hints, and one-click blocking.",
+  "class": "UltraguardPro\\modules\\traffic_monitor\\TrafficMonitorModule",
+  "schema_class": "UltraguardPro\\modules\\traffic_monitor\\schema\\TrafficMonitorSchema",
+  "activation_dep": "modules/traffic_monitor/db/class-traffic-monitor-tables.php",
+  "priority": 65,
+  "type": "feature",
+  "icon": "dashicons-chart-area",
+  "removable": false,
+  "license_required": "free"
+}

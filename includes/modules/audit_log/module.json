@@ -1,0 +1,11 @@
+{
+  "id": "audit_log",
+  "name": "Audit Log",
+  "description": "Full activity audit trail: logins, settings changes, user management, plugin events.",
+  "class": "UltraguardPro\\modules\\audit_log\\AuditLogModule",
+  "priority": 60,
+  "type": "core",
+  "icon": "dashicons-list-view",
+  "removable": false,
+  "license_required": "free"
+}

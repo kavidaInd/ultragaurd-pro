@@ -1,0 +1,22 @@
+.ultraguard-api-generated-key {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    background: #f8fafc;
+    font-family: Consolas, Monaco, monospace;
+    word-break: break-all;
+}
+
+.ultraguard-api-generated-key.is-hidden {
+    display: none;
+}
+
+/* ── API Security — mobile ─────────────────────────────────── */
+@media screen and (max-width: 782px) {
+  .ultraguard-api-generated-key {
+    font-size: 11px;
+    word-break: break-all;
+    padding: 10px 12px;
+  }
+}

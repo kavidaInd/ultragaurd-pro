@@ -1,0 +1,11 @@
+{
+  "id": "dashboard",
+  "name": "Dashboard",
+  "description": "Security overview, real-time stats and module management.",
+  "class": "UltraguardPro\\modules\\dashboard\\DashboardModule",
+  "priority": 2,
+  "type": "core",
+  "icon": "dashicons-shield-alt",
+  "removable": false,
+  "license_required": "free"
+}

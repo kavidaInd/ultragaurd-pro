@@ -1,0 +1,17 @@
+.ultraguard-auto-updater-summary {
+    display: grid;
+    gap: 16px;
+}
+
+#auto-updater-pending .badge,
+#auto-updater-history .badge {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* ── Auto Updater — mobile ─────────────────────────────────── */
+@media screen and (max-width: 782px) {
+  .ultraguard-auto-updater-summary {
+    gap: 10px;
+  }
+}

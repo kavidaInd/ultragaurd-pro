@@ -1,0 +1,13 @@
+{
+  "id": "login_limiter",
+  "name": "Login Limiter",
+  "description": "Brute-force protection, lockouts and session management.",
+  "class": "UltraguardPro\\modules\\loginlimiter\\LoginLimiterModule",
+  "schema_class": "UltraguardPro\\modules\\loginlimiter\\schema\\LoginLimiterSchema",
+  "activation_dep": "modules/loginlimiter/db/class-login-limiter-tables.php",
+  "priority": 30,
+  "type": "feature",
+  "icon": "dashicons-lock",
+  "removable": false,
+  "license_required": "free"
+}

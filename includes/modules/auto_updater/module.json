@@ -1,0 +1,13 @@
+{
+  "id": "auto_updater",
+  "name": "Auto Plugin & Theme Updater",
+  "description": "Safely automate WordPress core, plugin, and theme updates with logging and rollback hooks.",
+  "class": "UltraguardPro\\modules\\auto_updater\\AutoUpdaterModule",
+  "schema_class": "UltraguardPro\\modules\\auto_updater\\schema\\AutoUpdaterSchema",
+  "activation_dep": "modules/auto_updater/db/class-auto-updater-tables.php",
+  "priority": 85,
+  "type": "feature",
+  "icon": "dashicons-update",
+  "removable": false,
+  "license_required": "free"
+}

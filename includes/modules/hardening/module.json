@@ -1,0 +1,11 @@
+{
+  "id": "hardening",
+  "name": "WordPress Hardening",
+  "description": "Apply best-practice security hardening to your WordPress installation.",
+  "class": "UltraguardPro\\modules\\hardening\\HardeningModule",
+  "priority": 40,
+  "type": "feature",
+  "icon": "dashicons-shield-alt",
+  "removable": false,
+  "license_required": "free"
+}

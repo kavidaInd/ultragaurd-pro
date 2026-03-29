@@ -1,0 +1,657 @@
+{
+  "_meta": {
+    "version": "1.0.0",
+    "generated": "2026-03-19",
+    "description": "UltraGuard Pro built-in WAF attack pattern database (OWASP-aligned)",
+    "total": 95,
+    "categories": [
+      "sqli",
+      "xss",
+      "rce",
+      "traversal",
+      "xxe",
+      "ssrf",
+      "lfi",
+      "rfi",
+      "scanner",
+      "csrf",
+      "open_redirect",
+      "proto_pollution",
+      "deserialization",
+      "ssti",
+      "nosqli"
+    ]
+  },
+  "patterns": [
+    {
+      "pattern_name": "SQLi UNION SELECT",
+      "pattern_type": "regex",
+      "pattern_value": "/UNION[\\s\\+]+(?:ALL[\\s\\+]+)?SELECT/i",
+      "attack_category": "sqli",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "SQLi Boolean Blind OR",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bOR\\b\\s+['\"]?\\d+['\"]?\\s*=\\s*['\"]?\\d+/i",
+      "attack_category": "sqli",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "SQLi Boolean Blind AND",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bAND\\b\\s+['\"]?\\d+['\"]?\\s*=\\s*['\"]?\\d+/i",
+      "attack_category": "sqli",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "SQLi Time-Based SLEEP",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bSLEEP\\s*\\(\\s*\\d+/i",
+      "attack_category": "sqli",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "SQLi Time-Based BENCHMARK",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bBENCHMARK\\s*\\(\\s*\\d+/i",
+      "attack_category": "sqli",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "SQLi WAITFOR DELAY",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bWAITFOR\\s+DELAY\\b/i",
+      "attack_category": "sqli",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "SQLi Stacked Queries",
+      "pattern_type": "regex",
+      "pattern_value": "/;\\s*(?:INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|EXEC)\\s/i",
+      "attack_category": "sqli",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "SQLi INFORMATION_SCHEMA",
+      "pattern_type": "regex",
+      "pattern_value": "/information_schema/i",
+      "attack_category": "sqli",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "SQLi LOAD_FILE",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bLOAD_FILE\\s*\\(/i",
+      "attack_category": "sqli",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "SQLi INTO OUTFILE",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bINTO\\s+(?:OUT|DUMP)FILE\\b/i",
+      "attack_category": "sqli",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "SQLi CONCAT/GROUP_CONCAT",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bGROUP_CONCAT\\s*\\(/i",
+      "attack_category": "sqli",
+      "severity": "medium"
+    },
+    {
+      "pattern_name": "SQLi hex-encoded string",
+      "pattern_type": "regex",
+      "pattern_value": "/0x[0-9a-fA-F]{8,}/",
+      "attack_category": "sqli",
+      "severity": "medium"
+    },
+    {
+      "pattern_name": "SQLi Comment Bypass",
+      "pattern_type": "regex",
+      "pattern_value": "/(?:\\/\\*!?|--\\s*\\n|#.*\\n)/",
+      "attack_category": "sqli",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "SQLi CHAR() Obfuscation",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bCHAR\\s*\\(\\s*\\d+(?:\\s*,\\s*\\d+)+\\s*\\)/i",
+      "attack_category": "sqli",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "SQLi PG COPY TO",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bCOPY\\s+\\w+\\s+(?:FROM|TO)\\b/i",
+      "attack_category": "sqli",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "XSS Script Tag",
+      "pattern_type": "regex",
+      "pattern_value": "/<script[\\s>]/i",
+      "attack_category": "xss",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "XSS Closing Script Tag",
+      "pattern_type": "regex",
+      "pattern_value": "/<\\/script>/i",
+      "attack_category": "xss",
+      "severity": "medium"
+    },
+    {
+      "pattern_name": "XSS Event Handler Attribute",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bon\\w+\\s*=/i",
+      "attack_category": "xss",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "XSS javascript: URI",
+      "pattern_type": "regex",
+      "pattern_value": "/javascript\\s*:/i",
+      "attack_category": "xss",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "XSS vbscript: URI",
+      "pattern_type": "regex",
+      "pattern_value": "/vbscript\\s*:/i",
+      "attack_category": "xss",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "XSS data:text/html",
+      "pattern_type": "regex",
+      "pattern_value": "/data\\s*:\\s*text\\/html/i",
+      "attack_category": "xss",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "XSS SVG onload",
+      "pattern_type": "regex",
+      "pattern_value": "/<svg[^>]+onload\\s*=/i",
+      "attack_category": "xss",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "XSS iframe Injection",
+      "pattern_type": "regex",
+      "pattern_value": "/<iframe[\\s>]/i",
+      "attack_category": "xss",
+      "severity": "medium"
+    },
+    {
+      "pattern_name": "XSS img onerror",
+      "pattern_type": "regex",
+      "pattern_value": "/<img[^>]+onerror\\s*=/i",
+      "attack_category": "xss",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "XSS expression() CSS",
+      "pattern_type": "regex",
+      "pattern_value": "/expression\\s*\\(/i",
+      "attack_category": "xss",
+      "severity": "medium"
+    },
+    {
+      "pattern_name": "XSS HTML Entity Bypass",
+      "pattern_type": "regex",
+      "pattern_value": "/&#x?[0-9a-fA-F]+;/",
+      "attack_category": "xss",
+      "severity": "low"
+    },
+    {
+      "pattern_name": "Path Traversal ../",
+      "pattern_type": "regex",
+      "pattern_value": "/\\.\\.[\\/ \\\\]/",
+      "attack_category": "traversal",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "Path Traversal URL-encoded",
+      "pattern_type": "regex",
+      "pattern_value": "/%2e%2e(?:%2f|%5c)/i",
+      "attack_category": "traversal",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "Path Traversal Double-encoded",
+      "pattern_type": "regex",
+      "pattern_value": "/%252e%252e(?:%252f|%255c)/i",
+      "attack_category": "traversal",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "/etc/passwd Read",
+      "pattern_type": "regex",
+      "pattern_value": "/etc[\\/\\\\]passwd/i",
+      "attack_category": "traversal",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "/etc/shadow Read",
+      "pattern_type": "regex",
+      "pattern_value": "/etc[\\/\\\\]shadow/i",
+      "attack_category": "traversal",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "/proc/self/environ",
+      "pattern_type": "regex",
+      "pattern_value": "/\\/proc\\/self/i",
+      "attack_category": "traversal",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "Win32 system32 traversal",
+      "pattern_type": "regex",
+      "pattern_value": "/windows[\\/\\\\]system32/i",
+      "attack_category": "traversal",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "wp-config.php Access",
+      "pattern_type": "regex",
+      "pattern_value": "/wp-config\\.php/i",
+      "attack_category": "traversal",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "RCE eval() Injection",
+      "pattern_type": "regex",
+      "pattern_value": "/\\beval\\s*\\(/i",
+      "attack_category": "rce",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "RCE system() Call",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bsystem\\s*\\(['\"]?[a-z]/i",
+      "attack_category": "rce",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "RCE exec() Call",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bexec\\s*\\(['\"]?[a-z]/i",
+      "attack_category": "rce",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "RCE passthru() Call",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bpassthru\\s*\\(['\"]?[a-z]/i",
+      "attack_category": "rce",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "RCE shell_exec() Call",
+      "pattern_type": "regex",
+      "pattern_value": "/\\bshell_exec\\s*\\(/i",
+      "attack_category": "rce",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "RCE Shell via Semicolon",
+      "pattern_type": "regex",
+      "pattern_value": "/;\\s*(?:bash|sh|cmd|powershell)\\b/i",
+      "attack_category": "rce",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "RCE Backtick Execution",
+      "pattern_type": "regex",
+      "pattern_value": "/`[^`]+`/",
+      "attack_category": "rce",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "RCE Python exec",
+      "pattern_type": "regex",
+      "pattern_value": "/python\\s+-c\\s+['\"]?import/i",
+      "attack_category": "rce",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "RCE curl pipe to bash",
+      "pattern_type": "regex",
+      "pattern_value": "/curl.+\\|\\s*bash/i",
+      "attack_category": "rce",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "RCE wget execute",
+      "pattern_type": "regex",
+      "pattern_value": "/wget.+(?:-O|-q)\\s+[^|]+\\|\\s*(?:sh|bash)/i",
+      "attack_category": "rce",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "LFI php:// stream",
+      "pattern_type": "regex",
+      "pattern_value": "/php:\\/\\//i",
+      "attack_category": "lfi",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "LFI data:// stream",
+      "pattern_type": "regex",
+      "pattern_value": "/data:\\/\\//i",
+      "attack_category": "lfi",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "LFI expect:// stream",
+      "pattern_type": "regex",
+      "pattern_value": "/expect:\\/\\//i",
+      "attack_category": "lfi",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "LFI zip:// stream",
+      "pattern_type": "regex",
+      "pattern_value": "/zip:\\/\\//i",
+      "attack_category": "lfi",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "LFI phar:// stream",
+      "pattern_type": "regex",
+      "pattern_value": "/phar:\\/\\//i",
+      "attack_category": "lfi",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "RFI http:// in param",
+      "pattern_type": "regex",
+      "pattern_value": "/=\\s*https?:\\/\\/[^&\"' ]/i",
+      "attack_category": "rfi",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "RFI ftp:// in param",
+      "pattern_type": "regex",
+      "pattern_value": "/=\\s*ftp:\\/\\//i",
+      "attack_category": "rfi",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "XXE ENTITY SYSTEM",
+      "pattern_type": "regex",
+      "pattern_value": "/<!ENTITY[^>]+SYSTEM/i",
+      "attack_category": "xxe",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "XXE ENTITY PUBLIC",
+      "pattern_type": "regex",
+      "pattern_value": "/<!ENTITY[^>]+PUBLIC/i",
+      "attack_category": "xxe",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "XXE DOCTYPE SYSTEM",
+      "pattern_type": "regex",
+      "pattern_value": "/<!DOCTYPE[^>]+SYSTEM/i",
+      "attack_category": "xxe",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "SSRF localhost",
+      "pattern_type": "regex",
+      "pattern_value": "/https?:\\/\\/(?:localhost|127\\.0\\.0\\.1)/i",
+      "attack_category": "ssrf",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "SSRF AWS Metadata",
+      "pattern_type": "regex",
+      "pattern_value": "/169\\.254\\.169\\.254/",
+      "attack_category": "ssrf",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "SSRF GCP Metadata",
+      "pattern_type": "regex",
+      "pattern_value": "/metadata\\.google\\.internal/i",
+      "attack_category": "ssrf",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "SSRF Azure Metadata",
+      "pattern_type": "regex",
+      "pattern_value": "/169\\.254\\.169\\.254.*metadata/i",
+      "attack_category": "ssrf",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "SSRF Internal RFC1918",
+      "pattern_type": "regex",
+      "pattern_value": "/https?:\\/\\/(?:10\\.|172\\.(?:1[6-9]|2\\d|3[01])\\.|192\\.168\\.)/i",
+      "attack_category": "ssrf",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "SSRF file:// scheme",
+      "pattern_type": "regex",
+      "pattern_value": "/file:\\/\\//i",
+      "attack_category": "ssrf",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "SSRF dict:// scheme",
+      "pattern_type": "regex",
+      "pattern_value": "/dict:\\/\\//i",
+      "attack_category": "ssrf",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "Server-Side Template Injection",
+      "pattern_type": "regex",
+      "pattern_value": "/\\{\\{.*\\}\\}|\\{%.*%\\}/",
+      "attack_category": "ssti",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "SSTI Twig/Jinja Probe",
+      "pattern_type": "regex",
+      "pattern_value": "/\\{\\{\\s*(?:\\d+\\s*\\*\\s*\\d+|config|self)\\s*\\}\\}/",
+      "attack_category": "ssti",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "PHP Object Deserialization",
+      "pattern_type": "regex",
+      "pattern_value": "/O:\\d+:\"[a-zA-Z_]/",
+      "attack_category": "deserialization",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "Java Deserialization Header",
+      "pattern_type": "regex",
+      "pattern_value": "/rO0ABX/",
+      "attack_category": "deserialization",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "NoSQLi $where Operator",
+      "pattern_type": "regex",
+      "pattern_value": "/\\$where\\s*:/i",
+      "attack_category": "nosqli",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "NoSQLi $ne Operator",
+      "pattern_type": "regex",
+      "pattern_value": "/\\$ne\\s*:/i",
+      "attack_category": "nosqli",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "NoSQLi $gt Injection",
+      "pattern_type": "regex",
+      "pattern_value": "/\\[\\$(?:gt|lt|gte|lte|ne|in|nin|regex)\\]/i",
+      "attack_category": "nosqli",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "Open Redirect http://",
+      "pattern_type": "regex",
+      "pattern_value": "/(?:redirect|return|next|redir|dest(?:ination)?)=https?:\\/\\//i",
+      "attack_category": "open_redirect",
+      "severity": "medium"
+    },
+    {
+      "pattern_name": "Open Redirect //",
+      "pattern_type": "regex",
+      "pattern_value": "/(?:redirect|return|next|redir|dest)=\\/\\//i",
+      "attack_category": "open_redirect",
+      "severity": "medium"
+    },
+    {
+      "pattern_name": "Proto Pollution __proto__",
+      "pattern_type": "regex",
+      "pattern_value": "/__proto__/",
+      "attack_category": "proto_pollution",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "Proto Pollution constructor",
+      "pattern_type": "regex",
+      "pattern_value": "/constructor\\[prototype\\]/i",
+      "attack_category": "proto_pollution",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "SQLMap User-Agent",
+      "pattern_type": "string",
+      "pattern_value": "sqlmap",
+      "attack_category": "scanner",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "Nikto Scanner UA",
+      "pattern_type": "string",
+      "pattern_value": "nikto",
+      "attack_category": "scanner",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "Nmap Scripting Engine",
+      "pattern_type": "string",
+      "pattern_value": "nmap scripting engine",
+      "attack_category": "scanner",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "Acunetix Scanner",
+      "pattern_type": "string",
+      "pattern_value": "acunetix",
+      "attack_category": "scanner",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "Nessus Scanner",
+      "pattern_type": "string",
+      "pattern_value": "nessus",
+      "attack_category": "scanner",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "OpenVAS Scanner",
+      "pattern_type": "string",
+      "pattern_value": "openvas",
+      "attack_category": "scanner",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "Masscan Scanner",
+      "pattern_type": "string",
+      "pattern_value": "masscan",
+      "attack_category": "scanner",
+      "severity": "medium"
+    },
+    {
+      "pattern_name": "Dirbuster/Dirb UA",
+      "pattern_type": "string",
+      "pattern_value": "dirbuster",
+      "attack_category": "scanner",
+      "severity": "medium"
+    },
+    {
+      "pattern_name": "Gobuster UA",
+      "pattern_type": "string",
+      "pattern_value": "gobuster",
+      "attack_category": "scanner",
+      "severity": "medium"
+    },
+    {
+      "pattern_name": "WPScan WordPress Scanner",
+      "pattern_type": "string",
+      "pattern_value": "wpscan",
+      "attack_category": "scanner",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "Hydra Brute-Force Tool",
+      "pattern_type": "string",
+      "pattern_value": "hydra",
+      "attack_category": "scanner",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "curl exploit script",
+      "pattern_type": "regex",
+      "pattern_value": "/^curl\\/[0-9].*exploit/i",
+      "attack_category": "scanner",
+      "severity": "medium"
+    },
+    {
+      "pattern_name": "Python requests scanner",
+      "pattern_type": "regex",
+      "pattern_value": "/python-requests\\/[0-9]/i",
+      "attack_category": "scanner",
+      "severity": "low"
+    },
+    {
+      "pattern_name": "CSRF double-submit cookie miss",
+      "pattern_type": "regex",
+      "pattern_value": "/x-requested-with:\\s*xmlhttprequest.*origin:\\s*null/i",
+      "attack_category": "csrf",
+      "severity": "medium"
+    },
+    {
+      "pattern_name": "HTTP Host Header Injection",
+      "pattern_type": "regex",
+      "pattern_value": "/^Host:\\s*[^\\n]+[<>\"']/im",
+      "attack_category": "sqli",
+      "severity": "high"
+    },
+    {
+      "pattern_name": "Log4Shell JNDI Lookup",
+      "pattern_type": "regex",
+      "pattern_value": "/\\$\\{jndi:/i",
+      "attack_category": "rce",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "Spring4Shell T(Runtime)",
+      "pattern_type": "regex",
+      "pattern_value": "/class\\.module\\.classLoader/i",
+      "attack_category": "rce",
+      "severity": "critical"
+    },
+    {
+      "pattern_name": "Shellshock () {",
+      "pattern_type": "regex",
+      "pattern_value": "/\\(\\)\\s*\\{[^}]*;/",
+      "attack_category": "rce",
+      "severity": "critical"
+    }
+  ]
+}

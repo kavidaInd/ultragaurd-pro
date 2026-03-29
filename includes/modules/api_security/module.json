@@ -1,0 +1,13 @@
+{
+  "id": "api_security",
+  "name": "REST API & XML-RPC Security",
+  "description": "Adds route controls, API key enforcement, rate limiting, and XML-RPC protections for WordPress APIs.",
+  "class": "UltraguardPro\\modules\\api_security\\ApiSecurityModule",
+  "schema_class": "UltraguardPro\\modules\\api_security\\schema\\ApiSecuritySchema",
+  "activation_dep": "modules/api_security/db/class-api-security-tables.php",
+  "priority": 18,
+  "type": "feature",
+  "icon": "dashicons-rest-api",
+  "removable": false,
+  "license_required": "pro"
+}

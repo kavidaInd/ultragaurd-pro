@@ -1,0 +1,13 @@
+{
+  "id": "reputation_monitor",
+  "name": "Blacklist & Reputation Monitor",
+  "description": "Monitor domain and IP reputation across blacklist sources and alert immediately when blacklisted.",
+  "class": "UltraguardPro\\modules\\reputation_monitor\\ReputationMonitorModule",
+  "schema_class": "UltraguardPro\\modules\\reputation_monitor\\schema\\ReputationMonitorSchema",
+  "activation_dep": "modules/reputation_monitor/db/class-reputation-monitor-tables.php",
+  "priority": 115,
+  "type": "feature",
+  "icon": "dashicons-search",
+  "removable": false,
+  "license_required": "pro"
+}

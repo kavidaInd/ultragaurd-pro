@@ -1,0 +1,13 @@
+{
+  "id": "antivirus",
+  "name": "Antivirus",
+  "description": "Malware scanning, quarantine and vulnerability detection.",
+  "class": "UltraguardPro\\modules\\antivirus\\AntivirusModule",
+  "schema_class": "UltraguardPro\\modules\\antivirus\\schema\\AntivirusSchema",
+  "activation_dep": "modules/antivirus/db/class-antivirus-tables.php",
+  "priority": 20,
+  "type": "feature",
+  "icon": "dashicons-search",
+  "removable": false,
+  "license_required": "free"
+}

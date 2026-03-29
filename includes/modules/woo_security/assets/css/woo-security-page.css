@@ -1,0 +1,18 @@
+.woo-security-honeypot-field {
+    position: absolute !important;
+    left: -9999px !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+}
+
+.ultraguard-woo-status-grid .ultraguard-card {
+    min-height: 140px;
+}
+
+/* ── WooCommerce Security — mobile ─────────────────────────── */
+@media screen and (max-width: 782px) {
+  .ultraguard-woo-status-grid .ultraguard-card {
+    min-height: auto;
+  }
+}

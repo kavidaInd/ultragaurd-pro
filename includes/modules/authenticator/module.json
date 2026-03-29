@@ -1,0 +1,13 @@
+{
+  "id": "authenticator",
+  "name": "Authenticator",
+  "description": "Unified authentication hub for app-based two-factor authentication, passkeys, and recovery options.",
+  "class": "UltraguardPro\\modules\\authenticator\\AuthenticatorModule",
+  "schema_class": "UltraguardPro\\modules\\authenticator\\schema\\AuthenticatorSchema",
+  "activation_dep": "modules/authenticator/db/class-authenticator-tables.php",
+  "priority": 56,
+  "type": "feature",
+  "icon": "dashicons-shield-alt",
+  "removable": false,
+  "license_required": "pro"
+}

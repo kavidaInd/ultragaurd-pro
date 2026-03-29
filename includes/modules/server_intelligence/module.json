@@ -1,0 +1,11 @@
+{
+  "id": "server_intelligence",
+  "name": "Server Intelligence",
+  "description": "Cloud sync, threat telemetry, and intelligence feed controls for UltraGuard.",
+  "class": "UltraguardPro\\modules\\server_intelligence\\ServerIntelligenceModule",
+  "priority": 99,
+  "type": "core",
+  "icon": "dashicons-cloud",
+  "removable": false,
+  "license_required": "free"
+}

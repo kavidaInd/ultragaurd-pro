@@ -1,0 +1,11 @@
+{
+  "id": "security_headers",
+  "name": "Security Headers",
+  "description": "Send HTTP security headers: CSP, HSTS, X-Frame-Options, Permissions-Policy and more.",
+  "class": "UltraguardPro\\modules\\security_headers\\SecurityHeadersModule",
+  "priority": 50,
+  "type": "feature",
+  "icon": "dashicons-admin-network",
+  "removable": false,
+  "license_required": "free"
+}

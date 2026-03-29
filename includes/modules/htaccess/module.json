@@ -1,0 +1,12 @@
+{
+  "id": "htaccess",
+  "name": ".htaccess Manager",
+  "description": "Apache .htaccess rule management and security hardening.",
+  "class": "UltraguardPro\\modules\\htaccess\\HtaccessModule",
+  "schema_class": "UltraguardPro\\modules\\htaccess\\schema\\HtaccessSchema",
+  "priority": 80,
+  "type": "feature",
+  "icon": "dashicons-editor-code",
+  "removable": false,
+  "license_required": "free"
+}

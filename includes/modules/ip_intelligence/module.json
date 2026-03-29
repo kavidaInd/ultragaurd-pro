@@ -1,0 +1,13 @@
+{
+  "id": "ip_intelligence",
+  "name": "IP Reputation & Threat Intelligence",
+  "description": "Synchronizes hostile IP feeds and blocks malicious visitors using shared firewall hooks.",
+  "class": "UltraguardPro\\modules\\ip_intelligence\\IpIntelligenceModule",
+  "schema_class": "UltraguardPro\\modules\\ip_intelligence\\schema\\IpIntelligenceSchema",
+  "activation_dep": "modules/ip_intelligence/db/class-ip-intelligence-tables.php",
+  "priority": 12,
+  "type": "feature",
+  "icon": "dashicons-shield-alt",
+  "removable": false,
+  "license_required": "pro"
+}

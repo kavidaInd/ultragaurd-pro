@@ -1,0 +1,12 @@
+{
+  "id": "filechecker",
+  "name": "File Checker",
+  "description": "File integrity monitoring and change detection.",
+  "class": "UltraguardPro\\modules\\filechecker\\FilecheckerModule",
+  "schema_class": "UltraguardPro\\modules\\filechecker\\schema\\FilecheckerSchema",
+  "priority": 70,
+  "type": "feature",
+  "icon": "dashicons-media-code",
+  "removable": false,
+  "license_required": "pro"
+}

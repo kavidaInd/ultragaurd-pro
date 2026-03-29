@@ -1,0 +1,12 @@
+{
+  "id": "db_tables",
+  "name": "Database Tables",
+  "description": "Core database schema and table management.",
+  "class": "UltraguardPro\\modules\\db_tables\\DatabaseTablesModule",
+  "schema_class": "UltraguardPro\\modules\\db_tables\\schema\\DbTablesSchema",
+  "priority": 1,
+  "type": "core",
+  "icon": "dashicons-database",
+  "removable": false,
+  "license_required": "free"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "settings",
+  "name": "Settings",
+  "description": "Plugin-wide settings service and persistence layer.",
+  "class": "UltraguardPro\\modules\\settings\\SettingsModule",
+  "priority": 3,
+  "type": "core",
+  "icon": "dashicons-admin-settings",
+  "removable": false,
+  "license_required": "free"
+}

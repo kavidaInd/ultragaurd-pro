@@ -1,0 +1,222 @@
+<?php
+
+namespace UltraguardPro\modules\authenticator\pages;
+
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+use UltraguardPro\Plugin;
+use UltraguardPro\modules\core\BasePage;
+use UltraguardPro\modules\authenticator\TwoFactorEngine;
+
+class TwoFactorDashboard extends BasePage {
+
+    private ?TwoFactorEngine $engine = null;
+
+    public function __construct( Plugin $plugin ) {
+        parent::__construct( $plugin );
+        $this->ajax_nonce_action = 'ultraguard_admin_nonce';
+    }
+
+    public function get_scheme( $context ): array {
+        $nonce      = $this->create_nonce( 'ultraguard_admin_nonce' );
+        $table      = $this->plugin->modules->get_db_tables()->get_table( 'totp_credentials' );
+        $enabled    = $table && method_exists( $table, 'count_enabled_users' ) ? (int) $table->count_enabled_users() : 0;
+        $enforced   = $table && method_exists( $table, 'count_enforced_users' ) ? (int) $table->count_enforced_users() : 0;
+        $blocked    = $this->engine()->count_blocked_today();
+        $users_rows = $this->build_users_rows( $table ? $table->get_by( [], 250, 'updated_at', 'DESC' ) : [], $nonce );
+        $chart      = $this->engine()->get_metrics( 30 );
+        $authenticator = $this->plugin->modules->get( 'authenticator' );
+        $has_passkeys = $authenticator && method_exists( $authenticator, 'is_passkeys_available' ) ? (bool) $authenticator->is_passkeys_available() : false;
+
+        return [
+            'type'      => 'page',
+            'id'        => 'ultraguard-two-factor-dashboard',
+            'page_slug' => 'two-factor',
+            'header'    => [
+                'title'    => __( 'Authenticator', 'ultraguard-pro' ),
+                'subtitle' => __( 'Manage sign-in protection across authenticator apps, backup codes, and passkeys from one place.', 'ultraguard-pro' ),
+                'actions'  => [
+                    [
+                        'type'         => 'button',
+                        'text'         => __( 'Start My Setup', 'ultraguard-pro' ),
+                        'button_style' => 'primary',
+                        'icon'         => 'dashicons-smartphone',
+                        'data'         => [ 'ug-2fa-setup' => '1' ],
+                    ],
+                    $has_passkeys ? $this->create_url_button( __( 'Open Passkeys', 'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=passkeys' ), 'secondary', 'dashicons-fingerprint' ) : null,
+                    $this->create_url_button( __( 'Settings', 'ultraguard-pro' ), $this->get_page_url( 'two-factor-settings' ), 'secondary', 'dashicons-admin-settings' ),
+                ],
+            ],
+            'data'      => [
+                [
+                    'type'    => 'grid',
+                    'columns' => 12,
+                    'gap'     => '16px',
+                    'items'   => [
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Users Enabled', 'ultraguard-pro' ), 'value' => $enabled, 'format' => 'number', 'icon' => 'dashicons-shield-alt', 'class' => 'success' ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Users Enforced', 'ultraguard-pro' ), 'value' => $enforced, 'format' => 'number', 'icon' => 'dashicons-admin-users', 'class' => 'info' ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Blocked Today', 'ultraguard-pro' ), 'value' => $blocked, 'format' => 'number', 'icon' => 'dashicons-lock', 'class' => $blocked > 0 ? 'warning' : 'success' ] ],
+                    ],
+                ],
+                [
+                    'type'  => 'card',
+                    'title' => __( 'Authentication Options', 'ultraguard-pro' ),
+                    'icon'  => 'dashicons-shield-alt',
+                    'data'  => [
+                        [
+                            'type'    => 'paragraph',
+                            'content' => __( 'Authenticator supports both app-based verification codes and Passkeys. Use authenticator apps for broad device compatibility, or enable Passkeys for faster passwordless sign-in with biometrics and security keys.', 'ultraguard-pro' ),
+                        ],
+                        [
+                            'type'    => 'paragraph',
+                            'content' => $has_passkeys
+                                ? __( 'Passkeys are available on this site. You can register a passkey to sign in with Face ID, Touch ID, Windows Hello, or a hardware security key.', 'ultraguard-pro' )
+                                : __( 'Passkeys are available in UltraGuard Pro and let users sign in with Face ID, Touch ID, Windows Hello, or a hardware security key.', 'ultraguard-pro' ),
+                        ],
+                        [
+                            'type'      => 'button-group',
+                            'alignment' => 'left',
+                            'buttons'   => [
+                                [
+                                    'type'         => 'button',
+                                    'text'         => $has_passkeys ? __( 'Open Passkeys', 'ultraguard-pro' ) : __( 'Upgrade For Passkeys', 'ultraguard-pro' ),
+                                    'button_style' => 'primary',
+                                    'icon'         => 'dashicons-fingerprint',
+                                    'url'          => $has_passkeys
+                                        ? admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=passkeys' )
+                                        : admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade' ),
+                                ],
+                                [
+                                    'type'         => 'button',
+                                    'text'         => __( 'Open Two-Factor Settings', 'ultraguard-pro' ),
+                                    'button_style' => 'secondary',
+                                    'icon'         => 'dashicons-admin-settings',
+                                    'url'          => $this->get_page_url( 'two-factor-settings' ),
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+                [
+                    'type'  => 'card',
+                    'title' => __( 'Setup Wizard', 'ultraguard-pro' ),
+                    'icon'  => 'dashicons-smartphone',
+                    'data'  => [
+                        [
+                            'type'    => 'paragraph',
+                            'content' => __( 'Generate a QR code, verify your first TOTP code, and safely store your recovery codes.', 'ultraguard-pro' ),
+                        ],
+                        [
+                            'type'    => 'paragraph',
+                            'content' => __( 'When setup opens, scan the QR code in your authenticator app, then enter the current 6-digit code from that app to finish activation.', 'ultraguard-pro' ),
+                        ],
+                        [
+                            'type'    => 'html',
+                            'content' => '<div id="ug-two-factor-setup-target"></div>',
+                        ],
+                    ],
+                ],
+                [
+                    'type'  => 'card',
+                    'title' => __( 'Bulk Enforcement', 'ultraguard-pro' ),
+                    'icon'  => 'dashicons-admin-users',
+                    'data'  => [
+                        [
+                            'type'        => 'select',
+                            'name'        => 'two_factor_bulk_role',
+                            'label'       => __( 'Require 2FA for role', 'ultraguard-pro' ),
+                            'description' => __( 'Use the settings page to persist role enforcement. This control reflects the available roles on the site.', 'ultraguard-pro' ),
+                            'options'     => array_values( array_map(
+                                static function ( $label, $slug ) {
+                                    return [ 'value' => $slug, 'label' => translate_user_role( $label ) ];
+                                },
+                                wp_roles()->get_names(),
+                                array_keys( wp_roles()->get_names() )
+                            ) ),
+                        ],
+                    ],
+                ],
+                [
+                    'type'  => 'card',
+                    'title' => __( 'Verification Activity', 'ultraguard-pro' ),
+                    'icon'  => 'dashicons-chart-line',
+                    'data'  => [
+                        [
+                            'type'       => 'chart',
+                            'chart_type' => 'line',
+                            'height'     => '260px',
+                            'labels'     => $chart['labels'],
+                            'datasets'   => [
+                                [ 'label' => __( 'Success', 'ultraguard-pro' ), 'data' => $chart['success'], 'borderColor' => '#1d7f49', 'backgroundColor' => 'rgba(29,127,73,0.12)', 'fill' => true, 'tension' => 0.35 ],
+                                [ 'label' => __( 'Failure', 'ultraguard-pro' ), 'data' => $chart['failure'], 'borderColor' => '#b42318', 'backgroundColor' => 'rgba(180,35,24,0.10)', 'fill' => true, 'tension' => 0.35 ],
+                            ],
+                        ],
+                    ],
+                ],
+                [
+                    'type'  => 'card',
+                    'title' => __( 'Users and 2FA Status', 'ultraguard-pro' ),
+                    'icon'  => 'dashicons-groups',
+                    'data'  => [
+                        [
+                            'type'       => 'data-table',
+                            'id'         => 'two-factor-users-table',
+                            'columns'    => [
+                                'user'      => [ 'title' => __( 'User', 'ultraguard-pro' ), 'sortable' => true ],
+                                'role'      => [ 'title' => __( 'Role', 'ultraguard-pro' ) ],
+                                'status'    => [ 'title' => __( '2FA Status', 'ultraguard-pro' ) ],
+                                'last_used' => [ 'title' => __( 'Last Used', 'ultraguard-pro' ), 'sortable' => true ],
+                                'actions'   => [ 'title' => __( 'Actions', 'ultraguard-pro' ) ],
+                            ],
+                            'data'       => $users_rows,
+                            'searchable' => true,
+                            'pagination' => [ 'enabled' => true, 'page_size' => 20 ],
+                        ],
+                    ],
+                ],
+            ],
+            'form'      => [ 'enable' => false ],
+            'nonce'     => $nonce,
+        ];
+    }
+
+    private function build_users_rows( array $credentials, string $nonce ): array {
+        $rows = [];
+        $map  = [];
+
+        foreach ( $credentials as $row ) {
+            $map[ (int) $row['user_id'] ] = $row;
+        }
+
+        foreach ( get_users( [ 'number' => 250, 'orderby' => 'display_name', 'order' => 'ASC' ] ) as $user ) {
+            $cred   = $map[ (int) $user->ID ] ?? [];
+            $status = ! empty( $cred['is_enabled'] ) ? __( 'Enabled', 'ultraguard-pro' ) : __( 'Disabled', 'ultraguard-pro' );
+
+            $rows[] = [
+                'id'       => 'ug-2fa-user-' . (int) $user->ID,
+                'user'     => esc_html( $user->display_name ),
+                'role'     => esc_html( implode( ', ', array_map( 'translate_user_role', (array) $user->roles ) ) ),
+                'status'   => [ 'content' => $status, 'class' => ! empty( $cred['is_enabled'] ) ? 'success' : 'secondary' ],
+                'last_used'=> ! empty( $cred['last_used_at'] ) ? esc_html( $this->format_date_time( $cred['last_used_at'] ) ) : __( 'Never', 'ultraguard-pro' ),
+                'actions'  => $this->row_actions( [
+                    [ 'type' => 'button', 'text' => __( 'Prompt Setup', 'ultraguard-pro' ), 'button_style' => 'secondary', 'url' => admin_url( 'user-edit.php?user_id=' . (int) $user->ID . '#ultraguard_two_factor_enabled' ) ],
+                    [ 'type' => 'button', 'text' => __( 'Disable', 'ultraguard-pro' ), 'button_style' => 'danger', 'ajax' => [ 'action' => 'ultraguard_2fa_disable', 'nonce' => $nonce, 'data' => [ 'user_id' => (int) $user->ID ] ] ],
+                    [ 'type' => 'button', 'text' => __( 'Reset Backup Codes', 'ultraguard-pro' ), 'button_style' => 'secondary', 'ajax' => [ 'action' => 'ultraguard_2fa_regenerate_backup', 'nonce' => $nonce, 'data' => [ 'user_id' => (int) $user->ID ] ] ],
+                ] ),
+            ];
+        }
+
+        return $rows;
+    }
+
+    private function engine(): TwoFactorEngine {
+        if ( null === $this->engine ) {
+            $this->engine = new TwoFactorEngine( $this->plugin );
+        }
+
+        return $this->engine;
+    }
+}
+
+
+

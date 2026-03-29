@@ -1,0 +1,13 @@
+{
+  "id": "database_scanner",
+  "name": "Database Scanner",
+  "description": "Scan WordPress database tables for injected malicious content: SEO spam, pharma hacks, eval() injections, hidden iframes, and backdoor admin accounts.",
+  "class": "UltraguardPro\\modules\\database_scanner\\DatabaseScannerModule",
+  "schema_class": "UltraguardPro\\modules\\database_scanner\\schema\\DatabaseScannerSchema",
+  "activation_dep": "modules/database_scanner/db/class-db-scan-results-table.php",
+  "priority": 100,
+  "type": "feature",
+  "icon": "dashicons-database",
+  "removable": false,
+  "license_required": "pro"
+}

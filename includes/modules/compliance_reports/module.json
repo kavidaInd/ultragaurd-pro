@@ -1,0 +1,13 @@
+{
+  "id": "compliance_reports",
+  "name": "Compliance Reports",
+  "description": "Generate downloadable compliance and audit evidence reports from UltraGuard security data.",
+  "class": "UltraguardPro\\modules\\compliance_reports\\ComplianceReportsModule",
+  "schema_class": "UltraguardPro\\modules\\compliance_reports\\schema\\ComplianceReportsSchema",
+  "activation_dep": "modules/compliance_reports/db/class-compliance-reports-tables.php",
+  "priority": 125,
+  "type": "feature",
+  "icon": "dashicons-media-document",
+  "removable": false,
+  "license_required": "pro"
+}

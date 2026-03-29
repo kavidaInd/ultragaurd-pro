@@ -1,0 +1,13 @@
+{
+  "id": "notifications",
+  "name": "Notifications",
+  "description": "Security alert delivery via email, webhook and Slack.",
+  "class": "UltraguardPro\\modules\\notifications\\NotificationsModule",
+  "schema_class": "UltraguardPro\\modules\\notifications\\schema\\NotificationsSchema",
+  "activation_dep": "modules/notifications/db/class-notifications-tables.php",
+  "priority": 90,
+  "type": "feature",
+  "icon": "dashicons-bell",
+  "removable": false,
+  "license_required": "free"
+}

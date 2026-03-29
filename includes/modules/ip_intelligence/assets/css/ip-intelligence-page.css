@@ -1,0 +1,24 @@
+.ultraguard-ip-intelligence-page {
+    --ug-intel-accent: #0b4f6c;
+    --ug-intel-soft: #eef9ff;
+}
+
+#ip-intelligence-feed-table .badge {
+    font-weight: 600;
+}
+
+/* ── IP Intelligence — mobile ─────────────────────────────── */
+@media screen and (max-width: 1024px) {
+  #ip-intelligence-feed-table {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+@media screen and (max-width: 782px) {
+  .ultraguard-ip-intelligence-page {
+    --ug-intel-accent: #0b4f6c;
+  }
+  #ip-intelligence-feed-table table {
+    min-width: 480px;
+  }
+}

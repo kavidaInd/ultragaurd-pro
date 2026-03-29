@@ -1,0 +1,13 @@
+{
+  "id": "login_protect",
+  "name": "Login URL Obfuscation",
+  "description": "Protects the login screen with a custom secret path and records direct hits to the default URLs.",
+  "class": "UltraguardPro\\modules\\login_protect\\LoginProtectModule",
+  "schema_class": "",
+  "activation_dep": "",
+  "priority": 32,
+  "type": "feature",
+  "icon": "dashicons-lock",
+  "removable": false,
+  "license_required": "free"
+}

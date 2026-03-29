@@ -1,0 +1,11 @@
+{
+  "id": "onboarding",
+  "name": "Onboarding Wizard",
+  "description": "Step-by-step setup wizard: module selection, recommended settings, baseline data seeding, and licence activation.",
+  "class": "UltraguardPro\\modules\\onboarding\\OnboardingModule",
+  "priority": 1,
+  "type": "core",
+  "icon": "dashicons-welcome-learn-more",
+  "removable": false,
+  "license_required": "free"
+}

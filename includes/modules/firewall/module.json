@@ -1,0 +1,13 @@
+{
+  "id": "firewall",
+  "name": "Firewall",
+  "description": "WAF, IP blocking, rate limiting and geo-blocking.",
+  "class": "UltraguardPro\\modules\\firewall\\FirewallModule",
+  "schema_class": "UltraguardPro\\modules\\firewall\\schema\\FirewallSchema",
+  "activation_dep": "modules/firewall/db/class-firewall-tables.php",
+  "priority": 10,
+  "type": "feature",
+  "icon": "dashicons-shield",
+  "removable": false,
+  "license_required": "free"
+}

@@ -1,0 +1,180 @@
+<?php
+
+namespace UltraguardPro\modules\uptime_monitor\pages;
+
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+use UltraguardPro\Plugin;
+use UltraguardPro\modules\core\BasePage;
+use UltraguardPro\modules\uptime_monitor\UptimeCheckEngine;
+
+class UptimeMonitorDashboard extends BasePage {
+
+    private ?UptimeCheckEngine $engine = null;
+
+    public function __construct( Plugin $plugin ) {
+        parent::__construct( $plugin );
+        $this->ajax_nonce_action = 'ultraguard_admin_nonce';
+    }
+
+    public function get_scheme( $context ): array {
+        $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
+
+        $engine       = $this->engine();
+        $status       = $engine->get_current_status();
+        $uptime24     = $engine->get_uptime_percentage( 24 );
+        $uptime7d     = $engine->get_uptime_percentage( 24 * 7 );
+        $uptime30d    = $engine->get_uptime_percentage( 24 * 30 );
+        $avgResponse  = $engine->get_average_response_time( 24 );
+        $ssl          = $engine->get_ssl_status();
+        $response     = $engine->get_response_chart();
+        $dailyUptime  = $engine->get_daily_uptime_chart();
+        $incidents    = $engine->get_recent_incidents( 20 );
+
+        return [
+            'type'      => 'page',
+            'id'        => 'uptime-monitor-dashboard',
+            'page_slug' => 'uptime-monitor',
+            'header'    => [
+                'title'    => __( 'Uptime & SSL Monitor', 'ultraguard-pro' ),
+                'subtitle' => __( 'Track uptime, response speed, and SSL health before users notice a problem.', 'ultraguard-pro' ),
+                'actions'  => [
+                    $this->create_url_button( __( 'Settings', 'ultraguard-pro' ), $this->get_page_url( 'uptime-monitor-settings' ), 'secondary', 'dashicons-admin-settings' ),
+                    $this->create_ajax_button( __( 'Check Now', 'ultraguard-pro' ), 'ultraguard_uptime_check_now', [], 'primary', 'dashicons-update' ),
+                ],
+            ],
+            'data'      => [
+                // Pro upsell card — shown only to free users, auto-hidden for Pro
+                ! $is_pro ? $this->pro_upsell_card( 'uptime_monitor' ) : [],
+
+                [
+                    'type'  => 'card',
+                    'title' => __( 'Current Status', 'ultraguard-pro' ),
+                    'icon'  => 'dashicons-clock',
+                    'data'  => [
+                        [
+                            'type'    => 'html',
+                            'content' => sprintf(
+                                '<div class="ultraguard-uptime-status ultraguard-uptime-status-%1$s"><span class="ultraguard-uptime-dot"></span><strong>%2$s</strong></div>',
+                                esc_attr( sanitize_html_class( $status ) ),
+                                esc_html( strtoupper( $status ) )
+                            ),
+                        ],
+                    ],
+                ],
+                [
+                    'type'    => 'grid',
+                    'columns' => 12,
+                    'gap'     => '16px',
+                    'items'   => [
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Uptime 24h', 'ultraguard-pro' ), 'value' => round( $uptime24, 2 ), 'format' => 'percent', 'icon' => 'dashicons-clock', 'class' => $uptime24 >= 99 ? 'success' : 'warning' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Uptime 7d', 'ultraguard-pro' ), 'value' => round( $uptime7d, 2 ), 'format' => 'percent', 'icon' => 'dashicons-chart-line', 'class' => $uptime7d >= 99 ? 'success' : 'warning' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Uptime 30d', 'ultraguard-pro' ), 'value' => round( $uptime30d, 2 ), 'format' => 'percent', 'icon' => 'dashicons-chart-bar', 'class' => $uptime30d >= 99 ? 'success' : 'warning' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Avg Response (ms)', 'ultraguard-pro' ), 'value' => round( $avgResponse, 2 ), 'format' => 'number', 'icon' => 'dashicons-performance', 'class' => $avgResponse > 2500 ? 'warning' : 'info' ] ],
+                    ],
+                ],
+                [
+                    'type'  => 'card',
+                    'title' => __( 'SSL Status', 'ultraguard-pro' ),
+                    'icon'  => 'dashicons-lock',
+                    'data'  => [
+                        [ 'type' => 'paragraph', 'content' => sprintf( __( 'Certificate: %1$s', 'ultraguard-pro' ), ! empty( $ssl['is_valid'] ) ? __( 'Valid', 'ultraguard-pro' ) : __( 'Invalid', 'ultraguard-pro' ) ) ],
+                        [ 'type' => 'paragraph', 'content' => sprintf( __( 'Expiry Date: %s', 'ultraguard-pro' ), ! empty( $ssl['expiry_date'] ) ? $this->format_date_time( (string) $ssl['expiry_date'] ) : __( 'Unknown', 'ultraguard-pro' ) ) ],
+                        [ 'type' => 'paragraph', 'content' => sprintf( __( 'Days Remaining: %d', 'ultraguard-pro' ), (int) ( $ssl['days_remaining'] ?? 0 ) ) ],
+                        [ 'type' => 'paragraph', 'content' => sprintf( __( 'Issuer: %s', 'ultraguard-pro' ), (string) ( $ssl['issuer'] ?? __( 'Unknown', 'ultraguard-pro' ) ) ) ],
+                    ],
+                ],
+                [
+                    'type'    => 'grid',
+                    'columns' => 12,
+                    'gap'     => '18px',
+                    'items'   => [
+                        [
+                            'span'      => 7,
+                            'component' => [
+                                'type'  => 'card',
+                                'title' => __( 'Response Time (24h)', 'ultraguard-pro' ),
+                                'data'  => [
+                                    [
+                                        'type'       => 'chart',
+                                        'chart_type' => 'line',
+                                        'height'     => '250px',
+                                        'labels'     => $response['labels'],
+                                        'datasets'   => [
+                                            [ 'label' => __( 'Response Time', 'ultraguard-pro' ), 'data' => $response['values'], 'borderColor' => '#155eef', 'backgroundColor' => 'rgba(21,94,239,0.08)', 'fill' => true ],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                        [
+                            'span'      => 5,
+                            'component' => [
+                                'type'  => 'card',
+                                'title' => __( 'Uptime (30 Days)', 'ultraguard-pro' ),
+                                'data'  => [
+                                    [
+                                        'type'       => 'chart',
+                                        'chart_type' => 'bar',
+                                        'height'     => '250px',
+                                        'labels'     => $dailyUptime['labels'],
+                                        'datasets'   => [
+                                            [ 'label' => __( 'Uptime %', 'ultraguard-pro' ), 'data' => $dailyUptime['values'], 'backgroundColor' => '#157347' ],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+                [
+                    'type'  => 'card',
+                    'title' => __( 'Recent Incidents', 'ultraguard-pro' ),
+                    'icon'  => 'dashicons-warning',
+                    'data'  => [
+                        [
+                            'type'       => 'data-table',
+                            'id'         => 'uptime-monitor-incidents',
+                            'columns'    => [
+                                'status'        => [ 'title' => __( 'Status', 'ultraguard-pro' ) ],
+                                'time'          => [ 'title' => __( 'Time', 'ultraguard-pro' ) ],
+                                'response_code' => [ 'title' => __( 'Response Code', 'ultraguard-pro' ) ],
+                                'response_time' => [ 'title' => __( 'Response Time', 'ultraguard-pro' ) ],
+                                'error'         => [ 'title' => __( 'Error', 'ultraguard-pro' ) ],
+                            ],
+                            'data'       => $this->build_incident_rows( $incidents ),
+                            'searchable' => true,
+                            'pagination' => [ 'enabled' => true, 'page_size' => 20 ],
+                        ],
+                    ],
+                ],
+            ],
+            'form'      => [ 'enable' => false ],
+        ];
+    }
+
+    private function build_incident_rows( array $incidents ): array {
+        $rows = [];
+
+        foreach ( $incidents as $index => $incident ) {
+            $rows[] = [
+                'id'            => 'uptime-incident-' . $index,
+                'status'        => esc_html( strtoupper( (string) ( $incident['status'] ?? '' ) ) ),
+                'time'          => esc_html( $this->format_date_time( (string) ( $incident['created_at'] ?? '' ) ) ),
+                'response_code' => (int) ( $incident['response_code'] ?? 0 ),
+                'response_time' => esc_html( (string) ( $incident['response_time'] ?? 0 ) . ' ms' ),
+                'error'         => esc_html( (string) ( $incident['error_message'] ?? '' ) ),
+            ];
+        }
+
+        return $rows;
+    }
+
+    private function engine(): UptimeCheckEngine {
+        if ( null === $this->engine ) {
+            $this->engine = new UptimeCheckEngine( $this->plugin );
+        }
+
+        return $this->engine;
+    }
+}

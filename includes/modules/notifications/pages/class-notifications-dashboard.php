@@ -1,0 +1,222 @@
+<?php
+/**
+ * NotificationsDashboard — Notifications overview page.
+ *
+ * No Closures anywhere — all schema data uses string helpers.
+ *
+ * @package UltraguardPro\modules\notifications\pages
+ * @since   6.5.0
+ */
+
+namespace UltraguardPro\modules\notifications\pages;
+
+use UltraguardPro\Plugin;
+use UltraguardPro\modules\core\BasePage;
+
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+class NotificationsDashboard extends BasePage {
+
+    public function __construct( Plugin $plugin ) {
+        parent::__construct( $plugin );
+        $this->ajax_nonce_action = 'ultraguard_admin_nonce';
+    }
+
+    public function get_scheme( $context ): array {
+        $db      = $this->plugin->modules->get_db_tables();
+        $log_t   = $db ? $db->get_table( 'notification_log' )   : null;
+        $rules_t = $db ? $db->get_table( 'notification_rules' ) : null;
+
+        $today       = gmdate( 'Y-m-d 00:00:00' );
+        $month_start = gmdate( 'Y-m-01 00:00:00' );
+
+        $summary      = $log_t ? $log_t->get_stats_summary() : [];
+        $sent_today   = $log_t   ? $log_t->count( [ 'status' => 'sent', 'sent_at >=' => $today ] )       : 0;
+        $sent_month   = $log_t   ? $log_t->count( [ 'status' => 'sent', 'sent_at >=' => $month_start ] ) : 0;
+        $failed       = (int)( $summary['total_failed'] ?? 0 );
+        $total_sent   = (int)( $summary['total_sent']   ?? 0 );
+        $delivery_rate= (float)( $summary['delivery_rate'] ?? 100.0 );
+        $active_rules = $rules_t ? $rules_t->count( [ 'is_active' => 1 ] ) : 0;
+        $total_rules  = $rules_t ? $rules_t->count()                        : 0;
+
+        $chart_sent  = $log_t ? $log_t->get_chart_data( 'sent_at', 'id', 'day', [],                        7 ) : [ 'labels' => [], 'data' => [] ];
+        $chart_failed= $log_t ? $log_t->get_chart_data( 'sent_at', 'id', 'day', [ 'status' => 'failed' ],  7 ) : [ 'labels' => [], 'data' => [] ];
+
+        // Recent sent items — built as plain arrays (no Closures)
+        $recent_sent   = $log_t ? $log_t->get_by( [ 'status' => 'sent'   ], 5, 'sent_at', 'DESC' ) : [];
+        $recent_failed = $log_t ? $log_t->get_by( [ 'status' => 'failed' ], 5, 'sent_at', 'DESC' ) : [];
+
+        $sent_items   = $this->build_sent_list_items( $recent_sent );
+        $failed_items = $this->build_failed_list_items( $recent_failed );
+
+        $nonce = $this->create_nonce( 'ultraguard_admin_nonce' );
+
+        return apply_filters( 'ultraguard_notifications_dashboard_scheme', [
+            'type'      => 'page',
+            'id'        => 'ultraguard-notifications-dashboard',
+            'page_slug' => 'notifications',
+            'class'     => 'ultraguard-notifications-dashboard-page',
+
+            'header' => [
+                'title'    => __( 'Notifications', 'ultraguard-pro' ),
+                'subtitle' => __( 'Monitor security alert delivery, manage rules and review notification history.', 'ultraguard-pro' ),
+                'badge'    => [
+                    'text'       => $delivery_rate . '% ' . __( 'Delivery Rate', 'ultraguard-pro' ),
+                    'badge_type' => $delivery_rate >= 95 ? 'success' : ( $delivery_rate >= 80 ? 'warning' : 'danger' ),
+                ],
+                'actions' => [
+                    $this->create_ajax_button( __( 'Refresh Stats',   'ultraguard-pro' ), 'ultraguard_notif_refresh_stats', [], 'secondary', 'dashicons-update'    ),
+                    $this->create_ajax_button( __( 'Send Test Email', 'ultraguard-pro' ), 'ultraguard_notif_send_test',     [ 'channel' => 'email', 'recipient' => get_option( 'admin_email' ) ], 'secondary', 'dashicons-email-alt' ),
+                    $this->create_url_button(  __( 'Add Alert Rule',  'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-rules' ), 'primary', 'dashicons-plus-alt' ),
+                ],
+            ],
+
+            'data' => [
+                // Stats row
+                [
+                    'type'    => 'grid',
+                    'columns' => 12,
+                    'gap'     => '16px',
+                    'items'   => [
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Sent Today',      'ultraguard-pro' ), 'value' => $sent_today,    'format' => 'number',     'icon' => 'dashicons-email-alt',    'class' => 'info'    ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Sent This Month', 'ultraguard-pro' ), 'value' => $sent_month,    'format' => 'number',     'icon' => 'dashicons-calendar-alt', 'class' => 'info'    ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Failed',          'ultraguard-pro' ), 'value' => $failed,        'format' => 'number',     'icon' => 'dashicons-warning',      'class' => $failed > 0 ? 'danger' : 'success' ] ],
+                        [ 'span' => 4, 'component' => [
+                            'type'  => 'stat-card', 'title' => __( 'Active Rules', 'ultraguard-pro' ), 'value' => $active_rules, 'format' => 'number', 'icon' => 'dashicons-filter', 'class' => $active_rules > 0 ? 'success' : 'secondary',
+                            'trend' => [ 'direction' => 'neutral', 'value' => $total_rules, 'text' => __( 'total', 'ultraguard-pro' ) ],
+                        ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Sent',      'ultraguard-pro' ), 'value' => $total_sent,    'format' => 'number',     'icon' => 'dashicons-email',        'class' => 'info'    ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Delivery Rate',   'ultraguard-pro' ), 'value' => $delivery_rate, 'format' => 'percentage', 'icon' => 'dashicons-chart-bar',    'class' => $delivery_rate >= 95 ? 'success' : 'warning' ] ],
+                    ],
+                ],
+
+                // Chart + Recent lists
+                [
+                    'type'    => 'grid',
+                    'columns' => 12,
+                    'gap'     => '20px',
+                    'items'   => [
+                        [
+                            'span'      => 8,
+                            'component' => [
+                                'type'  => 'card',
+                                'title' => __( 'Notification Volume — Last 7 Days', 'ultraguard-pro' ),
+                                'icon'  => 'dashicons-chart-line',
+                                'data'  => [
+                                    [
+                                        'type'       => 'chart',
+                                        'chart_type' => 'line',
+                                        'height'     => '220px',
+                                        'labels'     => $chart_sent['labels'],
+                                        'datasets'   => [
+                                            [ 'label' => __( 'Sent',   'ultraguard-pro' ), 'data' => $chart_sent['data'],   'borderColor' => '#22c55e', 'backgroundColor' => 'rgba(34,197,94,0.08)',  'tension' => 0.4, 'fill' => true ],
+                                            [ 'label' => __( 'Failed', 'ultraguard-pro' ), 'data' => $chart_failed['data'], 'borderColor' => '#dc2626', 'backgroundColor' => 'rgba(220,38,38,0.08)',  'tension' => 0.4, 'fill' => true ],
+                                        ],
+                                        'security_theme' => true,
+                                    ],
+                                ],
+                            ],
+                        ],
+                        [
+                            'span'      => 4,
+                            'component' => [
+                                'type'    => 'grid',
+                                'columns' => 1,
+                                'gap'     => '16px',
+                                'items'   => [
+                                    [ 'component' => [
+                                        'type'  => 'card',
+                                        'title' => __( 'Recently Sent', 'ultraguard-pro' ),
+                                        'icon'  => 'dashicons-email-alt',
+                                        'data'  => [ [ 'type' => 'list', 'items' => $sent_items ] ],
+                                    ] ],
+                                    [ 'component' => [
+                                        'type'    => 'card',
+                                        'title'   => __( 'Failed Deliveries', 'ultraguard-pro' ),
+                                        'icon'    => 'dashicons-warning',
+                                        'data'    => [ [ 'type' => 'list', 'items' => $failed_items ] ],
+                                        'footer'  => ! empty( $recent_failed )
+                                            ? $this->create_ajax_button( __( 'Retry Failed', 'ultraguard-pro' ), 'ultraguard_notif_retry_failed', [], 'secondary', 'dashicons-update' )
+                                            : null,
+                                    ] ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+
+                // Quick navigation
+                [
+                    'type'  => 'card',
+                    'title' => __( 'Quick Navigation', 'ultraguard-pro' ),
+                    'icon'  => 'dashicons-admin-links',
+                    'data'  => [
+                        [
+                            'type'      => 'button-group',
+                            'alignment' => 'center',
+                            'buttons'   => [
+                                $this->create_url_button( __( 'Alert Rules',  'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-rules' ), 'primary',   'dashicons-filter'         ),
+                                $this->create_url_button( __( 'Channels',     'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-channels' ), 'secondary', 'dashicons-admin-links'    ),
+                                $this->create_url_button( __( 'Log',          'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-log' ), 'secondary', 'dashicons-list-view'      ),
+                                $this->create_url_button( __( 'Statistics',   'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-statistics' ), 'secondary', 'dashicons-chart-bar'      ),
+                                $this->create_url_button( __( 'Settings',     'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-settings' ), 'secondary', 'dashicons-admin-settings' ),
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+
+            'form' => [ 'enable' => false ],
+        ], $context );
+    }
+
+    // ── Private helpers — no Closures ──────────────────────────────────────────
+
+    /**
+     * Build list items for the "Recently Sent" card without Closures.
+     *
+     * @param  array $rows
+     * @return array
+     */
+    private function build_sent_list_items( array $rows ): array {
+        if ( empty( $rows ) ) {
+            return [ [ 'icon' => 'dashicons-email', 'text' => __( 'No notifications sent yet.', 'ultraguard-pro' ) ] ];
+        }
+        $items = [];
+        foreach ( $rows as $r ) {
+            $items[] = [
+                'icon'  => 'dashicons-email-alt',
+                'text'  => esc_html( ucwords( str_replace( '_', ' ', $r['event_type'] ?? '' ) ) ),
+                'badge' => [
+                    'text'       => esc_html( $this->format_time_ago( $r['sent_at'] ?? '' ) ),
+                    'badge_type' => 'success',
+                ],
+            ];
+        }
+        return $items;
+    }
+
+    /**
+     * Build list items for the "Failed Deliveries" card without Closures.
+     *
+     * @param  array $rows
+     * @return array
+     */
+    private function build_failed_list_items( array $rows ): array {
+        if ( empty( $rows ) ) {
+            return [ [ 'icon' => 'dashicons-yes-alt', 'text' => __( 'No failed deliveries.', 'ultraguard-pro' ) ] ];
+        }
+        $items = [];
+        foreach ( $rows as $r ) {
+            $items[] = [
+                'icon'  => 'dashicons-warning',
+                'text'  => esc_html( ( $r['event_type'] ?? '' ) . ' → ' . ( $r['recipient'] ?? '' ) ),
+                'badge' => [
+                    'text'       => esc_html( ucfirst( $r['channel'] ?? 'email' ) ),
+                    'badge_type' => 'danger',
+                ],
+            ];
+        }
+        return $items;
+    }
+}

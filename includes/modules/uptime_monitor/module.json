@@ -1,0 +1,13 @@
+{
+  "id": "uptime_monitor",
+  "name": "Uptime & SSL Monitor",
+  "description": "Monitor uptime, response time, and SSL certificate health with automatic alerts.",
+  "class": "UltraguardPro\\modules\\uptime_monitor\\UptimeMonitorModule",
+  "schema_class": "UltraguardPro\\modules\\uptime_monitor\\schema\\UptimeMonitorSchema",
+  "activation_dep": "modules/uptime_monitor/db/class-uptime-monitor-tables.php",
+  "priority": 120,
+  "type": "feature",
+  "icon": "dashicons-clock",
+  "removable": false,
+  "license_required": "pro"
+}

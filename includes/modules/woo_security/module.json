@@ -1,0 +1,13 @@
+{
+  "id": "woo_security",
+  "name": "WooCommerce Security Mode",
+  "description": "Adds checkout-specific protections, skimmer detection, and secure store headers for WooCommerce sites.",
+  "class": "UltraguardPro\\modules\\woo_security\\WooSecurityModule",
+  "schema_class": "UltraguardPro\\modules\\woo_security\\schema\\WooSecuritySchema",
+  "activation_dep": "modules/woo_security/db/class-woo-security-tables.php",
+  "priority": 130,
+  "type": "feature",
+  "icon": "dashicons-cart",
+  "removable": false,
+  "license_required": "pro"
+}

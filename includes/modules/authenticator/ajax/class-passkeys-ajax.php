@@ -1,0 +1,375 @@
+<?php
+/**
+ * PasskeysAjax - AJAX handlers for the Passkeys module.
+ *
+ * Extends AbstractAjaxHandler which provides verify(), verify_nonce_only(),
+ * t(), send_success/error() and save_export() — exactly the pattern used by
+ * LoginLimiterAjax, now available to any module via the base class.
+ *
+ * Registration uses register_actions() (AjaxManager config-array API) for
+ * admin-only actions and add_public_action() for guest-accessible endpoints.
+ *
+ * Nonce action: 'ultraguard_admin_nonce'
+ * (matches PasskeysDashboard::$ajax_nonce_action and the login-page nonce).
+ *
+ * @package UltraguardPro\modules\authenticator\ajax
+ */
+
+namespace UltraguardPro\modules\authenticator\ajax;
+
+use UltraguardPro\Plugin;
+use UltraguardPro\modules\authenticator\PasskeyManager;
+use UltraguardPro\modules\core\AbstractAjaxHandler;
+use UltraguardPro\support\AjaxResponseBuilder;
+
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+class PasskeysAjax extends AbstractAjaxHandler {
+
+    /** Nonce action used by every handler in this class. */
+    protected const NONCE = 'ultraguard_admin_nonce';
+
+    /**
+     * PasskeyManager instance, lazily constructed in manager().
+     * Stored as a class property (not a function-level static) so it is
+     * scoped to this instance and created only after all module schemas —
+     * including PasskeysSchema — have been registered during boot().
+     *
+     * @var PasskeyManager|null
+     */
+    private ?PasskeyManager $manager_instance = null;
+
+    // ── Registration ──────────────────────────────────────────────────────────
+
+    public function register(): void {
+        $this->register_actions( [
+            'ultraguard_passkeys_save_settings'           => [ $this, 'handle_save_settings' ],
+            'ultraguard_passkeys_registration_options'    => [ $this, 'handle_registration_options' ],
+            'ultraguard_passkeys_complete_registration'   => [ $this, 'handle_complete_registration' ],
+            'ultraguard_passkeys_delete_credential'       => [ $this, 'handle_delete_credential' ],
+            'ultraguard_passkeys_generate_recovery_codes' => [ $this, 'handle_generate_recovery_codes' ],
+            'ultraguard_passkeys_list_credentials'        => [ $this, 'handle_list_credentials' ],
+        ] );
+
+        $this->add_public_action( 'ultraguard_passkeys_authentication_options', [ $this, 'handle_authentication_options' ] );
+        $this->add_public_action( 'ultraguard_passkeys_complete_authentication', [ $this, 'handle_complete_authentication' ] );
+        $this->add_public_action( 'ultraguard_passkeys_verify_recovery_code',   [ $this, 'handle_verify_recovery_code' ] );
+    }
+
+    // ── Registration flow ─────────────────────────────────────────────────────
+
+    /**
+     * Step 1: return PublicKeyCredentialCreationOptions to the browser.
+     *
+     * Security: nonce + capability already verified by AjaxManager pipeline.
+     * Do NOT call $this->verify() here — it would cause a double nonce check.
+     */
+    public function handle_registration_options(): void {
+        $user_id = get_current_user_id();
+        $options = $this->manager()->generate_registration_options( $user_id );
+        AjaxResponseBuilder::make()->success()->addData( 'options', $options )->send();
+    }
+
+    /**
+     * Step 2: verify the authenticator response and store the credential.
+     *
+     * Security: nonce + capability already verified by AjaxManager pipeline.
+     */
+    public function handle_complete_registration(): void {
+        $user_id     = get_current_user_id();
+        $response    = $this->decode_json_post( 'response' );
+        $device_name = sanitize_text_field( wp_unslash( $_POST['device_name'] ?? '' ) );
+
+        if ( ! $response ) {
+            AjaxResponseBuilder::make()->error( __( 'Invalid credential data.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid credential data.', 'ultraguard-pro' ), 'error' )->send( 400 );
+            return;
+        }
+
+        if ( $this->manager()->complete_registration( $user_id, $response, $device_name ) ) {
+            AjaxResponseBuilder::make()
+                ->success( __( 'Passkey registered successfully!', 'ultraguard-pro' ) )
+                ->addNotification( __( 'Passkey registered successfully!', 'ultraguard-pro' ), 'success' )
+                ->reloadDataTable( 'passkeys-credentials-table' )
+                ->closeModal( 'passkeys-register-modal' )
+                ->send();
+        } else {
+            AjaxResponseBuilder::make()
+                ->error( __( 'Registration failed. Please try again.', 'ultraguard-pro' ) )
+                ->addNotification( __( 'Registration failed. Please try again.', 'ultraguard-pro' ), 'error' )
+                ->send( 400 );
+        }
+    }
+
+    // ── Authentication flow ───────────────────────────────────────────────────
+
+    /**
+     * Step 1: return PublicKeyCredentialRequestOptions.
+     * Available to guests (login-page usernameless flow).
+     *
+     * Registered via add_public_action() — bypasses AjaxManager, so we
+     * must verify the nonce ourselves here.
+     */
+    public function handle_authentication_options(): void {
+        $this->verify_nonce_only();
+
+        $user_id = absint( $_POST['user_id'] ?? 0 );
+        if ( $user_id && ! get_userdata( $user_id ) ) {
+            AjaxResponseBuilder::make()->error( __( 'Invalid user.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid user.', 'ultraguard-pro' ), 'error' )->send( 400 );
+            return;
+        }
+
+        $options = $this->manager()->generate_authentication_options( $user_id );
+        AjaxResponseBuilder::make()->success()->addData( 'options', $options )->send();
+    }
+
+    /**
+     * Step 2: verify assertion and create a WordPress session.
+     * Available to guests.
+     *
+     * Registered via add_public_action() — bypasses AjaxManager, so we
+     * must verify the nonce ourselves here.
+     */
+    public function handle_complete_authentication(): void {
+        $this->verify_nonce_only();
+
+        $response = $this->decode_json_post( 'response' );
+        if ( ! $response ) {
+            AjaxResponseBuilder::make()->error( __( 'Invalid credential data.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid credential data.', 'ultraguard-pro' ), 'error' )->send( 400 );
+            return;
+        }
+
+        $user_id = $this->manager()->complete_authentication( $response );
+        if ( ! $user_id ) {
+            AjaxResponseBuilder::make()->error( __( 'Authentication failed. Please try again.', 'ultraguard-pro' ) )->addNotification( __( 'Authentication failed. Please try again.', 'ultraguard-pro' ), 'error' )->send( 403 );
+            return;
+        }
+
+        wp_set_current_user( $user_id );
+        wp_set_auth_cookie( $user_id, true );
+        $user_data = get_userdata( $user_id );
+        do_action( 'wp_login', $user_data->user_login, $user_data );
+
+        $redirect = apply_filters( 'login_redirect', admin_url(), '', $user_data );
+
+        AjaxResponseBuilder::make()
+            ->success( __( 'Authentication successful.', 'ultraguard-pro' ) )
+            ->addData( 'redirect_url', esc_url_raw( $redirect ) )
+            ->addRedirect( esc_url_raw( $redirect ), 200 )
+            ->send();
+    }
+
+    // ── Credential management ─────────────────────────────────────────────────
+
+    /**
+     * Delete one of the current user's passkeys.
+     *
+     * Security: nonce + capability already verified by AjaxManager pipeline.
+     */
+    public function handle_delete_credential(): void {
+        $user_id = get_current_user_id();
+        $db_id   = absint( $_POST['credential_id'] ?? 0 );
+
+        if ( ! $db_id ) {
+            AjaxResponseBuilder::make()->error( __( 'Missing credential ID.', 'ultraguard-pro' ) )->addNotification( __( 'Missing credential ID.', 'ultraguard-pro' ), 'error' )->send( 400 );
+            return;
+        }
+
+        if ( $this->manager()->delete_credential( $user_id, $db_id ) ) {
+            AjaxResponseBuilder::make()
+                ->success( __( 'Passkey removed.', 'ultraguard-pro' ) )
+                ->addNotification( __( 'Passkey removed.', 'ultraguard-pro' ), 'success' )
+                ->addRemove( '#ug-row-' . $db_id, true, 300 )
+                ->reloadDataTable( 'passkeys-credentials-table' )
+                ->send();
+        } else {
+            AjaxResponseBuilder::make()
+                ->error( __( 'Failed to delete passkey.', 'ultraguard-pro' ) )
+                ->addNotification( __( 'Failed to delete passkey.', 'ultraguard-pro' ), 'error' )
+                ->send( 400 );
+        }
+    }
+
+    /**
+     * List credentials for the current user (used by the credentials data-table).
+     *
+     * Security: nonce + capability already verified by AjaxManager pipeline.
+     */
+    public function handle_list_credentials(): void {
+        $user_id     = get_current_user_id();
+        $credentials = $this->manager()->list_credentials( $user_id );
+
+        $safe = array_map( function ( $cred ) {
+            return [
+                'id'          => (int) $cred['id'],
+                'device_name' => esc_html( $cred['device_name'] ),
+                'aaguid'      => esc_html( $cred['aaguid'] ?? '' ),
+                'last_used'   => esc_html( $cred['last_used'] ? $this->format_date( $cred['last_used'] ) : __( 'Never', 'ultraguard-pro' ) ),
+                'created_at'  => esc_html( $this->format_date( $cred['created_at'] ) ),
+            ];
+        }, $credentials );
+
+        AjaxResponseBuilder::make()
+            ->success()
+            ->addData( 'credentials', $safe )
+            ->addData( 'total', count( $safe ) )
+            ->send();
+    }
+
+    // ── Recovery codes ────────────────────────────────────────────────────────
+
+    /**
+     * Generate 8 fresh single-use recovery codes and return them as a JSON download.
+     *
+     * Uses AjaxResponseBuilder::download() so the core action pipeline
+     * (handleDownload in ultraguard-managers.js) triggers a browser file-save.
+     * The codes are also returned in data.codes for the inline reminder JS.
+     *
+     * Security: nonce + capability already verified by AjaxManager pipeline.
+     */
+    public function handle_generate_recovery_codes(): void {
+        $user_id = get_current_user_id();
+
+        if ( ! (bool) $this->plugin->settings->get_option( 'passkey_allow_recovery_codes', true ) ) {
+            AjaxResponseBuilder::make()->error( __( 'Recovery codes are disabled by your administrator.', 'ultraguard-pro' ) )->addNotification( __( 'Recovery codes are disabled.', 'ultraguard-pro' ), 'error' )->send( 403 );
+            return;
+        }
+
+        $codes = $this->manager()->generate_recovery_codes( $user_id );
+
+        if ( empty( $codes ) ) {
+            AjaxResponseBuilder::make()->error( __( 'Failed to generate recovery codes. Please try again.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to generate recovery codes.', 'ultraguard-pro' ), 'error' )->send( 500 );
+            return;
+        }
+
+        $json_content = wp_json_encode(
+            [
+                'generated_at'   => gmdate( 'Y-m-d H:i:s' ) . ' UTC',
+                'site'           => get_bloginfo( 'name' ),
+                'site_url'       => get_site_url(),
+                'user_id'        => $user_id,
+                'recovery_codes' => $codes,
+                'warning'        => 'Store these codes somewhere safe. Each code can only be used ONCE. They will not be shown again.',
+            ],
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
+        );
+
+        $data_url = 'data:application/json;charset=utf-8,' . rawurlencode( $json_content );
+        $filename  = sanitize_file_name( 'recovery-codes-' . gmdate( 'Y-m-d' ) . '.json' );
+
+        AjaxResponseBuilder::make()
+            ->success( __( 'Recovery codes generated! Your download will start automatically. Store the file somewhere safe — these codes will not be shown again.', 'ultraguard-pro' ) )
+            ->addNotification( __( 'Recovery codes generated! Keep the downloaded file safe.', 'ultraguard-pro' ), 'success' )
+            ->addData( 'codes', $codes )
+            ->download( $data_url, $filename )
+            ->send();
+    }
+
+    /**
+     * Verify a recovery code on the login page.
+     * Available to guests.
+     *
+     * Registered via add_public_action() — bypasses AjaxManager, so we
+     * must verify the nonce ourselves here.
+     */
+    public function handle_verify_recovery_code(): void {
+        $this->verify_nonce_only();
+
+        $user_id = absint( $_POST['user_id'] ?? 0 );
+        $code    = sanitize_text_field( wp_unslash( $_POST['code'] ?? '' ) );
+
+        if ( ! $user_id || ! $code ) {
+            AjaxResponseBuilder::make()->error( __( 'Missing parameters.', 'ultraguard-pro' ) )->addNotification( __( 'Missing parameters.', 'ultraguard-pro' ), 'error' )->send( 400 );
+            return;
+        }
+
+        if ( $this->manager()->verify_recovery_code( $user_id, $code ) ) {
+            wp_set_current_user( $user_id );
+            wp_set_auth_cookie( $user_id, true );
+            $user_data = get_userdata( $user_id );
+            $redirect  = apply_filters( 'login_redirect', admin_url(), '', $user_data );
+
+            AjaxResponseBuilder::make()
+                ->success( __( 'Recovery code accepted.', 'ultraguard-pro' ) )
+                ->addData( 'redirect_url', esc_url_raw( $redirect ) )
+                ->addRedirect( esc_url_raw( $redirect ), 300 )
+                ->send();
+        } else {
+            AjaxResponseBuilder::make()->error( __( 'Invalid or already-used recovery code.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid or already-used recovery code.', 'ultraguard-pro' ), 'error' )->send( 403 );
+        }
+    }
+
+    // ── Settings ──────────────────────────────────────────────────────────────
+
+    /**
+     * Security: nonce + capability already verified by AjaxManager pipeline.
+     */
+    public function handle_save_settings(): void {
+        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), $this->field_schema() );
+
+        $ok = $this->plugin->settings->save_module_settings( 'passkeys', $data );
+
+        if ( ! $ok ) {
+            AjaxResponseBuilder::make()->error( __( 'Failed to save Passkeys settings.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to save settings.', 'ultraguard-pro' ), 'error' )->send( 500 );
+            return;
+        }
+
+        AjaxResponseBuilder::make()
+            ->success( __( 'Passkeys settings saved.', 'ultraguard-pro' ) )
+            ->addNotification( __( 'Settings saved!', 'ultraguard-pro' ), 'success' )
+            ->send();
+    }
+
+    private function field_schema(): array {
+        $allowed_roles = array_keys( wp_roles()->get_names() );
+        return [
+            'passkey_allow_recovery_codes' => [ 'type' => 'string', 'default' => "0" ],
+            'passkey_required_roles'        => [
+                'type'    => 'array',
+                'options' => $allowed_roles,
+                'default' => [],
+            ],
+        ];
+    }
+    
+    /**
+     * Lazily construct PasskeyManager on first use.
+     *
+     * Stored as a class property instead of a function-level static to avoid
+     * the static variable persisting a stale instance across the full request
+     * lifecycle. A function-level static is set the first time this method is
+     * called — which can happen at register() time during boot(), before
+     * PasskeysSchema has been registered with DatabaseTablesModule. Any
+     * subsequent call would reuse that stale instance whose t('passkeys')
+     * lookup returns null, causing a fatal on get_for_user().
+     *
+     * Using a class property means PasskeyManager is constructed fresh per
+     * PasskeysAjax instance, always after boot() has completed and all
+     * schemas are registered.
+     */
+    private function manager(): PasskeyManager {
+        if ( null === $this->manager_instance ) {
+            $this->manager_instance = new PasskeyManager( $this->plugin );
+        }
+        return $this->manager_instance;
+    }
+
+    /**
+     * Decode a JSON string stored in a POST field.
+     * Clients may send raw JSON or a base64-encoded JSON string.
+     */
+    private function decode_json_post( string $key ): ?array {
+        $raw = wp_unslash( $_POST[ $key ] ?? '' );
+        if ( empty( $raw ) ) { return null; }
+
+        if ( $raw[0] !== '{' ) {
+            $raw = base64_decode( $raw );
+        }
+
+        $decoded = json_decode( $raw, true );
+        return ( json_last_error() === JSON_ERROR_NONE && is_array( $decoded ) ) ? $decoded : null;
+    }
+
+    private function format_date( string $utc_date ): string {
+        return get_date_from_gmt( $utc_date, get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) );
+    }
+}

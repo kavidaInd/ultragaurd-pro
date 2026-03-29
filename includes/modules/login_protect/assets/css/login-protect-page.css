@@ -1,0 +1,21 @@
+.ultraguard-login-protect-page {
+    --ug-login-accent: #7a2e0b;
+    --ug-login-soft: #fff4ed;
+}
+
+#login-protect-attempts-table .badge {
+    font-weight: 600;
+}
+
+/* ── Login Protect — mobile ────────────────────────────────── */
+@media screen and (max-width: 1024px) {
+  #login-protect-attempts-table {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+@media screen and (max-width: 782px) {
+  #login-protect-attempts-table table {
+    min-width: 460px;
+  }
+}

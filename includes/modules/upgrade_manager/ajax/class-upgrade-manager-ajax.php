@@ -1,0 +1,148 @@
+<?php
+
+namespace UltraguardPro\modules\upgrade_manager\ajax;
+
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+use UltraguardPro\modules\core\AbstractAjaxHandler;
+use UltraguardPro\support\LicenseInfo;
+use UltraguardPro\support\UpgradeManager;
+
+class UpgradeManagerAjax extends AbstractAjaxHandler {
+
+    protected const NONCE = 'ultraguard_admin_nonce';
+
+    public function register(): void {
+        $this->register_actions( [
+            'ultraguard_upgrade_manager_activate_license' => [ $this, 'handle_activate_license' ],
+            'ultraguard_upgrade_manager_refresh_status'   => [ $this, 'handle_refresh_status' ],
+            'ultraguard_upgrade_manager_deactivate'       => [ $this, 'handle_deactivate_license' ],
+            'ultraguard_save_upgrade_manager_settings'    => [ $this, 'handle_save_settings' ],
+        ] );
+    }
+
+    public function handle_activate_license(): void {
+        $this->verify();
+        $this->verify_cap( 'manage_options' );
+
+        $license_key = sanitize_text_field( wp_unslash( $_POST['license_key'] ?? '' ) );
+        $email       = sanitize_email( wp_unslash( $_POST['license_email'] ?? '' ) );
+
+        if ( '' === $license_key ) {
+            $this->send_error( __( 'Enter your license key to activate Pro.', 'ultraguard-pro' ), 400, 'missing_license_key' );
+        }
+
+        $license = LicenseInfo::make()
+            ->withKey( $license_key )
+            ->withEmail( $email )
+            ->activate();
+
+        if ( $license->failed() ) {
+            $error = $license->getError();
+            $this->send_error(
+                $error ? $error->get_error_message() : __( 'License activation failed.', 'ultraguard-pro' ),
+                400,
+                $error ? (string) $error->get_error_code() : 'activation_failed'
+            );
+        }
+
+        $status = LicenseInfo::make()->force( true )->getStatus();
+
+        $this->send_success( [
+            'message'  => __( 'License activated successfully. Pro features are now available.', 'ultraguard-pro' ),
+            'status'   => $status,
+            'redirect' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade-manager-paid' ),
+        ] );
+    }
+
+    public function handle_refresh_status(): void {
+        $this->verify();
+        $this->verify_cap( 'manage_options' );
+
+        $stored_key   = (string) get_option( LicenseInfo::OPTION_KEY, '' );
+        $stored_email = (string) get_option( LicenseInfo::OPTION_EMAIL, '' );
+        $license      = LicenseInfo::make()
+            ->withKey( $stored_key )
+            ->withEmail( $stored_email )
+            ->force( true )
+            ->heartbeat();
+
+        if ( $license->failed() ) {
+            $error = $license->getError();
+            $this->send_error(
+                $error ? $error->get_error_message() : __( 'Unable to sync this site with the license server.', 'ultraguard-pro' ),
+                400,
+                $error ? (string) $error->get_error_code() : 'sync_failed'
+            );
+        }
+
+        if ( '' !== $stored_key ) {
+            $license->validate();
+
+            if ( $license->failed() ) {
+                $error = $license->getError();
+                $this->send_error(
+                    $error ? $error->get_error_message() : __( 'Unable to refresh license status.', 'ultraguard-pro' ),
+                    400,
+                    $error ? (string) $error->get_error_code() : 'refresh_failed'
+                );
+            }
+        }
+
+        $status = LicenseInfo::make()->force( true )->getStatus();
+
+        $this->send_success( [
+            'message' => __( 'License status refreshed and server registration synced.', 'ultraguard-pro' ),
+            'status'  => $status,
+        ] );
+    }
+
+    public function handle_deactivate_license(): void {
+        $this->verify();
+        $this->verify_cap( 'manage_options' );
+
+        $stored_key = (string) get_option( LicenseInfo::OPTION_KEY, '' );
+        if ( '' === $stored_key ) {
+            $this->send_error( __( 'No active license was found to deactivate.', 'ultraguard-pro' ), 400, 'missing_license' );
+        }
+
+        $license = LicenseInfo::make()
+            ->withKey( $stored_key )
+            ->withEmail( (string) get_option( LicenseInfo::OPTION_EMAIL, '' ) )
+            ->deactivate();
+
+        if ( $license->failed() ) {
+            $error = $license->getError();
+            $this->send_error(
+                $error ? $error->get_error_message() : __( 'Unable to deactivate the license.', 'ultraguard-pro' ),
+                400,
+                $error ? (string) $error->get_error_code() : 'deactivate_failed'
+            );
+        }
+
+        $this->send_success( [
+            'message'  => __( 'License deactivated. UltraGuard is now on the Free plan.', 'ultraguard-pro' ),
+            'redirect' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade-manager-free' ),
+        ] );
+    }
+
+    public function handle_save_settings(): void {
+        $this->verify();
+        $this->verify_cap( 'manage_options' );
+
+        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
+            'upgrade_manager_show_inline_nudges'   => [ 'type' => 'bool', 'default' => true ],
+            'upgrade_manager_external_upgrade_url' => [ 'type' => 'url', 'default' => UpgradeManager::EXTERNAL_UPGRADE_URL ],
+            'upgrade_manager_billing_portal_url'   => [ 'type' => 'url', 'default' => '' ],
+            'upgrade_manager_support_url'          => [ 'type' => 'url', 'default' => 'https://ultraguard.net/support' ],
+        ] );
+
+        if ( ! $this->plugin->settings->save_module_settings( 'upgrade_manager', $data ) ) {
+            $this->send_error( __( 'Failed to save license manager settings.', 'ultraguard-pro' ), 500, 'save_failed' );
+        }
+
+        $this->send_success( [
+            'message' => __( 'License manager settings saved.', 'ultraguard-pro' ),
+        ] );
+    }
+}
