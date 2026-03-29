@@ -441,8 +441,9 @@ class AntivirusAjax {
     public function handle_mark_false_positive(): void {
         $this->verify();
 
-        $id    = absint( $_POST['result_id'] ?? 0 );
-        $table = $this->get_table( 'scan_results' );
+        $id       = absint( $_POST['result_id'] ?? 0 );
+        $modal_id = sanitize_key( $_POST['modal_id'] ?? '' );
+        $table    = $this->get_table( 'scan_results' );
 
         if ( ! $id ) {
             AjaxResponseBuilder::make()->error( __( 'Invalid result ID.', 'ultraguard-pro' ) )->send();
@@ -455,14 +456,17 @@ class AntivirusAjax {
         }
 
         $row_sel     = '#ug-row-' . $id;
-        AjaxResponseBuilder::make()
+        $response = AjaxResponseBuilder::make()
             ->success( __( 'Marked as false positive.', 'ultraguard-pro' ) )
             ->addNotification( __( 'Marked as false positive.', 'ultraguard-pro' ), 'success' )
-            ->addUpdate( $row_sel . ' .ultraguard-cell-status',
-                '<span class="ultraguard-cell-inner secondary">' . esc_html__( 'False Positive', 'ultraguard-pro' ) . '</span>'
-            )
-            ->emptyElement( $row_sel . ' .ultraguard-cell-actions' )
-            ->send();
+            ->addRemove( $row_sel, true, 250 );
+
+        if ( '' !== $modal_id ) {
+            $response->closeModal( $modal_id );
+        }
+
+        $this->apply_antivirus_dom_updates( $response );
+        $response->send();
     }
 
     /**
@@ -490,6 +494,7 @@ class AntivirusAjax {
         $this->verify();
 
         $result_id  = absint( $_POST['result_id'] ?? 0 );
+        $modal_id   = sanitize_key( $_POST['modal_id'] ?? '' );
         $scan_table = $this->get_table( 'scan_results' );
         $quar_table = $this->get_table( 'quarantine' );
 
@@ -511,14 +516,17 @@ class AntivirusAjax {
             // File already gone — mark the record and update the row UI
             $scan_table->update( $result_id, [ 'status' => 'quarantined' ] );
             $row_sel = '#ug-row-' . $result_id;
-            AjaxResponseBuilder::make()
+            $response = AjaxResponseBuilder::make()
                 ->success( __( 'File already moved — record updated.', 'ultraguard-pro' ) )
                 ->addNotification( __( 'Source file not found. Record marked as quarantined.', 'ultraguard-pro' ), 'warning' )
-                ->addUpdate( $row_sel . ' .ultraguard-cell-status',
-                    '<span class="ultraguard-cell-inner warning">' . esc_html__( 'Quarantined', 'ultraguard-pro' ) . '</span>'
-                )
-                ->emptyElement( $row_sel . ' .ultraguard-cell-actions' )
-                ->send();
+                ->addRemove( $row_sel, true, 250 );
+
+            if ( '' !== $modal_id ) {
+                $response->closeModal( $modal_id );
+            }
+
+            $this->apply_antivirus_dom_updates( $response );
+            $response->send();
             return;
         }
 
@@ -549,14 +557,17 @@ class AntivirusAjax {
         do_action( 'ultraguard_antivirus_file_quarantined', $src, $dest );
 
         $row_sel = '#ug-row-' . $result_id;
-        AjaxResponseBuilder::make()
+        $response = AjaxResponseBuilder::make()
             ->success( __( 'File quarantined successfully.', 'ultraguard-pro' ) )
             ->addNotification( __( 'File quarantined successfully.', 'ultraguard-pro' ), 'success' )
-            ->addUpdate( $row_sel . ' .ultraguard-cell-status',
-                '<span class="ultraguard-cell-inner warning">' . esc_html__( 'Quarantined', 'ultraguard-pro' ) . '</span>'
-            )
-            ->emptyElement( $row_sel . ' .ultraguard-cell-actions' )
-            ->send();
+            ->addRemove( $row_sel, true, 250 );
+
+        if ( '' !== $modal_id ) {
+            $response->closeModal( $modal_id );
+        }
+
+        $this->apply_antivirus_dom_updates( $response );
+        $response->send();
     }
 
     /**
@@ -768,8 +779,9 @@ class AntivirusAjax {
     public function handle_delete_scan_result(): void {
         $this->verify();
 
-        $id    = absint( $_POST['result_id'] ?? 0 );
-        $table = $this->get_table( 'scan_results' );
+        $id       = absint( $_POST['result_id'] ?? 0 );
+        $modal_id = sanitize_key( $_POST['modal_id'] ?? '' );
+        $table    = $this->get_table( 'scan_results' );
 
         if ( ! $id ) {
             AjaxResponseBuilder::make()->error( __( 'Invalid result ID.', 'ultraguard-pro' ) )->send();
@@ -777,10 +789,17 @@ class AntivirusAjax {
         }
 
         if ( $table && $table->delete( $id ) ) {
-            AjaxResponseBuilder::make()
+            $response = AjaxResponseBuilder::make()
                 ->success( __( 'Scan result log entry deleted.', 'ultraguard-pro' ) )
                 ->addNotification( __( 'Log entry deleted.', 'ultraguard-pro' ), 'success' )
-                ->send();
+                ->addRemove( '#ug-row-' . $id, true, 250 );
+
+            if ( '' !== $modal_id ) {
+                $response->closeModal( $modal_id );
+            }
+
+            $this->apply_antivirus_dom_updates( $response );
+            $response->send();
         } else {
             AjaxResponseBuilder::make()->error( __( 'Could not delete record.', 'ultraguard-pro' ) )->send();
         }
@@ -794,6 +813,7 @@ class AntivirusAjax {
         $this->verify();
 
         $id           = absint( $_POST['sig_id']       ?? 0 );
+        $modal_id     = sanitize_key( $_POST['modal_id'] ?? '' );
         $name         = sanitize_text_field( wp_unslash( $_POST['name']         ?? '' ) );
         $threat_level = sanitize_key( $_POST['threat_level'] ?? 'medium' );
         $is_active    = (int) (bool) ( $_POST['is_active'] ?? 1 );
@@ -819,10 +839,30 @@ class AntivirusAjax {
             'threat_level' => $threat_level,
             'is_active'    => $is_active,
         ] ) ) {
-            AjaxResponseBuilder::make()
+            $level_class  = 'critical' === $threat_level ? 'danger' : 'warning';
+            $active_text  = $is_active ? __( 'Active', 'ultraguard-pro' ) : __( 'Disabled', 'ultraguard-pro' );
+            $active_class = $is_active ? 'success' : 'secondary';
+            $row_sel      = '#ug-sig-' . $id;
+
+            $response = AjaxResponseBuilder::make()
                 ->success( __( 'Signature updated.', 'ultraguard-pro' ) )
                 ->addNotification( __( 'Saved!', 'ultraguard-pro' ), 'success' )
-                ->send();
+                ->addUpdate( $row_sel . ' .ultraguard-cell-name', esc_html( $name ), 'text' )
+                ->addUpdate(
+                    $row_sel . ' .ultraguard-cell-level',
+                    '<span class="ultraguard-cell-inner ' . esc_attr( $level_class ) . '">' . esc_html( ucfirst( $threat_level ) ) . '</span>'
+                )
+                ->addUpdate(
+                    $row_sel . ' .ultraguard-cell-active',
+                    '<span class="ultraguard-cell-inner ' . esc_attr( $active_class ) . '">' . esc_html( $active_text ) . '</span>'
+                );
+
+            if ( '' !== $modal_id ) {
+                $response->closeModal( $modal_id );
+            }
+
+            $this->apply_antivirus_dom_updates( $response );
+            $response->send();
         } else {
             AjaxResponseBuilder::make()->error( __( 'Could not update signature.', 'ultraguard-pro' ) )->send();
         }
@@ -835,8 +875,9 @@ class AntivirusAjax {
     public function handle_delete_signature(): void {
         $this->verify();
 
-        $id    = absint( $_POST['sig_id'] ?? 0 );
-        $table = $this->get_table( 'malware_signatures' );
+        $id       = absint( $_POST['sig_id'] ?? 0 );
+        $modal_id = sanitize_key( $_POST['modal_id'] ?? '' );
+        $table    = $this->get_table( 'malware_signatures' );
 
         if ( ! $id ) {
             AjaxResponseBuilder::make()->error( __( 'Invalid signature ID.', 'ultraguard-pro' ) )->send();
@@ -844,10 +885,17 @@ class AntivirusAjax {
         }
 
         if ( $table && $table->delete( $id ) ) {
-            AjaxResponseBuilder::make()
+            $response = AjaxResponseBuilder::make()
                 ->success( __( 'Signature deleted.', 'ultraguard-pro' ) )
                 ->addNotification( __( 'Signature deleted.', 'ultraguard-pro' ), 'success' )
-                ->send();
+                ->addRemove( '#ug-sig-' . $id, true, 250 );
+
+            if ( '' !== $modal_id ) {
+                $response->closeModal( $modal_id );
+            }
+
+            $this->apply_antivirus_dom_updates( $response );
+            $response->send();
         } else {
             AjaxResponseBuilder::make()->error( __( 'Could not delete signature.', 'ultraguard-pro' ) )->send();
         }
@@ -923,6 +971,7 @@ class AntivirusAjax {
             ->addData( 'db_version',     $result['version'] )
             ->addNotification( __( 'Signature database updated successfully.', 'ultraguard-pro' ), 'success' )
             ->updateText( '#ultraguard-av-sig-total', (string) $total )
+            ->updateText( '#ug-av-active-signatures-count .ultraguard-stat-value', (string) $total, 'text' )
             ->updateText( '#ultraguard-av-sig-version', esc_html( $result['version'] ?? '' ) )
             ->send();
     }
@@ -1169,11 +1218,14 @@ class AntivirusAjax {
      * Verify nonce and capability — die on failure.
      */
     private function verify(): void {
-        check_ajax_referer( self::NONCE_ACTION, 'nonce' );
+        if ( ! check_ajax_referer( self::NONCE_ACTION, 'nonce', false ) ) {
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
+        }
 
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()->permissionError()->send( 403 );
-            wp_die();
         }
     }
 
@@ -1185,6 +1237,52 @@ class AntivirusAjax {
      */
     private function get_table( string $key ) {
         return $this->plugin->modules->get_db_tables()->get_table( $key );
+    }
+
+    /**
+     * Current antivirus counters used by the infected-files and malware pages.
+     *
+     * @return array<string,int>
+     */
+    private function get_antivirus_ui_stats(): array {
+        $scan_table = $this->get_table( 'scan_results' );
+        $quar_table = $this->get_table( 'quarantine' );
+        $sig_table  = $this->get_table( 'malware_signatures' );
+
+        return [
+            'total_scanned'      => $scan_table ? (int) $scan_table->count() : 0,
+            'infected'           => $scan_table ? (int) $scan_table->count( [ 'status' => 'infected' ] ) : 0,
+            'clean'              => $scan_table ? (int) $scan_table->count( [ 'status' => 'clean' ] ) : 0,
+            'quarantined'        => $scan_table ? (int) $scan_table->count( [ 'status' => 'quarantined' ] ) : 0,
+            'false_positives'    => $scan_table ? (int) $scan_table->count( [ 'is_false_positive' => 1 ] ) : 0,
+            'active_signatures'  => $sig_table ? (int) $sig_table->count( [ 'is_active' => 1 ] ) : 0,
+            'quarantine_records' => $quar_table ? (int) $quar_table->count( [ 'status' => 'active' ] ) : 0,
+        ];
+    }
+
+    /**
+     * Push fresh antivirus counters to any visible admin screen that uses them.
+     *
+     * @param  AjaxResponseBuilder $response
+     * @return AjaxResponseBuilder
+     */
+    private function apply_antivirus_dom_updates( AjaxResponseBuilder $response ): AjaxResponseBuilder {
+        $stats = $this->get_antivirus_ui_stats();
+
+        return $response
+            ->updateText( '#ug-av-malware-detection-count .ultraguard-stat-value', (string) $stats['infected'], 'text' )
+            ->updateText( '#ug-av-active-signatures-count .ultraguard-stat-value', (string) $stats['active_signatures'], 'text' )
+            ->updateText( '#ug-av-false-positive-count .ultraguard-stat-value', (string) $stats['false_positives'], 'text' )
+            ->updateText( '#ug-av-file-scanner-total .ultraguard-stat-value', (string) $stats['total_scanned'], 'text' )
+            ->updateText( '#ug-av-file-scanner-threats .ultraguard-stat-value', (string) $stats['infected'], 'text' )
+            ->updateText( '#ug-av-file-scanner-clean .ultraguard-stat-value', (string) $stats['clean'], 'text' )
+            ->updateText( '#ug-av-file-scanner-quarantined .ultraguard-stat-value', (string) $stats['quarantined'], 'text' )
+            ->updateText( '#ultraguard-av-sig-total', (string) $stats['active_signatures'], 'text' )
+            ->addAction( [
+                'type'  => 'trigger',
+                'event' => 'ultraguard:antivirus:dom-updated',
+                'data'  => $stats,
+            ] );
     }
 
     /**
@@ -1215,7 +1313,11 @@ class AntivirusAjax {
      * Reuses the active-scan option already written by the scan engine.
      */
     public function handle_rt_antivirus_status(): void {
-        check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
+        if ( ! check_ajax_referer( 'ultraguard_admin_nonce', 'nonce', false ) ) {
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
+        }
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()->permissionError()->send( 403 );
             return;
@@ -1259,7 +1361,11 @@ class AntivirusAjax {
      * Mirrors the SSE SseStream::fetch_file_scanner_status() data shape.
      */
     public function handle_rt_file_scanner_status(): void {
-        check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
+        if ( ! check_ajax_referer( 'ultraguard_admin_nonce', 'nonce', false ) ) {
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
+        }
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()->permissionError()->send( 403 );
             return;

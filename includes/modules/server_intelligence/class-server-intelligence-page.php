@@ -96,7 +96,7 @@ class ServerIntelligencePage extends BasePage {
                         'type'         => 'button',
                         'text'         => __( 'Upgrade to Pro', 'ultraguard-pro' ),
                         'button_style' => 'primary',
-                        'url'          => 'https://ultraguard.net/upgrade',
+                        'url'          => 'https://ultraguard.net/pricing',
                         'target'       => '_blank',
                     ] ],
                 ] : null,
@@ -459,7 +459,7 @@ class ServerIntelligencePage extends BasePage {
                 [
                     'type' => 'button', 'text' => __( 'Upgrade to Pro', 'ultraguard-pro' ),
                     'button_style' => 'primary', 'icon' => 'dashicons-awards',
-                    'url' => 'https://ultraguard.net/upgrade', 'target' => '_blank',
+                        'url' => 'https://ultraguard.net/pricing', 'target' => '_blank',
                 ],
             ],
         ];

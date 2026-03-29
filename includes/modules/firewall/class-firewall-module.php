@@ -399,19 +399,17 @@ class FirewallModule extends AbstractModule {
             if ( $cached ) { return $cached['country_code'] ?? null; }
         }
 
-        $url  = 'http://ip-api.com/json/' . urlencode( $ip ) . '?fields=status,countryCode,proxy,hosting';
-        $resp = wp_remote_get( $url, [ 'timeout' => 3, 'sslverify' => false ] );
-        if ( is_wp_error( $resp ) ) { return null; }
-
-        $data    = json_decode( wp_remote_retrieve_body( $resp ), true );
-        $country = sanitize_text_field( $data['countryCode'] ?? '' );
-        if ( empty( $country ) || ( $data['status'] ?? '' ) !== 'success' ) { return null; }
+        $country = strtoupper( (string) Utils::get_country_from_ip( $ip ) );
+        if ( 'XX' === $country || ! preg_match( '/^[A-Z]{2}$/', $country ) ) {
+            return null;
+        }
 
         if ( $geo ) {
             $geo->upsert( $ip, [
                 'country_code'  => $country,
-                'is_proxy'      => (int) ( $data['proxy']   ?? false ),
-                'is_datacenter' => (int) ( $data['hosting'] ?? false ),
+                'country_name'  => Utils::get_country_name_from_code( $country ),
+                'is_proxy'      => 0,
+                'is_datacenter' => 0,
             ] );
         }
 

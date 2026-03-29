@@ -666,4 +666,126 @@ abstract class UpgradeManagerPage extends BasePage {
 
         return $items;
     }
+
+    protected function agency_upsell_cards(): array {
+        $cards = [
+            [
+                'title'       => __( 'Protect Up To 20 Sites', 'ultraguard-pro' ),
+                'icon'        => 'dashicons-admin-multisite',
+                'headline'    => __( 'Turn one proven Pro setup into a portfolio-wide security standard.', 'ultraguard-pro' ),
+                'description' => __( 'Agency expands the same premium UltraGuard stack you already trust on this site across up to 20 installs, so you do not need to buy and track separate licenses one by one.', 'ultraguard-pro' ),
+                'benefits'    => [
+                    __( 'One subscription for client sites, staging stacks, or managed portfolios', 'ultraguard-pro' ),
+                    __( 'Simpler renewals and easier entitlement management', 'ultraguard-pro' ),
+                    __( 'Ideal when you maintain multiple WordPress environments', 'ultraguard-pro' ),
+                ],
+            ],
+            [
+                'title'       => __( 'Standardize Every Rollout', 'ultraguard-pro' ),
+                'icon'        => 'dashicons-shield-alt',
+                'headline'    => __( 'Keep the same premium protection baseline everywhere you deploy.', 'ultraguard-pro' ),
+                'description' => __( 'Agency helps teams repeat the same hardened UltraGuard playbook across stores, marketing sites, client projects, and multisite estates without feature compromises.', 'ultraguard-pro' ),
+                'benefits'    => [
+                    __( 'Use the same advanced scanning, monitoring, and response workflow on every site', 'ultraguard-pro' ),
+                    __( 'Reduce missed modules and inconsistent client security setups', 'ultraguard-pro' ),
+                    __( 'Scale faster when onboarding new installs', 'ultraguard-pro' ),
+                ],
+            ],
+            [
+                'title'       => __( 'Grow Without Reworking Licensing', 'ultraguard-pro' ),
+                'icon'        => 'dashicons-chart-line',
+                'headline'    => __( 'Upgrade once now instead of re-solving licensing every time you add another site.', 'ultraguard-pro' ),
+                'description' => __( 'If you are already seeing value from Pro, Agency gives you room to add more protected installs immediately while keeping the same premium experience for every project you manage.', 'ultraguard-pro' ),
+                'benefits'    => [
+                    __( 'Support new client launches without waiting on another purchase decision', 'ultraguard-pro' ),
+                    __( 'Keep Agency ready for incident response across multiple properties', 'ultraguard-pro' ),
+                    __( 'A cleaner path for freelancers, agencies, and hosting teams', 'ultraguard-pro' ),
+                ],
+            ],
+        ];
+
+        $items = [];
+
+        foreach ( $cards as $card ) {
+            $benefits = [];
+
+            foreach ( $card['benefits'] as $benefit ) {
+                $benefits[] = [
+                    'icon' => 'dashicons-yes-alt',
+                    'text' => $benefit,
+                ];
+            }
+
+            $items[] = [
+                'span'       => 4,
+                'responsive' => [ 'md' => 6, 'sm' => 12 ],
+                'component'  => [
+                    'type'   => 'card',
+                    'title'  => $card['title'],
+                    'icon'   => $card['icon'],
+                    'data'   => [
+                        [
+                            'type'       => 'alert-box',
+                            'alert_type' => 'info',
+                            'title'      => $card['headline'],
+                            'message'    => $card['description'],
+                        ],
+                        [
+                            'type'  => 'list',
+                            'items' => $benefits,
+                        ],
+                    ],
+                    'footer' => [
+                        'type'      => 'button-group',
+                        'alignment' => 'left',
+                        'buttons'   => [
+                            $this->create_url_button( __( 'Upgrade To Agency', 'ultraguard-pro' ), $this->license_status()['upgrade_url'], 'primary', 'dashicons-chart-line' ),
+                        ],
+                    ],
+                ],
+            ];
+        }
+
+        return $items;
+    }
+
+    protected function agency_upsell_summary_card(): array {
+        return [
+            'type'  => 'card',
+            'title' => __( 'Why Move From Pro To Agency', 'ultraguard-pro' ),
+            'icon'  => 'dashicons-groups',
+            'data'  => [
+                [
+                    'type'       => 'alert-box',
+                    'alert_type' => 'info',
+                    'title'      => __( 'Agency keeps the premium stack you already use and scales the license around it.', 'ultraguard-pro' ),
+                    'message'    => __( 'This is the right next step when UltraGuard is working well on one site and you want the same advanced coverage across more projects, clients, or managed WordPress properties.', 'ultraguard-pro' ),
+                ],
+                [
+                    'type'  => 'list',
+                    'items' => [
+                        [
+                            'icon' => 'dashicons-yes-alt',
+                            'text' => __( 'Cover up to 20 sites under one plan.', 'ultraguard-pro' ),
+                        ],
+                        [
+                            'icon' => 'dashicons-yes-alt',
+                            'text' => __( 'Keep the same Pro-grade modules and operational workflow everywhere.', 'ultraguard-pro' ),
+                        ],
+                        [
+                            'icon' => 'dashicons-yes-alt',
+                            'text' => __( 'Reduce per-site purchasing friction when your portfolio grows.', 'ultraguard-pro' ),
+                        ],
+                    ],
+                ],
+            ],
+            'footer' => [
+                'type'      => 'button-group',
+                'alignment' => 'left',
+                'buttons'   => [
+                    $this->create_url_button( __( 'See Agency Pricing', 'ultraguard-pro' ), $this->license_status()['upgrade_url'], 'primary', 'dashicons-external' ),
+                ],
+            ],
+        ];
+    }
 }

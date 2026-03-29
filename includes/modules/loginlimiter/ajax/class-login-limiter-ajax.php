@@ -20,7 +20,6 @@
 namespace UltraguardPro\modules\loginlimiter\ajax;
 
 use UltraguardPro\Plugin;
-use UltraguardPro\modules\loginlimiter\LoginUrlEngine;
 use UltraguardPro\modules\loginlimiter\LoginLimiterEngine;
 use UltraguardPro\modules\core\ModuleAjaxSettingsTrait;
 use UltraguardPro\support\AjaxResponseBuilder;
@@ -89,10 +88,6 @@ class LoginLimiterAjax {
             'ultraguard_ll_export_audit'        => 'handle_export_audit',
             'ultraguard_ll_reset_stats'         => 'handle_reset_stats',
             'ultraguard_ll_clear_lockouts'      => 'handle_unlock_all',
-            'ultraguard_login_protect_generate_path' => 'handle_login_protect_generate_path',
-            'ultraguard_login_protect_get_stats'     => 'handle_login_protect_get_stats',
-            'ultraguard_login_protect_clear_stats'   => 'handle_login_protect_clear_stats',
-            'ultraguard_save_login_protect_settings' => 'handle_save_login_protect_settings',
 
             // ── Row-level record mutations (table action buttons) ──────────────────
             'ultraguard_ll_delete_attempt'      => 'handle_delete_attempt',
@@ -851,61 +846,6 @@ class LoginLimiterAjax {
             ->send();
     }
 
-    public function handle_login_protect_generate_path(): void {
-        $this->verify();
-        AjaxResponseBuilder::make()
-            ->success()
-            ->addData( 'path', ( new LoginUrlEngine( $this->plugin ) )->generate_secret_path() )
-            ->send();
-    }
-
-    public function handle_login_protect_get_stats(): void {
-        $this->verify();
-        AjaxResponseBuilder::make()
-            ->success()
-            ->mergeData( ( new LoginUrlEngine( $this->plugin ) )->get_stats() )
-            ->send();
-    }
-
-    public function handle_login_protect_clear_stats(): void {
-        $this->verify();
-        ( new LoginUrlEngine( $this->plugin ) )->clear_stats();
-        AjaxResponseBuilder::make()
-            ->success( __( 'Login protection stats cleared.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Login protection stats cleared.', 'ultraguard-pro' ), 'success' )
-            ->send();
-    }
-
-    public function handle_save_login_protect_settings(): void {
-        $this->verify();
-
-        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
-            'login_protect_enabled'              => [ 'type' => 'bool', 'default' => true ],
-            'login_protect_custom_path'          => [ 'type' => 'text', 'default' => '' ],
-            'login_protect_original_action'      => [ 'type' => 'select', 'default' => '404', 'options' => [ '404', 'redirect_home', 'redirect_custom' ] ],
-            'login_protect_custom_redirect_url'  => [ 'type' => 'text', 'default' => '' ],
-            'login_protect_log_attempts'         => [ 'type' => 'bool', 'default' => true ],
-            'login_protect_auto_block'           => [ 'type' => 'bool', 'default' => false ],
-            'login_protect_auto_block_threshold' => [ 'type' => 'int', 'default' => 5, 'min' => 1, 'max' => 100 ],
-            'login_protect_notify_admin'         => [ 'type' => 'bool', 'default' => false ],
-        ] );
-
-        if ( ! empty( $data['login_protect_custom_path'] ) ) {
-            $data['login_protect_custom_path'] = sanitize_title( $data['login_protect_custom_path'] );
-        }
-
-        $ok = $this->plugin->settings->save_module_settings( 'login_protect', $data );
-        if ( ! $ok ) {
-            AjaxResponseBuilder::make()->error( __( 'Failed to save Login URL Protection settings.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to save Login URL Protection settings.', 'ultraguard-pro' ), 'error' )->send();
-            return;
-        }
-
-        AjaxResponseBuilder::make()
-            ->success( __( 'Login URL Protection settings saved.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Settings saved!', 'ultraguard-pro' ), 'success' )
-            ->send();
-    }
-
     public function handle_test_protection(): void {
         $this->verify();
         $result = $this->engine()->run_protection_test();
@@ -972,12 +912,14 @@ class LoginLimiterAjax {
      */
     private function verify(): void {
         if ( ! check_ajax_referer( self::NONCE, 'nonce', false ) ) {
-            wp_send_json_error( [ 'message' => __( 'Security check failed.', 'ultraguard-pro' ), 'code' => 'nonce_failed' ], 403 );
-            wp_die();
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
         }
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
-            wp_send_json_error( [ 'message' => __( 'Permission denied.', 'ultraguard-pro' ), 'code' => 'permission_denied' ], 403 );
-            wp_die();
+            AjaxResponseBuilder::make()
+                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->send( 403 );
         }
     }
 
@@ -1032,9 +974,15 @@ class LoginLimiterAjax {
      * Reuses the same table queries as handle_refresh_stats() so data shapes match.
      */
     public function handle_rt_login_status(): void {
-        check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
+        if ( ! check_ajax_referer( 'ultraguard_admin_nonce', 'nonce', false ) ) {
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
+        }
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
-            wp_send_json_error( [ 'code' => 'permission_denied' ], 403 );
+            AjaxResponseBuilder::make()
+                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->send( 403 );
             return;
         }
 

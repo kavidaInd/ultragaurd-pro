@@ -29,6 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 class AntivirusEngine {
 
     private const CHUNK_SIZE         = 50;
+    private const MAX_MATCH_FILESIZE = 2097152;
     private const PROGRESS_TRANSIENT = 'ultraguard_av_scan_progress';
     private const RUNNING_TRANSIENT  = 'ultraguard_av_scan_running';
     private const CURSOR_TRANSIENT   = 'ultraguard_av_scan_cursor';
@@ -153,6 +154,29 @@ class AntivirusEngine {
         'node_modules', '.git', '.svn', 'vendor', 'bower_components',
         'ultraguard-quarantine', 'cache', '.cache',
     ];
+
+    /**
+     * Internal UltraGuard files that intentionally contain malware signatures,
+     * heuristics, or cleaner patterns and must not be self-flagged.
+     *
+     * Keys are paths relative to ULTRAGUARD_PRO_PATH.
+     *
+     * @return array<string,string>
+     */
+    public static function get_internal_allowlisted_files(): array {
+        $files = [
+            'includes/modules/antivirus/class-antivirus-engine.php'   => __( 'Contains UltraGuard built-in heuristic patterns and malware signatures used by the scanner itself.', 'ultraguard-pro' ),
+            'includes/modules/antivirus/class-signature-seeder.php'   => __( 'Contains bundled malware signature seed data shipped with UltraGuard.', 'ultraguard-pro' ),
+            'includes/modules/antivirus/class-malware-cleaner.php'    => __( 'Contains malware cleanup and removal patterns that intentionally reference malicious code fragments.', 'ultraguard-pro' ),
+            'includes/modules/filechecker/class-filechecker-engine.php' => __( 'Contains file integrity detection heuristics and suspicious code signatures used by UltraGuard FileChecker.', 'ultraguard-pro' ),
+            'includes/modules/database_scanner/class-database-scanner-engine.php' => __( 'Contains malicious database payload patterns and cleanup signatures used by the Database Scanner.', 'ultraguard-pro' ),
+            'includes/modules/database_scanner/class-database-scanner-module.php' => __( 'Contains built-in database threat pattern definitions used for spam, iframe, and eval-injection detection.', 'ultraguard-pro' ),
+            'includes/modules/database_scanner/pages/class-database-scanner-dashboard.php' => __( 'Contains demo detection excerpts such as eval(base64_decode(...)) used to illustrate database threats in the UI.', 'ultraguard-pro' ),
+            'includes/modules/woo_security/class-skimmer-detection-engine.php' => __( 'Contains checkout skimmer and data-exfiltration regex patterns used to detect malicious JavaScript on WooCommerce stores.', 'ultraguard-pro' ),
+        ];
+
+        return apply_filters( 'ultraguard_antivirus_internal_allowlist', $files );
+    }
 
     // ── Instance state ────────────────────────────────────────────────────────
 
@@ -407,6 +431,27 @@ class AntivirusEngine {
             return [ 'status' => 'error', 'message' => 'File not found' ];
         }
 
+        $skip_reason = $this->get_scan_skip_reason( $path );
+        if ( null !== $skip_reason ) {
+            $is_internal_allowlist = null !== $this->get_internal_allowlist_reason( $path );
+
+            return [
+                'scan_id'        => $this->scan_id,
+                'scan_type'      => 'single',
+                'file_path'      => $path,
+                'file_hash'      => md5_file( $path ) ?: null,
+                'file_size'      => (int) @filesize( $path ),
+                'threat_type'    => $is_internal_allowlist
+                    ? __( 'Allowlisted Internal File', 'ultraguard-pro' )
+                    : __( 'Excluded Path', 'ultraguard-pro' ),
+                'threat_level'   => 'none',
+                'status'         => 'skipped',
+                'details'        => wp_json_encode( [ 'messages' => [ $skip_reason ] ] ),
+                'skip_reason'    => $skip_reason,
+                'is_allowlisted' => $is_internal_allowlist,
+            ];
+        }
+
         $row = $this->analyse_file( $path, 'custom' );
         if ( $row && $this->scan_table ) {
             $this->scan_table->insert( $row );
@@ -523,6 +568,12 @@ class AntivirusEngine {
      * @param string $scan_type  Scan type label.
      */
     private function scan_file( string $path, string $scan_type = 'custom' ): void {
+        $skip_reason = $this->get_scan_skip_reason( $path );
+        if ( null !== $skip_reason ) {
+            $this->files_skipped++;
+            return;
+        }
+
         $max_bytes = (int) ( $this->settings['antivirus_max_file_size_mb'] ?? 10 ) * 1024 * 1024;
         if ( @filesize( $path ) > $max_bytes ) {
             $this->files_skipped++;
@@ -579,6 +630,7 @@ class AntivirusEngine {
         $threat_level = 'none';
         $status       = 'clean';
         $details      = [];
+        $content      = null;
 
         // ── Layer 1: Hash matching ────────────────────────────────────────────
         $sig = $this->sig_table->find_by_hash( $hash );
@@ -638,6 +690,16 @@ class AntivirusEngine {
             }
         }
 
+        $details_payload = $details
+            ? self::build_detection_details_payload(
+                $details,
+                $path,
+                $threat_type,
+                is_string( $content ) ? $content : null,
+                $size
+            )
+            : null;
+
         return [
             'scan_id'      => $this->scan_id,
             'scan_type'    => $scan_type,
@@ -647,9 +709,329 @@ class AntivirusEngine {
             'threat_type'  => $threat_type,
             'threat_level' => $threat_level,
             'status'       => $status,
-            'details'      => $details ? wp_json_encode( $details ) : null,
+            'details'      => $details_payload ? wp_json_encode( $details_payload ) : null,
             'created_by'   => get_current_user_id() ?: null,
         ];
+    }
+
+    /**
+     * Normalize stored scan-result details for UI rendering.
+     *
+     * @param  array<string,mixed> $result
+     * @return array{messages: string[], details_text: string, matched_code: string, match_context: string, match_label: string}
+     */
+    public static function get_detection_metadata( array $result ): array {
+        $messages      = [];
+        $matched_code  = '';
+        $match_context = '';
+        $match_label   = '';
+        $raw_details   = (string) ( $result['details'] ?? '' );
+
+        if ( '' !== $raw_details ) {
+            $decoded = json_decode( $raw_details, true );
+
+            if ( is_array( $decoded ) ) {
+                if ( isset( $decoded['messages'] ) && is_array( $decoded['messages'] ) ) {
+                    $messages = array_values(
+                        array_filter(
+                            array_map(
+                                static fn( $message ): string => is_scalar( $message ) ? trim( (string) $message ) : '',
+                                $decoded['messages']
+                            ),
+                            static fn( string $message ): bool => '' !== $message
+                        )
+                    );
+                } else {
+                    $messages = array_values(
+                        array_filter(
+                            array_map(
+                                static fn( $message ): string => is_scalar( $message ) ? trim( (string) $message ) : '',
+                                $decoded
+                            ),
+                            static fn( string $message ): bool => '' !== $message
+                        )
+                    );
+                }
+
+                $matched_code  = sanitize_textarea_field( (string) ( $decoded['matched_code'] ?? '' ) );
+                $match_context = sanitize_textarea_field( (string) ( $decoded['match_context'] ?? '' ) );
+                $match_label   = sanitize_text_field( (string) ( $decoded['match_label'] ?? '' ) );
+            } else {
+                $messages = [ $raw_details ];
+            }
+        }
+
+        if ( '' === $matched_code && '' === $match_context ) {
+            $live_match = self::extract_detection_match(
+                (string) ( $result['file_path'] ?? '' ),
+                (string) ( $result['threat_type'] ?? '' ),
+                isset( $result['file_size'] ) ? (int) $result['file_size'] : null
+            );
+
+            if ( '' !== $live_match['matched_code'] ) {
+                $matched_code = $live_match['matched_code'];
+            }
+            if ( '' !== $live_match['match_context'] ) {
+                $match_context = $live_match['match_context'];
+            }
+            if ( '' !== $live_match['match_label'] ) {
+                $match_label = $live_match['match_label'];
+            }
+        }
+
+        return [
+            'messages'      => $messages,
+            'details_text'  => $messages ? implode( "\n", $messages ) : '—',
+            'matched_code'  => $matched_code,
+            'match_context' => $match_context,
+            'match_label'   => $match_label,
+        ];
+    }
+
+    /**
+     * Build structured details payload for storage.
+     *
+     * @param  string[]     $messages
+     * @param  string       $file_path
+     * @param  string|null  $threat_type
+     * @param  string|null  $content
+     * @param  int|null     $file_size
+     * @return array<string,mixed>
+     */
+    private static function build_detection_details_payload(
+        array $messages,
+        string $file_path,
+        ?string $threat_type,
+        ?string $content = null,
+        ?int $file_size = null
+    ): array {
+        $payload = [
+            'messages' => array_values(
+                array_filter(
+                    array_map(
+                        static fn( $message ): string => trim( (string) $message ),
+                        $messages
+                    ),
+                    static fn( string $message ): bool => '' !== $message
+                )
+            ),
+        ];
+
+        $match = self::extract_detection_match( $file_path, (string) $threat_type, $file_size, $content );
+        if ( '' !== $match['matched_code'] ) {
+            $payload['matched_code'] = $match['matched_code'];
+        }
+        if ( '' !== $match['match_context'] ) {
+            $payload['match_context'] = $match['match_context'];
+        }
+        if ( '' !== $match['match_label'] ) {
+            $payload['match_label'] = $match['match_label'];
+        }
+
+        return $payload;
+    }
+
+    /**
+     * Extract the exact matched code and nearby context for a detection.
+     *
+     * @param  string       $file_path
+     * @param  string       $threat_type
+     * @param  int|null     $file_size
+     * @param  string|null  $content
+     * @return array{matched_code: string, match_context: string, match_label: string}
+     */
+    private static function extract_detection_match(
+        string $file_path,
+        string $threat_type,
+        ?int $file_size = null,
+        ?string $content = null
+    ): array {
+        if ( null === $content ) {
+            if ( '' === $file_path || ! is_file( $file_path ) || ! is_readable( $file_path ) ) {
+                return [
+                    'matched_code'  => '',
+                    'match_context' => '',
+                    'match_label'   => '',
+                ];
+            }
+
+            $resolved_size = null !== $file_size ? $file_size : (int) @filesize( $file_path );
+            if ( $resolved_size > self::MAX_MATCH_FILESIZE ) {
+                return [
+                    'matched_code'  => '',
+                    'match_context' => '',
+                    'match_label'   => __( 'Match extraction skipped for large file', 'ultraguard-pro' ),
+                ];
+            }
+
+            $content = @file_get_contents( $file_path );
+            if ( false === $content ) {
+                return [
+                    'matched_code'  => '',
+                    'match_context' => '',
+                    'match_label'   => '',
+                ];
+            }
+        }
+
+        $threat_type = trim( $threat_type );
+
+        if ( isset( self::CRITICAL_PATTERNS[ $threat_type ] ) ) {
+            return self::extract_regex_match( $content, self::CRITICAL_PATTERNS[ $threat_type ], __( 'Critical code match', 'ultraguard-pro' ) );
+        }
+        if ( isset( self::SUSPICIOUS_PATTERNS[ $threat_type ] ) ) {
+            return self::extract_regex_match( $content, self::SUSPICIOUS_PATTERNS[ $threat_type ], __( 'Suspicious code match', 'ultraguard-pro' ) );
+        }
+        if ( isset( self::JS_PATTERNS[ $threat_type ] ) ) {
+            return self::extract_regex_match( $content, self::JS_PATTERNS[ $threat_type ], __( 'JavaScript code match', 'ultraguard-pro' ) );
+        }
+        if ( isset( self::HTML_PATTERNS[ $threat_type ] ) ) {
+            return self::extract_regex_match( $content, self::HTML_PATTERNS[ $threat_type ], __( 'HTML injection match', 'ultraguard-pro' ) );
+        }
+        if ( 'high_entropy_string' === $threat_type ) {
+            return self::extract_entropy_match( $content );
+        }
+        if ( 'WordPress Core File Modified' === $threat_type ) {
+            return [
+                'matched_code'  => '',
+                'match_context' => '',
+                'match_label'   => __( 'Whole-file checksum mismatch detected; no single pattern match is available.', 'ultraguard-pro' ),
+            ];
+        }
+
+        return [
+            'matched_code'  => '',
+            'match_context' => '',
+            'match_label'   => __( 'Detection triggered by a stored signature or heuristic summary.', 'ultraguard-pro' ),
+        ];
+    }
+
+    /**
+     * Extract a regex match and a small surrounding code context.
+     *
+     * @param  string $content
+     * @param  string $pattern
+     * @param  string $label
+     * @return array{matched_code: string, match_context: string, match_label: string}
+     */
+    private static function extract_regex_match( string $content, string $pattern, string $label ): array {
+        $matched_code = '';
+        $offset       = 0;
+
+        if ( ! @preg_match( $pattern, $content, $matches, PREG_OFFSET_CAPTURE ) ) {
+            return [
+                'matched_code'  => '',
+                'match_context' => '',
+                'match_label'   => $label,
+            ];
+        }
+
+        if ( isset( $matches[0][0] ) && is_string( $matches[0][0] ) ) {
+            $matched_code = $matches[0][0];
+        }
+        if ( isset( $matches[0][1] ) ) {
+            $offset = (int) $matches[0][1];
+        }
+
+        return [
+            'matched_code'  => self::normalize_code_snippet( $matched_code ),
+            'match_context' => self::build_context_snippet( $content, $offset, strlen( $matched_code ) ),
+            'match_label'   => $label,
+        ];
+    }
+
+    /**
+     * Extract the exact long encoded string that triggered entropy detection.
+     *
+     * @param  string $content
+     * @return array{matched_code: string, match_context: string, match_label: string}
+     */
+    private static function extract_entropy_match( string $content ): array {
+        if ( ! preg_match_all( '/[\'"]([A-Za-z0-9+\/=]{100,})[\'"]/', $content, $matches, PREG_OFFSET_CAPTURE ) ) {
+            return [
+                'matched_code'  => '',
+                'match_context' => '',
+                'match_label'   => __( 'High-entropy encoded string', 'ultraguard-pro' ),
+            ];
+        }
+
+        foreach ( $matches[1] as $candidate ) {
+            $value  = (string) ( $candidate[0] ?? '' );
+            $offset = (int) ( $candidate[1] ?? 0 );
+
+            if ( '' === $value ) {
+                continue;
+            }
+
+            if ( self::shannon_entropy_static( $value ) > 5.2 ) {
+                return [
+                    'matched_code'  => self::normalize_code_snippet( $value ),
+                    'match_context' => self::build_context_snippet( $content, $offset, strlen( $value ) ),
+                    'match_label'   => __( 'High-entropy encoded string', 'ultraguard-pro' ),
+                ];
+            }
+        }
+
+        return [
+            'matched_code'  => '',
+            'match_context' => '',
+            'match_label'   => __( 'High-entropy encoded string', 'ultraguard-pro' ),
+        ];
+    }
+
+    /**
+     * Build a readable code excerpt around a match.
+     *
+     * @param  string $content
+     * @param  int    $offset
+     * @param  int    $length
+     * @return string
+     */
+    private static function build_context_snippet( string $content, int $offset, int $length ): string {
+        if ( $length <= 0 ) {
+            return '';
+        }
+
+        $radius = 140;
+        $start  = max( 0, $offset - $radius );
+        $before = $start > 0 ? "...\n" : '';
+        $slice  = substr( $content, $start, $length + ( $radius * 2 ) );
+        $after  = ( $start + strlen( (string) $slice ) ) < strlen( $content ) ? "\n..." : '';
+
+        return self::normalize_code_snippet( $before . (string) $slice . $after );
+    }
+
+    /**
+     * Normalize snippets for textarea display.
+     *
+     * @param  string $snippet
+     * @return string
+     */
+    private static function normalize_code_snippet( string $snippet ): string {
+        $snippet = str_replace( [ "\r\n", "\r" ], "\n", $snippet );
+        return trim( $snippet );
+    }
+
+    /**
+     * Static Shannon entropy calculator for match reconstruction.
+     *
+     * @param  string $str
+     * @return float
+     */
+    private static function shannon_entropy_static( string $str ): float {
+        $len = strlen( $str );
+        if ( 0 === $len ) {
+            return 0.0;
+        }
+
+        $freq = array_count_values( str_split( $str ) );
+        $h    = 0.0;
+        foreach ( $freq as $count ) {
+            $p  = $count / $len;
+            $h -= $p * log( $p, 2 );
+        }
+
+        return $h;
     }
 
     // ── Pattern runners ───────────────────────────────────────────────────────
@@ -1183,26 +1565,78 @@ class AntivirusEngine {
      * @return bool
      */
     private function is_excluded_path( string $path ): bool {
+        if ( null !== $this->get_internal_allowlist_reason( $path ) ) {
+            return true;
+        }
+
+        return $this->is_user_excluded_path( $path );
+    }
+
+    /**
+     * Return a human-readable skip reason for a file, or null when it should
+     * be scanned normally.
+     */
+    private function get_scan_skip_reason( string $path ): ?string {
+        $internal_reason = $this->get_internal_allowlist_reason( $path );
+        if ( null !== $internal_reason ) {
+            return $internal_reason;
+        }
+
+        if ( $this->is_user_excluded_path( $path ) ) {
+            return __( 'Skipped because this path is listed in Antivirus excluded paths.', 'ultraguard-pro' );
+        }
+
+        return null;
+    }
+
+    /**
+     * Check whether the file is part of UltraGuard's built-in internal
+     * allowlist to prevent self-detection.
+     */
+    private function get_internal_allowlist_reason( string $path ): ?string {
+        $normalized_path = self::normalize_path_for_compare( $path );
+
+        foreach ( self::get_internal_allowlisted_files() as $relative_path => $reason ) {
+            $absolute_path = self::normalize_path_for_compare( ULTRAGUARD_PRO_PATH . ltrim( str_replace( '/', DIRECTORY_SEPARATOR, $relative_path ), DIRECTORY_SEPARATOR ) );
+            if ( $absolute_path === $normalized_path ) {
+                return (string) $reason;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Check whether an absolute path matches any user-configured exclude path.
+     */
+    private function is_user_excluded_path( string $path ): bool {
         $raw = (string) ( $this->settings['antivirus_exclude_paths'] ?? '' );
         if ( ! $raw ) { return false; }
 
-        $path = rtrim( $path, '/' );
+        $path = rtrim( str_replace( '\\', '/', $path ), '/' );
 
         foreach ( explode( "\n", $raw ) as $line ) {
             $line = trim( $line );
             if ( ! $line ) { continue; }
 
-            // Support both absolute paths (starting with / or drive letter) and
-            // paths relative to ABSPATH.
             if ( str_starts_with( $line, '/' ) || ( strlen( $line ) > 1 && $line[1] === ':' ) ) {
-                $abs = rtrim( $line, '/' );
+                $abs = rtrim( str_replace( '\\', '/', $line ), '/' );
             } else {
-                $abs = rtrim( trailingslashit( ABSPATH ) . ltrim( $line, '/' ), '/' );
+                $abs = rtrim( str_replace( '\\', '/', trailingslashit( ABSPATH ) . ltrim( $line, '/' ) ), '/' );
             }
 
             if ( str_starts_with( $path, $abs ) ) { return true; }
         }
+
         return false;
+    }
+
+    /**
+     * Normalize paths for reliable Windows/Linux comparisons.
+     */
+    private static function normalize_path_for_compare( string $path ): string {
+        $resolved = realpath( $path ) ?: $path;
+        return rtrim( strtolower( str_replace( '\\', '/', $resolved ) ), '/' );
     }
 
     /**

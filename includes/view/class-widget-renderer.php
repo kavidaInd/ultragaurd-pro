@@ -1345,6 +1345,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
                 }
 
                 $item_text = is_array( $item['text'] ) ? esc_html( (string) ( $item['text']['text'] ?? $item['text']['content'] ?? wp_json_encode( $item['text'] ) ) ) : esc_html( (string) $item['text'] );
+                $text_html = '<span class="ultraguard-list-item-text">' . $item_text . '</span>';
 
                 // Optional badge_type on the item itself (separate from badge field)
                 $item_class = 'ultraguard-list-item';
@@ -1363,7 +1364,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
                     }
                 }
 
-                $items_html .= '<li class="' . esc_attr( $item_class ) . '">' . $icon_html . $item_text . $badge_html . $actions_html_li . '</li>';
+                $items_html .= '<li class="' . esc_attr( $item_class ) . '">' . $icon_html . $text_html . $badge_html . $actions_html_li . '</li>';
                 $has_items = true;
             }
         }

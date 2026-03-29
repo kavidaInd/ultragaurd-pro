@@ -72,10 +72,19 @@ class FirewallLogsTable extends BaseTable {
 
         return DatabaseCrud::count_since(
             $this->table_name,
-            [ 'ip_address' => $ip, 'action' => 'block' ],
+            [ 'ip_address' => $ip, 'action' => 'blocked' ],
             'created_at',
             $cutoff
         );
+    }
+
+    public function get_top_attacked_uris( int $limit = 10, int $since_hours = 24 ): array {
+        $results = $this->get_top_records( 'request_uri', 'id', 'COUNT', $limit, [
+            'action'       => 'blocked',
+            'created_at >=' => gmdate( 'Y-m-d H:i:s', strtotime( "-{$since_hours} hours" ) ),
+        ] );
+
+        return is_array( $results['raw'] ?? null ) ? $results['raw'] : [];
     }
 
     protected function get_searchable_fields(): array {

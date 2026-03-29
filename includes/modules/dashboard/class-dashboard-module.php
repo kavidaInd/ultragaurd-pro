@@ -19,6 +19,7 @@ namespace UltraguardPro\modules\dashboard;
 
 use UltraguardPro\modules\core\AbstractModule;
 use UltraguardPro\support\LicenseInfo;
+use UltraguardPro\support\AjaxResponseBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -102,13 +103,15 @@ class DashboardModule extends AbstractModule {
     public function ajax_refresh(): void {
         // Verify nonce first, then capability — same order as wp_die() semantics
         if ( ! check_ajax_referer( 'ultraguard_dashboard_refresh', 'nonce', false ) ) {
-            wp_send_json_error( [ 'message' => __( 'Security check failed.', 'ultraguard-pro' ) ], 403 );
-            wp_die();
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
         }
 
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
-            wp_send_json_error( [ 'message' => __( 'Permission denied.', 'ultraguard-pro' ) ], 403 );
-            wp_die();
+            AjaxResponseBuilder::make()
+                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->send( 403 );
         }
 
         // Purge all dashboard caches
@@ -121,15 +124,18 @@ class DashboardModule extends AbstractModule {
         delete_transient( 'ultraguard_dashboard_data' );
         delete_transient( 'ultraguard_dashboard_overview' );
 
-        wp_send_json_success( [
-            'message'   => __( 'Dashboard refreshed.', 'ultraguard-pro' ),
-            'timestamp' => current_time( 'mysql', true ),
-            'actions'   => [ [
-                'type'    => 'notification',
-                'message' => __( 'Dashboard data refreshed successfully.', 'ultraguard-pro' ),
-                'status'  => 'success',
-            ] ],
-        ] );
+        AjaxResponseBuilder::make()
+            ->success( __( 'Dashboard refreshed.', 'ultraguard-pro' ) )
+            ->addData( 'timestamp', current_time( 'mysql', true ) )
+            ->addNotification( __( 'Dashboard data refreshed successfully.', 'ultraguard-pro' ), 'success' )
+            ->addAction( [
+                'type'  => 'trigger',
+                'event' => 'ultraguard:dashboard:refreshed',
+                'data'  => [
+                    'timestamp' => current_time( 'mysql', true ),
+                ],
+            ] )
+            ->send();
     }
 
     // ── Accessors ─────────────────────────────────────────────────────────────

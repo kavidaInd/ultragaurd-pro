@@ -409,13 +409,16 @@ class DatabaseScannerAjax {
     // ── Security ───────────────────────────────────────────────────────────────
 
     private function cap(): void {
-        check_ajax_referer( self::NONCE_ACTION, 'nonce' );
+        if ( ! check_ajax_referer( self::NONCE_ACTION, 'nonce', false ) ) {
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
+        }
 
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()
-                ->error( 'Permission denied', '403' )
+                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
                 ->send( 403 );
-            wp_die();
         }
     }
     // ── Realtime fallback handler ─────────────────────────────────────────────
@@ -426,9 +429,15 @@ class DatabaseScannerAjax {
      * shape is always consistent regardless of delivery path (SSE vs AJAX).
      */
     public function handle_rt_db_scan_status(): void {
-        check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
+        if ( ! check_ajax_referer( 'ultraguard_admin_nonce', 'nonce', false ) ) {
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
+        }
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
-            wp_send_json_error( [ 'code' => 'permission_denied' ], 403 );
+            AjaxResponseBuilder::make()
+                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->send( 403 );
             return;
         }
 

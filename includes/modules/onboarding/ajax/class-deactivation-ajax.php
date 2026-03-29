@@ -18,6 +18,7 @@ namespace UltraguardPro\modules\onboarding\ajax;
 
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\onboarding\OnboardingModule;
+use UltraguardPro\support\AjaxResponseBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -62,11 +63,13 @@ class DeactivationAjax {
         \UltraguardPro\ultraguard_pro_set_cleanup_mode( $remove_data );
         $removed_summary = $this->flatten_cleanup_summary( $cleanup_summary );
 
-        wp_send_json_success( [
-            'message'  => __( 'Thank you for your feedback. Deactivating now...', 'ultraguard-pro' ),
-            'removed'  => $removed_summary,
-            'redirect' => $this->deactivation_url(),
-        ] );
+        AjaxResponseBuilder::make()
+            ->success( __( 'Thank you for your feedback. Deactivating now...', 'ultraguard-pro' ) )
+            ->addData( 'removed', $removed_summary )
+            ->addData( 'redirect', $this->deactivation_url() )
+            ->addNotification( __( 'Thank you for your feedback. Deactivating now...', 'ultraguard-pro' ), 'success' )
+            ->addRedirect( $this->deactivation_url(), 400 )
+            ->send();
     }
 
     /**
@@ -78,10 +81,12 @@ class DeactivationAjax {
         \UltraguardPro\ultraguard_pro_set_cleanup_mode( 'none' );
         \UltraguardPro\ultraguard_pro_cleanup_runtime();
 
-        wp_send_json_success( [
-            'message'  => __( 'Deactivating...', 'ultraguard-pro' ),
-            'redirect' => $this->deactivation_url(),
-        ] );
+        AjaxResponseBuilder::make()
+            ->success( __( 'Deactivating...', 'ultraguard-pro' ) )
+            ->addData( 'redirect', $this->deactivation_url() )
+            ->addNotification( __( 'Deactivating...', 'ultraguard-pro' ), 'info' )
+            ->addRedirect( $this->deactivation_url(), 250 )
+            ->send();
     }
 
     private function flatten_cleanup_summary( array $summary ): array {
@@ -119,12 +124,14 @@ class DeactivationAjax {
 
     private function verify(): void {
         if ( ! check_ajax_referer( OnboardingModule::NONCE_ACTION, 'nonce', false ) ) {
-            wp_send_json_error( [ 'message' => __( 'Security check failed.', 'ultraguard-pro' ) ], 403 );
-            wp_die();
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
         }
         if ( ! current_user_can( 'activate_plugins' ) ) {
-            wp_send_json_error( [ 'message' => __( 'Permission denied.', 'ultraguard-pro' ) ], 403 );
-            wp_die();
+            AjaxResponseBuilder::make()
+                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->send( 403 );
         }
     }
 }

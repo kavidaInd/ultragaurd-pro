@@ -733,10 +733,10 @@ class DataRenderer extends BaseRenderer {
             if ( is_array( $item ) || is_object( $item ) ) {
                 $item = $this->flatten_data( $item );
             }
-            $items_html .= sprintf( 
-                '<li class="ultraguard-list-item ultraguard-list-item-%d">%s</li>', 
-                $index++, 
-                esc_html( (string) $item ) 
+            $items_html .= sprintf(
+                '<li class="ultraguard-list-item ultraguard-list-item-%d"><span class="ultraguard-list-item-text">%s</span></li>',
+                $index++,
+                esc_html( (string) $item )
             );
         }
         

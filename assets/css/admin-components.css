@@ -1788,7 +1788,10 @@ body.ultraguard-modal-open { overflow: hidden; }
 /* List-item text + description block */
 .ultraguard-list-item-text {
   flex: 1;
+  display: block;
   min-width: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .ultraguard-list-item-description {

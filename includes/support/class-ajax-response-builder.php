@@ -40,6 +40,13 @@ if (!defined('ABSPATH')) {
  * @since 3.0.0
  */
 class AjaxResponseBuilder {
+
+    /**
+     * Optional UI / DOM signature metadata merged into every response.
+     *
+     * @var array
+     */
+    private $dom_signature = [];
     
     /**
      * Response structure
@@ -308,6 +315,20 @@ class AjaxResponseBuilder {
      */
     public function removeData($key) {
         unset($this->response['data'][$key]);
+        return $this;
+    }
+
+    /**
+     * Attach extra DOM signature metadata to the response.
+     *
+     * @param array $signature Signature fields to merge.
+     * @return self
+     */
+    public function withDomSignature(array $signature = []) {
+        $this->dom_signature = array_merge(
+            $this->dom_signature,
+            $this->sanitizeDomSignature($signature)
+        );
         return $this;
     }
     
@@ -1560,6 +1581,7 @@ class AjaxResponseBuilder {
      */
     public function toArray($include_debug = null) {
         $response = $this->response;
+        $response = $this->injectDomSignature($response);
         
         // Sort actions by priority if any have priorities set
         $has_priorities = false;
@@ -1781,7 +1803,293 @@ class AjaxResponseBuilder {
      * @return self
      */
     public static function make() {
-        return new self();
+        return new AjaxResponseManager();
+    }
+
+    /**
+     * Inject the normalized DOM signature into the response payload.
+     *
+     * @param  array $response
+     * @return array
+     */
+    private function injectDomSignature(array $response) {
+        $signature = $this->buildDomSignature();
+
+        if (empty($signature)) {
+            return $response;
+        }
+
+        if (empty($response['data']) || !is_array($response['data'])) {
+            $response['data'] = [];
+        }
+
+        $response['data']['ui_signature'] = $signature;
+
+        return $response;
+    }
+
+    /**
+     * Build a best-effort DOM signature from the request and response.
+     *
+     * @return array
+     */
+    private function buildDomSignature() {
+        $signature = $this->sanitizeDomSignature($this->dom_signature);
+        $action    = sanitize_key((string) ($_REQUEST['action'] ?? ''));
+
+        if (!empty($action) && empty($signature['action'])) {
+            $signature['action'] = $action;
+        }
+
+        if (!empty($action) && empty($signature['module'])) {
+            $signature['module'] = $this->inferModuleFromAction($action);
+        }
+
+        if (!isset($signature['status'])) {
+            $signature['status'] = !empty($this->response['success']) ? 'success' : 'error';
+        }
+
+        if (!isset($signature['code']) && !empty($this->response['code'])) {
+            $signature['code'] = sanitize_key((string) $this->response['code']);
+        }
+
+        if (!isset($signature['message']) && !empty($this->response['message'])) {
+            $signature['message'] = sanitize_text_field((string) $this->response['message']);
+        }
+
+        $ids = $this->extractRequestIds();
+        if (!empty($ids)) {
+            $signature['ids'] = $ids;
+        }
+
+        $modalId = sanitize_key((string) ($_REQUEST['modal_id'] ?? ''));
+        if (!empty($modalId)) {
+            $signature['modal_id'] = $modalId;
+        }
+
+        if (empty($signature['timestamp'])) {
+            $signature['timestamp'] = time();
+        }
+
+        return array_filter(
+            $signature,
+            static function ($value) {
+                return !($value === null || $value === '' || $value === []);
+            }
+        );
+    }
+
+    /**
+     * Sanitize arbitrary DOM signature data.
+     *
+     * @param  array $signature
+     * @return array
+     */
+    private function sanitizeDomSignature(array $signature) {
+        $clean = [];
+
+        foreach ($signature as $key => $value) {
+            $safeKey = sanitize_key((string) $key);
+            if ($safeKey === '') {
+                continue;
+            }
+
+            if (is_array($value)) {
+                $nested = [];
+                foreach ($value as $nestedKey => $nestedValue) {
+                    if (is_scalar($nestedValue) || $nestedValue === null) {
+                        $nested[sanitize_key((string) $nestedKey)] = is_numeric($nestedValue)
+                            ? $nestedValue + 0
+                            : sanitize_text_field((string) $nestedValue);
+                    }
+                }
+                $clean[$safeKey] = $nested;
+                continue;
+            }
+
+            if (is_bool($value) || is_numeric($value)) {
+                $clean[$safeKey] = $value;
+                continue;
+            }
+
+            if (is_scalar($value) && $value !== '') {
+                $clean[$safeKey] = sanitize_text_field((string) $value);
+            }
+        }
+
+        return $clean;
+    }
+
+    /**
+     * Infer module slug from a standard UltraGuard AJAX action name.
+     *
+     * @param  string $action
+     * @return string
+     */
+    private function inferModuleFromAction($action) {
+        $action = sanitize_key((string) $action);
+
+        if ($action === '') {
+            return '';
+        }
+
+        if (strpos($action, 'ultraguard_') === 0) {
+            $action = substr($action, 11);
+        }
+
+        $prefixMap = [
+            'deactivation_'       => 'onboarding',
+            'get_setting'         => 'settings',
+            'update_setting'      => 'settings',
+            'save_settings'       => 'settings',
+            'save_module_settings'=> 'settings',
+            'save_consolidated_settings' => 'settings',
+            'export_all_settings' => 'settings',
+            'reset_all_settings'  => 'settings',
+            'import_settings'     => 'settings',
+            'bulk_update_settings'=> 'settings',
+            'validate_settings'   => 'settings',
+            'rt_filechecker_'     => 'filechecker',
+            'upgrade_manager_'    => 'upgrade_manager',
+            'server_intelligence_' => 'server_intelligence',
+            'security_headers_'   => 'security_headers',
+            'traffic_monitor_'    => 'traffic_monitor',
+            'reputation_monitor_' => 'reputation_monitor',
+            'database_scanner_'   => 'database_scanner',
+            'login_protect_'      => 'login_protect',
+            'ip_intelligence_'    => 'ip_intelligence',
+            'filechecker_'        => 'filechecker',
+            'notifications_'      => 'notifications',
+            'notification_'       => 'notifications',
+            'compliance_'         => 'compliance_reports',
+            'upgrade_'            => 'upgrade_manager',
+            'traffic_'            => 'traffic_monitor',
+            'reputation_'         => 'reputation_monitor',
+            'db_scanner_'         => 'database_scanner',
+            'db_scan_'            => 'database_scanner',
+            'db_'                 => 'database_scanner',
+            'api_'                => 'api_security',
+            'audit_'              => 'audit_log',
+            'notif_'              => 'notifications',
+            'headers_'            => 'security_headers',
+            'ip_intel_'           => 'ip_intelligence',
+            'fc_'                 => 'filechecker',
+            'll_'                 => 'loginlimiter',
+            'si_'                 => 'server_intelligence',
+            '2fa_'                => 'authenticator',
+            'two_factor_'         => 'authenticator',
+            'passkeys_'           => 'authenticator',
+            'rt_antivirus_'       => 'antivirus',
+            'rt_file_scanner_'    => 'antivirus',
+            'rt_firewall_'        => 'firewall',
+            'rt_htaccess_'        => 'htaccess',
+            'rt_login_'           => 'loginlimiter',
+            'rt_db_scan_'         => 'database_scanner',
+            'rt_vuln_scan_'       => 'vulnerability',
+            'antivirus_'          => 'antivirus',
+            'firewall_'           => 'firewall',
+            'hardening_'          => 'hardening',
+            'htaccess_'           => 'htaccess',
+            'dashboard_'          => 'dashboard',
+            'loginlimiter_'       => 'loginlimiter',
+            'login_'              => 'login_protect',
+            'onboarding_'         => 'onboarding',
+            'auto_updater_'       => 'auto_updater',
+            'uptime_'             => 'uptime_monitor',
+            'vulnerability_'      => 'vulnerability',
+            'vuln_'               => 'vulnerability',
+            'woo_'                => 'woo_security',
+            'module_'             => 'dashboard',
+        ];
+
+        foreach ($prefixMap as $prefix => $module) {
+            if (strpos($action, $prefix) === 0) {
+                return $module;
+            }
+        }
+
+        if (preg_match('/^save_([a-z0-9_]+)_settings$/', $action, $matches)) {
+            $settingsModule = $matches[1];
+            $settingsMap = [
+                'antivirus'         => 'antivirus',
+                'api_security'      => 'api_security',
+                'auto_updater'      => 'auto_updater',
+                'compliance_reports'=> 'compliance_reports',
+                'db_scanner'        => 'database_scanner',
+                'firewall'          => 'firewall',
+                'hardening'         => 'hardening',
+                'htaccess'          => 'htaccess',
+                'ip_intelligence'   => 'ip_intelligence',
+                'login_protect'     => 'login_protect',
+                'loginlimiter'      => 'loginlimiter',
+                'notifications'     => 'notifications',
+                'reputation_monitor'=> 'reputation_monitor',
+                'security_headers'  => 'security_headers',
+                'traffic_monitor'   => 'traffic_monitor',
+                'two_factor'        => 'authenticator',
+                'upgrade_manager'   => 'upgrade_manager',
+                'uptime_monitor'    => 'uptime_monitor',
+                'vulnerability'     => 'vulnerability',
+                'woo_security'      => 'woo_security',
+            ];
+
+            if (isset($settingsMap[$settingsModule])) {
+                return $settingsMap[$settingsModule];
+            }
+        }
+
+        $parts = array_values(array_filter(explode('_', $action)));
+        if (empty($parts)) {
+            return '';
+        }
+
+        $map = [
+            'fc'         => 'filechecker',
+            'll'         => 'loginlimiter',
+            'api'        => 'api_security',
+            'audit'      => 'audit_log',
+            'headers'    => 'security_headers',
+            'notif'      => 'notifications',
+            'upgrade'    => 'upgrade_manager',
+            'uptime'     => 'uptime_monitor',
+            'traffic'    => 'traffic_monitor',
+            'reputation' => 'reputation_monitor',
+            'ip'         => 'ip_intelligence',
+            'db'         => 'database_scanner',
+            'vuln'       => 'vulnerability',
+        ];
+
+        $module = $parts[0];
+
+        return $map[$module] ?? $module;
+    }
+
+    /**
+     * Extract common *_id values from the current request.
+     *
+     * @return array
+     */
+    private function extractRequestIds() {
+        $ids = [];
+
+        foreach ($_REQUEST as $key => $value) {
+            if (!is_scalar($value)) {
+                continue;
+            }
+
+            $safeKey = sanitize_key((string) $key);
+            if ($safeKey === '' || $safeKey === 'action' || $safeKey === 'nonce' || $safeKey === 'modal_id') {
+                continue;
+            }
+
+            if ($safeKey === 'id' || substr($safeKey, -3) === '_id') {
+                $ids[$safeKey] = is_numeric($value)
+                    ? (int) $value
+                    : sanitize_text_field((string) $value);
+            }
+        }
+
+        return $ids;
     }
     
     /**
@@ -1807,3 +2115,12 @@ class AjaxResponseBuilder {
         return self::make()->error($message, $code, $data);
     }
 }
+
+/**
+ * Backward-compatible semantic alias for the shared AJAX response manager.
+ *
+ * Existing modules still call AjaxResponseBuilder::make(), but that factory now
+ * returns this manager class so the whole plugin routes through one response
+ * pipeline with uniform DOM signatures.
+ */
+class AjaxResponseManager extends AjaxResponseBuilder {}

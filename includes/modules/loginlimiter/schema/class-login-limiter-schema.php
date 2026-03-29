@@ -10,7 +10,6 @@
  *   5. ultraguard_two_factor_auth        — per-user 2FA config
  *   6. ultraguard_ll_blocked_ips         — module-owned IP block list (no firewall dep)
  *   7. ultraguard_ll_allowed_ips         — module-owned IP allow list
- *   8. ultraguard_login_protect_stats    — blocked legacy login URL hits
  *
  * @package UltraguardPro\modules\loginlimiter\schema
  * @since   6.5.0
@@ -37,7 +36,6 @@ class LoginLimiterSchema extends AbstractModuleSchema {
             'two_factor_auth'        => \UltraguardPro\modules\loginlimiter\db\TwoFactorAuthTable::class,
             'll_blocked_ips'         => \UltraguardPro\modules\loginlimiter\db\LlBlockedIpsTable::class,
             'll_allowed_ips'         => \UltraguardPro\modules\loginlimiter\db\LlAllowedIpsTable::class,
-            'login_protect_stats'    => \UltraguardPro\modules\loginlimiter\db\LoginProtectStatsTable::class,
         ];
     }
 
@@ -172,21 +170,6 @@ class LoginLimiterSchema extends AbstractModuleSchema {
               updated_at datetime            NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
               PRIMARY KEY (id),
               UNIQUE KEY idx_ip_address (ip_address)
-            ) {$cs};",
-
-            // ── 8. Legacy login URL hit stats ────────────────────────────────
-            $this->table( 'ultraguard_login_protect_stats' ) =>
-            "CREATE TABLE {$this->table('ultraguard_login_protect_stats')} (
-              id             bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-              ip_address     varchar(45)         NOT NULL DEFAULT '',
-              attempted_url  text                NOT NULL,
-              user_agent     text                         DEFAULT NULL,
-              country_code   varchar(2)                   DEFAULT NULL,
-              was_redirected tinyint(1)          NOT NULL DEFAULT 0,
-              created_at     datetime            NOT NULL DEFAULT CURRENT_TIMESTAMP,
-              PRIMARY KEY (id),
-              KEY idx_ip_address (ip_address),
-              KEY idx_created_at (created_at)
             ) {$cs};",
         ];
     }

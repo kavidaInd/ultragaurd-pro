@@ -283,7 +283,6 @@ class SecurityHeadersAjax {
     private function cap(): void {
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()->permissionError()->send( 403 );
-            wp_die();
         }
     }
 

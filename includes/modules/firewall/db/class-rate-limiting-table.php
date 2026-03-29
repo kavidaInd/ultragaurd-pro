@@ -69,8 +69,8 @@ class RateLimitingTable extends BaseTable {
     public function hit( string $ip, string $endpoint, int $window_seconds = 60 ): int {
         global $wpdb;
 
-        $now        = current_time( 'mysql', false );
-        $window_end = gmdate( 'Y-m-d H:i:s', time() + $window_seconds );
+        $now        = current_time( 'mysql', true );
+        $window_end = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', true ) + $window_seconds );
         $table      = $wpdb->prefix . $this->table_name;
 
         $sql = $wpdb->prepare(
@@ -79,14 +79,17 @@ class RateLimitingTable extends BaseTable {
              VALUES
                 (%s, %s, 1, %s, %s, 0, %s, %s)
              ON DUPLICATE KEY UPDATE
-                request_count = IF(window_end < NOW(), 1,                    request_count + 1),
-                window_start  = IF(window_end < NOW(), VALUES(window_start), window_start),
-                window_end    = IF(window_end < NOW(), VALUES(window_end),   window_end),
+                request_count = IF(window_end < %s, 1,                    request_count + 1),
+                window_start  = IF(window_end < %s, VALUES(window_start), window_start),
+                window_end    = IF(window_end < %s, VALUES(window_end),   window_end),
                 updated_at    = VALUES(updated_at)",
             $ip,
             $endpoint,
             $now,
             $window_end,
+            $now,
+            $now,
+            $now,
             $now,
             $now
         );

@@ -47,7 +47,7 @@ class TrafficCaptureEngine extends BaseController {
         }
 
         $classification = $this->classify_request( $uri, $user_agent );
-        $geo            = $this->resolve_geo_data( $ip );
+        $geo            = $this->resolve_geo_data( $ip, true );
         $payload        = [
             'ip_address'      => $ip,
             'ip_country'      => $geo['country_code'],
@@ -145,6 +145,8 @@ class TrafficCaptureEngine extends BaseController {
         $hours = max( 1, min( 168, $hours ) );
         $table = $wpdb->prefix . 'ultraguard_traffic_logs';
         $since = gmdate( 'Y-m-d H:i:s', time() - $hours * HOUR_IN_SECONDS );
+
+        $this->backfill_missing_geo_rows( $table, $since );
 
         $timeline = $wpdb->get_results(
             $wpdb->prepare(
@@ -307,16 +309,12 @@ class TrafficCaptureEngine extends BaseController {
         do_action( 'ultraguard_pro/traffic_monitor/block_ip', $ip, 'Auto-blocked by traffic monitor', $classification['threat_level'] );
     }
 
-    private function resolve_geo_data( string $ip ): array {
+    private function resolve_geo_data( string $ip, bool $allow_external = false ): array {
         $result = [
             'country_code' => '',
             'country_name' => '',
             'city'         => '',
         ];
-
-        if ( ! class_exists( '\\MaxMind\\Db\\Reader' ) ) {
-            return $result;
-        }
 
         $candidates = [
             WP_CONTENT_DIR . '/uploads/geolite2/GeoLite2-City.mmdb',
@@ -332,35 +330,56 @@ class TrafficCaptureEngine extends BaseController {
             }
         }
 
-        if ( ! $db_path ) {
-            return $result;
-        }
+        if ( $db_path && class_exists( '\\MaxMind\\Db\\Reader' ) ) {
+            try {
+                $reader = new \MaxMind\Db\Reader( $db_path );
+                $geo    = $reader->get( $ip );
+                $reader->close();
 
-        try {
-            $reader = new \MaxMind\Db\Reader( $db_path );
-            $geo    = $reader->get( $ip );
-            $reader->close();
-
-            $result['country_code'] = sanitize_text_field( (string) ( $geo['country']['iso_code'] ?? '' ) );
-            $result['country_name'] = sanitize_text_field( (string) ( $geo['country']['names']['en'] ?? '' ) );
-            $result['city']         = sanitize_text_field( (string) ( $geo['city']['names']['en'] ?? '' ) );
-        } catch ( \Throwable $e ) {
-            $result = [
-                'country_code' => '',
-                'country_name' => '',
-                'city'         => '',
-            ];
+                $result['country_code'] = sanitize_text_field( (string) ( $geo['country']['iso_code'] ?? '' ) );
+                $result['country_name'] = sanitize_text_field( (string) ( $geo['country']['names']['en'] ?? '' ) );
+                $result['city']         = sanitize_text_field( (string) ( $geo['city']['names']['en'] ?? '' ) );
+            } catch ( \Throwable $e ) {
+                $result = [
+                    'country_code' => '',
+                    'country_name' => '',
+                    'city'         => '',
+                ];
+            }
         }
 
         if ( '' === $result['country_code'] ) {
-            $country_code = strtoupper( (string) Utils::get_country_from_ip( $ip ) );
+            $country_code = strtoupper( (string) Utils::get_country_from_ip( $ip, [ 'skip_external' => ! $allow_external ] ) );
             if ( 'XX' !== $country_code && preg_match( '/^[A-Z]{2}$/', $country_code ) ) {
                 $result['country_code'] = $country_code;
-                $result['country_name'] = $result['country_name'] ?: $country_code;
+                $result['country_name'] = $result['country_name'] ?: Utils::get_country_name_from_code( $country_code );
             }
         }
 
         return $result;
+    }
+
+    private function backfill_missing_geo_rows( string $table, string $since, int $limit = 250 ): void {
+        global $wpdb;
+
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT id, ip_address, ip_country, ip_country_name, ip_city
+                 FROM {$table}
+                 WHERE created_at >= %s
+                   AND ip_address <> ''
+                   AND ( ip_country IS NULL OR ip_country = '' )
+                 ORDER BY created_at DESC
+                 LIMIT %d",
+                $since,
+                max( 1, $limit )
+            ),
+            ARRAY_A
+        );
+
+        foreach ( $rows as $row ) {
+            $this->backfill_geo_for_row( $row, $table );
+        }
     }
 
     private function backfill_geo_for_row( array $row, string $table ): array {
@@ -370,7 +389,7 @@ class TrafficCaptureEngine extends BaseController {
             return $row;
         }
 
-        $geo = $this->resolve_geo_data( (string) $row['ip_address'] );
+        $geo = $this->resolve_geo_data( (string) $row['ip_address'], false );
         if ( '' === (string) ( $geo['country_code'] ?? '' ) && '' === (string) ( $geo['country_name'] ?? '' ) ) {
             return $row;
         }

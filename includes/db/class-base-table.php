@@ -592,12 +592,17 @@ abstract class BaseTable
 
         for ($i = 0; $i < $chunk_count; $i++) {
             $chunk = CacheManager::get_instance()->get( $key . '_chunk_' . $i, 'db_query' );
-            if ($chunk === false) {
+            if ($chunk === false || ! is_array( $chunk )) {
                 // Cache is incomplete, return false to trigger regeneration
                 $this->clear_chunked_cache($key, $chunk_count);
                 return false;
             }
-            $data = array_merge($data, $chunk);
+
+            // Preserve the original array keys so large cached datasets come
+            // back in the exact same shape they were stored in.
+            foreach ( $chunk as $chunk_key => $chunk_value ) {
+                $data[ $chunk_key ] = $chunk_value;
+            }
         }
 
         return $data;

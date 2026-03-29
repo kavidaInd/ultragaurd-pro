@@ -192,7 +192,8 @@
 
 .ultraguard-list-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  gap: var(--ug-spacing-sm);
   padding: var(--ug-spacing-sm) 0;
   border-bottom: 1px solid var(--ug-border);
   transition: background var(--ug-transition-fast);
@@ -208,16 +209,23 @@
   border-radius: var(--ug-radius-sm);
 }
 
-.ultraguard-list-item .dashicons {
+.ultraguard-list-item > .dashicons {
   color: var(--ug-primary);
   flex-shrink: 0;
+  width: 18px;
+  min-width: 18px;
+  height: 18px;
+  margin-top: 2px;
 }
 
 .ultraguard-list-item-text {
   flex: 1;
+  display: block;
   font-size: 13px;
   color: var(--ug-dark);
   min-width: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .ultraguard-list-item-description {
@@ -228,6 +236,11 @@
 }
 
 .ultraguard-list-badge {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.ultraguard-list-item-actions {
   margin-left: auto;
   flex-shrink: 0;
 }

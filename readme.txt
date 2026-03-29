@@ -4,7 +4,7 @@ Tags: security, firewall, malware scanner, login protection, two-factor authenti
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 6.6.0
+Stable tag: 6.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -169,15 +169,19 @@ Please refer to the pricing page on ultraguard.net for current license tiers, in
 
 == Changelog ==
 
-= 6.6.0 =
-* Submission cleanup pass for the public plugin package.
-* Refined plugin metadata and readme copy for the directory listing.
-* Reduced internal utility surface by removing unused runtime helpers.
-* Continued stability work across dashboard, licensing, and admin UX.
+= 6.7.0 =
+* Added a richer Free / Pro / Agency upgrade experience with improved license status messaging and clearer plan comparisons.
+* Improved multisite support across activation, provisioning for new sites, network-safe admin links, and cleanup flows.
+* Expanded soft-gating so premium modules show persuasive preview states with sample data while blocking paid-only actions safely.
+* Fixed Login URL Protection edge cases, including logout flow handling, old `wp-login.php` hit logging, and overlap with Login Limiter ownership.
+* Improved backend communication with `ultraguard.net` for licensing and remote intelligence, including better endpoint resolution, sync handling, and timeout backoff.
+* Fixed firewall and analytics data issues affecting top blocked IPs, attacked URIs, notification failure charts, and other dashboard summaries.
+* Hardened uninstall and database cleanup behavior, including better multisite cleanup propagation and more complete table / option removal.
+* Fixed shared database-layer issues affecting chunked query cache reconstruction, UTC-based retention cleanup, and firewall rate-limit window calculations.
 
 = [Archived] =
 
 == Upgrade Notice ==
 
-= 6.6.0 =
-Maintenance and submission-readiness release.
+= 6.7.0 =
+Feature and stability release with multisite, licensing, soft-gating, and data-layer fixes.

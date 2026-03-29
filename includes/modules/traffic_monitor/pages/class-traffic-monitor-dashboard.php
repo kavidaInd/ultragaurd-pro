@@ -55,15 +55,39 @@ class TrafficMonitorDashboard extends BasePage {
             return (int) $row['total'];
         }, $charts['threats'] );
 
-        $country_bars = array_map( function( $row ) {
-            $code = strtoupper( (string) ( $row['ip_country'] ?? '' ) );
+        $top_country_total  = max( 1, ...array_map( static fn( $row ) => (int) ( $row['total'] ?? 0 ), $charts['countries'] ?: [ [ 'total' => 1 ] ] ) );
+        $country_hit_total  = max( 1, array_sum( array_map( static fn( $row ) => (int) ( $row['total'] ?? 0 ), $charts['countries'] ) ) );
+        $country_bars = array_map( function( $row ) use ( $top_country_total, $country_hit_total ) {
+            $code         = strtoupper( trim( (string) ( $row['ip_country'] ?? '' ) ) );
+            $country_name = trim( (string) ( $row['ip_country_name'] ?? '' ) );
+            $count        = (int) ( $row['total'] ?? 0 );
+            $share        = $count > 0 ? round( ( $count / $country_hit_total ) * 100, 1 ) : 0;
+            $label_parts  = [];
+
+            if ( '' !== $country_name ) {
+                $label_parts[] = trim( $this->country_flag( $code ) . ' ' . $country_name . ( '' !== $code ? ' (' . $code . ')' : '' ) );
+            } elseif ( '' !== $code ) {
+                $label_parts[] = trim( $this->country_flag( $code ) . ' ' . $code );
+            } else {
+                $label_parts[] = __( 'Unknown', 'ultraguard-pro' );
+            }
+
+            $label_parts[] = sprintf(
+                _n( '%s request', '%s requests', $count, 'ultraguard-pro' ),
+                number_format_i18n( $count )
+            );
+            $label_parts[] = $share . '%';
+
             return [
-                'type'         => 'progress',
+                'type'          => 'progress',
                 'progress_type' => 'bar',
-                'label'        => trim( $this->country_flag( $code ) . ' ' . $code . ' ' . ( $row['ip_country_name'] ?? '' ) ),
-                'value'        => (int) $row['total'],
-                'max'          => max( 1, (int) ( $row['total'] ?? 1 ) ),
-                'show_value'   => true,
+                'columns' => 6,
+                'label'         => implode( ' · ', $label_parts ),
+                'value'         => $count,
+                'max'           => $top_country_total,
+                'show_value'    => false,
+                'status'        => 'info',
+                'animated'      => false,
             ];
         }, $charts['countries'] );
 
@@ -170,8 +194,10 @@ class TrafficMonitorDashboard extends BasePage {
         // Country bars
         $data_sections[] = [
             'type'  => 'card',
+            'span'      => 5,
             'title' => __( 'Top Source Countries', 'ultraguard-pro' ),
             'icon'  => 'dashicons-location-alt',
+            
             'data'  => $country_bars,
         ];
 

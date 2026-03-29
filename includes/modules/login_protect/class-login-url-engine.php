@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 use UltraguardPro\core\BaseController;
 use UltraguardPro\core\DatabaseCrud;
 use UltraguardPro\core\MailManager;
+use UltraguardPro\core\Utils;
 use UltraguardPro\Plugin;
 
 class LoginUrlEngine extends BaseController {
@@ -70,10 +71,13 @@ class LoginUrlEngine extends BaseController {
         }
 
         if ( strpos( $url, 'wp-login.php' ) !== false ) {
-            $target = home_url( '/' . trim( $secret, '/' ) . '/' );
-            if ( $path ) {
-                $target = add_query_arg( 'redirect_to', rawurlencode( $path ), $target );
+            $target     = home_url( '/' . trim( $secret, '/' ) . '/' );
+            $query_args = $this->extract_login_query_args( $url, $path );
+
+            if ( ! empty( $query_args ) ) {
+                $target = add_query_arg( $query_args, $target );
             }
+
             return $target;
         }
 
@@ -135,13 +139,16 @@ class LoginUrlEngine extends BaseController {
         }
 
         $table = $this->getTable( 'login_protect_stats' );
+        $ip    = Utils::get_client_ip();
+        $country_code = strtoupper( (string) Utils::get_country_from_ip( $ip ) );
+
         if ( $table && method_exists( $table, 'insert' ) ) {
             $table->insert(
                 [
-                    'ip_address'     => sanitize_text_field( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) ),
+                    'ip_address'     => $ip,
                     'attempted_url'  => sanitize_textarea_field( $uri ),
                     'user_agent'     => sanitize_textarea_field( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ),
-                    'country_code'   => '',
+                    'country_code'   => ( 'XX' !== $country_code && preg_match( '/^[A-Z]{2}$/', $country_code ) ) ? $country_code : '',
                     'was_redirected' => $redirected ? 1 : 0,
                     'created_at'     => current_time( 'mysql', true ),
                 ]
@@ -160,7 +167,7 @@ class LoginUrlEngine extends BaseController {
                     'tone'      => 'warning',
                     'details'   => [
                         __( 'Attempted URL', 'ultraguard-pro' ) => $uri,
-                        __( 'IP Address', 'ultraguard-pro' )    => (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ),
+                        __( 'IP Address', 'ultraguard-pro' )    => $ip,
                         __( 'Time', 'ultraguard-pro' )          => current_time( 'mysql', true ),
                     ],
                     'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=login-protect' ),
@@ -170,11 +177,11 @@ class LoginUrlEngine extends BaseController {
         }
 
         do_action( 'ultraguard_pro/login_protect/old_url_hit', [
-            'ip_address'    => sanitize_text_field( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) ),
-            'attempted_url' => sanitize_textarea_field( $uri ),
-            'user_agent'    => sanitize_textarea_field( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ),
-            'was_redirected'=> $redirected,
-            'created_at'    => current_time( 'mysql', true ),
+            'ip_address'     => $ip,
+            'attempted_url'  => sanitize_textarea_field( $uri ),
+            'user_agent'     => sanitize_textarea_field( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ),
+            'was_redirected' => $redirected,
+            'created_at'     => current_time( 'mysql', true ),
         ] );
     }
 
@@ -183,7 +190,7 @@ class LoginUrlEngine extends BaseController {
             return;
         }
 
-        $ip = sanitize_text_field( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) );
+        $ip = Utils::get_client_ip();
         if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
             return;
         }
@@ -233,40 +240,35 @@ class LoginUrlEngine extends BaseController {
         exit;
     }
 
-    private function has_valid_login_session(): bool {
-        if ( is_user_logged_in() ) {
-            return true;
+    private function extract_login_query_args( string $url, string $path = '' ): array {
+        $query_args = [];
+
+        $url_query = (string) wp_parse_url( $url, PHP_URL_QUERY );
+        if ( $url_query !== '' ) {
+            wp_parse_str( $url_query, $query_args );
         }
 
-        if ( defined( 'LOGGED_IN_COOKIE' ) && ! empty( $_COOKIE[ LOGGED_IN_COOKIE ] ) ) {
-            return wp_validate_auth_cookie( $_COOKIE[ LOGGED_IN_COOKIE ], 'logged_in' ) !== false;
+        if ( $path !== '' ) {
+            $path_query = (string) wp_parse_url( $path, PHP_URL_QUERY );
+            if ( $path_query !== '' ) {
+                $path_args = [];
+                wp_parse_str( $path_query, $path_args );
+                $query_args = array_merge( $query_args, $path_args );
+            } elseif ( strpos( $path, '?' ) === false && ! isset( $query_args['redirect_to'] ) ) {
+                $query_args['redirect_to'] = $path;
+            }
         }
 
-        if ( defined( 'AUTH_COOKIE' ) && ! empty( $_COOKIE[ AUTH_COOKIE ] ) ) {
-            return wp_validate_auth_cookie( $_COOKIE[ AUTH_COOKIE ], 'auth' ) !== false;
+        foreach ( $query_args as $key => $value ) {
+            if ( is_array( $value ) ) {
+                $query_args[ $key ] = array_map( 'sanitize_text_field', $value );
+                continue;
+            }
+
+            $query_args[ $key ] = sanitize_text_field( (string) $value );
         }
 
-        if ( defined( 'SECURE_AUTH_COOKIE' ) && ! empty( $_COOKIE[ SECURE_AUTH_COOKIE ] ) ) {
-            return wp_validate_auth_cookie( $_COOKIE[ SECURE_AUTH_COOKIE ], 'secure_auth' ) !== false;
-        }
-
-        return false;
-    }
-
-    private function has_login_cookie(): bool {
-        if ( defined( 'LOGGED_IN_COOKIE' ) && ! empty( $_COOKIE[ LOGGED_IN_COOKIE ] ) ) {
-            return true;
-        }
-
-        if ( defined( 'AUTH_COOKIE' ) && ! empty( $_COOKIE[ AUTH_COOKIE ] ) ) {
-            return true;
-        }
-
-        if ( defined( 'SECURE_AUTH_COOKIE' ) && ! empty( $_COOKIE[ SECURE_AUTH_COOKIE ] ) ) {
-            return true;
-        }
-
-        return false;
+        return $query_args;
     }
 
     private function is_admin_path( string $path ): bool {

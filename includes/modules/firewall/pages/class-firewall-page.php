@@ -195,7 +195,7 @@ class FirewallPage extends BasePage {
         $db          = $this->plugin->modules->get_db_tables();
         $logs_t      = $db ? $db->get_table( 'firewall_logs' ) : null;
         $chart_data  = $logs_t ? $logs_t->get_chart_data( 'created_at', 'id', 'day', [], 7 ) : [ 'labels' => [], 'data' => [] ];
-        $blocked_cdt = $logs_t ? $logs_t->get_chart_data( 'created_at', 'id', 'day', [ 'action' => 'block' ], 7 ) : [ 'labels' => [], 'data' => [] ];
+        $blocked_cdt = $logs_t ? $logs_t->get_chart_data( 'created_at', 'id', 'day', [ 'action' => 'blocked' ], 7 ) : [ 'labels' => [], 'data' => [] ];
         $waf_on      = $this->get_setting( 'firewall_waf_enabled', true );
         $geo_on      = $this->get_setting( 'firewall_geo_blocking', false );
         $rate_on     = $this->get_setting( 'firewall_rate_limiting', true );

@@ -41,7 +41,7 @@ class ModuleManager {
     private const INSTALLED_OPTION = 'ultraguard_installed_modules';
     private const ACTIVE_OPTION    = 'ultraguard_module_active_';
     private const DISABLED_OPTION  = 'ultraguard_module_disabled_';
-    private const UPGRADE_URL      = 'https://ultraguard.net/upgrade';
+    private const UPGRADE_URL      = 'https://ultraguard.net/pricing';
 
     public function __construct( Plugin $plugin ) {
         $this->plugin      = $plugin;

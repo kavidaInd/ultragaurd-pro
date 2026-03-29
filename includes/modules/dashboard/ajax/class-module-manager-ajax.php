@@ -66,7 +66,7 @@ class ModuleManagerAjax {
                 'license_required' => esc_attr(  $m['license_required'] ?? 'free' ),
                 'license_ok'       => (bool) ( $m['license_ok']         ?? true ),
                 'can_activate'     => (bool) ( $m['can_activate']       ?? false ),
-                'upgrade_url'      => esc_url( $m['upgrade_url']        ?? 'https://ultraguard.net/upgrade' ),
+            'upgrade_url'      => esc_url( $m['upgrade_url']        ?? 'https://ultraguard.net/pricing' ),
                 'installed_at'     => esc_html(  $m['installed_at']     ?? '' ),
             ];
         }
@@ -194,11 +194,14 @@ class ModuleManagerAjax {
     // =========================================================================
 
     private function verify(): void {
-        check_ajax_referer( self::NONCE, 'nonce' );
+        if ( ! check_ajax_referer( self::NONCE, 'nonce', false ) ) {
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
+        }
 
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()->permissionError()->send( 403 );
-            wp_die();
         }
     }
 
@@ -209,7 +212,6 @@ class ModuleManagerAjax {
                 ->error( __( 'Module manager is unavailable.', 'ultraguard-pro' ) )
                 ->addNotification( __( 'Module manager is unavailable.', 'ultraguard-pro' ), 'error' )
                 ->send();
-            wp_die();
         }
         return $manager;
     }
@@ -221,7 +223,6 @@ class ModuleManagerAjax {
                 ->error( __( 'Module ID is required.', 'ultraguard-pro' ) )
                 ->addNotification( __( 'Module ID is required.', 'ultraguard-pro' ), 'error' )
                 ->send();
-            wp_die();
         }
         return $id;
     }

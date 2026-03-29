@@ -658,6 +658,11 @@
                 this.processAction(response.action, context);
             }
 
+            const domSignature = this.extractDomSignature(response);
+            if (domSignature) {
+                this.dispatchDomSignature(domSignature, response, context);
+            }
+
             // Handle source ID specific event
             if (response._sourceId) {
                 $(document).trigger('ultraguard:response:for_element', [response._sourceId, response]);
@@ -720,6 +725,52 @@
 
             // Fire a single event so other components (e.g. live counters) can react.
             $form.trigger('ultraguard:form:fields:updated', [savedValues]);
+        }
+
+        extractDomSignature(response) {
+            if (!response || !response.data || !response.data.ui_signature) {
+                return null;
+            }
+
+            const signature = response.data.ui_signature;
+            if (!signature || typeof signature !== 'object') {
+                return null;
+            }
+
+            return signature;
+        }
+
+        dispatchDomSignature(signature, response, context = {}) {
+            const status = this.normalizeSignatureToken(signature.status || (response.success ? 'success' : 'error'));
+            const moduleName = this.normalizeSignatureToken(signature.module || '');
+            const actionName = this.normalizeSignatureToken(signature.action || '');
+            const payload = {
+                signature,
+                response,
+                context
+            };
+
+            $(document).trigger('ultraguard:dom:signature', [payload]);
+            $(document).trigger(`ultraguard:response:${status}`, [payload]);
+
+            if (moduleName) {
+                $(document).trigger(`ultraguard:module:${moduleName}:response`, [payload]);
+                $(document).trigger(`ultraguard:module:${moduleName}:${status}`, [payload]);
+            }
+
+            if (actionName) {
+                $(document).trigger(`ultraguard:action:${actionName}:response`, [payload]);
+                $(document).trigger(`ultraguard:action:${actionName}:${status}`, [payload]);
+            }
+        }
+
+        normalizeSignatureToken(value) {
+            return String(value || '')
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9:_-]+/g, '-')
+                .replace(/-+/g, '-')
+                .replace(/^-|-$/g, '');
         }
         
         processActions(actions, context) {

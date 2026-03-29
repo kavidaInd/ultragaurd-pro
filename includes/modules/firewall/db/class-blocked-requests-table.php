@@ -65,9 +65,11 @@ class BlockedRequestsTable extends BaseTable {
     }
 
     public function get_top_blocked_ips( int $limit = 10, int $since_hours = 24 ): array {
-        return $this->get_top_records( 'ip_address', 'id', 'COUNT', $limit, [
+        $results = $this->get_top_records( 'ip_address', 'id', 'COUNT', $limit, [
             'created_at >=' => gmdate( 'Y-m-d H:i:s', strtotime( "-{$since_hours} hours" ) ),
         ] );
+
+        return is_array( $results['raw'] ?? null ) ? $results['raw'] : [];
     }
 
     protected function get_searchable_fields(): array {

@@ -23,6 +23,7 @@
 namespace UltraguardPro\modules\filechecker;
 
 use UltraguardPro\modules\core\AbstractModule;
+use UltraguardPro\support\AjaxResponseBuilder;
 use UltraguardPro\support\LicenseInfo;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -329,27 +330,39 @@ class FilecheckerModule extends AbstractModule {
      * renderer can handle both code paths identically.
      */
     public function handle_rt_filechecker_progress(): void {
-        check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
+        if ( ! check_ajax_referer( 'ultraguard_admin_nonce', 'nonce', false ) ) {
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
+        }
 
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
-            wp_send_json_error( [ 'code' => 'permission_denied' ], 403 );
+            AjaxResponseBuilder::make()
+                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->send( 403 );
             return;
         }
 
         $progress = get_transient( 'ultraguard_fc_scan_in_progress' );
 
         if ( $progress ) {
-            wp_send_json_success( array_merge( $progress, [
-                'is_scanning' => true,
-            ] ) );
+            AjaxResponseBuilder::make()
+                ->success()
+                ->mergeData( array_merge( $progress, [
+                    'is_scanning' => true,
+                ] ) )
+                ->send();
         } else {
-            wp_send_json_success( [
-                'is_scanning'     => false,
-                'percent'         => 100,
-                'current_file'    => '',
-                'changes_found'   => 0,
-                'files_processed' => 0,
-            ] );
+            AjaxResponseBuilder::make()
+                ->success()
+                ->mergeData( [
+                    'is_scanning'     => false,
+                    'percent'         => 100,
+                    'current_file'    => '',
+                    'changes_found'   => 0,
+                    'files_processed' => 0,
+                ] )
+                ->send();
         }
     }
 

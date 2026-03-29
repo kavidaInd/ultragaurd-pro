@@ -64,7 +64,7 @@ class ModulesManagerPage extends BasePage {
         $feature_mods = array_filter( $all, fn( $m ) => ( $m['type'] ?? '' ) === 'feature' );
         $core_mods    = array_filter( $all, fn( $m ) => ( $m['type'] ?? '' ) === 'core' );
         $other_mods   = array_filter( $all, fn( $m ) => ! in_array( $m['type'] ?? '', [ 'core', 'feature' ], true ) );
-        $upgrade_url  = $manager ? esc_url( $manager->get_upgrade_url() ) : 'https://ultraguard.net/upgrade';
+        $upgrade_url  = $manager ? esc_url( $manager->get_upgrade_url() ) : 'https://ultraguard.net/pricing';
 
         return apply_filters( 'ultraguard_modules_manager_scheme', [
             'type'      => 'page',
@@ -258,7 +258,7 @@ class ModulesManagerPage extends BasePage {
         $can_remove       = ! $is_builtin && (bool) ( $m['removable'] ?? true );
         $license_required = (string) ( $m['license_required'] ?? 'free' );
         $license_ok       = (bool) ( $m['license_ok']         ?? true );
-        $upgrade_url      = esc_url( $m['upgrade_url'] ?? 'https://ultraguard.net/upgrade' );
+            $upgrade_url      = esc_url( $m['upgrade_url'] ?? 'https://ultraguard.net/pricing' );
 
         $icon       = esc_attr( $m['icon']        ?? 'dashicons-admin-plugins' );
         $name       = esc_html( $m['name']        ?? $id );

@@ -264,7 +264,7 @@ abstract class ServerIntelligencePage extends BasePage {
                     'text'         => __( 'Upgrade to Pro', 'ultraguard-pro' ),
                     'button_style' => 'primary',
                     'icon'         => 'dashicons-awards',
-                    'url'          => 'https://ultraguard.net/upgrade',
+                                    'url'          => 'https://ultraguard.net/pricing',
                     'target'       => '_blank',
                 ],
             ],

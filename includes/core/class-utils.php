@@ -386,6 +386,53 @@ class Utils {
     }
 
     /**
+     * Resolve a best-effort country name from an ISO alpha-2 code.
+     *
+     * @param string $country_code
+     * @return string
+     */
+    public static function get_country_name_from_code($country_code) {
+        static $country_map = null;
+
+        $country_code = strtoupper(substr(sanitize_text_field((string) $country_code), 0, 2));
+        if ($country_code === '' || $country_code === 'XX') {
+            return '';
+        }
+
+        if ($country_map === null) {
+            $country_map = [];
+
+            $json_file = defined('ULTRAGUARD_PRO_DIR')
+                ? ULTRAGUARD_PRO_DIR . 'assets/json/country-codes.json'
+                : dirname(dirname(__DIR__)) . '/assets/json/country-codes.json';
+
+            if (file_exists($json_file)) {
+                $raw = file_get_contents($json_file);
+                $decoded = json_decode((string) $raw, true);
+
+                if (is_array($decoded)) {
+                    foreach (($decoded['countries'] ?? []) as $entry) {
+                        $code = strtoupper((string) ($entry['code'] ?? ''));
+                        $name = sanitize_text_field((string) ($entry['name'] ?? ''));
+                        if ($code !== '' && $name !== '') {
+                            $country_map[$code] = $name;
+                        }
+                    }
+                }
+            }
+
+            if (empty($country_map) && class_exists('WC_Countries')) {
+                $country_map = array_map(
+                    static fn($name) => sanitize_text_field((string) $name),
+                    (new \WC_Countries())->get_countries()
+                );
+            }
+        }
+
+        return (string) ($country_map[$country_code] ?? '');
+    }
+
+    /**
      * Check the bundled geolocation data for a direct match.
      *
      * @param string $ip

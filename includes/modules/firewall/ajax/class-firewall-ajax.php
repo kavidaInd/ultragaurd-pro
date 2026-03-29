@@ -1733,7 +1733,6 @@ class FirewallAjax {
     private function cap(): void {
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()->permissionError()->send( 403 );
-            wp_die();
         }
     }
 
@@ -1853,9 +1852,15 @@ class FirewallAjax {
      * shape is identical whether delivered via SSE or AJAX polling.
      */
     public function handle_rt_firewall_status(): void {
-        check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
+        if ( ! check_ajax_referer( 'ultraguard_admin_nonce', 'nonce', false ) ) {
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
+        }
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
-            wp_send_json_error( [ 'code' => 'permission_denied' ], 403 );
+            AjaxResponseBuilder::make()
+                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->send( 403 );
             return;
         }
 
@@ -1865,7 +1870,7 @@ class FirewallAjax {
         $rules_tbl   = $this->t( 'firewall_rules' );
         $blocked_tbl = $this->t( 'ip_blacklist' );
 
-        $blocked_today = $logs_tbl   ? (int) $logs_tbl->count( [ 'action' => 'block', 'created_at >=' => $today ] ) : 0;
+        $blocked_today = $logs_tbl   ? (int) $logs_tbl->count( [ 'action' => 'blocked', 'created_at >=' => $today ] ) : 0;
         $blocked_total = $blocked_tbl ? (int) $blocked_tbl->count( [ 'is_active' => 1 ] ) : 0;
         $active_rules  = $rules_tbl  ? (int) $rules_tbl->count( [ 'is_active' => 1 ] ) : 0;
 

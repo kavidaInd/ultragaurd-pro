@@ -31,14 +31,13 @@ class SettingsModule extends AbstractModule {
         // We wire only the actions that this module genuinely owns:
         // export / import / reset / validate / test / single-field read-write.
         //
-        // Centralized bulk-save actions (save_consolidated_settings,
-        // save_module_settings, bulk_update_settings) are intentionally NOT
-        // registered here.  Each feature module is responsible for saving its
-        // own settings through its own AJAX handler.
+        // The consolidated dashboard settings screen still needs one shared
+        // save route for its top-level form submit.
         $service = $this->plugin->settings;
         $ajax    = $this->plugin->ajax;
 
         $owned_actions = [
+            'ultraguard_save_consolidated_settings' => [ $service, 'handle_ajax_settings' ],
             'ultraguard_export_all_settings'     => [ $service, 'handle_ajax_settings' ],
             'ultraguard_reset_all_settings'      => [ $service, 'handle_ajax_settings' ],
             'ultraguard_import_settings'         => [ $service, 'handle_ajax_settings' ],
@@ -58,10 +57,6 @@ class SettingsModule extends AbstractModule {
         // Schedule periodic settings cleanup via this module (not the service class).
         $this->schedule_settings_cleanup( $service );
 
-        // Keep in-memory cache in sync after any setting is updated.
-        add_action( 'ultraguard_pro_setting_updated', function() {
-            $this->cache->invalidate_db();
-        } );
     }
 
     /**

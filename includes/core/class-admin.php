@@ -267,7 +267,7 @@ class Admin{
      * Initialize logo configuration with license awareness
      *
      * Sets up default logo configuration and allows filtering via
-     * 'ultraguard_logo_config' filter. Adds pro/free badge.
+     * 'ultraguard_logo_config' filter. Shows plan via secondary text.
      *
      * @return void
      * @access private
@@ -285,7 +285,6 @@ class Admin{
             'primary_text'   => 'UltraGuard',
             'secondary_text' => $is_pro ? 'Pro' : 'Free',
             'show_text'      => true,
-            'badge'          => $is_pro ? 'pro' : 'free',
         ];
         
         $this->logo_config = apply_filters( 'ultraguard_logo_config', $default_logo );
@@ -899,10 +898,10 @@ class Admin{
     }
     
     /**
-     * Render the logo with license badge
+     * Render the logo with plan subtext
      *
      * Outputs HTML for the sidebar logo based on configuration.
-     * Supports both icon and image logo types with pro/free badge.
+     * Supports both icon and image logo types with secondary plan text.
      *
      * @return void
      * @access private
@@ -916,18 +915,7 @@ class Admin{
             'primary_text'   => 'UltraGuard',
             'secondary_text' => 'Pro',
             'show_text'      => true,
-            'badge'          => 'pro',
         ] );
-        
-        $is_pro      = $config['badge'] === 'pro';
-        $badge_class = $is_pro ? 'ultraguard-badge-pro' : 'ultraguard-badge-free';
-        $badge_text  = $is_pro ? 'PRO' : 'FREE';
-
-        // On free plan, secondary_text would show 'Pro' which is misleading.
-        // Suppress it so the badge is the single source of plan information.
-        if ( ! $is_pro ) {
-            $config['secondary_text'] = '';
-        }
         
         ?>
         <div class="ultraguard-logo-container">
@@ -947,10 +935,6 @@ class Admin{
                     <?php endif; ?>
                 </div>
             <?php endif; ?>
-            
-            <span class="ultraguard-license-badge <?php echo esc_attr( $badge_class ); ?>">
-                <?php echo esc_html( $badge_text ); ?>
-            </span>
         </div>
         <?php
     }

@@ -1531,7 +1531,6 @@ class HtaccessAjax {
 	private function cap(): void {
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
 			AjaxResponseBuilder::make()->permissionError()->send( 403 );
-			wp_die();
 		}
 	}
 	// ── Realtime fallback handler ─────────────────────────────────────────────
@@ -1542,7 +1541,11 @@ class HtaccessAjax {
 	 * paths and change-log table used by handle_refresh_stats().
 	 */
 	public function handle_rt_htaccess_status(): void {
-		check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
+		if ( ! check_ajax_referer( 'ultraguard_admin_nonce', 'nonce', false ) ) {
+			AjaxResponseBuilder::make()
+				->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+				->send( 403 );
+		}
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
 			AjaxResponseBuilder::make()->permissionError()->send( 403 );
 			return;

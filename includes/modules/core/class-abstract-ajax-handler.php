@@ -171,18 +171,14 @@ abstract class AbstractAjaxHandler {
      */
     protected function verify(): void {
         if ( ! check_ajax_referer( static::NONCE, 'nonce', false ) ) {
-            wp_send_json_error( [
-                'message' => __( 'Security check failed.', 'ultraguard-pro' ),
-                'code'    => 'nonce_failed',
-            ], 403 );
-            wp_die();
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
         }
         if ( ! is_user_logged_in() ) {
-            wp_send_json_error( [
-                'message' => __( 'Permission denied.', 'ultraguard-pro' ),
-                'code'    => 'permission_denied',
-            ], 403 );
-            wp_die();
+            AjaxResponseBuilder::make()
+                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->send( 403 );
         }
     }
 
@@ -192,11 +188,9 @@ abstract class AbstractAjaxHandler {
      */
     protected function verify_nonce_only(): void {
         if ( ! check_ajax_referer( static::NONCE, 'nonce', false ) ) {
-            wp_send_json_error( [
-                'message' => __( 'Security check failed.', 'ultraguard-pro' ),
-                'code'    => 'nonce_failed',
-            ], 403 );
-            wp_die();
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
         }
     }
 
@@ -213,11 +207,9 @@ abstract class AbstractAjaxHandler {
             : current_user_can( $cap );
 
         if ( ! $has_capability ) {
-            wp_send_json_error( [
-                'message' => __( 'Insufficient permissions.', 'ultraguard-pro' ),
-                'code'    => 'permission_denied',
-            ], 403 );
-            wp_die();
+            AjaxResponseBuilder::make()
+                ->permissionError( __( 'Insufficient permissions.', 'ultraguard-pro' ) )
+                ->send( 403 );
         }
     }
 

@@ -8,8 +8,49 @@ class UpgradeManagerFree extends UpgradeManagerPage {
 
     public function get_scheme( $context ): array {
         $status         = $this->license_status();
+        $plan_key       = $this->current_plan_key( $status );
         $locked_modules = $this->free_locked_modules();
         $nonce          = $this->create_nonce( 'ultraguard_admin_nonce' );
+        $is_pro_upsell  = 'pro' === $plan_key && $status['is_valid'];
+
+        $promo_grid = $is_pro_upsell
+            ? [
+                'type'    => 'grid',
+                'columns' => 12,
+                'gap'     => '20px',
+                'items'   => $this->agency_upsell_cards(),
+            ]
+            : [
+                'type'    => 'grid',
+                'columns' => 12,
+                'gap'     => '20px',
+                'items'   => $this->benefit_cards( $locked_modules, __( 'Unlock With Paid Plan', 'ultraguard-pro' ) ),
+            ];
+
+        $promo_detail_card = $is_pro_upsell
+            ? $this->agency_upsell_summary_card()
+            : [
+                'type'  => 'card',
+                'title' => __( 'Locked Premium Modules', 'ultraguard-pro' ),
+                'icon'  => 'dashicons-lock',
+                'data'  => [
+                    [
+                        'type'       => 'data-table',
+                        'id'         => 'ultraguard-upgrade-manager-free-modules',
+                        'columns'    => [
+                            'module'      => [ 'title' => __( 'Module', 'ultraguard-pro' ) ],
+                            'group'       => [ 'title' => __( 'Group', 'ultraguard-pro' ), 'width' => '130px' ],
+                            'description' => [ 'title' => __( 'Benefit You Unlock', 'ultraguard-pro' ) ],
+                        ],
+                        'data'       => array_map( static function ( array $row ): array {
+                            unset( $row['license'], $row['status'] );
+                            return $row;
+                        }, $this->build_module_rows( true ) ),
+                        'searchable' => true,
+                        'pagination' => [ 'enabled' => false ],
+                    ],
+                ],
+            ];
 
         return [
             'type'      => 'page',
@@ -30,21 +71,27 @@ class UpgradeManagerFree extends UpgradeManagerPage {
                     'type'       => 'alert-box',
                     'alert_type' => $status['is_pro'] ? 'success' : 'warning',
                     'title'      => $status['is_pro']
-                        ? __( 'A paid license is already active on this site', 'ultraguard-pro' )
+                        ? ( 'agency' === $plan_key
+                            ? __( 'Your Agency license is already active on this site', 'ultraguard-pro' )
+                            : __( 'Your Pro license is active. Scale it with Agency when you are ready.', 'ultraguard-pro' ) )
                         : sprintf( __( 'Free plan: %d advanced modules are still locked', 'ultraguard-pro' ), count( $locked_modules ) ),
                     'message'    => $status['is_pro']
-                        ? sprintf(
-                            /* translators: %s: active plan label */
-                            __( 'This page remains useful if you want to activate a replacement key later, but your current site is already covered by the %s plan.', 'ultraguard-pro' ),
-                            $status['plan_label']
-                        )
+                        ? ( 'agency' === $plan_key
+                            ? sprintf(
+                                /* translators: %s: active plan label */
+                                __( 'This page still lets you validate or replace a key later, but the current site is already covered by the %s plan and has the broadest rollout entitlement available today.', 'ultraguard-pro' ),
+                                $status['plan_label']
+                            )
+                            : __( 'Your current Pro plan already unlocks the premium stack on this site. The content below now focuses on why Agency is the natural next step when you want the same protection across more installs.', 'ultraguard-pro' ) )
                         : __( 'Free protection remains active, but advanced monitoring, reporting, reputation, uptime, WooCommerce security, and premium intelligence modules require a paid plan. Activating a license here validates it and unlocks the paid tier immediately.', 'ultraguard-pro' ),
                 ],
                 [
-                    'type'  => 'card',
-                    'title' => __( 'Activate Existing License', 'ultraguard-pro' ),
-                    'icon'  => 'dashicons-admin-network',
-                    'data'  => [
+                    'type'   => 'card',
+                    'title'  => $status['is_pro']
+                        ? __( 'Activate Replacement License', 'ultraguard-pro' )
+                        : __( 'Activate Existing License', 'ultraguard-pro' ),
+                    'icon'   => 'dashicons-admin-network',
+                    'data'   => [
                         [
                             'type'        => 'text',
                             'name'        => 'license_key',
@@ -62,35 +109,23 @@ class UpgradeManagerFree extends UpgradeManagerPage {
                             'help_text'   => __( 'Use the email address associated with the subscription so activation can be validated correctly.', 'ultraguard-pro' ),
                         ],
                     ],
-                ],
-                [
-                    'type'    => 'grid',
-                    'columns' => 12,
-                    'gap'     => '20px',
-                    'items'   => $this->benefit_cards( $locked_modules, __( 'Unlock With Paid Plan', 'ultraguard-pro' ) ),
-                ],
-                [
-                    'type'  => 'card',
-                    'title' => __( 'Locked Premium Modules', 'ultraguard-pro' ),
-                    'icon'  => 'dashicons-lock',
-                    'data'  => [
-                        [
-                            'type'       => 'data-table',
-                            'id'         => 'ultraguard-upgrade-manager-free-modules',
-                            'columns'    => [
-                                'module'      => [ 'title' => __( 'Module', 'ultraguard-pro' ) ],
-                                'group'       => [ 'title' => __( 'Group', 'ultraguard-pro' ), 'width' => '130px' ],
-                                'description' => [ 'title' => __( 'Benefit You Unlock', 'ultraguard-pro' ) ],
+                    'footer' => [
+                        'type'      => 'button-group',
+                        'alignment' => 'left',
+                        'buttons'   => [
+                            [
+                                'type'         => 'submit',
+                                'text'         => $status['is_pro']
+                                    ? __( 'Validate Replacement License', 'ultraguard-pro' )
+                                    : __( 'Activate & Validate License', 'ultraguard-pro' ),
+                                'button_style' => 'primary',
+                                'icon'         => 'dashicons-saved',
                             ],
-                            'data'       => array_map( static function ( array $row ): array {
-                                unset( $row['license'], $row['status'] );
-                                return $row;
-                            }, $this->build_module_rows( true ) ),
-                            'searchable' => true,
-                            'pagination' => [ 'enabled' => false ],
                         ],
                     ],
                 ],
+                $promo_grid,
+                $promo_detail_card,
             ],
             'form'      => [
                 'enable' => true,
@@ -98,11 +133,6 @@ class UpgradeManagerFree extends UpgradeManagerPage {
                 'ajax'   => true,
                 'action' => 'ultraguard_upgrade_manager_activate_license',
                 'nonce'  => $nonce,
-                'submit' => [
-                    'text'         => __( 'Activate & Validate License', 'ultraguard-pro' ),
-                    'button_style' => 'primary',
-                    'icon'         => 'dashicons-saved',
-                ],
             ],
         ];
     }

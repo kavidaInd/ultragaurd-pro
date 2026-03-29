@@ -34,7 +34,7 @@ class NotificationsStatistics extends BasePage {
         $rate    = (float) ( $summary['delivery_rate'] ?? 100.0 );
 
         $sent_7d   = $log_t ? $log_t->get_chart_data( 'sent_at', 'id', 'day', [ 'status' => 'sent'   ], 7 ) : [ 'labels' => [], 'data' => [] ];
-        $failed_7d = $log_t ? $log_t->get_chart_data( 'sent_at', 'id', 'day', [ 'status' => 'failed' ], 7 ) : [ 'labels' => [], 'data' => [] ];
+        $failed_7d = $log_t ? $log_t->get_chart_data( 'created_at', 'id', 'day', [ 'status' => 'failed' ], 7 ) : [ 'labels' => [], 'data' => [] ];
 
         $channel_labels = [ 'Email', 'Slack', 'Webhook', 'Admin Notice' ];
         $channel_keys   = [ 'email', 'slack', 'webhook', 'admin_notice' ];

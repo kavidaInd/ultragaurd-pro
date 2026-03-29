@@ -29,7 +29,7 @@ class DashboardSettings extends BasePage {
      * @return array<string,mixed>
      */
     public function get_scheme( $context ): array {
-        $nonce = $this->create_nonce( 'ultraguard_save_settings' );
+        $nonce = $this->create_nonce( 'ultraguard_admin_nonce' );
 
         return [
             'type'      => 'page',
@@ -153,7 +153,7 @@ class DashboardSettings extends BasePage {
                                 'icon'         => 'dashicons-download',
                                 'ajax'         => [
                                     'action' => 'ultraguard_export_all_settings',
-                                    'nonce'  => $this->create_nonce( 'ultraguard_save_settings' ),
+                                    'nonce'  => $this->create_nonce( 'ultraguard_admin_nonce' ),
                                 ],
                             ],
                             [
@@ -163,7 +163,7 @@ class DashboardSettings extends BasePage {
                                 'icon'         => 'dashicons-trash',
                                 'ajax'         => [
                                     'action'  => 'ultraguard_reset_all_settings',
-                                    'nonce'   => $this->create_nonce( 'ultraguard_save_settings' ),
+                                    'nonce'   => $this->create_nonce( 'ultraguard_admin_nonce' ),
                                     'confirm' => __( 'Are you sure you want to reset all settings to their defaults? This cannot be undone.', 'ultraguard-pro' ),
                                 ],
                             ],

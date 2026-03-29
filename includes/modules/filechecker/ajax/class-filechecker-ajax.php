@@ -805,12 +805,14 @@ class FilecheckerAjax {
      */
     private function verify(): void {
         if ( ! check_ajax_referer( self::NONCE, 'nonce', false ) ) {
-            wp_send_json_error( [ 'message' => __( 'Security check failed.', 'ultraguard-pro' ), 'code' => 'nonce_failed' ], 403 );
-            wp_die();
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
         }
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
-            wp_send_json_error( [ 'message' => __( 'Permission denied.', 'ultraguard-pro' ), 'code' => 'permission_denied' ], 403 );
-            wp_die();
+            AjaxResponseBuilder::make()
+                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->send( 403 );
         }
     }
 
@@ -824,7 +826,6 @@ class FilecheckerAjax {
     private function require_pro( string $feature_key = 'file_integrity_scan', string $action_desc = '' ): void {
         if ( ! LicenseInfo::instance()->isPro() ) {
             \UltraguardPro\support\UpgradeManager::soft_gate_response( $feature_key, $action_desc );
-            wp_die();
         }
     }
 

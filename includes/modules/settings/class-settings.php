@@ -2319,6 +2319,30 @@ class Settings {
     private function verify_nonce_util($nonce, $action): bool {
         return wp_verify_nonce($nonce, $action);
     }
+
+    /**
+     * Validate a nonce against one or more accepted action names.
+     *
+     * Some settings endpoints still have legacy nonce names in older UI code,
+     * so we accept both the current AJAX action and the historical alias.
+     *
+     * @param mixed $nonce
+     * @param string[] $actions
+     * @return bool
+     */
+    private function validate_nonce_actions($nonce, array $actions): bool {
+        if (empty($nonce)) {
+            return false;
+        }
+
+        foreach ($actions as $action) {
+            if ($this->verify_nonce_util($nonce, $action)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
     
     /**
      * Get request variable
@@ -2504,15 +2528,16 @@ class Settings {
      */
     public function handle_ajax_settings(): void {
         $response = AjaxResponseBuilder::make();
+
+        // Get the AJAX action early so public read-only routes can bypass the
+        // admin capability gate and fall through to their own allowlist checks.
+        $action = $this->sanitization_engine->quick_sanitize($_POST['action'] ?? '', 'text');
         
         // Check capabilities first
-        if (!$this->isCurrentUserAdmin()) {
+        if ($action !== 'ultraguard_get_setting' && !$this->isCurrentUserAdmin()) {
             $response->permissionError(__('Insufficient permissions to manage settings.', 'ultraguard-pro'))->send();
             return;
         }
-        
-        // Get the AJAX action
-        $action = $this->sanitization_engine->quick_sanitize($_POST['action'] ?? '', 'text');
 
         // Route the action to appropriate handler
         switch ($action) {
@@ -2567,6 +2592,7 @@ class Settings {
         // Handle the result if it's an array (from existing handlers)
         if (is_array($result) && isset($result['success'])) {
             $builder = AjaxResponseBuilder::make();
+            $status_code = 200;
             
             if ($result['success']) {
                 $builder->success($result['message'] ?? __('Operation completed successfully', 'ultraguard-pro'));
@@ -2590,6 +2616,13 @@ class Settings {
                     $builder->addNotification($result['message'] ?? __('Success!', 'ultraguard-pro'), 'success', 3000);
                 }
             } else {
+                if (isset($result['code']) && is_numeric($result['code'])) {
+                    $candidate = (int) $result['code'];
+                    if ($candidate >= 100 && $candidate <= 599) {
+                        $status_code = $candidate;
+                    }
+                }
+
                 $builder->error(
                     $result['message'] ?? __('Operation failed', 'ultraguard-pro'),
                     $result['code'] ?? 'operation_failed'
@@ -2603,7 +2636,7 @@ class Settings {
                 );
             }
             
-            $builder->send();
+            $builder->send($status_code);
         }
     }
 
@@ -2825,8 +2858,10 @@ class Settings {
         $response = AjaxResponseBuilder::make();
         
         try {
+            $nonce = $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '';
+
             // Validate nonce
-            if (!$response->validateNonce($_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '', 'ultraguard_save_settings')) {
+            if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_admin_nonce', 'ultraguard_save_consolidated_settings', 'ultraguard_save_settings' ] ) ) {
                 return [
                     'success' => false,
                     'message' => __('Security check failed. Please refresh the page.', 'ultraguard-pro'),
@@ -3489,10 +3524,10 @@ class Settings {
      */
     private function handle_save_module_settings(): array {
         try {
-            $response = AjaxResponseBuilder::make();
-            
+            $nonce = $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '';
+
             // Validate nonce
-            if (!$response->validateNonce($_POST['_ultraguard_nonce'] ?? '', 'ultraguard_save_module')) {
+            if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_save_module_settings', 'ultraguard_save_module' ] ) ) {
                 return [
                     'success' => false,
                     'message' => __('Security check failed.', 'ultraguard-pro'),
@@ -3632,9 +3667,10 @@ class Settings {
     private function handle_import_settings(): array {
         try {
             $response = AjaxResponseBuilder::make();
+            $nonce    = $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '';
             
             // Validate nonce
-            if (!$response->validateNonce($_POST['_ultraguard_nonce'] ?? '', 'ultraguard_import_settings')) {
+            if (!$response->validateNonce($nonce, 'ultraguard_import_settings')) {
                 return [
                     'success' => false,
                     'message' => __('Security check failed.', 'ultraguard-pro'),
@@ -3744,17 +3780,6 @@ class Settings {
      */
     private function handle_get_setting(): array {
         try {
-            $response = AjaxResponseBuilder::make();
-            
-            // Validate nonce
-            if (!$response->validateNonce($_POST['_ultraguard_nonce'] ?? '', 'ultraguard_get_setting')) {
-                return [
-                    'success' => false,
-                    'message' => __('Security check failed.', 'ultraguard-pro'),
-                    'code' => 403
-                ];
-            }
-
             $setting_name = $this->sanitization_engine->quick_sanitize($_POST['setting_name'] ?? '', 'text');
 
             if (empty($setting_name)) {
@@ -3789,7 +3814,21 @@ class Settings {
             }
 
             $is_allowlisted = in_array( $setting_name, self::PUBLIC_SETTING_ALLOWLIST, true );
-        $can_manage     = is_user_logged_in() && \UltraguardPro\ultraguard_current_user_can_manage();
+            $can_manage     = is_user_logged_in() && \UltraguardPro\ultraguard_current_user_can_manage();
+            $is_public_guest_request = $is_allowlisted && ! is_user_logged_in();
+
+            if ( ! $is_public_guest_request ) {
+                $response = AjaxResponseBuilder::make();
+                $nonce    = $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '';
+
+                if ( ! $response->validateNonce( $nonce, 'ultraguard_get_setting' ) ) {
+                    return [
+                        'success' => false,
+                        'message' => __('Security check failed.', 'ultraguard-pro'),
+                        'code' => 403
+                    ];
+                }
+            }
 
             if ( ! $is_allowlisted && ! is_user_logged_in() ) {
                 return [
@@ -3835,9 +3874,10 @@ class Settings {
     private function handle_update_setting(): array {
         try {
             $response = AjaxResponseBuilder::make();
+            $nonce    = $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '';
             
             // Validate nonce
-            if (!$response->validateNonce($_POST['_ultraguard_nonce'] ?? '', 'ultraguard_update_setting')) {
+            if (!$response->validateNonce($nonce, 'ultraguard_update_setting')) {
                 return [
                     'success' => false,
                     'message' => __('Security check failed.', 'ultraguard-pro'),
@@ -3960,10 +4000,10 @@ class Settings {
      */
     private function handle_bulk_update_settings(): array {
         try {
-            $response = AjaxResponseBuilder::make();
-            
+            $nonce = $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '';
+
             // Validate nonce
-            if (!$response->validateNonce($_POST['_ultraguard_nonce'] ?? '', 'ultraguard_bulk_update')) {
+            if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_bulk_update_settings', 'ultraguard_bulk_update' ] ) ) {
                 return [
                     'success' => false,
                     'message' => __('Security check failed.', 'ultraguard-pro'),
@@ -4071,10 +4111,10 @@ class Settings {
      */
     private function handle_validate_settings(): array {
         try {
-            $response = AjaxResponseBuilder::make();
-            
+            $nonce = $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '';
+
             // Validate nonce
-            if (!$response->validateNonce($_POST['_ultraguard_nonce'] ?? '', 'ultraguard_validate')) {
+            if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_validate_settings', 'ultraguard_validate' ] ) ) {
                 return [
                     'success' => false,
                     'message' => __('Security check failed.', 'ultraguard-pro'),

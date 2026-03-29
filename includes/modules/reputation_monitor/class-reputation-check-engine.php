@@ -218,15 +218,15 @@ class ReputationCheckEngine extends BaseController {
     public function get_delisting_url( string $source_id ): string {
         $map = [
             'google_safebrowsing' => 'https://search.google.com/search-console/security-issues',
-            'spamhaus'            => 'https://check.spamhaus.org/notlisted/',
-            'mcafee'              => 'https://www.trustedsource.org/en/feedback/url',
-            'norton'              => 'https://safeweb.norton.com/help/site_owners',
+            'spamhaus'            => 'https://www.spamhaus.org/resource-hub/ip-and-domain-reputation-checker/spamhaus-reputation-checker-troubleshoot-your-listing/',
+            'mcafee'              => 'https://trustedsource.org/',
+            'norton'              => 'https://submit.norton.com/?type=URL',
             'bing'                => 'https://www.bing.com/webmasters/help/webpage-malware-reexamination-cb51d7a7',
             'mxtoolbox'           => 'https://mxtoolbox.com/problem/blacklist.aspx',
-            'ultraguard_network'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=support' ),
+            'ultraguard_network'  => self_admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=support' ),
         ];
 
-        return esc_url_raw( $map[ $source_id ] ?? admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=support' ) );
+        return esc_url_raw( $map[ $source_id ] ?? self_admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=support' ) );
     }
 
     public function get_check_summary(): array {

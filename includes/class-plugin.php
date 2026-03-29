@@ -111,6 +111,8 @@ final class Plugin {
         $this->settings    = modules\settings\Settings::get_instance( $this );
         $this->ajax        = core\AjaxManager::get_instance();
         $this->db_installer = new core\DatabaseInstaller( $this );
+        LicenseInfo::init();
+        $this->license = LicenseInfo::instance();
         $this->integration_hub = new ModuleIntegrationHub( $this );
         $this->integration_hub->register();
 
@@ -178,10 +180,13 @@ final class Plugin {
         add_filter( 'plugin_action_links_' . ULTRAGUARD_PRO_BASENAME, [ $this, 'plugin_action_links' ] );
         add_filter( 'plugin_row_meta',                                  [ $this, 'plugin_row_meta' ], 10, 2 );
         add_action( 'ultraguard_pro_cleanup_logs',                      [ $this, 'run_cleanup_logs' ] );
-        add_action( 'ultraguard_pro',                                   [ $this, 'run_cleanup_logs' ] );
 
         // Render/page cache hooks have been removed: only DB-query cache is active.
-        add_action( 'ultraguard_settings_updated',    fn() => $this->cache->invalidate_db() );
+        add_action( 'ultraguard_pro_setting_updated',       fn() => $this->cache->invalidate_db() );
+        add_action( 'ultraguard_pro_settings_bulk_updated', fn() => $this->cache->invalidate_db() );
+        add_action( 'ultraguard_pro_settings_reset',        fn() => $this->cache->invalidate_db() );
+        add_action( 'ultraguard_options_saved',             fn() => $this->cache->invalidate_db() );
+        add_action( 'ultraguard_settings_imported',         fn() => $this->cache->invalidate_db() );
         add_action( 'ultraguard_firewall_rule_saved', fn() => $this->cache->invalidate_db( 'firewall_rules' ) );
         add_action( 'ultraguard_ip_list_updated',     fn() => $this->cache->invalidate_db( 'ip_blacklist' ) );
         add_action( 'ultraguard_ip_list_updated',     fn() => $this->cache->invalidate_db( 'ip_whitelist' ) );
@@ -257,7 +262,7 @@ final class Plugin {
         if ( ULTRAGUARD_PRO_BASENAME !== $file ) { return $links; }
         return array_merge( $links, [
             'docs'    => '<a href="https://ultraguard.net/docs/" target="_blank">'    . esc_html__( 'Documentation', 'ultraguard-pro' ) . '</a>',
-            'support' => '<a href="https://ultraguard.net/support/" target="_blank">' . esc_html__( 'Support', 'ultraguard-pro' ) . '</a>',
+            'support' => '<a href="https://ultraguard.net/contact" target="_blank">' . esc_html__( 'Support', 'ultraguard-pro' ) . '</a>',
         ] );
     }
 

@@ -28,6 +28,7 @@ use UltraguardPro\core\DatabaseCrud;
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\ModuleManager;
 use UltraguardPro\modules\onboarding\OnboardingModule;
+use UltraguardPro\support\AjaxResponseBuilder;
 use UltraguardPro\support\LicenseInfo;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -188,7 +189,7 @@ class OnboardingAjax {
             ];
         }
 
-        wp_send_json_success( [
+        $this->send_success( [
             'step'              => (int) get_option( OnboardingModule::STEP_OPTION, 1 ),
             'is_complete'       => OnboardingModule::is_complete(),
             'is_pro'            => $is_pro,
@@ -215,22 +216,22 @@ class OnboardingAjax {
         $activate  = filter_var( wp_unslash( $_POST['activate'] ?? true ), FILTER_VALIDATE_BOOLEAN );
 
         if ( empty( $module_id ) ) {
-            wp_send_json_error( [ 'message' => __( 'Module ID is required.', 'ultraguard-pro' ) ] );
+            $this->send_error( __( 'Module ID is required.', 'ultraguard-pro' ) );
         }
 
         // Prevent toggling of core / undiscoverable modules.
         if ( ! in_array( $module_id, $this->get_selectable_module_ids(), true ) ) {
-            wp_send_json_error( [ 'message' => __( 'This module cannot be changed from the wizard.', 'ultraguard-pro' ) ] );
+            $this->send_error( __( 'This module cannot be changed from the wizard.', 'ultraguard-pro' ) );
         }
 
         $manager = $this->get_manager();
         $result  = $activate ? $manager->activate( $module_id ) : $manager->deactivate( $module_id );
 
         if ( ! $result['success'] ) {
-            wp_send_json_error( $result );
+            $this->send_error( (string) ( $result['message'] ?? __( 'Module update failed.', 'ultraguard-pro' ) ), 400, (string) ( $result['code'] ?? 'error' ), $result );
         }
 
-        wp_send_json_success( array_merge( $result, [ 'module_id' => $module_id, 'is_active' => $activate ] ) );
+        $this->send_success( array_merge( $result, [ 'module_id' => $module_id, 'is_active' => $activate ] ) );
     }
 
     // ── Step 1 — Profile ──────────────────────────────────────────────────────
@@ -256,7 +257,7 @@ class OnboardingAjax {
         update_option( 'ultraguard_onboarding_site_type', $site_type );
         update_option( OnboardingModule::STEP_OPTION, max( 1, (int) get_option( OnboardingModule::STEP_OPTION, 1 ) ) );
 
-        wp_send_json_success( [
+        $this->send_success( [
             'message'   => __( 'Profile saved.', 'ultraguard-pro' ),
             'site_type' => $site_type,
         ] );
@@ -273,7 +274,7 @@ class OnboardingAjax {
         $site_type = sanitize_key( wp_unslash( $_POST['site_type'] ?? '' ) );
 
         if ( ! isset( self::PRESETS[ $site_type ] ) ) {
-            wp_send_json_error( [ 'message' => __( 'Unknown site type.', 'ultraguard-pro' ) ] );
+            $this->send_error( __( 'Unknown site type.', 'ultraguard-pro' ) );
         }
 
         $preset  = self::PRESETS[ $site_type ];
@@ -292,7 +293,7 @@ class OnboardingAjax {
         update_option( 'ultraguard_onboarding_site_type', $site_type );
         update_option( OnboardingModule::STEP_OPTION, max( 3, (int) get_option( OnboardingModule::STEP_OPTION, 1 ) ) );
 
-        wp_send_json_success( [
+        $this->send_success( [
             'message'   => sprintf(
                 /* translators: %d: number of settings applied */
                 __( '%d settings applied for your site profile.', 'ultraguard-pro' ),
@@ -326,7 +327,7 @@ class OnboardingAjax {
         if ( ! isset( $tasks[ $task_index ] ) ) {
             // All tasks done.
             update_option( OnboardingModule::STEP_OPTION, max( 4, (int) get_option( OnboardingModule::STEP_OPTION, 1 ) ) );
-            wp_send_json_success( [
+            $this->send_success( [
                 'done'       => true,
                 'message'    => __( 'Baseline setup complete.', 'ultraguard-pro' ),
                 'task_index' => $task_index,
@@ -337,7 +338,7 @@ class OnboardingAjax {
         $task   = $tasks[ $task_index ];
         $result = $this->run_baseline_task( $task );
 
-        wp_send_json_success( [
+        $this->send_success( [
             'done'        => false,
             'task_index'  => $task_index,
             'next_index'  => $task_index + 1,
@@ -361,7 +362,7 @@ class OnboardingAjax {
         if ( $skipped ) {
             update_option( 'ultraguard_onboarding_skipped_license', true );
 
-            wp_send_json_success( [
+            $this->send_success( [
                 'message'          => __( 'Setup continued without a licence. Note: free users receive security updates within 24 hours. Pro users receive them instantly.', 'ultraguard-pro' ),
                 'is_pro'           => false,
                 'skipped'          => true,
@@ -371,7 +372,7 @@ class OnboardingAjax {
         }
 
         if ( empty( $license_key ) ) {
-            wp_send_json_error( [ 'message' => __( 'Please enter a licence key or choose to skip.', 'ultraguard-pro' ) ] );
+            $this->send_error( __( 'Please enter a licence key or choose to skip.', 'ultraguard-pro' ) );
         }
 
         // Delegate actual key validation to the existing LicenseInfo service.
@@ -381,13 +382,13 @@ class OnboardingAjax {
             $activation = $license->activate_license( $license_key );
 
             if ( is_wp_error( $activation ) ) {
-                wp_send_json_error( [
+                $this->send_error( (string) $activation->get_error_message(), 400, (string) $activation->get_error_code(), [
                     'message'     => $activation->get_error_message(),
                     'error_code'  => $activation->get_error_code(),
                 ] );
             }
 
-            wp_send_json_success( [
+            $this->send_success( [
                 'message' => __( 'Licence activated successfully. You now have access to all Pro features and real-time updates.', 'ultraguard-pro' ),
                 'is_pro'  => $license->isPro(),
                 'skipped' => false,
@@ -398,7 +399,7 @@ class OnboardingAjax {
         update_option( 'ultraguard_license_key', $license_key );
         delete_option( 'ultraguard_onboarding_skipped_license' );
 
-        wp_send_json_success( [
+        $this->send_success( [
             'message' => __( 'Licence key saved. Validation will complete in the background.', 'ultraguard-pro' ),
             'is_pro'  => false,
             'skipped' => false,
@@ -418,7 +419,7 @@ class OnboardingAjax {
 
         do_action( 'ultraguard_pro/onboarding/completed' );
 
-        wp_send_json_success( [
+        $this->send_success( [
             'message'      => __( 'Setup complete! Redirecting to your security dashboard…', 'ultraguard-pro' ),
             'redirect_url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard' ),
         ] );
@@ -435,7 +436,7 @@ class OnboardingAjax {
 
         do_action( 'ultraguard_pro/onboarding/dismissed' );
 
-        wp_send_json_success( [
+        $this->send_success( [
             'message'      => __( 'Wizard dismissed.', 'ultraguard-pro' ),
             'redirect_url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard' ),
         ] );
@@ -666,14 +667,55 @@ class OnboardingAjax {
      */
     private function verify(): void {
         if ( ! check_ajax_referer( OnboardingModule::NONCE_ACTION, 'nonce', false ) ) {
-            wp_send_json_error( [ 'message' => __( 'Security check failed.', 'ultraguard-pro' ) ], 403 );
-            wp_die();
+            AjaxResponseBuilder::make()
+                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->send( 403 );
         }
 
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
-            wp_send_json_error( [ 'message' => __( 'Permission denied.', 'ultraguard-pro' ) ], 403 );
-            wp_die();
+            AjaxResponseBuilder::make()
+                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->send( 403 );
         }
+    }
+
+    /**
+     * Send a successful onboarding response through the shared AJAX manager.
+     *
+     * @param array<string,mixed> $data
+     */
+    private function send_success( array $data ): void {
+        $message  = isset( $data['message'] ) ? (string) $data['message'] : '';
+        $redirect = isset( $data['redirect_url'] ) && is_string( $data['redirect_url'] )
+            ? $data['redirect_url']
+            : ( ( isset( $data['redirect'] ) && is_string( $data['redirect'] ) ) ? $data['redirect'] : '' );
+
+        $builder = AjaxResponseBuilder::make()->success( $message, $data );
+
+        if ( '' !== $message ) {
+            $builder->addNotification( $message, 'success' );
+        }
+
+        if ( '' !== $redirect ) {
+            $builder->addRedirect( $redirect, 300 );
+        }
+
+        $builder->send();
+    }
+
+    /**
+     * Send an onboarding error through the shared AJAX manager.
+     *
+     * @param string              $message
+     * @param int                 $status
+     * @param string              $code
+     * @param array<string,mixed> $data
+     */
+    private function send_error( string $message, int $status = 400, string $code = 'error', array $data = [] ): void {
+        AjaxResponseBuilder::make()
+            ->error( $message, $code, $data )
+            ->addNotification( $message, 'error' )
+            ->send( $status );
     }
 
     /**

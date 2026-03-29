@@ -84,15 +84,12 @@ class LoginLimiterModule extends AbstractModule {
 
         // 5. Early login-page block (fires on login_init before the form renders)
         add_action( 'login_init', [ $this, 'maybe_block_request' ], 1 );
-        add_action( 'init', [ $this, 'intercept_login_url' ], 999 );
-        add_action( 'plugins_loaded', [ $this, 'hook_login_url_filters' ], 1 );
         add_action( 'login_form', [ $this, 'inject_captcha_widget' ], 30 );
         add_action( 'login_enqueue_scripts', [ $this, 'enqueue_captcha_scripts' ] );
         add_filter( 'authenticate', [ $this, 'validate_captcha_login' ], 20, 3 );
 
         // 6. Login event hooks
         add_action( 'wp_login_failed',  [ $this, 'on_login_failed' ], 10, 2 );
-        add_action( 'wp_login_failed',  [ $this, 'on_hidden_login_failed' ], 11, 1 );
         add_action( 'wp_login',         [ $this, 'on_login_success' ], 10, 2 );
         add_action( 'wp_logout',        [ $this, 'on_logout' ] );
         add_action( 'ultraguard_pro/login_protect/old_url_hit', [ $this, 'on_protected_login_url_hit' ], 10, 1 );
@@ -312,11 +309,6 @@ class LoginLimiterModule extends AbstractModule {
         $this->engine()->maybe_lockout( $ip, $username );
     }
 
-    public function on_hidden_login_failed( string $username ): void {
-        if ( ! $this->plugin->settings->get_option( 'login_protect_enabled', true ) ) { return; }
-        ( new LoginUrlEngine( $this->plugin ) )->log_failed_attempt( $username );
-    }
-
     /**
      * Count requests to the protected legacy login URL as failed login attempts
      * so Login Protect and Login Limiter share the same lockout controls.
@@ -334,13 +326,14 @@ class LoginLimiterModule extends AbstractModule {
 
         $attempts_t = $this->get_table( 'login_attempts' );
         if ( $attempts_t && method_exists( $attempts_t, 'insert' ) ) {
+            $country_code = strtoupper( (string) Utils::get_country_from_ip( $ip ) );
             $attempts_t->insert(
                 [
                     'ip_address'   => $ip,
                     'username'     => 'hidden-login',
                     'status'       => 'failed',
                     'user_agent'   => sanitize_text_field( substr( (string) ( $event['user_agent'] ?? '' ), 0, 500 ) ),
-                    'country_code' => null,
+                    'country_code' => ( 'XX' !== $country_code && preg_match( '/^[A-Z]{2}$/', $country_code ) ) ? $country_code : null,
                     'created_at'   => current_time( 'mysql', true ),
                 ]
             );
@@ -392,29 +385,6 @@ class LoginLimiterModule extends AbstractModule {
         }
 
         do_action( 'ultraguard_logout', $user_id );
-    }
-
-    public function intercept_login_url(): void {
-        if ( ! $this->plugin->settings->get_option( 'login_protect_enabled', true ) ) {
-            return;
-        }
-
-        ( new LoginUrlEngine( $this->plugin ) )->intercept_login_url();
-    }
-
-    public function hook_login_url_filters(): void {
-        $engine = new LoginUrlEngine( $this->plugin );
-        add_filter( 'site_url', [ $this, 'filter_site_login_url' ], 20, 4 );
-        add_filter( 'network_site_url', [ $this, 'filter_network_login_url' ], 20, 3 );
-        add_filter( 'login_url', [ $engine, 'filter_login_url' ], 20, 2 );
-    }
-
-    public function filter_site_login_url( $url, $path, $scheme, $blog_id ) {
-        return ( new LoginUrlEngine( $this->plugin ) )->filter_login_url( $url, (string) $path );
-    }
-
-    public function filter_network_login_url( $url, $path, $scheme ) {
-        return ( new LoginUrlEngine( $this->plugin ) )->filter_login_url( $url, (string) $path );
     }
 
     /**

@@ -62,15 +62,14 @@ class FirewallDashboard extends BasePage {
         }, $recent_blocked );
 
         // ── Top attacked URIs ─────────────────────────────────────────────
-        $top_uris = [];
-        if ( $logs_t ) {
-            $top_uris = $logs_t->get_top_records( 'request_uri', 'id', 'COUNT', 5, [ 'action' => 'blocked', 'created_at >=' => $h24 ] );
-        }
+        $top_uris = $logs_t && method_exists( $logs_t, 'get_top_attacked_uris' )
+            ? $logs_t->get_top_attacked_uris( 5, 24 )
+            : [];
         $top_uri_items = array_map( function( array $r ): array {
             return [
                 'icon'  => 'dashicons-admin-links',
-                'text'  => esc_html( substr( $r['request_uri'] ?? $r['value'] ?? '', 0, 60 ) ),
-                'badge' => [ 'text' => number_format_i18n( (int) ( $r['count'] ?? $r['total'] ?? 0 ) ), 'badge_type' => 'danger' ],
+                'text'  => esc_html( substr( (string) ( $r['request_uri'] ?? '' ), 0, 60 ) ),
+                'badge' => [ 'text' => number_format_i18n( (int) ( $r['aggregate_value'] ?? $r['count'] ?? 0 ) ), 'badge_type' => 'danger' ],
             ];
         }, $top_uris );
 
@@ -79,8 +78,8 @@ class FirewallDashboard extends BasePage {
         $top_ip_items = array_map( function( array $r ): array {
             return [
                 'icon'  => 'dashicons-dismiss',
-                'text'  => esc_html( $r['ip_address'] ?? $r['value'] ?? '' ),
-                'badge' => [ 'text' => number_format_i18n( (int) ( $r['count'] ?? $r['total'] ?? 0 ) ) . ' ' . __( 'hits', 'ultraguard-pro' ), 'badge_type' => 'warning' ],
+                'text'  => esc_html( (string) ( $r['ip_address'] ?? '' ) ),
+                'badge' => [ 'text' => number_format_i18n( (int) ( $r['aggregate_value'] ?? $r['count'] ?? 0 ) ) . ' ' . __( 'hits', 'ultraguard-pro' ), 'badge_type' => 'warning' ],
             ];
         }, $top_ips );
 

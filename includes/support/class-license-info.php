@@ -391,7 +391,7 @@ final class LicenseInfo {
     const TRANSIENT_REGISTER_RETRY = 'ultraguard_remote_register_retry';
 
     /** Cache durations */
-    const CACHE_LICENSE = 3600;         // 1 hour
+    const CACHE_LICENSE = 14400;        // 4 hours
     const CACHE_SIGNATURES = 86400;     // 24 hours
     const CACHE_BLACKLIST = 3600;       // 1 hour
     const CACHE_FIREWALL = 7200;        // 2 hours
@@ -571,6 +571,8 @@ final class LicenseInfo {
 
         // Use static methods for scheduled events
         add_action('ultraguard_heartbeat', [__CLASS__, 'heartbeat_static']);
+        add_action('ultraguard_register_installation', [__CLASS__, 'registerInstallation_static']);
+        add_action('ultraguard_refresh_license_status', [__CLASS__, 'refreshStatus_static']);
         add_action('ultraguard_sync_signatures', [__CLASS__, 'syncSignatures_static']);
         add_action('ultraguard_sync_blacklist', [__CLASS__, 'syncBlacklist_static']);
         add_action('init', [__CLASS__, 'processSyncQueue_static']);
@@ -594,6 +596,49 @@ final class LicenseInfo {
     public static function heartbeat_static(): void {
         $instance = self::instance();
         $instance->heartbeat();
+    }
+
+    /**
+     * Static background license-status refresh handler.
+     *
+     * @return void
+     */
+    public static function refreshStatus_static(): void {
+        $instance = self::instance();
+
+        if ( ! $instance->isRemoteStatusRefreshDue() ) {
+            return;
+        }
+
+        $status = $instance->refreshRemoteStatus();
+        if ( is_array( $status ) && function_exists( 'set_transient' ) ) {
+            self::$cache['license_status'] = $status;
+            set_transient( self::TRANSIENT_STATUS, $status, self::CACHE_LICENSE );
+        }
+    }
+
+    /**
+     * Static install-registration handler for one-time activation retries.
+     *
+     * @return void
+     */
+    public static function registerInstallation_static(): void {
+        if ( ! function_exists( 'get_option' ) || ! function_exists( 'set_transient' ) ) {
+            return;
+        }
+
+        if ( get_transient( self::TRANSIENT_REGISTER_RETRY ) ) {
+            return;
+        }
+
+        $instance = self::make()->registerInstallation();
+
+        if ( $instance->succeeded() ) {
+            delete_transient( self::TRANSIENT_REGISTER_RETRY );
+            return;
+        }
+
+        set_transient( self::TRANSIENT_REGISTER_RETRY, 1, HOUR_IN_SECONDS );
     }
 
     /**
@@ -1304,16 +1349,25 @@ final class LicenseInfo {
         if ( ! $forced ) {
             $cached_status = get_transient( self::TRANSIENT_STATUS );
             if ( is_array( $cached_status ) ) {
+                if ( $this->isRemoteStatusRefreshDue() ) {
+                    $this->scheduleStatusRefresh();
+                }
                 self::$cache[$cache_key] = $cached_status;
                 return self::$cache[$cache_key];
             }
         }
 
-        if ( $forced ) {
+        if ( $forced && $this->isRemoteStatusRefreshDue() ) {
             $refreshed = $this->refreshRemoteStatus();
             if ( is_array( $refreshed ) ) {
                 self::$cache[$cache_key] = $refreshed;
                 set_transient( self::TRANSIENT_STATUS, self::$cache[$cache_key], self::CACHE_LICENSE );
+                return self::$cache[$cache_key];
+            }
+        } elseif ( $forced ) {
+            $cached_status = get_transient( self::TRANSIENT_STATUS );
+            if ( is_array( $cached_status ) ) {
+                self::$cache[$cache_key] = $cached_status;
                 return self::$cache[$cache_key];
             }
         }
@@ -1321,6 +1375,10 @@ final class LicenseInfo {
         self::$cache[$cache_key] = $this->buildStatusSnapshot();
 
         set_transient( self::TRANSIENT_STATUS, self::$cache[$cache_key], self::CACHE_LICENSE );
+
+        if ( $this->isRemoteStatusRefreshDue() ) {
+            $this->scheduleStatusRefresh();
+        }
 
         return self::$cache[$cache_key];
     }
@@ -1828,6 +1886,18 @@ final class LicenseInfo {
 
         $this->ensureCredentialsLoaded();
 
+        if ( ! $this->force && ! $this->isRemoteStatusRefreshDue() ) {
+            $this->last_result = [
+                'success' => true,
+                'cached'  => true,
+                'skipped' => true,
+                'status'  => $this->buildStatusSnapshot(),
+            ];
+
+            $this->handleSuccess( $this->last_result );
+            return $this;
+        }
+
         $payload = $this->getRegistrationPayload();
         $payload['stats'] = $this->getCommunicationStats();
         $payload['version'] = defined('ULTRAGUARD_PRO_VERSION') ? ULTRAGUARD_PRO_VERSION : '1.0.0';
@@ -2282,6 +2352,30 @@ final class LicenseInfo {
         $license_key   = '' !== $this->license_key ? $this->license_key : (string) get_option( self::OPTION_KEY, '' );
         $email         = '' !== $this->license_email ? $this->license_email : (string) get_option( self::OPTION_EMAIL, '' );
 
+        if ( '' === trim( $license_key ) ) {
+            $status          = 'free';
+            $free_delay_days = isset( $data['free_delay_days'] ) ? (int) $data['free_delay_days'] : self::FREE_UPDATE_DELAY;
+            $subscriber      = get_option( self::OPTION_SUBSCRIBER, [] );
+            $messages        = get_option( self::OPTION_MESSAGES, [] );
+
+            return [
+                'status'       => $status,
+                'plan'         => 'free',
+                'is_pro'       => false,
+                'is_valid'     => false,
+                'license_key'  => '',
+                'email'        => $email,
+                'expires_at'   => '',
+                'manage_url'   => '',
+                'upgrade_url'  => '',
+                'data'         => is_array( $data ) ? $data : [],
+                'subscriber'   => is_array( $subscriber ) ? $subscriber : [],
+                'messages'     => is_array( $messages ) ? $messages : [],
+                'free_layout'  => is_array( $data['free_layout'] ?? null ) ? $data['free_layout'] : [],
+                'update_delay' => max( 0, $free_delay_days ),
+            ];
+        }
+
         $status = strtolower( (string) ( $cached_status ?: ( $data['status'] ?? 'free' ) ) );
         $plan   = strtolower( (string) ( $data['plan'] ?? $data['plan_name'] ?? $data['tier'] ?? $data['license_type'] ?? '' ) );
 
@@ -2558,8 +2652,41 @@ final class LicenseInfo {
         }
 
         if ( $state_changed ) {
+            update_option( self::OPTION_LAST_SYNC, time(), false );
             $this->invalidateCachedStatus();
         }
+    }
+
+    /**
+     * Determine whether the remote entitlement state should be refreshed.
+     *
+     * @return bool
+     */
+    private function isRemoteStatusRefreshDue(): bool {
+        if ( ! function_exists( 'get_option' ) ) {
+            return true;
+        }
+
+        $last_sync = (int) get_option( self::OPTION_LAST_SYNC, 0 );
+
+        return $last_sync <= 0 || ( time() - $last_sync ) >= self::CACHE_LICENSE;
+    }
+
+    /**
+     * Queue a background entitlement refresh if one is not already pending.
+     *
+     * @return void
+     */
+    private function scheduleStatusRefresh(): void {
+        if ( ! function_exists( 'wp_next_scheduled' ) || ! function_exists( 'wp_schedule_single_event' ) ) {
+            return;
+        }
+
+        if ( wp_next_scheduled( 'ultraguard_refresh_license_status' ) ) {
+            return;
+        }
+
+        wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'ultraguard_refresh_license_status' );
     }
 
     /**

@@ -96,15 +96,12 @@ class DashboardPage extends BasePage {
             ] );
         }
 
-        // ── Row 2: Threat chart (span 8) + Module Status (span 4) ─────────
-        //          Module Status omitted when no status items are registered.
+        // ── Row 2: Threat chart full-width ─────────────────────────────────
         $row2_items = [];
 
-        $chart_span = empty( $status_items ) ? 12 : 8;
-
         $row2_items[] = [
-            'span'      => $chart_span,
-            'responsive'=> [ 'md' => 12, 'lg' => $chart_span ],
+            'span'      => 12,
+            'responsive'=> [ 'md' => 12, 'lg' => 12 ],
             'component' => [
                 'type'  => 'card',
                 'id'    => 'dashboard-threat-chart-card',
@@ -128,8 +125,23 @@ class DashboardPage extends BasePage {
             ],
         ];
 
+        foreach ( $this->registry->get_extra_cards( 'row_2' ) as $xc ) {
+            $row2_items[] = $xc;
+        }
+
+        $data_sections[] = apply_filters( 'ultraguard_dashboard_section_row2', [
+            'type'    => 'grid',
+            'id'      => 'dashboard-row-2',
+            'columns' => 12,
+            'gap'     => '20px',
+            'items'   => $row2_items,
+        ] );
+
+        // ── Row 3: Module Status + Recent Events + Recommendations ────────
+        $row3_items  = [];
+
         if ( ! empty( $status_items ) ) {
-            $row2_items[] = [
+            $row3_items[] = [
                 'span'      => 4,
                 'responsive'=> [ 'md' => 12, 'lg' => 4 ],
                 'component' => [
@@ -147,40 +159,11 @@ class DashboardPage extends BasePage {
             ];
         }
 
-        foreach ( $this->registry->get_extra_cards( 'row_2' ) as $xc ) {
-            $row2_items[] = $xc;
-        }
-
-        $data_sections[] = apply_filters( 'ultraguard_dashboard_section_row2', [
-            'type'    => 'grid',
-            'id'      => 'dashboard-row-2',
-            'columns' => 12,
-            'gap'     => '20px',
-            'items'   => $row2_items,
-        ] );
-
-        // ── Row 3: Protection Coverage (span 6) + Recent Events (span 6) ──
-        //          Coverage omitted when no bars registered → Events full-width.
-        $row3_items  = [];
-        $events_span = empty( $coverage_widgets ) ? 12 : 6;
-
-        if ( ! empty( $coverage_widgets ) ) {
-            $row3_items[] = [
-                'span'      => 6,
-                'responsive'=> [ 'md' => 12, 'lg' => 6 ],
-                'component' => [
-                    'type'  => 'card',
-                    'id'    => 'dashboard-protection-coverage-card',
-                    'title' => __( 'Protection Coverage', 'ultraguard-pro' ),
-                    'icon'  => 'dashicons-shield-alt',
-                    'data'  => $coverage_widgets,
-                ],
-            ];
-        }
+        $row3_secondary_span = empty( $status_items ) ? 6 : 4;
 
         $row3_items[] = [
-            'span'      => $events_span,
-            'responsive'=> [ 'md' => 12, 'lg' => $events_span ],
+            'span'      => $row3_secondary_span,
+            'responsive'=> [ 'md' => 12, 'lg' => $row3_secondary_span ],
             'component' => [
                 'type'    => 'card',
                 'id'      => 'dashboard-recent-events-card',
@@ -208,46 +191,9 @@ class DashboardPage extends BasePage {
             ],
         ];
 
-        foreach ( $this->registry->get_extra_cards( 'row_3' ) as $xc ) {
-            $row3_items[] = $xc;
-        }
-
-        $data_sections[] = apply_filters( 'ultraguard_dashboard_section_row3', [
-            'type'    => 'grid',
-            'id'      => 'dashboard-row-3',
-            'columns' => 12,
-            'gap'     => '20px',
-            'items'   => $row3_items,
-        ] );
-
-        // ── Row 4: Quick Access (span 6) + Recommendations (span 6) ─────
-        //          Quick Access tiles rendered 1 per row using <table> layout.
-        //          Recommendations fills remaining width; both omitted gracefully.
-        $row4_items = [];
-
-        if ( ! empty( $quick_tiles ) ) {
-            $rec_span   = empty( $recommendations ) ? 12 : 6;
-            $tiles_span = 12 - $rec_span;
-            $row4_items[] = [
-                'span'      => $tiles_span,
-                'responsive'=> [ 'md' => 12, 'lg' => $tiles_span ],
-                'component' => [
-                    'type'  => 'card',
-                    'id'    => 'dashboard-module-tiles-card',
-                    'title' => __( 'Quick Access', 'ultraguard-pro' ),
-                    'icon'  => 'dashicons-admin-links',
-                    'data'  => [ [
-                        'type'    => 'html',
-                        'content' => $this->build_tiles_table( $quick_tiles ),
-                    ] ],
-                ],
-            ];
-        }
-
-        $rec_span_final = empty( $quick_tiles ) ? 12 : 6;
-        $row4_items[] = [
-            'span'      => $rec_span_final,
-            'responsive'=> [ 'md' => 12, 'lg' => $rec_span_final ],
+        $row3_items[] = [
+            'span'      => $row3_secondary_span,
+            'responsive'=> [ 'md' => 12, 'lg' => $row3_secondary_span ],
             'component' => [
                 'type'  => 'card',
                 'id'    => 'dashboard-recommendations-card',
@@ -261,6 +207,54 @@ class DashboardPage extends BasePage {
                     ] ],
             ],
         ];
+
+        foreach ( $this->registry->get_extra_cards( 'row_3' ) as $xc ) {
+            $row3_items[] = $xc;
+        }
+
+        $data_sections[] = apply_filters( 'ultraguard_dashboard_section_row3', [
+            'type'    => 'grid',
+            'id'      => 'dashboard-row-3',
+            'columns' => 12,
+            'gap'     => '20px',
+            'items'   => $row3_items,
+        ] );
+
+        // ── Row 4: Protection Coverage + Quick Access ─────────────────────
+        //          Both cards tend to have similar heights, which keeps this
+        //          row visually balanced and avoids large vertical gaps.
+        $row4_items = [];
+
+        if ( ! empty( $coverage_widgets ) ) {
+            $row4_items[] = [
+                'span'      => empty( $quick_tiles ) ? 12 : 6,
+                'responsive'=> [ 'md' => 12, 'lg' => empty( $quick_tiles ) ? 12 : 6 ],
+                'component' => [
+                    'type'  => 'card',
+                    'id'    => 'dashboard-protection-coverage-card',
+                    'title' => __( 'Protection Coverage', 'ultraguard-pro' ),
+                    'icon'  => 'dashicons-shield-alt',
+                    'data'  => $coverage_widgets,
+                ],
+            ];
+        }
+
+        if ( ! empty( $quick_tiles ) ) {
+            $row4_items[] = [
+                'span'      => empty( $coverage_widgets ) ? 12 : 6,
+                'responsive'=> [ 'md' => 12, 'lg' => empty( $coverage_widgets ) ? 12 : 6 ],
+                'component' => [
+                    'type'  => 'card',
+                    'id'    => 'dashboard-module-tiles-card',
+                    'title' => __( 'Quick Access', 'ultraguard-pro' ),
+                    'icon'  => 'dashicons-admin-links',
+                    'data'  => [ [
+                        'type'    => 'html',
+                        'content' => $this->build_tiles_table( $quick_tiles ),
+                    ] ],
+                ],
+            ];
+        }
 
         $data_sections[] = apply_filters( 'ultraguard_dashboard_section_row4', [
             'type'    => 'grid',

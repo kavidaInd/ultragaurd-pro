@@ -605,6 +605,13 @@ function _ultraguard_single_site_activate(): void {
         }
     }
 
+    // Fresh installs should start in an explicit Free state and queue the first
+    // registration/heartbeat attempt without blocking activation on the remote server.
+    \UltraguardPro\support\LicenseInfo::init();
+    \UltraguardPro\support\LicenseInfo::make()->validate();
+    delete_transient( \UltraguardPro\support\LicenseInfo::TRANSIENT_REGISTER_RETRY );
+    wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'ultraguard_register_installation' );
+
     do_action( 'ultraguard_pro/single_site_activation/after' );
 }
 

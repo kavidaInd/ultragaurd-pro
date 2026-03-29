@@ -5,6 +5,7 @@
  */
 namespace UltraguardPro\modules\antivirus\pages;
 use UltraguardPro\Plugin;
+use UltraguardPro\modules\antivirus\AntivirusEngine;
 use UltraguardPro\modules\core\BasePage;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -13,6 +14,86 @@ class AntivirusFileScanner extends BasePage {
     public function __construct( Plugin $plugin ) {
         parent::__construct( $plugin );
         $this->ajax_nonce_action = 'ultraguard_admin_nonce';
+    }
+
+    /**
+     * @param  array<string,mixed> $r
+     * @return array<string,string>
+     */
+    private function detection_view_data( array $r ): array {
+        $meta = AntivirusEngine::get_detection_metadata( $r );
+
+        return [
+            'details'       => $meta['details_text'],
+            'match_label'   => $meta['match_label'] ?: __( 'Exact Match', 'ultraguard-pro' ),
+            'matched_code'  => $meta['matched_code'] ?: __( 'No exact code match could be reconstructed for this detection.', 'ultraguard-pro' ),
+            'match_context' => $meta['match_context'],
+        ];
+    }
+
+    /**
+     * @param  array<string,mixed> $r
+     * @return array<int,array<string,mixed>>
+     */
+    private function detection_modal_footer( array $r ): array {
+        $id       = (int) ( $r['id'] ?? 0 );
+        $modal_id = 'fs-view-result-' . $id;
+        $buttons  = [];
+
+        if ( ( $r['status'] ?? '' ) === 'infected' ) {
+            $buttons[] = $this->create_ajax_button(
+                __( 'Quarantine', 'ultraguard-pro' ),
+                'ultraguard_antivirus_quarantine_file',
+                [ 'result_id' => $id, 'modal_id' => $modal_id ],
+                'warning',
+                'dashicons-lock',
+                __( 'Move this file to quarantine?', 'ultraguard-pro' )
+            );
+            $buttons[] = $this->create_ajax_button(
+                __( 'Mark False Positive', 'ultraguard-pro' ),
+                'ultraguard_antivirus_mark_false_positive',
+                [ 'result_id' => $id, 'modal_id' => $modal_id ],
+                'secondary',
+                'dashicons-yes-alt',
+                __( 'Mark this detection as a false positive?', 'ultraguard-pro' )
+            );
+        }
+
+        $buttons[] = $this->create_ajax_button(
+            __( 'Delete Result', 'ultraguard-pro' ),
+            'ultraguard_antivirus_delete_scan_result',
+            [ 'result_id' => $id, 'modal_id' => $modal_id ],
+            'danger',
+            'dashicons-trash',
+            __( 'Delete this scan result log entry?', 'ultraguard-pro' )
+        );
+
+        return [ [
+            'type'      => 'button-group',
+            'alignment' => 'right',
+            'size'      => 'medium',
+            'buttons'   => $buttons,
+        ] ];
+    }
+
+    /**
+     * Render a read-only code block inside the modal body.
+     *
+     * @param string $label
+     * @param string $content
+     * @return array<string,mixed>
+     */
+    private function modal_code_block( string $label, string $content ): array {
+        $display = trim( $content ) !== '' ? $content : '—';
+
+        return [
+            'type'    => 'html',
+            'content' => sprintf(
+                '<div><p><strong>%s</strong></p><pre><code>%s</code></pre></div>',
+                esc_html( $label ),
+                esc_html( $display )
+            ),
+        ];
     }
 
     public function get_scheme( $context ): array {
@@ -41,12 +122,13 @@ class AntivirusFileScanner extends BasePage {
         $result_rows   = array_map( function( $r ) use ( $nonce ) {
             $id          = (int) ( $r['id'] ?? 0 );
             $level_class = match ( $r['threat_level'] ?? '' ) { 'critical' => 'danger', 'high' => 'warning', 'medium' => 'warning', default => 'info' };
+            $view        = $this->detection_view_data( $r );
 
             // View modal: full details read-only
             $view_modal = [
                 'id'      => 'fs-view-result-' . $id,
                 'title'   => sprintf( __( 'Scan Result: %s', 'ultraguard-pro' ), esc_html( basename( $r['file_path'] ?? '' ) ) ),
-                'size'    => 'medium',
+                'size'    => 'large',
                 'content' => $this->modal_content( [
                     [ 'type' => 'text',     'name' => 'fvr_file',    'label' => __( 'File Path',    'ultraguard-pro' ), 'value' => esc_html( $r['file_path']    ?? '' ),                           'readonly' => true ],
                     [ 'type' => 'text',     'name' => 'fvr_threat',  'label' => __( 'Threat Type',  'ultraguard-pro' ), 'value' => esc_html( $r['threat_type']  ?? '—' ),                          'readonly' => true ],
@@ -56,8 +138,11 @@ class AntivirusFileScanner extends BasePage {
                     [ 'type' => 'text',     'name' => 'fvr_hash',    'label' => __( 'File Hash',    'ultraguard-pro' ), 'value' => esc_html( $r['file_hash']    ?? '—' ),                           'readonly' => true ],
                     [ 'type' => 'text',     'name' => 'fvr_scan',    'label' => __( 'Scan ID',      'ultraguard-pro' ), 'value' => esc_html( $r['scan_id']      ?? '' ),                            'readonly' => true ],
                     [ 'type' => 'text',     'name' => 'fvr_found',   'label' => __( 'Detected',     'ultraguard-pro' ), 'value' => esc_html( $this->format_date_time( $r['created_at'] ?? '' ) ),  'readonly' => true ],
-                    [ 'type' => 'textarea', 'name' => 'fvr_details', 'label' => __( 'Details',      'ultraguard-pro' ), 'value' => esc_html( $r['details']      ?? '—' ), 'rows' => 4,             'readonly' => true ],
+                    [ 'type' => 'textarea', 'name' => 'fvr_details', 'label' => __( 'Details',      'ultraguard-pro' ), 'value' => $view['details'], 'rows' => 4, 'readonly' => true ],
+                    $this->modal_code_block( $view['match_label'], $view['matched_code'] ),
+                    $this->modal_code_block( __( 'Match Context', 'ultraguard-pro' ), $view['match_context'] ),
                 ] ),
+                'footer'  => $this->detection_modal_footer( $r ),
             ];
 
             $btns = [
@@ -115,6 +200,7 @@ class AntivirusFileScanner extends BasePage {
             ];
 
             return [
+                'id'          => 'ug-row-' . $id,
                 'file'        => esc_html( basename( $r['file_path'] ) ),
                 'full_path'   => esc_html( $r['file_path'] ),
                 'threat_type' => esc_html( $r['threat_type'] ?? __( 'Unknown', 'ultraguard-pro' ) ),
@@ -149,10 +235,10 @@ class AntivirusFileScanner extends BasePage {
                     'columns' => 12,
                     'gap'     => '16px',
                     'items'   => [
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Scanned', 'ultraguard-pro' ), 'value' => $total_files,  'icon' => 'dashicons-media-code',  'class' => 'info'    ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Threats',       'ultraguard-pro' ), 'value' => $threats,       'icon' => 'dashicons-warning',     'class' => $threats > 0 ? 'warning' : 'success' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Clean Files',   'ultraguard-pro' ), 'value' => $clean,         'icon' => 'dashicons-yes-alt',     'class' => 'success' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Quarantined',   'ultraguard-pro' ), 'value' => $quarantined,   'icon' => 'dashicons-lock',        'class' => 'warning' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'id' => 'ug-av-file-scanner-total', 'title' => __( 'Total Scanned', 'ultraguard-pro' ), 'value' => $total_files,  'icon' => 'dashicons-media-code',  'class' => 'info'    ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'id' => 'ug-av-file-scanner-threats', 'title' => __( 'Threats',       'ultraguard-pro' ), 'value' => $threats,       'icon' => 'dashicons-warning',     'class' => $threats > 0 ? 'warning' : 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'id' => 'ug-av-file-scanner-clean', 'title' => __( 'Clean Files',   'ultraguard-pro' ), 'value' => $clean,         'icon' => 'dashicons-yes-alt',     'class' => 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'id' => 'ug-av-file-scanner-quarantined', 'title' => __( 'Quarantined',   'ultraguard-pro' ), 'value' => $quarantined,   'icon' => 'dashicons-lock',        'class' => 'warning' ] ],
                     ],
                 ],
 

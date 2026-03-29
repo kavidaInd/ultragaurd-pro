@@ -37,13 +37,13 @@ final class UpgradeManager {
     public const UPGRADE_PAGE_URL_PATTERN = 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade-manager';
 
     /** External website URL — pricing/subscription decided later. */
-    public const EXTERNAL_UPGRADE_URL = 'https://ultraguard.net/upgrade';
+    public const EXTERNAL_UPGRADE_URL = 'https://ultraguard.net/pricing';
 
     /** Static billing/account management URL used when the license server does not provide one. */
-    public const BILLING_PORTAL_URL = 'https://ultraguard.net/account';
+    public const BILLING_PORTAL_URL = 'https://ultraguard.net/awesome-login/';
 
     /** Static support URL used across upgrade/license screens. */
-    public const SUPPORT_URL = 'https://ultraguard.net/support';
+    public const SUPPORT_URL = 'https://ultraguard.net/contact';
 
     // ── Feature registry ──────────────────────────────────────────────────────
 

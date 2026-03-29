@@ -14,6 +14,7 @@
 namespace UltraguardPro\modules\antivirus\pages;
 
 use UltraguardPro\Plugin;
+use UltraguardPro\modules\antivirus\AntivirusEngine;
 use UltraguardPro\modules\core\BasePage;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -42,6 +43,14 @@ class AntivirusSettings extends BasePage {
             : __( 'Not scheduled', 'ultraguard-pro' );
 
         $is_enabled = (bool) $s( 'antivirus_enabled', true );
+        $internal_allowlist = array_map(
+            static fn( string $reason, string $path ): array => [
+                'icon' => 'dashicons-shield-alt',
+                'text' => sprintf( '%s — %s', $path, $reason ),
+            ],
+            AntivirusEngine::get_internal_allowlisted_files(),
+            array_keys( AntivirusEngine::get_internal_allowlisted_files() )
+        );
 
         return apply_filters( 'ultraguard_antivirus_settings_scheme', [
             'type'      => 'page',
@@ -94,7 +103,17 @@ class AntivirusSettings extends BasePage {
                                           'default' => $s( 'antivirus_scan_depth', 'normal' ),
                                         ],
                                         [ 'type' => 'number',   'name' => 'antivirus_max_file_size_mb',  'label' => __( 'Max File Size to Scan (MB)', 'ultraguard-pro' ), 'min' => 1, 'max' => 100, 'description' => __( 'Files larger than this limit are skipped.', 'ultraguard-pro' ), 'default' => (int) $s( 'antivirus_max_file_size_mb', 10 ) ],
-                                        [ 'type' => 'textarea', 'name' => 'antivirus_exclude_paths',     'label' => __( 'Excluded Paths',             'ultraguard-pro' ), 'rows' => 4, 'placeholder' => "wp-content/uploads\nwp-content/cache", 'description' => __( 'One path per line, relative to ABSPATH. These directories will be skipped.', 'ultraguard-pro' ), 'default' => $s( 'antivirus_exclude_paths', '' ) ],
+                                        [ 'type' => 'textarea', 'name' => 'antivirus_exclude_paths',     'label' => __( 'Excluded Paths',             'ultraguard-pro' ), 'rows' => 4, 'placeholder' => "wp-content/uploads\nwp-content/cache", 'description' => __( 'One path per line, relative to ABSPATH. These directories will be skipped. UltraGuard also auto-skips its own internal signature and cleaner files to prevent self-detection.', 'ultraguard-pro' ), 'default' => $s( 'antivirus_exclude_paths', '' ) ],
+                                        [
+                                            'type'       => 'alert-box',
+                                            'alert_type' => 'info',
+                                            'title'      => __( 'Automatic Internal Allowlist', 'ultraguard-pro' ),
+                                            'message'    => __( 'UltraGuard automatically skips its own antivirus engine, signature seeder, and malware cleaner source files because they intentionally contain detection patterns and malicious-code references used by the scanner.', 'ultraguard-pro' ),
+                                        ],
+                                        [
+                                            'type'  => 'list',
+                                            'items' => $internal_allowlist,
+                                        ],
                                     ],
                                 ] ],
                             ],

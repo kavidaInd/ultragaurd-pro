@@ -29,7 +29,7 @@ class UpgradeManagerModule extends AbstractModule {
                 'upgrade_manager_show_inline_nudges'   => [ 'type' => 'bool', 'default' => true ],
                 'upgrade_manager_external_upgrade_url' => [ 'type' => 'text', 'default' => \UltraguardPro\support\UpgradeManager::EXTERNAL_UPGRADE_URL ],
                 'upgrade_manager_billing_portal_url'   => [ 'type' => 'text', 'default' => '' ],
-                'upgrade_manager_support_url'          => [ 'type' => 'text', 'default' => 'https://ultraguard.net/support' ],
+            'upgrade_manager_support_url'          => [ 'type' => 'text', 'default' => 'https://ultraguard.net/contact' ],
             ] );
         }
 

@@ -3019,10 +3019,14 @@ class DatabaseCrud {
             return false;
         }
 
+        // Keep retention math in UTC so rows written with UTC timestamps are
+        // cleaned consistently regardless of the MySQL server timezone.
+        $cutoff = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', true ) - ( $days * DAY_IN_SECONDS ) );
+
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery
         $result = $wpdb->query( $wpdb->prepare(
-            "DELETE FROM `{$table}` WHERE `{$date_field}` < DATE_SUB(NOW(), INTERVAL %d DAY)",
-            $days
+            "DELETE FROM `{$table}` WHERE `{$date_field}` < %s",
+            $cutoff
         ) );
 
         if ( false === $result ) {

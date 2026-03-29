@@ -71,11 +71,14 @@ class LoginAttemptsTable extends BaseTable {
      * @return int|false  New row ID or false.
      */
     public function log_attempt( string $ip, string $username, string $status = 'failed' ): int|false {
+        $country_code = strtoupper( (string) Utils::get_country_from_ip( $ip ) );
+
         return $this->insert( [
-            'ip_address' => $ip,
-            'username'   => substr( $username, 0, 60 ),
-            'status'     => $status,
-            'user_agent' => sanitize_text_field( substr( $_SERVER['HTTP_USER_AGENT'] ?? '', 0, 500 ) ),
+            'ip_address'   => $ip,
+            'username'     => substr( $username, 0, 60 ),
+            'status'       => $status,
+            'user_agent'   => sanitize_text_field( substr( $_SERVER['HTTP_USER_AGENT'] ?? '', 0, 500 ) ),
+            'country_code' => ( 'XX' !== $country_code && preg_match( '/^[A-Z]{2}$/', $country_code ) ) ? $country_code : null,
         ] );
     }
 

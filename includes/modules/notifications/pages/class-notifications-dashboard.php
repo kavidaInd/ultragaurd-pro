@@ -39,12 +39,12 @@ class NotificationsDashboard extends BasePage {
         $active_rules = $rules_t ? $rules_t->count( [ 'is_active' => 1 ] ) : 0;
         $total_rules  = $rules_t ? $rules_t->count()                        : 0;
 
-        $chart_sent  = $log_t ? $log_t->get_chart_data( 'sent_at', 'id', 'day', [],                        7 ) : [ 'labels' => [], 'data' => [] ];
-        $chart_failed= $log_t ? $log_t->get_chart_data( 'sent_at', 'id', 'day', [ 'status' => 'failed' ],  7 ) : [ 'labels' => [], 'data' => [] ];
+        $chart_sent  = $log_t ? $log_t->get_chart_data( 'sent_at', 'id', 'day', [ 'status' => 'sent' ],    7 ) : [ 'labels' => [], 'data' => [] ];
+        $chart_failed= $log_t ? $log_t->get_chart_data( 'created_at', 'id', 'day', [ 'status' => 'failed' ], 7 ) : [ 'labels' => [], 'data' => [] ];
 
         // Recent sent items — built as plain arrays (no Closures)
         $recent_sent   = $log_t ? $log_t->get_by( [ 'status' => 'sent'   ], 5, 'sent_at', 'DESC' ) : [];
-        $recent_failed = $log_t ? $log_t->get_by( [ 'status' => 'failed' ], 5, 'sent_at', 'DESC' ) : [];
+        $recent_failed = $log_t ? $log_t->get_by( [ 'status' => 'failed' ], 5, 'created_at', 'DESC' ) : [];
 
         $sent_items   = $this->build_sent_list_items( $recent_sent );
         $failed_items = $this->build_failed_list_items( $recent_failed );
