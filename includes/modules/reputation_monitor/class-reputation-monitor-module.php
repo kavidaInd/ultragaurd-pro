@@ -30,7 +30,10 @@ class ReputationMonitorModule extends AbstractModule {
 
     public function boot(): void {
         $schema = new schema\ReputationMonitorSchema();
-        $this->plugin->modules->get_db_tables()->register_schema( $schema );
+        $_db_tables = $this->plugin->modules->get_db_tables();
+        if ( $_db_tables ) {
+            $_db_tables->register_schema( $schema );
+        }
         $this->ensure_schema_ready( $schema );
 
         if ( method_exists( $this->plugin->settings, 'register_settings_schema' ) ) {

@@ -92,6 +92,6 @@ class UserSessionsTable extends BaseTable {
      * @return int  Rows deleted.
      */
     public function cleanup_expired(): int {
-        return $this->delete_where( [ 'expires_at <' => current_time( 'mysql' ), 'is_active' => 0 ] );
+        return $this->delete_where( [ 'expires_at <' => current_time( 'mysql', true ), 'is_active' => 0 ] );
     }
 }

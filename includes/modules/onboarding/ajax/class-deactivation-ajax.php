@@ -51,7 +51,7 @@ class DeactivationAjax {
             'reason'     => $reason,
             'details'    => $details,
             'removed'    => $remove_data,
-            'deactivated_at' => current_time( 'mysql' ),
+            'deactivated_at' => current_time( 'mysql', true ),
             'wp_version' => get_bloginfo( 'version' ),
             'site_url'   => get_site_url(),
         ] );

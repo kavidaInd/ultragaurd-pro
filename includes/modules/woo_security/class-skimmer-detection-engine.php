@@ -29,7 +29,7 @@ class SkimmerDetectionEngine extends BaseController {
                 $findings[] = array_merge( $finding, [
                     'file_path'       => $path,
                     'file_url'        => $script['url'] ?? '',
-                    'first_detected'  => current_time( 'mysql' ),
+                    'first_detected'  => current_time( 'mysql', true ),
                 ] );
             }
         }
@@ -51,7 +51,7 @@ class SkimmerDetectionEngine extends BaseController {
             'files_scanned' => $files,
             'threats_found' => count( $findings ),
             'findings'      => $findings,
-            'scanned_at'    => current_time( 'mysql' ),
+            'scanned_at'    => current_time( 'mysql', true ),
         ];
     }
 

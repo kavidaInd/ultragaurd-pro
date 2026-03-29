@@ -26,7 +26,10 @@ class TwoFactorModule extends AbstractModule {
     }
 
     public function boot(): void {
-        $this->plugin->modules->get_db_tables()->register_schema( new schema\TwoFactorSchema() );
+        $_db_tables = $this->plugin->modules->get_db_tables();
+        if ( $_db_tables ) {
+            $_db_tables->register_schema( new schema\TwoFactorSchema() );
+        }
 
         if ( method_exists( $this->plugin->settings, 'register_settings_schema' ) ) {
             $this->plugin->settings->register_settings_schema( 'two_factor', 'two_factor_', [

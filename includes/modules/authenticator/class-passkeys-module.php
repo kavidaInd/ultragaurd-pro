@@ -27,8 +27,10 @@ class PasskeysModule extends AbstractModule {
 
     public function boot(): void {
         // 1. Register DB schema
-        $this->plugin->modules->get_db_tables()
-             ->register_schema( new schema\PasskeysSchema() );
+        $_db_tables = $this->plugin->modules->get_db_tables();
+        if ( $_db_tables ) {
+            $_db_tables->register_schema( new schema\PasskeysSchema() );
+        }
 
         $this->plugin->settings->register_settings_schema( 'passkey', 'passkey_', [
             'passkey_allow_recovery_codes' => [ 'type' => 'bool',  'default' => true ],

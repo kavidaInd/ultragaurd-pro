@@ -241,7 +241,7 @@ class UpdateEngine extends BaseController {
 
         $table->update( $log_id, [
             'status'         => 'rolled_back',
-            'rolled_back_at' => current_time( 'mysql' ),
+            'rolled_back_at' => current_time( 'mysql', true ),
         ] );
 
         return true;

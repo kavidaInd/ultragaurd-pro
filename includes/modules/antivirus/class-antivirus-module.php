@@ -37,7 +37,10 @@ class AntivirusModule extends AbstractModule {
 
     public function boot(): void {
         // 1. Register DB schema
-        $this->plugin->modules->get_db_tables()->register_schema( new schema\AntivirusSchema() );
+        $_db_tables = $this->plugin->modules->get_db_tables();
+        if ( $_db_tables ) {
+            $_db_tables->register_schema( new schema\AntivirusSchema() );
+        }
 
         // 2. Seed signatures on first run, or when the bundled JSON is newer than
         //    the installed version.
@@ -298,7 +301,7 @@ class AntivirusModule extends AbstractModule {
             'threats_found' => (int) ( $state['found'] ?? 0 ),
             'current_file'  => (string) ( $state['current_file'] ?? '' ),
             'total_files'   => $total,
-            'completed_at'  => $done ? current_time( 'mysql' ) : null,
+            'completed_at'  => $done ? current_time( 'mysql', true ) : null,
         ] );
 
         if ( $done ) {
@@ -355,7 +358,7 @@ class AntivirusModule extends AbstractModule {
             'scan_id'    => $scan_id,
             'scan_type'  => 'quick',
             'status'     => 'running',
-            'started_at' => current_time( 'mysql' ),
+            'started_at' => current_time( 'mysql', true ),
             'progress'   => 0,
         ], false );
 

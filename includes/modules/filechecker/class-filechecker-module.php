@@ -55,8 +55,10 @@ class FilecheckerModule extends AbstractModule {
      */
     public function boot(): void {
         // 1. Register DB schema (3 tables: file_integrity, scan_sessions, fc_quarantine)
-        $this->plugin->modules->get_db_tables()
-             ->register_schema( new schema\FilecheckerSchema() );
+        $_db_tables = $this->plugin->modules->get_db_tables();
+        if ( $_db_tables ) {
+            $_db_tables->register_schema( new schema\FilecheckerSchema() );
+        }
 
         // 2. Register AJAX handlers (handles nonce + cap + license gates internally)
         ( new ajax\FilecheckerAjax( $this->plugin ) )->register();

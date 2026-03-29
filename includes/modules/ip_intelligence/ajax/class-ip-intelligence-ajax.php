@@ -72,7 +72,7 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
             'country_code'    => sanitize_text_field( wp_unslash( $_POST['country_code'] ?? '' ) ),
             'is_active'       => 1,
             'expires_at'      => null,
-            'last_seen_at'    => current_time( 'mysql' ),
+            'last_seen_at'    => current_time( 'mysql', true ),
             'reports_count'   => 1,
         ] );
 

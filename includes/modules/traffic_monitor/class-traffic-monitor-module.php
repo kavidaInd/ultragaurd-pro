@@ -23,7 +23,10 @@ class TrafficMonitorModule extends AbstractModule {
     }
 
     public function boot(): void {
-        $this->plugin->modules->get_db_tables()->register_schema( new schema\TrafficMonitorSchema() );
+        $_db_tables = $this->plugin->modules->get_db_tables();
+        if ( $_db_tables ) {
+            $_db_tables->register_schema( new schema\TrafficMonitorSchema() );
+        }
 
         if ( method_exists( $this->plugin->settings, 'register_settings_schema' ) ) {
             $this->plugin->settings->register_settings_schema( 'traffic_monitor', 'traffic_monitor_', [

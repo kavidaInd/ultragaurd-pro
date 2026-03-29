@@ -52,7 +52,10 @@ class FirewallModule extends AbstractModule {
 
     public function boot(): void {
         // 1. Register DB schema
-        $this->plugin->modules->get_db_tables()->register_schema( new schema\FirewallSchema() );
+        $_db_tables = $this->plugin->modules->get_db_tables();
+        if ( $_db_tables ) {
+            $_db_tables->register_schema( new schema\FirewallSchema() );
+        }
 
         // 2. AJAX handlers
         ( new ajax\FirewallAjax( $this->plugin ) )->register();
@@ -245,6 +248,21 @@ class FirewallModule extends AbstractModule {
      *   • wp-admin AJAX requests (admin-ajax.php) from logged-in admins
      *   • The plugin's own AJAX actions
      */
+
+    /**
+     * Public alias called by Plugin::early_security_init() via method_exists() check.
+     *
+     * Plugin boots at plugins_loaded priority 10, which schedules run_firewall() on
+     * the 'init' hook at priority 2. early_security_init() also runs on 'init' at
+     * priority 2 — after boot() has already registered the hook — so calling
+     * start_protection() here is a no-op for the normal request path. Its purpose is
+     * to allow external callers (e.g. mu-plugins or integration code) to trigger an
+     * immediate inline firewall check on the current request outside the normal hook flow.
+     */
+    public function start_protection(): void {
+        $this->run_firewall();
+    }
+
     public function run_firewall(): void {
         if ( ! $this->is_enabled() ) { return; }
         if ( $this->is_internal_cron() )       { return; }
@@ -946,7 +964,7 @@ class FirewallModule extends AbstractModule {
     public function cleanup_expired(): void {
         $bl = $this->get_table( 'ip_blacklist' );
         if ( $bl ) {
-            $bl->update_where( [ 'is_active' => 0 ], [ 'expires_at <' => current_time( 'mysql' ), 'is_active' => 1 ] );
+            $bl->update_where( [ 'is_active' => 0 ], [ 'expires_at <' => current_time( 'mysql', true ), 'is_active' => 1 ] );
         }
 
         $rl = $this->get_table( 'rate_limiting' );

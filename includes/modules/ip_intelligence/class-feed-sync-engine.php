@@ -26,7 +26,7 @@ class FeedSyncEngine extends BaseController {
             'spamhaus'           => 0,
             'ultraguard_network' => 0,
             'total'              => 0,
-            'synced_at'          => current_time( 'mysql' ),
+            'synced_at'          => current_time( 'mysql', true ),
         ];
 
         $api_key = trim( (string) $this->plugin->settings->get_option( 'ip_intelligence_abuseipdb_api_key', '' ) );
@@ -80,7 +80,7 @@ class FeedSyncEngine extends BaseController {
                 'country_code'    => sanitize_text_field( $row['countryCode'] ?? '' ),
                 'is_active'       => 1,
                 'expires_at'      => null,
-                'last_seen_at'    => current_time( 'mysql' ),
+                'last_seen_at'    => current_time( 'mysql', true ),
                 'reports_count'   => absint( $row['totalReports'] ?? 0 ),
             ] ) ) {
                 $count++;
@@ -135,7 +135,7 @@ class FeedSyncEngine extends BaseController {
                 'country_code'    => '',
                 'is_active'       => 1,
                 'expires_at'      => gmdate( 'Y-m-d H:i:s', time() + 7 * DAY_IN_SECONDS ),
-                'last_seen_at'    => current_time( 'mysql' ),
+                'last_seen_at'    => current_time( 'mysql', true ),
                 'reports_count'   => 1,
             ] ) ) {
                 $count++;
@@ -217,7 +217,7 @@ class FeedSyncEngine extends BaseController {
                 'country_code'    => sanitize_text_field( (string) ( $row['country_code'] ?? $row['country'] ?? '' ) ),
                 'is_active'       => 1,
                 'expires_at'      => ! empty( $row['expires_at'] ) ? sanitize_text_field( (string) $row['expires_at'] ) : null,
-                'last_seen_at'    => current_time( 'mysql' ),
+                'last_seen_at'    => current_time( 'mysql', true ),
                 'reports_count'   => absint( $row['reports_count'] ?? 1 ),
             ] ) ) {
                 $count++;
@@ -332,7 +332,7 @@ class FeedSyncEngine extends BaseController {
                 'isp'          => $result['isp'],
                 'is_tor'       => $result['is_tor'] ? 1 : 0,
                 'is_vpn'       => $result['is_vpn'] ? 1 : 0,
-                'checked_at'   => current_time( 'mysql' ),
+                'checked_at'   => current_time( 'mysql', true ),
                 'expires_at'   => gmdate( 'Y-m-d H:i:s', time() + $hours * HOUR_IN_SECONDS ),
             ] );
         }
@@ -341,7 +341,7 @@ class FeedSyncEngine extends BaseController {
     }
 
     public function prune_expired(): void {
-        $now = current_time( 'mysql' );
+        $now = current_time( 'mysql', true );
         DatabaseCrud::delete_before_datetime( 'ultraguard_threat_feed', 'expires_at', $now, true, true );
         DatabaseCrud::delete_before_datetime( 'ultraguard_ip_reputation_cache', 'expires_at', $now, false, true );
     }

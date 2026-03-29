@@ -28,7 +28,10 @@ class ComplianceReportsModule extends AbstractModule {
     }
 
     public function boot(): void {
-        $this->plugin->modules->get_db_tables()->register_schema( new schema\ComplianceReportsSchema() );
+        $_db_tables = $this->plugin->modules->get_db_tables();
+        if ( $_db_tables ) {
+            $_db_tables->register_schema( new schema\ComplianceReportsSchema() );
+        }
 
         if ( method_exists( $this->plugin->settings, 'register_settings_schema' ) ) {
             $this->plugin->settings->register_settings_schema( 'compliance_reports', 'compliance_reports_', [
@@ -315,7 +318,7 @@ class ComplianceReportsModule extends AbstractModule {
             'content' => [
                 'site_url'     => home_url(),
                 'report_title' => $meta['title'] ?? __( 'Compliance Report', 'ultraguard-pro' ),
-                'report_date'  => $meta['generated_at'] ?? current_time( 'mysql' ),
+                'report_date'  => $meta['generated_at'] ?? current_time( 'mysql', true ),
                 'generated_by' => $meta['generated_by_name'] ?? __( 'System', 'ultraguard-pro' ),
                 'organization' => (string) $this->option( 'compliance_reports_organization_name', get_bloginfo( 'name' ) ),
             ],

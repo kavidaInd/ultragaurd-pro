@@ -96,7 +96,7 @@ class SignatureSeeder {
         $existing      = $existing_rows ? array_fill_keys( $existing_rows, true ) : [];
 
         // ── 5. Insert new signatures ───────────────────────────────────────────
-        $now = current_time( 'mysql' );
+        $now = current_time( 'mysql', true );
 
         foreach ( $data['signatures'] as $sig ) {
             if ( empty( $sig['signature_hash'] ) || empty( $sig['name'] ) ) {

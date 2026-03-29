@@ -195,7 +195,7 @@ class AntivirusAjax {
             'scan_type'     => $scan_type,
             'custom_path'   => $custom_path,
             'status'        => 'running',
-            'started_at'    => current_time( 'mysql' ),
+            'started_at'    => current_time( 'mysql', true ),
             'progress'      => 0,
             'current_file'  => '',
             'files_scanned' => 0,
@@ -250,7 +250,7 @@ class AntivirusAjax {
             'threats_found' => (int) ( $state['found'] ?? 0 ),
             'current_file'  => (string) ( $state['current_file'] ?? '' ),
             'total_files'   => $total,
-            'completed_at'  => $done ? current_time( 'mysql' ) : null,
+            'completed_at'  => $done ? current_time( 'mysql', true ) : null,
         ] ), false );
 
         AjaxResponseBuilder::make()->success()->mergeData( get_option( 'ultraguard_active_scan', [] ) )->send();

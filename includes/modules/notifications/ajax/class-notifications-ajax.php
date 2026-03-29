@@ -204,7 +204,7 @@ class NotificationsAjax {
             'event_type'  => $rule['event_type'],
             'severity'    => $rule['severity_threshold'],
             'ip'          => \UltraguardPro\core\Utils::get_client_ip(),
-            'time'        => current_time( 'mysql' ),
+            'time'        => current_time( 'mysql', true ),
             'count'       => 1,
             'username'    => wp_get_current_user()->user_login ?? 'test_user',
             'site_name'   => get_bloginfo( 'name' ),
@@ -409,7 +409,7 @@ class NotificationsAjax {
                 $context = [
                     'event_type' => $entry['event_type'] ?? 'unknown',
                     'severity'   => 'medium',
-                    'time'       => current_time( 'mysql' ),
+                    'time'       => current_time( 'mysql', true ),
                     'ip'         => '',
                 ];
                 // Decode stored context JSON if available

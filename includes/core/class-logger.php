@@ -136,7 +136,7 @@ class Logger {
             'message'     => substr( $message, 0, 65535 ),
             'ip_address'  => Utils::get_client_ip(),
             'context'     => $context ?: null,
-            'created_at'  => current_time( 'mysql' ),
+            'created_at'  => current_time( 'mysql', true ),
         ], null, true ); // $internal = true: no cap check needed for logging
     }
 }

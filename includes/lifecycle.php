@@ -133,6 +133,14 @@ function ultraguard_pro_seed_default_module_settings(): array {
         'woo_security' => [
             'woo_security_enabled' => true,
         ],
+        'login_protect' => [
+            'login_protect_enabled'              => true,
+            'login_protect_log_attempts'         => true,
+            'login_protect_auto_block'           => false,
+            'login_protect_auto_block_threshold' => 5,
+            'login_protect_notify_admin'         => false,
+            'login_protect_original_action'      => '404',
+        ],
     ];
 
     $seeded = [];

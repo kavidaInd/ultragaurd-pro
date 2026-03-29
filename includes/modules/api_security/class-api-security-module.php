@@ -24,7 +24,10 @@ class ApiSecurityModule extends AbstractModule {
     }
 
     public function boot(): void {
-        $this->plugin->modules->get_db_tables()->register_schema( new schema\ApiSecuritySchema() );
+        $_db_tables = $this->plugin->modules->get_db_tables();
+        if ( $_db_tables ) {
+            $_db_tables->register_schema( new schema\ApiSecuritySchema() );
+        }
 
         if ( method_exists( $this->plugin->settings, 'register_settings_schema' ) ) {
             $this->plugin->settings->register_settings_schema( 'api_security', 'api_security_', [

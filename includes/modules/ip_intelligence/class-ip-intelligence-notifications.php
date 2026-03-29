@@ -41,7 +41,7 @@ class IpIntelligenceNotifications {
                 __( 'Spamhaus', 'ultraguard-pro' )           => (int) ( $summary['spamhaus'] ?? 0 ),
                 __( 'UltraGuard Network', 'ultraguard-pro' ) => (int) ( $summary['ultraguard_network'] ?? 0 ),
                 __( 'Total', 'ultraguard-pro' )              => (int) ( $summary['total'] ?? 0 ),
-                __( 'Synced', 'ultraguard-pro' )             => (string) ( $summary['synced_at'] ?? current_time( 'mysql' ) ),
+                __( 'Synced', 'ultraguard-pro' )             => (string) ( $summary['synced_at'] ?? current_time( 'mysql', true ) ),
             ],
             'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=ip-intelligence' ),
             'cta_label' => __( 'Open IP Intelligence', 'ultraguard-pro' ),

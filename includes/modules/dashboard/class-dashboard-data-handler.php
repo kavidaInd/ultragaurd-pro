@@ -63,7 +63,7 @@ class DashboardDataHandler extends BaseController {
             'recent_events'   => $this->get_recent_events( 10 ),
             'active_threats'  => $this->get_active_threats(),
             'recommendations' => $this->get_security_recommendations(),
-            'timestamp'       => current_time( 'mysql' ),
+            'timestamp'       => current_time( 'mysql', true ),
         ];
 
         set_transient( $key, $data, 120 );
@@ -123,7 +123,7 @@ class DashboardDataHandler extends BaseController {
         return [
             'score'        => $score,
             'level'        => $level,
-            'last_updated' => current_time( 'mysql' ),
+            'last_updated' => current_time( 'mysql', true ),
         ];
     }
 

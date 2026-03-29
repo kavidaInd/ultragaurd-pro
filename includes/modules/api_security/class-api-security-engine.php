@@ -45,7 +45,7 @@ class ApiSecurityEngine extends BaseController {
             }
 
             if ( method_exists( $table, 'update' ) ) {
-                $table->update( (int) $row['id'], [ 'last_used_at' => current_time( 'mysql' ) ] );
+                $table->update( (int) $row['id'], [ 'last_used_at' => current_time( 'mysql', true ) ] );
             }
 
             return true;

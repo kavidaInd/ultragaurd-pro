@@ -30,8 +30,10 @@ class DatabaseScannerModule extends AbstractModule {
 
     public function boot(): void {
         // 1. Register DB schema
-        $this->plugin->modules->get_db_tables()
-            ->register_schema( new schema\DatabaseScannerSchema() );
+        $_db_tables = $this->plugin->modules->get_db_tables();
+        if ( $_db_tables ) {
+            $_db_tables->register_schema( new schema\DatabaseScannerSchema() );
+        }
 
         // 2. Register AJAX handlers
         ( new ajax\DatabaseScannerAjax( $this->plugin ) )->register();

@@ -27,7 +27,10 @@ class IpIntelligenceModule extends AbstractModule {
     }
 
     public function boot(): void {
-        $this->plugin->modules->get_db_tables()->register_schema( new schema\IpIntelligenceSchema() );
+        $_db_tables = $this->plugin->modules->get_db_tables();
+        if ( $_db_tables ) {
+            $_db_tables->register_schema( new schema\IpIntelligenceSchema() );
+        }
 
         if ( method_exists( $this->plugin->settings, 'register_settings_schema' ) ) {
             $this->plugin->settings->register_settings_schema( 'ip_intelligence', 'ip_intelligence_', [
@@ -126,7 +129,7 @@ class IpIntelligenceModule extends AbstractModule {
                 'country_code'    => '',
                 'is_active'       => 1,
                 'expires_at'      => null,
-                'last_seen_at'    => current_time( 'mysql' ),
+                'last_seen_at'    => current_time( 'mysql', true ),
                 'reports_count'   => 1,
             ] );
         }

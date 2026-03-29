@@ -70,16 +70,13 @@ class FirewallRulesTable extends BaseTable {
     }
 
     /**
-     * Regex-safe string sanitizer.
-     * Strips null bytes and validates UTF-8 without touching regex metacharacters.
-     * @see MalwareSignaturesTable::sanitize_regex_pattern() — identical contract.
+     * Delegates to BaseTable::sanitize_regex_pattern().
+     * Kept for backward-compatibility with any external callers.
+     *
+     * @deprecated Use BaseTable::sanitize_regex_pattern() directly.
      */
     public static function sanitize_regex_pattern( string $v ): string {
-        $v = str_replace( "\x00", '', $v );
-        if ( function_exists( 'mb_check_encoding' ) && ! mb_check_encoding( $v, 'UTF-8' ) ) {
-            return '';
-        }
-        return trim( $v );
+        return parent::sanitize_regex_pattern( $v );
     }
 
     public function get_active_rules( string $action = '' ): array {
@@ -89,7 +86,7 @@ class FirewallRulesTable extends BaseTable {
     }
 
     public function increment_hits( int $id ): bool {
-        $this->update( $id, [ 'last_hit_at' => current_time( 'mysql' ) ] );
+        $this->update( $id, [ 'last_hit_at' => current_time( 'mysql', true ) ] );
         return $this->increment_field( 'hits_count', [ 'id' => $id ] );
     }
 

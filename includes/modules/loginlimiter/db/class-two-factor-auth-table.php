@@ -99,7 +99,7 @@ class TwoFactorAuthTable extends BaseTable {
      */
     public function mark_used( int $user_id ): bool {
         return (bool) $this->update_where(
-            [ 'last_used_at' => current_time( 'mysql' ) ],
+            [ 'last_used_at' => current_time( 'mysql', true ) ],
             [ 'user_id' => $user_id ]
         );
     }

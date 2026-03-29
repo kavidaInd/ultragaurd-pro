@@ -52,8 +52,10 @@ class NotificationsModule extends AbstractModule {
 
     public function boot(): void {
         // 1. DB schema (3 tables)
-        $this->plugin->modules->get_db_tables()
-             ->register_schema( new schema\NotificationsSchema() );
+        $_db_tables = $this->plugin->modules->get_db_tables();
+        if ( $_db_tables ) {
+            $_db_tables->register_schema( new schema\NotificationsSchema() );
+        }
 
         // 2. AJAX handlers (direct wp_ajax_ hooks)
         ( new ajax\NotificationsAjax( $this->plugin ) )->register();
@@ -146,7 +148,7 @@ class NotificationsModule extends AbstractModule {
         $context = array_merge( [
             'event_type' => $event_type,
             'severity'   => $severity,
-            'time'       => current_time( 'mysql' ),
+            'time'       => current_time( 'mysql', true ),
             'ip'         => \UltraguardPro\core\Utils::get_client_ip(),
             'site_name'  => get_bloginfo( 'name' ),
             'site_url'   => home_url(),
@@ -383,7 +385,7 @@ class NotificationsModule extends AbstractModule {
             'count'      => $count,
             'event_type' => 'blacklist_updated',
             'severity'   => 'info',
-            'time'       => current_time( 'mysql' ),
+            'time'       => current_time( 'mysql', true ),
             'site_name'  => get_bloginfo( 'name' ),
             'site_url'   => home_url(),
             'admin_url'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=server-intelligence' ),
@@ -408,7 +410,7 @@ class NotificationsModule extends AbstractModule {
             'updated'    => $updated,
             'event_type' => 'signatures_updated',
             'severity'   => 'info',
-            'time'       => current_time( 'mysql' ),
+            'time'       => current_time( 'mysql', true ),
             'site_name'  => get_bloginfo( 'name' ),
             'site_url'   => home_url(),
             'admin_url'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=server-intelligence' ),
@@ -432,7 +434,7 @@ class NotificationsModule extends AbstractModule {
             'inserted'   => $inserted,
             'event_type' => 'vulndb_updated',
             'severity'   => 'info',
-            'time'       => current_time( 'mysql' ),
+            'time'       => current_time( 'mysql', true ),
             'site_name'  => get_bloginfo( 'name' ),
             'site_url'   => home_url(),
             'admin_url'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=vulnerability-scanner' ),
@@ -458,7 +460,7 @@ class NotificationsModule extends AbstractModule {
             'event_type'  => 'suspicious_file',
             'severity'    => 'high',
             'threat_level'=> 'high',
-            'time'        => current_time( 'mysql' ),
+            'time'        => current_time( 'mysql', true ),
             'site_name'   => get_bloginfo( 'name' ),
             'site_url'    => home_url(),
             'admin_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=filechecker-changes' ),
@@ -487,7 +489,7 @@ class NotificationsModule extends AbstractModule {
             'event_type'    => 'core_file_modified',
             'severity'      => 'critical',
             'threat_level'  => 'critical',
-            'time'          => current_time( 'mysql' ),
+            'time'          => current_time( 'mysql', true ),
             'site_name'     => get_bloginfo( 'name' ),
             'site_url'      => home_url(),
             'admin_url'     => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=filechecker-changes' ),

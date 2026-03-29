@@ -55,8 +55,10 @@ class LoginLimiterModule extends AbstractModule {
      */
     public function boot(): void {
         // 1. DB schema (7 tables)
-        $this->plugin->modules->get_db_tables()
-             ->register_schema( new schema\LoginLimiterSchema() );
+        $_db_tables = $this->plugin->modules->get_db_tables();
+        if ( $_db_tables ) {
+            $_db_tables->register_schema( new schema\LoginLimiterSchema() );
+        }
 
         if ( method_exists( $this->plugin->settings, 'register_settings_schema' ) ) {
             $this->plugin->settings->register_settings_schema( 'login_protect', 'login_protect_', [

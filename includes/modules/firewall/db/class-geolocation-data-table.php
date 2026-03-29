@@ -65,7 +65,7 @@ class GeolocationDataTable extends BaseTable {
     public function upsert( string $ip, array $geo_data ): int|false {
         $existing = $this->get_by_field( 'ip_address', $ip );
         if ( $existing && ! empty( $existing['id'] ) ) {
-            $this->update( (int) $existing['id'], array_merge( $geo_data, [ 'cached_at' => current_time( 'mysql' ) ] ) );
+            $this->update( (int) $existing['id'], array_merge( $geo_data, [ 'cached_at' => current_time( 'mysql', true ) ] ) );
             return (int) $existing['id'];
         }
         return $this->insert( array_merge( [ 'ip_address' => $ip ], $geo_data ) );

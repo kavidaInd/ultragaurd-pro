@@ -580,7 +580,7 @@ class OnboardingAjax {
                 'is_active'      => ! empty( $rule['is_active'] ) ? 1 : 0,
                 'priority'       => (int) ( $rule['priority'] ?? 10 ),
                 'created_by'     => get_current_user_id() ?: null,
-                'created_at'     => current_time( 'mysql' ),
+                'created_at'     => current_time( 'mysql', true ),
             ] );
             if ( $ok ) {
                 $inserted++;
@@ -642,7 +642,7 @@ class OnboardingAjax {
                 'attack_category' => sanitize_text_field( $pattern['attack_category'] ?? '' ),
                 'severity'        => sanitize_text_field( $pattern['severity'] ?? 'medium' ),
                 'is_active'       => 1,
-                'created_at'      => current_time( 'mysql' ),
+                'created_at'      => current_time( 'mysql', true ),
             ] );
             if ( $ok ) {
                 $inserted++;

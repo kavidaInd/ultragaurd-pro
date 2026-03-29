@@ -33,7 +33,10 @@ class AuthenticatorModule extends AbstractModule {
     }
 
     public function boot(): void {
-        $this->plugin->modules->get_db_tables()->register_schema( new schema\AuthenticatorSchema() );
+        $_db_tables = $this->plugin->modules->get_db_tables();
+        if ( $_db_tables ) {
+            $_db_tables->register_schema( new schema\AuthenticatorSchema() );
+        }
 
         $this->maybe_register_2fa_migration_notice();
 

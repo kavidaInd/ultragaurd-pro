@@ -161,7 +161,7 @@ class LoginUrlEngine extends BaseController {
                     'details'   => [
                         __( 'Attempted URL', 'ultraguard-pro' ) => $uri,
                         __( 'IP Address', 'ultraguard-pro' )    => (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ),
-                        __( 'Time', 'ultraguard-pro' )          => current_time( 'mysql' ),
+                        __( 'Time', 'ultraguard-pro' )          => current_time( 'mysql', true ),
                     ],
                     'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=login-protect' ),
                     'cta_label' => __( 'Open Hidden Login', 'ultraguard-pro' ),

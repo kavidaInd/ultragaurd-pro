@@ -79,7 +79,7 @@ class NotificationsDispatcher {
         $context = [
             'event_type' => 'test',
             'severity'   => 'info',
-            'time'       => current_time( 'mysql' ),
+            'time'       => current_time( 'mysql', true ),
             'ip'         => \UltraguardPro\core\Utils::get_client_ip(),
             'site_name'  => get_bloginfo( 'name' ),
             'site_url'   => home_url(),
@@ -137,7 +137,7 @@ class NotificationsDispatcher {
             'event_type' => 'digest',
             'severity'   => 'info',
             'count'      => $count,
-            'time'       => current_time( 'mysql' ),
+            'time'       => current_time( 'mysql', true ),
         ] );
 
         $this->log( 'digest', 'email', $admin_email, $subject, implode( "\n", $lines ), 'sent', null, null, [ 'count' => $count ] );
@@ -238,7 +238,7 @@ class NotificationsDispatcher {
             'type'    => 'warning',
             'subject' => $subject,
             'message' => $message,
-            'time'    => current_time( 'mysql' ),
+            'time'    => current_time( 'mysql', true ),
         ];
         // Keep last 25 notices only
         return (bool) set_transient(
@@ -352,7 +352,7 @@ class NotificationsDispatcher {
         if ( ! empty( $context['count'] ) ) {
             $fields[] = [ 'type' => 'mrkdwn', 'text' => "*Count:*\n" . $context['count'] ];
         }
-        $fields[] = [ 'type' => 'mrkdwn', 'text' => "*Time:*\n" . ( $context['time'] ?? current_time( 'mysql' ) ) ];
+        $fields[] = [ 'type' => 'mrkdwn', 'text' => "*Time:*\n" . ( $context['time'] ?? current_time( 'mysql', true ) ) ];
         $fields[] = [ 'type' => 'mrkdwn', 'text' => "*Site:*\n<" . home_url() . '|' . get_bloginfo( 'name' ) . '>' ];
 
         $blocks = [
@@ -408,7 +408,7 @@ class NotificationsDispatcher {
         $replacements['{site_name}']    = get_bloginfo( 'name' );
         $replacements['{site_url}']     = home_url();
         $replacements['{admin_url}']    = admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications' );
-        $replacements['{current_time}'] = current_time( 'mysql' );
+        $replacements['{current_time}'] = current_time( 'mysql', true );
 
         return strtr( $template, $replacements );
     }

@@ -122,7 +122,10 @@ class ModuleManager {
             return [ 'success' => false, 'message' => sprintf( __( 'Module "%s" not found.', 'ultraguard-pro' ), $id ) ];
         }
 
-        if ( in_array( $id, [ 'db_tables', 'dashboard', 'settings' ], true ) ) {
+        // Guard core modules dynamically from the manifest — mirrors the is_core check
+        // in activate(). Hardcoding IDs here would silently miss any new type:core modules.
+        $is_core = ( $this->get_builtin_manifests()[ $id ]['type'] ?? '' ) === 'core';
+        if ( $is_core ) {
             return [ 'success' => false, 'message' => __( 'Core modules cannot be deactivated.', 'ultraguard-pro' ) ];
         }
 
@@ -210,7 +213,7 @@ class ModuleManager {
         $this->rmdir_recursive( $tmp );
 
         $stored        = $this->get_installed_option();
-        $stored[ $id ] = array_merge( $manifest, [ 'path' => $dest, 'installed_at' => current_time( 'mysql' ) ] );
+        $stored[ $id ] = array_merge( $manifest, [ 'path' => $dest, 'installed_at' => current_time( 'mysql', true ) ] );
         update_option( self::INSTALLED_OPTION, $stored );
 
         $this->activate( $id );
@@ -286,15 +289,15 @@ class ModuleManager {
             if ( ! is_dir( $path ) ) { continue; }
 
             $fqcn      = $manifest['class'] ?? '';
-            $parts     = explode( '\\\\', $fqcn );
+            $parts     = explode( '\\', $fqcn );
             array_pop( $parts );
-            $ns_prefix = implode( '\\\\', $parts );
+            $ns_prefix = implode( '\\', $parts );
 
             if ( $ns_prefix ) {
                 spl_autoload_register( static function( string $class ) use ( $ns_prefix, $path ) {
-                    if ( strpos( $class, $ns_prefix . '\\\\' ) !== 0 ) { return; }
+                    if ( strpos( $class, $ns_prefix . '\\' ) !== 0 ) { return; }
                     $relative = substr( $class, strlen( $ns_prefix ) + 1 );
-                    $parts    = explode( '\\\\', $relative );
+                    $parts    = explode( '\\', $relative );
                     $name     = array_pop( $parts );
                     $kebab    = strtolower( preg_replace( '/(?<!^)[A-Z]/', '-$0', $name ) );
                     $file     = $path . ( $parts ? strtolower( implode( '/', $parts ) ) . '/' : '' ) . 'class-' . $kebab . '.php';

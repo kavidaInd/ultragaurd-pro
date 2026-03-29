@@ -137,7 +137,7 @@ class AntivirusNotifications {
             esc_html( $scan_id ),
             $threats,
             $scanned,
-            esc_html( current_time( 'mysql' ) ),
+            esc_html( current_time( 'mysql', true ) ),
             esc_url( $url )
         ) );
     }

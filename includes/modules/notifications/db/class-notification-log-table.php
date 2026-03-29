@@ -113,7 +113,7 @@ class NotificationLogTable extends BaseTable {
             'rule_id'       => $rule_id,
             'error_message' => $error,
             'context_json'  => ! empty( $context ) ? $context : null,
-            'sent_at'       => $status === 'sent' ? current_time( 'mysql' ) : null,
+            'sent_at'       => $status === 'sent' ? current_time( 'mysql', true ) : null,
         ] );
     }
 

@@ -200,7 +200,7 @@ class FilecheckerEngine {
             'added_files'   => $added,
             'modified_files'=> $modified,
             'suspicious'    => $suspicious,
-            'completed_at'  => current_time( 'mysql' ),
+            'completed_at'  => current_time( 'mysql', true ),
         ] );
 
         $this->clear_progress();
@@ -264,7 +264,7 @@ Options -Indexes
                 'reason'          => sanitize_text_field( $reason ),
                 'file_size'       => file_exists( $dest ) ? filesize( $dest ) : 0,
                 'file_hash'       => file_exists( $dest ) ? hash_file( 'sha256', $dest ) : '',
-                'quarantined_at'  => current_time( 'mysql' ),
+                'quarantined_at'  => current_time( 'mysql', true ),
                 'status'          => 'quarantined',
             ] );
         }
@@ -670,7 +670,7 @@ Options -Indexes
         return $table->insert( [
             'scan_type'  => $type,
             'status'     => 'running',
-            'started_at' => current_time( 'mysql' ),
+            'started_at' => current_time( 'mysql', true ),
             'initiated_by' => get_current_user_id() ?: 0,
         ] );
     }

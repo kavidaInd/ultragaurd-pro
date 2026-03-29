@@ -145,7 +145,7 @@ class NotificationRulesTable extends BaseTable {
 
             // Cooldown check
             if ( ! empty( $rule['last_triggered_at'] ) && (int) $rule['cooldown_minutes'] > 0 ) {
-                $last     = (int) strtotime( $rule['last_triggered_at'] );
+                $last     = (int) strtotime( $rule['last_triggered_at'] . ' UTC' );
                 $cooldown = (int) $rule['cooldown_minutes'] * 60;
                 if ( ( $now - $last ) < $cooldown ) { return false; }
             }
@@ -161,7 +161,7 @@ class NotificationRulesTable extends BaseTable {
      * @return bool
      */
     public function mark_triggered( int $rule_id ): bool {
-        $this->update( $rule_id, [ 'last_triggered_at' => current_time( 'mysql' ) ] );
+        $this->update( $rule_id, [ 'last_triggered_at' => current_time( 'mysql', true ) ] );
         return $this->increment_field( 'trigger_count', [ 'id' => $rule_id ] );
     }
 
@@ -272,13 +272,3 @@ class NotificationRulesTable extends BaseTable {
     }
 }
 
-
-/**
- * NotificationChannelsTable — Saved reusable delivery destinations.
- *
- * Allows admins to configure named channels (e.g. "DevOps Slack", "CTO Email")
- * that can be referenced by multiple rules without repeating credentials.
- *
- * @package UltraguardPro\modules\notifications\db
- * @since   6.5.0
- */

@@ -45,7 +45,7 @@ class ReportBuilderEngine extends BaseController {
                 'title'             => $title,
                 'date_from'         => $date_from,
                 'date_to'           => $date_to,
-                'generated_at'      => current_time( 'mysql' ),
+                'generated_at'      => current_time( 'mysql', true ),
                 'generated_by_name' => $user && $user->exists() ? $user->display_name : __( 'System', 'ultraguard-pro' ),
                 'format'            => $format,
             ];

@@ -241,6 +241,42 @@ abstract class BaseTable
         return $this->table_name;
     }
 
+    // ============================================================
+    // SHARED SANITIZERS
+    // ============================================================
+
+    /**
+     * Sanitize a regex / raw-pattern string for safe DB storage.
+     *
+     * Unlike sanitize_text_field() / sanitize_textarea_field(), this method
+     * does NOT call wp_strip_all_tags() or wp_pre_kses_less_than(), which
+     * would destroy patterns containing HTML-like tokens such as:
+     *   /<script[\s>]/i  →  /]/i   (broken beyond use)
+     *
+     * It only:
+     *   1. Strips null bytes  (prevents null-byte injection in SQL).
+     *   2. Validates UTF-8    (returns '' on invalid byte sequences).
+     *   3. Trims whitespace.
+     *
+     * SQL injection safety is provided by $wpdb->prepare()'s %s placeholder,
+     * which calls mysqli_real_escape_string() and correctly doubles backslashes
+     * so the pattern round-trips through the DB unchanged.
+     *
+     * Child classes (FirewallRulesTable, AttackPatternsTable,
+     * MalwareSignaturesTable) delegate to this single implementation rather
+     * than maintaining their own identical copies.
+     *
+     * @param  string $pattern
+     * @return string
+     */
+    public static function sanitize_regex_pattern( string $pattern ): string {
+        $pattern = str_replace( "\x00", '', $pattern );
+        if ( function_exists( 'mb_check_encoding' ) && ! mb_check_encoding( $pattern, 'UTF-8' ) ) {
+            return '';
+        }
+        return trim( $pattern );
+    }
+
 
     // ============================================================
     // CODEC — Safe DB round-trip encoding for sensitive fields
@@ -3066,8 +3102,8 @@ abstract class BaseTable
      */
     public function get_today(string $date_field = 'created_at', array $additional_conditions = [], bool $use_cache = true)
     {
-        $today_start = date('Y-m-d 00:00:00');
-        $today_end = date('Y-m-d 23:59:59');
+        $today_start = gmdate('Y-m-d 00:00:00');
+        $today_end   = gmdate('Y-m-d 23:59:59');
 
         return $this->get_by_date_range($today_start, $today_end, $additional_conditions, $date_field, $use_cache);
     }
@@ -3684,7 +3720,7 @@ abstract class BaseTable
         $date_field = sanitize_text_field($date_field) ?: 'created_at';
         $additional_conditions = $this->sanitize_conditions($additional_conditions);
 
-        $cutoff_date = date('Y-m-d H:i:s', strtotime("-{$days} days"));
+        $cutoff_date = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
 
         $conditions = array_merge($additional_conditions, [
             $date_field . ' <' => $cutoff_date
@@ -3975,7 +4011,17 @@ abstract class BaseTable
             }
 
             if ($headers) {
+                if (count($headers) !== count($values)) {
+                    $results['skipped']++;
+                    $results['errors'][] = "Line " . ($i + 1) . ": Column count mismatch (expected " . count($headers) . ", got " . count($values) . ")";
+                    continue;
+                }
                 $data = array_combine($headers, $values);
+                if ($data === false) {
+                    $results['skipped']++;
+                    $results['errors'][] = "Line " . ($i + 1) . ": Could not map columns";
+                    continue;
+                }
             } else {
                 $data = $values;
             }
@@ -4389,31 +4435,31 @@ abstract class BaseTable
      */
     private function get_period_ranges(string $period)
     {
-        $now = current_time('timestamp');
+        $now = time(); // UTC Unix timestamp — matches UTC-stored DB datetimes.
 
         switch ($period) {
             case 'today':
                 return [
-                    'current_start'  => date('Y-m-d 00:00:00', $now),
-                    'current_end'    => date('Y-m-d 23:59:59', $now),
-                    'previous_start' => date('Y-m-d 00:00:00', strtotime('-1 day', $now)),
-                    'previous_end'   => date('Y-m-d 23:59:59', strtotime('-1 day', $now)),
+                    'current_start'  => gmdate('Y-m-d 00:00:00', $now),
+                    'current_end'    => gmdate('Y-m-d 23:59:59', $now),
+                    'previous_start' => gmdate('Y-m-d 00:00:00', strtotime('-1 day', $now)),
+                    'previous_end'   => gmdate('Y-m-d 23:59:59', strtotime('-1 day', $now)),
                 ];
 
             case 'week':
                 return [
-                    'current_start'  => date('Y-m-d 00:00:00', strtotime('-7 days', $now)),
-                    'current_end'    => date('Y-m-d 23:59:59', $now),
-                    'previous_start' => date('Y-m-d 00:00:00', strtotime('-14 days', $now)),
-                    'previous_end'   => date('Y-m-d 23:59:59', strtotime('-8 days', $now)),
+                    'current_start'  => gmdate('Y-m-d 00:00:00', strtotime('-7 days', $now)),
+                    'current_end'    => gmdate('Y-m-d 23:59:59', $now),
+                    'previous_start' => gmdate('Y-m-d 00:00:00', strtotime('-14 days', $now)),
+                    'previous_end'   => gmdate('Y-m-d 23:59:59', strtotime('-8 days', $now)),
                 ];
 
             case 'month':
                 return [
-                    'current_start'  => date('Y-m-01 00:00:00', $now),
-                    'current_end'    => date('Y-m-t 23:59:59', $now),
-                    'previous_start' => date('Y-m-01 00:00:00', strtotime('-1 month', $now)),
-                    'previous_end'   => date('Y-m-t 23:59:59', strtotime('-1 month', $now)),
+                    'current_start'  => gmdate('Y-m-01 00:00:00', $now),
+                    'current_end'    => gmdate('Y-m-t 23:59:59', $now),
+                    'previous_start' => gmdate('Y-m-01 00:00:00', strtotime('-1 month', $now)),
+                    'previous_end'   => gmdate('Y-m-t 23:59:59', strtotime('-1 month', $now)),
                 ];
 
             default:
@@ -4577,7 +4623,7 @@ abstract class BaseTable
                 'x_labels' => $x_labels,
                 'y_labels' => $y_labels,
                 'data'     => $data_matrix,
-                'min'      => $min_value,
+                'min'      => empty( $results ) ? 0 : $min_value,
                 'max'      => $max_value,
             ];
         }, $this->short_cache_duration, $use_cache);

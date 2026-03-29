@@ -114,7 +114,7 @@ class RateLimitingTable extends BaseTable {
     }
 
     public function cleanup_expired(): int {
-        return $this->delete_where( [ 'window_end <' => current_time( 'mysql' ) ] );
+        return $this->delete_where( [ 'window_end <' => current_time( 'mysql', true ) ] );
     }
 
     protected function get_searchable_fields(): array {

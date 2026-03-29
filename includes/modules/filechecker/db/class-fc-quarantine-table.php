@@ -102,7 +102,7 @@ class FcQuarantineTable extends BaseTable {
     public function mark_restored( int $id ): bool {
         return $this->update( $id, [
             'status'      => 'restored',
-            'restored_at' => current_time( 'mysql' ),
+            'restored_at' => current_time( 'mysql', true ),
         ] );
     }
 
@@ -115,7 +115,7 @@ class FcQuarantineTable extends BaseTable {
     public function mark_deleted( int $id ): bool {
         return $this->update( $id, [
             'status'     => 'deleted',
-            'deleted_at' => current_time( 'mysql' ),
+            'deleted_at' => current_time( 'mysql', true ),
         ] );
     }
 

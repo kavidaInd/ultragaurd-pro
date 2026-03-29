@@ -26,7 +26,7 @@ class AutoUpdaterAjax extends AbstractAjaxHandler {
     }
 
     public function handle_get_pending(): void {
-        update_option( 'auto_updater_last_check', current_time( 'mysql' ), false );
+        update_option( 'auto_updater_last_check', current_time( 'mysql', true ), false );
         $this->send_success( [ 'updates' => $this->engine()->get_pending_updates() ] );
     }
 

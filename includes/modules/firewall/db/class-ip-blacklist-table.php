@@ -62,7 +62,7 @@ class IpBlacklistTable extends BaseTable {
             return false;
         }
         $this->increment_field( 'hits_count', [ 'ip_address' => $ip ] );
-        $this->update( (int) $record['id'], [ 'last_hit_at' => current_time( 'mysql' ) ] );
+        $this->update( (int) $record['id'], [ 'last_hit_at' => current_time( 'mysql', true ) ] );
         return true;
     }
 

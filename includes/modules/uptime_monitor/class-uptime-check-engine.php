@@ -28,7 +28,7 @@ class UptimeCheckEngine extends BaseController {
                 'response_time'  => $elapsed,
                 'error_message'  => $response->get_error_message(),
                 'check_source'   => 'local',
-                'created_at'     => current_time( 'mysql' ),
+                'created_at'     => current_time( 'mysql', true ),
             ];
         } else {
             $code   = (int) wp_remote_retrieve_response_code( $response );
@@ -41,7 +41,7 @@ class UptimeCheckEngine extends BaseController {
                 'response_time'  => $elapsed,
                 'error_message'  => '',
                 'check_source'   => 'local',
-                'created_at'     => current_time( 'mysql' ),
+                'created_at'     => current_time( 'mysql', true ),
             ];
         }
 
@@ -71,7 +71,7 @@ class UptimeCheckEngine extends BaseController {
                 'subject'       => '',
                 'fingerprint'   => '',
                 'error_message' => $errstr ? sanitize_text_field( $errstr ) : __( 'Unable to connect to SSL endpoint.', 'ultraguard-pro' ),
-                'checked_at'    => current_time( 'mysql' ),
+                'checked_at'    => current_time( 'mysql', true ),
             ];
         } else {
             $params = stream_context_get_params( $client );
@@ -88,7 +88,7 @@ class UptimeCheckEngine extends BaseController {
                     'subject'       => '',
                     'fingerprint'   => '',
                     'error_message' => __( 'Unable to parse SSL certificate details.', 'ultraguard-pro' ),
-                    'checked_at'    => current_time( 'mysql' ),
+                    'checked_at'    => current_time( 'mysql', true ),
                 ];
             } else {
                 $expiry         = (int) $parsed['validTo_time_t'];
@@ -106,7 +106,7 @@ class UptimeCheckEngine extends BaseController {
                     'subject'        => sanitize_text_field( $subject ),
                     'fingerprint'    => sanitize_text_field( $fingerprint ),
                     'error_message'  => '',
-                    'checked_at'     => current_time( 'mysql' ),
+                    'checked_at'     => current_time( 'mysql', true ),
                 ];
             }
 

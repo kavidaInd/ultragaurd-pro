@@ -121,7 +121,7 @@ class FileIntegrityTable extends BaseTable {
             'previous_hash'   => $prev_hash   ?: null,
             'is_core_file'    => $is_core ? 1 : 0,
             'is_approved'     => $is_approved,
-            'last_checked_at' => current_time( 'mysql' ),
+            'last_checked_at' => current_time( 'mysql', true ),
         ];
 
         if ( $existing && ! empty( $existing['id'] ) ) {
@@ -310,7 +310,7 @@ class FileIntegrityTable extends BaseTable {
             'previous_hash'   => $prev_hash   ?: null,
             'is_core_file'    => $is_core ? 1 : 0,
             'is_approved'     => $is_approved,
-            'last_checked_at' => current_time( 'mysql' ),
+            'last_checked_at' => current_time( 'mysql', true ),
         ];
 
         if ( ! empty( $existing['id'] ) ) {

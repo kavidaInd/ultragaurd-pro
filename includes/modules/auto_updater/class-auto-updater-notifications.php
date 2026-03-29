@@ -42,7 +42,7 @@ class AutoUpdaterNotifications {
                 __( 'Failed', 'ultraguard-pro' )    => (int) ( $summary['failed'] ?? 0 ),
                 __( 'Skipped', 'ultraguard-pro' )   => (int) ( $summary['skipped'] ?? 0 ),
                 __( 'Run type', 'ultraguard-pro' )  => (string) ( $summary['trigger_type'] ?? 'auto' ),
-                __( 'Completed', 'ultraguard-pro' ) => current_time( 'mysql' ),
+                __( 'Completed', 'ultraguard-pro' ) => current_time( 'mysql', true ),
             ],
             'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=auto-updater' ),
             'cta_label' => __( 'Review Update History', 'ultraguard-pro' ),

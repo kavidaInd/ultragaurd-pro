@@ -93,7 +93,7 @@ class FirewallSeeder {
         }
 
         $existing = $this->load_existing( $table, 'pattern_name' );
-        $now      = current_time( 'mysql' );
+        $now      = current_time( 'mysql', true );
 
         foreach ( $data['patterns'] as $p ) {
             if ( empty( $p['pattern_name'] ) || empty( $p['pattern_value'] ) ) {
@@ -174,7 +174,7 @@ class FirewallSeeder {
         }
 
         $existing        = $this->load_existing( $table, 'name' );
-        $now             = current_time( 'mysql' );
+        $now             = current_time( 'mysql', true );
         $valid_actions   = [ 'block', 'allow', 'log', 'challenge', 'redirect' ];
         $valid_operators = [ 'equals', 'contains', 'starts_with', 'ends_with', 'regex', 'not_equals', 'not_contains' ];
         $valid_fields    = [ 'ip', 'uri', 'user_agent', 'method', 'header', 'body', 'country' ];

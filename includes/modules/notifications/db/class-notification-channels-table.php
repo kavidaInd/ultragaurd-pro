@@ -107,7 +107,7 @@ class NotificationChannelsTable extends BaseTable {
      */
     public function record_test( int $id, bool $success ): bool {
         return $this->update( $id, [
-            'last_tested_at' => current_time( 'mysql' ),
+            'last_tested_at' => current_time( 'mysql', true ),
             'test_status'    => $success ? 'ok' : 'failed',
         ] );
     }

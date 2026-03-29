@@ -74,10 +74,11 @@ class DataCodec {
 
         // Arrays/objects → JSON first so the payload is a single string.
         if ( is_array( $value ) || is_object( $value ) ) {
-            $value = wp_json_encode( $value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+            $original = $value; // Preserve before wp_json_encode overwrites $value on failure.
+            $value    = wp_json_encode( $value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
             if ( $value === false ) {
                 // Fallback: serialize if json_encode fails (e.g. binary keys).
-                $value = serialize( $value ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize
+                $value = serialize( $original ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize
             }
         } else {
             $value = (string) $value;

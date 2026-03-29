@@ -64,7 +64,7 @@ class ReputationCheckEngine extends BaseController {
 
         $summary = [
             'overall_status'        => $this->get_overall_status(),
-            'checked_at'            => current_time( 'mysql' ),
+            'checked_at'            => current_time( 'mysql', true ),
             'results'               => $results,
             'blacklisted_sources'   => array_values( array_filter( $results, static function ( $row ) {
                 return in_array( (string) ( $row['status'] ?? '' ), [ 'blacklisted', 'suspicious' ], true );
@@ -455,7 +455,7 @@ class ReputationCheckEngine extends BaseController {
             'status'          => $status,
             'threat_type'     => $threat_type,
             'details'         => $details,
-            'last_checked_at' => current_time( 'mysql' ),
+            'last_checked_at' => current_time( 'mysql', true ),
             'next_check_at'   => gmdate( 'Y-m-d H:i:s', $next_time ),
         ];
     }

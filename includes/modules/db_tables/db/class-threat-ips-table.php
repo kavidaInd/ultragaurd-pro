@@ -142,7 +142,7 @@ class ThreatIpsTable extends BaseTable {
      * @return int              Number of rows inserted/updated.
      */
     public function upsert_batch( array $entries, string $source = 'cloud_blacklist' ): int {
-        $synced_at = current_time( 'mysql' );
+        $synced_at = current_time( 'mysql', true );
         $count     = 0;
 
         foreach ( $entries as $entry ) {

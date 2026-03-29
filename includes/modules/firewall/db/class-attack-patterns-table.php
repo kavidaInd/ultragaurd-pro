@@ -52,13 +52,9 @@ class AttackPatternsTable extends BaseTable {
         return $out;
     }
 
-    /** @see FirewallRulesTable::sanitize_regex_pattern() */
+    /** @deprecated Use BaseTable::sanitize_regex_pattern() directly. */
     public static function sanitize_regex_pattern( string $v ): string {
-        $v = str_replace( "\x00", '', $v );
-        if ( function_exists( 'mb_check_encoding' ) && ! mb_check_encoding( $v, 'UTF-8' ) ) {
-            return '';
-        }
-        return trim( $v );
+        return parent::sanitize_regex_pattern( $v );
     }
 
     public function get_active_patterns( string $category = '' ): array {

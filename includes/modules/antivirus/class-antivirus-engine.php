@@ -217,7 +217,7 @@ class AntivirusEngine {
                 'total'         => $total_files,
                 'found'         => 0,
                 'status'        => 'running',
-                'started_at'    => current_time( 'mysql' ),
+                'started_at'    => current_time( 'mysql', true ),
                 'current_file'  => '',
                 'files_skipped' => 0,
             ],
@@ -275,7 +275,7 @@ class AntivirusEngine {
         $progress['files_skipped'] = $this->files_skipped;
         $progress['current_file']  = $last_file ? basename( $last_file ) : (string) ( $progress['current_file'] ?? '' );
         $progress['status']        = $done ? 'complete' : 'running';
-        $progress['completed_at']  = $done ? current_time( 'mysql' ) : null;
+        $progress['completed_at']  = $done ? current_time( 'mysql', true ) : null;
 
         set_transient( self::PROGRESS_TRANSIENT, $progress, $done ? DAY_IN_SECONDS : HOUR_IN_SECONDS );
 

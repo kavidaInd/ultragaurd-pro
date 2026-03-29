@@ -123,7 +123,7 @@ class DashboardModule extends AbstractModule {
 
         wp_send_json_success( [
             'message'   => __( 'Dashboard refreshed.', 'ultraguard-pro' ),
-            'timestamp' => current_time( 'mysql' ),
+            'timestamp' => current_time( 'mysql', true ),
             'actions'   => [ [
                 'type'    => 'notification',
                 'message' => __( 'Dashboard data refreshed successfully.', 'ultraguard-pro' ),

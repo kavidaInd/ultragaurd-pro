@@ -23,7 +23,31 @@ class LoginProtectModule extends AbstractModule {
     }
 
     public function boot(): void {
-        // Login URL protection has been merged into the Login Limiter module.
+        // 1. Register DB schema so login_protect_stats table is created/upgraded.
+        $db_tables = $this->plugin->modules->get_db_tables();
+        if ( $db_tables ) {
+            $db_tables->register_schema( new schema\LoginProtectSchema() );
+        }
+
+        // 2. AJAX handlers (settings save, stats fetch, path generation).
+        ( new ajax\LoginProtectAjax( $this->plugin ) )->register();
+
+        // 3. Admin pages (dashboard + settings).
+        add_action( 'ultraguard_register_admin_pages', [ $this, 'register_pages' ], 32, 1 );
+
+        // 4. Admin asset enqueueing.
+        add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_assets' ] );
+
+        // 5. Runtime URL interception — fires at init priority 1 so it runs before
+        //    WordPress boots wp-login.php and before the Login Limiter (priority 2).
+        if ( $this->option( 'login_protect_enabled', true ) ) {
+            add_action( 'init', [ $this, 'intercept_login_url' ], 1 );
+            $this->hook_login_url_filters();
+        }
+
+        // 6. Log failed login attempts via wp-login.php (separate from lockouts).
+        add_action( 'wp_login_failed', [ $this, 'on_login_failed' ] );
+
         do_action( 'ultraguard_pro/login_protect/booted', $this );
     }
 

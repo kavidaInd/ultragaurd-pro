@@ -2486,7 +2486,7 @@ final class LicenseInfo {
             'is_valid'          => false,
             'free_delay_days'   => isset( $stored['free_delay_days'] ) ? max( 0, (int) $stored['free_delay_days'] ) : self::FREE_UPDATE_DELAY,
             'free_layout'       => is_array( $stored['free_layout'] ?? null ) ? $stored['free_layout'] : [],
-            'downgraded_at'     => current_time( 'mysql' ),
+            'downgraded_at'     => current_time( 'mysql', true ),
             'downgraded_reason' => sanitize_key( $reason ),
         ];
 

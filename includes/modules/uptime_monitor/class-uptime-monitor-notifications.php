@@ -49,7 +49,7 @@ class UptimeMonitorNotifications {
                 __( 'Previous status', 'ultraguard-pro' ) => (string) ( $previous['status'] ?? 'unknown' ),
                 __( 'Current status', 'ultraguard-pro' )  => $new_status,
                 __( 'Response code', 'ultraguard-pro' )   => (string) ( $current['response_code'] ?? '' ),
-                __( 'Checked at', 'ultraguard-pro' )      => (string) ( $current['created_at'] ?? current_time( 'mysql' ) ),
+                __( 'Checked at', 'ultraguard-pro' )      => (string) ( $current['created_at'] ?? current_time( 'mysql', true ) ),
             ],
             'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=uptime-monitor' ),
             'cta_label' => __( 'Open Uptime Monitor', 'ultraguard-pro' ),
