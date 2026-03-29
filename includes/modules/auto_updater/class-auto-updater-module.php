@@ -164,7 +164,7 @@ class AutoUpdaterModule extends AbstractModule {
 
         wp_localize_script( 'ultraguard-auto-updater-page', 'ultraguardAutoUpdater', [
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
-            'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+            'ajaxUrl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
                 'running' => __( 'Applying updates...', 'ultraguard-pro' ),
                 'failed'  => __( 'Unable to complete the requested update action.', 'ultraguard-pro' ),

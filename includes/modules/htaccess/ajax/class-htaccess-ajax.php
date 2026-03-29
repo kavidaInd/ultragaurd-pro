@@ -1529,7 +1529,7 @@ class HtaccessAjax {
 	}
 
 	private function cap(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
 			AjaxResponseBuilder::make()->permissionError()->send( 403 );
 			wp_die();
 		}
@@ -1543,7 +1543,7 @@ class HtaccessAjax {
 	 */
 	public function handle_rt_htaccess_status(): void {
 		check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
-		if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
 			AjaxResponseBuilder::make()->permissionError()->send( 403 );
 			return;
 		}

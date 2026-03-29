@@ -246,7 +246,7 @@ final class Plugin {
         if ( ! current_user_can( $this->get_capability() ) ) { return $links; }
         $link = sprintf(
             '<a href="%s">%s</a>',
-            esc_url( admin_url( 'admin.php?page=ultraguard-pro-dashboard' ) ),
+            esc_url( self_admin_url( 'admin.php?page=ultraguard-pro-dashboard' ) ),
             esc_html__( 'Settings', 'ultraguard-pro' )
         );
         array_unshift( $links, $link );
@@ -263,7 +263,7 @@ final class Plugin {
 
     // ── Admin notices ─────────────────────────────────────────────────────────
     public function notice_php_version(): void {
-        if ( ! current_user_can( 'manage_options' ) ) { return; }
+        if ( ! function_exists( __NAMESPACE__ . '\\ultraguard_current_user_can_manage' ) || ! ultraguard_current_user_can_manage() ) { return; }
         echo '<div class="notice notice-error"><p>' . sprintf(
             esc_html__( 'Ultraguard Pro requires PHP %1$s or higher. Current: %2$s.', 'ultraguard-pro' ),
             esc_html( ULTRAGUARD_PRO_MIN_PHP ), esc_html( PHP_VERSION )
@@ -271,7 +271,7 @@ final class Plugin {
     }
 
     public function notice_wp_version(): void {
-        if ( ! current_user_can( 'manage_options' ) ) { return; }
+        if ( ! function_exists( __NAMESPACE__ . '\\ultraguard_current_user_can_manage' ) || ! ultraguard_current_user_can_manage() ) { return; }
         global $wp_version;
         echo '<div class="notice notice-error"><p>' . sprintf(
             esc_html__( 'Ultraguard Pro requires WordPress %1$s or higher. Current: %2$s.', 'ultraguard-pro' ),
@@ -280,7 +280,7 @@ final class Plugin {
     }
 
     public function notice_missing_extensions( array $extensions ): void {
-        if ( ! current_user_can( 'manage_options' ) ) { return; }
+        if ( ! function_exists( __NAMESPACE__ . '\\ultraguard_current_user_can_manage' ) || ! ultraguard_current_user_can_manage() ) { return; }
         echo '<div class="notice notice-error"><p>' . sprintf(
             esc_html__( 'Ultraguard Pro requires PHP extensions: %s', 'ultraguard-pro' ),
             esc_html( implode( ', ', $extensions ) )

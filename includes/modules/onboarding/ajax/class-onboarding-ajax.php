@@ -670,7 +670,7 @@ class OnboardingAjax {
             wp_die();
         }
 
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             wp_send_json_error( [ 'message' => __( 'Permission denied.', 'ultraguard-pro' ) ], 403 );
             wp_die();
         }

@@ -91,7 +91,7 @@ class ModuleManager {
                 'success'      => false,
                 'message'      => __( 'This module requires UltraGuard Pro.', 'ultraguard-pro' ),
                 'code'         => 'upgrade_required',
-                'upgrade_url'  => admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN ),
+                'upgrade_url'  => self_admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN ),
                 'external_url' => \UltraguardPro\support\UpgradeManager::external_upgrade_url(),
             ];
         }
@@ -155,7 +155,7 @@ class ModuleManager {
                 'success'      => false,
                 'message'      => __( 'Uploading third-party modules requires UltraGuard Pro.', 'ultraguard-pro' ),
                 'code'         => 'upgrade_required',
-                'upgrade_url'  => admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN ),
+                'upgrade_url'  => self_admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN ),
                 'external_url' => \UltraguardPro\support\UpgradeManager::external_upgrade_url(),
             ];
         }

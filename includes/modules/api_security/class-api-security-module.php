@@ -23,6 +23,10 @@ class ApiSecurityModule extends AbstractModule {
         return true;
     }
 
+    protected function allow_preview_mode(): bool {
+        return true;
+    }
+
     public function boot(): void {
         $_db_tables = $this->plugin->modules->get_db_tables();
         if ( $_db_tables ) {
@@ -47,15 +51,18 @@ class ApiSecurityModule extends AbstractModule {
         }
 
         ( new ajax\ApiSecurityAjax( $this->plugin ) )->register();
-        add_filter( 'rest_authentication_errors', [ $this, 'filter_rest_authentication_errors' ], 10, 1 );
-        add_filter( 'rest_pre_dispatch', [ $this, 'filter_rest_pre_dispatch' ], 5, 3 );
-        add_filter( 'xmlrpc_enabled', [ $this, 'filter_xmlrpc_enabled' ] );
-        add_filter( 'xmlrpc_methods', [ $this, 'filter_xmlrpc_methods' ] );
-        add_action( 'xmlrpc_call', [ $this, 'log_xmlrpc_call' ], 10, 1 );
-        add_filter( 'rest_request_after_callbacks', [ $this, 'log_rest_request' ], 10, 3 );
         add_action( 'ultraguard_register_admin_pages', [ $this, 'register_pages' ], 18, 1 );
         ( new ApiSecurityDashboardContributor( $this->plugin ) )->register();
         add_action( 'ultraguard_after_enqueue_assets', [ $this, 'enqueue_assets' ] );
+
+        if ( ! $this->is_preview_mode() ) {
+            add_filter( 'rest_authentication_errors', [ $this, 'filter_rest_authentication_errors' ], 10, 1 );
+            add_filter( 'rest_pre_dispatch', [ $this, 'filter_rest_pre_dispatch' ], 5, 3 );
+            add_filter( 'xmlrpc_enabled', [ $this, 'filter_xmlrpc_enabled' ] );
+            add_filter( 'xmlrpc_methods', [ $this, 'filter_xmlrpc_methods' ] );
+            add_action( 'xmlrpc_call', [ $this, 'log_xmlrpc_call' ], 10, 1 );
+            add_filter( 'rest_request_after_callbacks', [ $this, 'log_rest_request' ], 10, 3 );
+        }
 
         do_action( 'ultraguard_pro/api_security/booted', $this );
     }
@@ -226,7 +233,7 @@ class ApiSecurityModule extends AbstractModule {
 
         wp_localize_script( 'ultraguard-api-security-page', 'ultraguardApiSecurity', [
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
-            'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+            'ajaxUrl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
                 'creating' => __( 'Creating API key...', 'ultraguard-pro' ),
                 'created'  => __( 'API key created. Copy it now because it will only be shown once.', 'ultraguard-pro' ),

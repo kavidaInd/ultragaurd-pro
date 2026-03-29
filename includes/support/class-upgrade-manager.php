@@ -39,6 +39,12 @@ final class UpgradeManager {
     /** External website URL — pricing/subscription decided later. */
     public const EXTERNAL_UPGRADE_URL = 'https://ultraguard.net/upgrade';
 
+    /** Static billing/account management URL used when the license server does not provide one. */
+    public const BILLING_PORTAL_URL = 'https://ultraguard.net/account';
+
+    /** Static support URL used across upgrade/license screens. */
+    public const SUPPORT_URL = 'https://ultraguard.net/support';
+
     // ── Feature registry ──────────────────────────────────────────────────────
 
     /**
@@ -502,7 +508,7 @@ final class UpgradeManager {
      */
     public static function soft_gate_response( string $feature_key, string $action_description = '' ): void {
         $feature     = self::feature( $feature_key );
-        $upgrade_url = admin_url( self::UPGRADE_PAGE_URL_PATTERN );
+        $upgrade_url = self_admin_url( self::UPGRADE_PAGE_URL_PATTERN );
 
         $headline = $feature
             ? $feature['headline']
@@ -532,12 +538,22 @@ final class UpgradeManager {
      * @return string
      */
     public static function upgrade_page_url(): string {
-        return admin_url( self::UPGRADE_PAGE_URL_PATTERN );
+        return self_admin_url( self::UPGRADE_PAGE_URL_PATTERN );
     }
 
     public static function external_upgrade_url(): string {
         $url = (string) get_option( 'upgrade_manager_external_upgrade_url', self::EXTERNAL_UPGRADE_URL );
-        return $url ?: self::EXTERNAL_UPGRADE_URL;
+        return (string) apply_filters( 'ultraguard_external_upgrade_url', $url ?: self::EXTERNAL_UPGRADE_URL );
+    }
+
+    public static function billing_portal_url(): string {
+        $url = (string) get_option( 'upgrade_manager_billing_portal_url', self::BILLING_PORTAL_URL );
+        return (string) apply_filters( 'ultraguard_billing_portal_url', $url ?: self::BILLING_PORTAL_URL );
+    }
+
+    public static function support_url(): string {
+        $url = (string) get_option( 'upgrade_manager_support_url', self::SUPPORT_URL );
+        return (string) apply_filters( 'ultraguard_support_url', $url ?: self::SUPPORT_URL );
     }
 
     /**

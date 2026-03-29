@@ -698,7 +698,9 @@ class ConditionalRenderer {
         }
         
         $capability = sanitize_text_field( $capability );
-        return current_user_can( $capability );
+        return 'manage_options' === $capability
+            ? \UltraguardPro\ultraguard_current_user_can_manage()
+            : current_user_can( $capability );
     }
     
     /**

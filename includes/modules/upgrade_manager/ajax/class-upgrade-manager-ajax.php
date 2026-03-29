@@ -14,16 +14,37 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
 
     public function register(): void {
         $this->register_actions( [
-            'ultraguard_upgrade_manager_activate_license' => [ $this, 'handle_activate_license' ],
-            'ultraguard_upgrade_manager_refresh_status'   => [ $this, 'handle_refresh_status' ],
-            'ultraguard_upgrade_manager_deactivate'       => [ $this, 'handle_deactivate_license' ],
-            'ultraguard_save_upgrade_manager_settings'    => [ $this, 'handle_save_settings' ],
+            'ultraguard_upgrade_manager_activate_license' => [
+                'handler' => [ $this, 'handle_activate_license' ],
+                'cap'     => '',
+            ],
+            'ultraguard_upgrade_manager_refresh_status'   => [
+                'handler' => [ $this, 'handle_refresh_status' ],
+                'cap'     => '',
+            ],
+            'ultraguard_upgrade_manager_deactivate'       => [
+                'handler' => [ $this, 'handle_deactivate_license' ],
+                'cap'     => '',
+            ],
+            'ultraguard_save_upgrade_manager_settings'    => [
+                'handler' => [ $this, 'handle_save_settings' ],
+                'cap'     => '',
+            ],
         ] );
     }
 
+    private function verify_upgrade_permissions(): void {
+        $this->verify_nonce_only();
+
+        if ( \UltraguardPro\ultraguard_current_user_can_manage() ) {
+            return;
+        }
+
+        $this->send_error( __( 'Insufficient permissions.', 'ultraguard-pro' ), 403, 'permission_denied' );
+    }
+
     public function handle_activate_license(): void {
-        $this->verify();
-        $this->verify_cap( 'manage_options' );
+        $this->verify_upgrade_permissions();
 
         $license_key = sanitize_text_field( wp_unslash( $_POST['license_key'] ?? '' ) );
         $email       = sanitize_email( wp_unslash( $_POST['license_email'] ?? '' ) );
@@ -49,15 +70,14 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
         $status = LicenseInfo::make()->force( true )->getStatus();
 
         $this->send_success( [
-            'message'  => __( 'License activated successfully. Pro features are now available.', 'ultraguard-pro' ),
+            'message'  => __( 'License activated successfully. Paid features are now available.', 'ultraguard-pro' ),
             'status'   => $status,
-            'redirect' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade-manager-paid' ),
+            'redirect' => self_admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade-manager-paid' ),
         ] );
     }
 
     public function handle_refresh_status(): void {
-        $this->verify();
-        $this->verify_cap( 'manage_options' );
+        $this->verify_upgrade_permissions();
 
         $stored_key   = (string) get_option( LicenseInfo::OPTION_KEY, '' );
         $stored_email = (string) get_option( LicenseInfo::OPTION_EMAIL, '' );
@@ -98,8 +118,7 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
     }
 
     public function handle_deactivate_license(): void {
-        $this->verify();
-        $this->verify_cap( 'manage_options' );
+        $this->verify_upgrade_permissions();
 
         $stored_key = (string) get_option( LicenseInfo::OPTION_KEY, '' );
         if ( '' === $stored_key ) {
@@ -122,13 +141,12 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
 
         $this->send_success( [
             'message'  => __( 'License deactivated. UltraGuard is now on the Free plan.', 'ultraguard-pro' ),
-            'redirect' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade-manager-free' ),
+            'redirect' => self_admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade-manager-free' ),
         ] );
     }
 
     public function handle_save_settings(): void {
-        $this->verify();
-        $this->verify_cap( 'manage_options' );
+        $this->verify_upgrade_permissions();
 
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'upgrade_manager_show_inline_nudges'   => [ 'type' => 'bool', 'default' => true ],

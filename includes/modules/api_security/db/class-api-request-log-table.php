@@ -44,8 +44,67 @@ class ApiRequestLogTable extends BaseTable {
         return $out;
     }
 
+    public function insert( array $data ) {
+        global $wpdb;
+
+        $data = $this->prepare_request_log_row( $data );
+        if ( ! $data ) {
+            return false;
+        }
+
+        $table = $wpdb->prefix . $this->table_name;
+        $ok    = $wpdb->insert( $table, $data );
+
+        if ( false === $ok ) {
+            return false;
+        }
+
+        $id = ! empty( $wpdb->insert_id ) ? (int) $wpdb->insert_id : 0;
+        if ( $id > 0 ) {
+            $this->after_insert( $id, $data );
+            do_action( "ultraguard_{$this->table_name}_inserted", $id, $data );
+            return $id;
+        }
+
+        return false;
+    }
+
     public function get_recent_requests( int $limit = 50, int $page = 1 ): array {
         $offset = max( 0, ( $page - 1 ) * $limit );
         return (array) $this->get_by( [], max( 1, min( 250, $limit ) ), 'created_at', 'DESC', $offset );
+    }
+
+    public function prune_records( int $days = 90 ): int {
+        global $wpdb;
+
+        $days   = max( 1, absint( $days ) );
+        $cutoff = gmdate( 'Y-m-d H:i:s', strtotime( "-{$days} days" ) );
+        $table  = $wpdb->prefix . $this->table_name;
+
+        $deleted = $wpdb->query(
+            $wpdb->prepare(
+                "DELETE FROM `{$table}` WHERE `created_at` < %s",
+                $cutoff
+            )
+        );
+
+        return max( 0, (int) $deleted );
+    }
+
+    private function prepare_request_log_row( array $data ) {
+        $data = wp_parse_args( $data, $this->get_defaults() );
+        $data = $this->validate_data( $data );
+        if ( ! $data ) {
+            return false;
+        }
+
+        $data = $this->sanitize_data( $data );
+        unset( $data['id'] );
+
+        if ( empty( $data['created_at'] ) ) {
+            $data['created_at'] = current_time( 'mysql', true );
+        }
+
+        return $this->before_insert( $data );
     }
 }

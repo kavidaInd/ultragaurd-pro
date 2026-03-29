@@ -278,7 +278,7 @@ class OnboardingPage {
 </div><!-- /.ug-wizard-wrap -->
 </div><!-- /.wrap.ultraguard-framework -->
 <script type="application/json" id="ug-wz-cfg"><?php echo wp_json_encode([
-    'ajaxurl'    => admin_url('admin-ajax.php'),
+            'ajaxurl'    => self_admin_url('admin-ajax.php'),
     'nonce'      => $nonce,
     'adminEmail' => get_option('admin_email',''),
     'siteType'   => get_option('ultraguard_onboarding_site_type',''),

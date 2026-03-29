@@ -19,17 +19,43 @@ class UptimeMonitorDashboard extends BasePage {
 
     public function get_scheme( $context ): array {
         $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
+        $preview_mode = $this->is_soft_gated_module_preview( 'uptime_monitor' );
 
-        $engine       = $this->engine();
-        $status       = $engine->get_current_status();
-        $uptime24     = $engine->get_uptime_percentage( 24 );
-        $uptime7d     = $engine->get_uptime_percentage( 24 * 7 );
-        $uptime30d    = $engine->get_uptime_percentage( 24 * 30 );
-        $avgResponse  = $engine->get_average_response_time( 24 );
-        $ssl          = $engine->get_ssl_status();
-        $response     = $engine->get_response_chart();
-        $dailyUptime  = $engine->get_daily_uptime_chart();
-        $incidents    = $engine->get_recent_incidents( 20 );
+        if ( $preview_mode ) {
+            $status      = 'warning';
+            $uptime24    = 99.82;
+            $uptime7d    = 99.37;
+            $uptime30d   = 99.42;
+            $avgResponse = 624;
+            $ssl         = [
+                'is_valid'      => true,
+                'expiry_date'   => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS * 47 ),
+                'days_remaining'=> 47,
+                'issuer'        => 'Let\'s Encrypt R11',
+            ];
+            $response    = [ 'labels' => [ '00:00', '06:00', '12:00', '18:00', '23:00' ], 'values' => [ 540, 580, 690, 610, 600 ] ];
+            $dailyUptime = [ 'labels' => [ 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun' ], 'values' => [ 100, 99.4, 99.9, 98.7, 100, 99.8, 99.6 ] ];
+            $incidents   = $this->preview_incidents();
+        } else {
+            $engine       = $this->engine();
+            $status       = $engine->get_current_status();
+            $uptime24     = $engine->get_uptime_percentage( 24 );
+            $uptime7d     = $engine->get_uptime_percentage( 24 * 7 );
+            $uptime30d    = $engine->get_uptime_percentage( 24 * 30 );
+            $avgResponse  = $engine->get_average_response_time( 24 );
+            $ssl          = $engine->get_ssl_status();
+            $response     = $engine->get_response_chart();
+            $dailyUptime  = $engine->get_daily_uptime_chart();
+            $incidents    = $engine->get_recent_incidents( 20 );
+        }
+
+        $data = [
+            ! $is_pro ? $this->pro_upsell_card( 'uptime_monitor' ) : [],
+            $preview_mode ? $this->soft_gated_preview_data_notice(
+                __( 'Uptime & SSL Monitor', 'ultraguard-pro' ),
+                __( 'This status board is showing curated uptime incidents, response-time trends, and SSL health examples. Upgrade to monitor your real endpoints and certificate lifecycle.', 'ultraguard-pro' )
+            ) : [],
+        ];
 
         return [
             'type'      => 'page',
@@ -43,10 +69,7 @@ class UptimeMonitorDashboard extends BasePage {
                     $this->create_ajax_button( __( 'Check Now', 'ultraguard-pro' ), 'ultraguard_uptime_check_now', [], 'primary', 'dashicons-update' ),
                 ],
             ],
-            'data'      => [
-                // Pro upsell card — shown only to free users, auto-hidden for Pro
-                ! $is_pro ? $this->pro_upsell_card( 'uptime_monitor' ) : [],
-
+            'data'      => $this->prepend_soft_gated_module_notice( 'uptime_monitor', __( 'Uptime & SSL Monitor', 'ultraguard-pro' ), array_merge( array_values( array_filter( $data ) ), [
                 [
                     'type'  => 'card',
                     'title' => __( 'Current Status', 'ultraguard-pro' ),
@@ -148,7 +171,7 @@ class UptimeMonitorDashboard extends BasePage {
                         ],
                     ],
                 ],
-            ],
+            ] ) ),
             'form'      => [ 'enable' => false ],
         ];
     }
@@ -176,5 +199,24 @@ class UptimeMonitorDashboard extends BasePage {
         }
 
         return $this->engine;
+    }
+
+    private function preview_incidents(): array {
+        return [
+            [
+                'status'        => 'down',
+                'created_at'    => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ),
+                'response_code' => 503,
+                'response_time' => 0,
+                'error_message' => 'Upstream timeout during payment gateway sync.',
+            ],
+            [
+                'status'        => 'slow',
+                'created_at'    => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 3 ),
+                'response_code' => 200,
+                'response_time' => 3820,
+                'error_message' => 'Checkout page latency crossed the alert threshold.',
+            ],
+        ];
     }
 }

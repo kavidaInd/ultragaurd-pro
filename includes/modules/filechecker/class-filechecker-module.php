@@ -331,7 +331,7 @@ class FilecheckerModule extends AbstractModule {
     public function handle_rt_filechecker_progress(): void {
         check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
 
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             wp_send_json_error( [ 'code' => 'permission_denied' ], 403 );
             return;
         }

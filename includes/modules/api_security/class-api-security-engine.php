@@ -176,6 +176,12 @@ class ApiSecurityEngine extends BaseController {
 
     private function prune_old_logs(): void {
         $days = max( 1, min( 90, (int) $this->plugin->settings->get_option( 'api_security_log_retention_days', 7 ) ) );
+        $table = $this->getTable( 'api_request_log' );
+        if ( $table && method_exists( $table, 'prune_records' ) ) {
+            $table->prune_records( $days );
+            return;
+        }
+
         DatabaseCrud::delete_old_records( 'ultraguard_api_request_log', 'created_at', $days, true );
     }
 

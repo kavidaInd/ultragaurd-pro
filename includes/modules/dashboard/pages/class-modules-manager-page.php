@@ -556,7 +556,7 @@ class ModulesManagerPage extends BasePage {
      * Public so it works as an add_action() callback with no Closure.
      */
     public function print_upload_script(): void {
-        $ajax_url   = wp_json_encode( admin_url( 'admin-ajax.php' ) );
+        $ajax_url   = wp_json_encode( self_admin_url( 'admin-ajax.php' ) );
         $nonce_js   = wp_json_encode( $this->upload_nonce );
 
         // All translatable strings encoded once — avoids repeated calls in JS

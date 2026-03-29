@@ -975,7 +975,7 @@ class LoginLimiterAjax {
             wp_send_json_error( [ 'message' => __( 'Security check failed.', 'ultraguard-pro' ), 'code' => 'nonce_failed' ], 403 );
             wp_die();
         }
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             wp_send_json_error( [ 'message' => __( 'Permission denied.', 'ultraguard-pro' ), 'code' => 'permission_denied' ], 403 );
             wp_die();
         }
@@ -1033,7 +1033,7 @@ class LoginLimiterAjax {
      */
     public function handle_rt_login_status(): void {
         check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             wp_send_json_error( [ 'code' => 'permission_denied' ], 403 );
             return;
         }

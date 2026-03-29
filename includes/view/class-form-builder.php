@@ -259,7 +259,7 @@ class FormBuilder {
         }
 
         $form_action_url = $ajax_action_name
-            ? esc_url( admin_url( 'admin-ajax.php' ) )
+                ? esc_url( self_admin_url( 'admin-ajax.php' ) )
             : esc_url( $form_config['action'] );
 
         $attributes = array(

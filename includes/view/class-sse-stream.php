@@ -80,7 +80,7 @@ class SseStream {
             return;
         }
 
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) || ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             http_response_code( 403 );
             wp_send_json_error( 'Insufficient permissions', 403 );
             return;

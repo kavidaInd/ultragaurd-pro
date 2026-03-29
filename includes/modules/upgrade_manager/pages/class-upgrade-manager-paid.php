@@ -15,7 +15,7 @@ class UpgradeManagerPaid extends UpgradeManagerPage {
             'page_slug' => 'upgrade-manager-paid',
             'header'    => [
                 'title'    => __( 'Subscription & Entitlements', 'ultraguard-pro' ),
-                'subtitle' => __( 'Review the current subscription, refresh the license status from the server, and move to a higher plan when your needs expand.', 'ultraguard-pro' ),
+                'subtitle' => __( 'Review the current subscription, refresh the license status, and move to Agency when you need more sites or a broader managed rollout.', 'ultraguard-pro' ),
                 'badge'    => $this->status_badge( $status ),
                 'actions'  => array_values( array_filter( [
                     $this->create_url_button( __( 'License Dashboard', 'ultraguard-pro' ), $this->get_page_url( 'upgrade-manager' ), 'secondary', 'dashicons-arrow-left-alt' ),
@@ -28,8 +28,8 @@ class UpgradeManagerPaid extends UpgradeManagerPage {
                 ! $status['is_pro'] ? [
                     'type'       => 'alert-box',
                     'alert_type' => 'warning',
-                    'title'      => __( 'No active Pro subscription detected', 'ultraguard-pro' ),
-                    'message'    => __( 'This page becomes your subscription dashboard once a Pro license is activated. For now, use the Free Plan page to activate an existing key or compare plans.', 'ultraguard-pro' ),
+                    'title'      => __( 'No active paid subscription detected', 'ultraguard-pro' ),
+                    'message'    => __( 'This page becomes your subscription dashboard once a paid license is activated. For now, use the Free Plan page to activate an existing key or compare plans.', 'ultraguard-pro' ),
                     'actions'    => [
                         [
                             'type'         => 'button',
@@ -42,7 +42,7 @@ class UpgradeManagerPaid extends UpgradeManagerPage {
                     'type'       => 'alert-box',
                     'alert_type' => 'success',
                     'title'      => __( 'Your subscription is active', 'ultraguard-pro' ),
-                    'message'    => __( 'UltraGuard is currently operating with Pro entitlements. The details below reflect the last confirmed status pulled from the license server.', 'ultraguard-pro' ),
+                    'message'    => __( 'UltraGuard is currently operating with paid entitlements. The details below reflect the last confirmed local license state.', 'ultraguard-pro' ),
                 ],
                 [
                     'type'    => 'grid',
@@ -81,7 +81,7 @@ class UpgradeManagerPaid extends UpgradeManagerPage {
                                     ],
                                 ],
                                 'footer_actions' => [
-                                    $this->create_ajax_button( __( 'Deactivate License', 'ultraguard-pro' ), 'ultraguard_upgrade_manager_deactivate', [], 'danger', 'dashicons-dismiss', __( 'Deactivate this license on the current site and return to the Free plan?', 'ultraguard-pro' ) ),
+                                    $this->create_ajax_button( __( 'Deactivate License', 'ultraguard-pro' ), 'ultraguard_upgrade_manager_deactivate', [], 'danger', 'dashicons-dismiss', __( 'Deactivate this license on the current site and return to free mode?', 'ultraguard-pro' ) ),
                                 ],
                             ],
                         ],
@@ -121,8 +121,8 @@ class UpgradeManagerPaid extends UpgradeManagerPage {
                         [
                             'type'       => 'alert-box',
                             'alert_type' => 'info',
-                            'title'      => __( 'Need more sites, more seats, or a higher plan tier?', 'ultraguard-pro' ),
-                            'message'    => __( 'Use the upgrade path below to move from your current subscription to a larger plan. UltraGuard keeps your current settings and license state while you move to a higher tier.', 'ultraguard-pro' ),
+                            'title'      => __( 'Need more sites or a higher plan tier?', 'ultraguard-pro' ),
+                            'message'    => __( 'Use the upgrade path below to move from your current subscription to a larger plan. UltraGuard keeps your current settings and license state while you move into a broader rollout.', 'ultraguard-pro' ),
                             'actions'    => array_values( array_filter( [
                                 [
                                     'type'         => 'button',

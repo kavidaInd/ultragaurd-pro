@@ -55,6 +55,8 @@ class WooSecurityAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
+        $this->require_pro_feature( 'woo_security', __( 'save WooCommerce Security settings', 'ultraguard-pro' ) );
+
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'woo_security_enabled'                 => [ 'type' => 'bool', 'default' => true ],
             'woo_security_skimmer_detection'       => [ 'type' => 'bool', 'default' => true ],

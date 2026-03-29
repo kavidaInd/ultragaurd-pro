@@ -376,6 +376,11 @@ class Admin{
 
         $config = wp_parse_args( $config, $defaults );
         $config['icon'] = $this->normalize_registered_page_icon( $page_id, (string) $config['icon'] );
+        $config = apply_filters( 'ultraguard_registered_page_config', $config, $page_id );
+
+        if ( is_network_admin() && 'manage_options' === $config['capability'] ) {
+            $config['capability'] = 'manage_network_options';
+        }
 
         // Generate menu slug if not provided
         if ( empty( $config['menu_slug'] ) ) {
@@ -563,7 +568,7 @@ class Admin{
 
         return $icon_class ?: 'dashicons-shield-alt';
     }
-    
+
     /**
      * Build navigation hierarchy with parent page as first submenu item
      *
@@ -1026,7 +1031,7 @@ class Admin{
         // Cache admin URL base
         static $admin_url_base = null;
         if ( null === $admin_url_base ) {
-            $admin_url_base = admin_url( 'admin.php' );
+            $admin_url_base = self_admin_url( 'admin.php' );
         }
 
         ?>
@@ -1079,7 +1084,11 @@ class Admin{
 
                                 // Check capabilities
                                 $capability = $page['capability'] ?? 'manage_options';
-                                if ( ! current_user_can( $capability ) ) {
+                                $can_access_page = 'manage_options' === $capability
+                                    ? \UltraguardPro\ultraguard_current_user_can_manage()
+                                    : current_user_can( $capability );
+
+                                if ( ! $can_access_page ) {
                                     continue;
                                 }
 
@@ -1130,7 +1139,11 @@ class Admin{
                                                $child_hidden = ! empty( $child_page['is_hidden'] );
                                                $is_parent_overview = ! empty( $child_page['is_parent_overview'] );
 
-                                               if ( ! current_user_can( $child_capability ) || $child_hidden ) {
+                                               $can_access_child = 'manage_options' === $child_capability
+                                                   ? \UltraguardPro\ultraguard_current_user_can_manage()
+                                                   : current_user_can( $child_capability );
+
+                                               if ( ! $can_access_child || $child_hidden ) {
                                                    continue;
                                                }
 
@@ -1186,7 +1199,7 @@ class Admin{
         }
 
         $delay_days      = LicenseInfo::FREE_UPDATE_DELAY;
-        $compare_url     = admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN );
+        $compare_url     = self_admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN );
 $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         ?>
         <div class="ultraguard-sidebar-upgrade-cta">
@@ -1226,7 +1239,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         $site_url = esc_url( get_bloginfo( 'url' ) );
         $year = gmdate( 'Y' );
         $version = defined( 'ULTRAGUARD_PRO_VERSION' ) ? esc_html( ULTRAGUARD_PRO_VERSION ) : '';
-        $compare_url = esc_url( admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN ) );
+        $compare_url = esc_url( self_admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN ) );
         $upgrade_url = esc_url( \UltraguardPro\support\UpgradeManager::external_upgrade_url() );
         $delay_days = LicenseInfo::FREE_UPDATE_DELAY;
         
@@ -1380,7 +1393,11 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         
         // Check user capability
         $capability = $page_config['capability'] ?? 'manage_options';
-        if ( ! current_user_can( $capability ) ) {
+        $can_access_page = 'manage_options' === $capability
+            ? \UltraguardPro\ultraguard_current_user_can_manage()
+            : current_user_can( $capability );
+
+        if ( ! $can_access_page ) {
             wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'ultraguard-pro' ) );
         }
         
@@ -1531,7 +1548,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         }
         
         $delay_days = LicenseInfo::FREE_UPDATE_DELAY;
-        $compare_url = admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN );
+        $compare_url = self_admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN );
 $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         ?>
         <div class="notice notice-warning is-dismissible ultraguard-admin-notice">
@@ -1786,7 +1803,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
 
         // Localize script data with license info
         $localize_data = [
-            'ajaxurl'         => admin_url( 'admin-ajax.php' ),
+            'ajaxurl'         => self_admin_url( 'admin-ajax.php' ),
             'nonce'           => wp_create_nonce( 'ultraguard_admin_nonce' ),
             'realtime_nonce'  => wp_create_nonce( 'ultraguard_admin_nonce' ),
             'dismiss_nonce'   => wp_create_nonce( 'ultraguard_dismiss_footer' ),

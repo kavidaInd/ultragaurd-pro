@@ -411,7 +411,7 @@ class DatabaseScannerAjax {
     private function cap(): void {
         check_ajax_referer( self::NONCE_ACTION, 'nonce' );
 
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()
                 ->error( 'Permission denied', '403' )
                 ->send( 403 );
@@ -427,7 +427,7 @@ class DatabaseScannerAjax {
      */
     public function handle_rt_db_scan_status(): void {
         check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             wp_send_json_error( [ 'code' => 'permission_denied' ], 403 );
             return;
         }

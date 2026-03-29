@@ -302,7 +302,7 @@ class UpgradePage extends BasePage {
             ],
             [
                 'q' => __( 'What\'s the pricing?', 'ultraguard-pro' ),
-                'a' => __( 'Pricing is finalised on our website — we want to make sure it\'s fair before we publish it. Click the "See Pricing" button to check the current offers. We plan to offer per-site, agency, and unlimited-site tiers.', 'ultraguard-pro' ),
+                'a' => __( 'UltraGuard Pro is $149 per year for one site. The Agency plan is $399 per year for up to 20 sites. Use the pricing button to subscribe and activate your license.', 'ultraguard-pro' ),
             ],
             [
                 'q' => __( 'Can I upgrade later without losing my settings?', 'ultraguard-pro' ),
@@ -342,8 +342,8 @@ class UpgradePage extends BasePage {
                 [
                     'type'       => 'alert-box',
                     'alert_type' => 'success',
-                    'title'      => __( 'Pricing is live on UltraGuard.in', 'ultraguard-pro' ),
-                    'message'    => __( 'Choose your plan on our website. Activation is instant — enter your license key in the Settings → License page and Pro features unlock immediately.', 'ultraguard-pro' ),
+                    'title'      => __( 'Pro: $149 / year. Agency: $399 / year.', 'ultraguard-pro' ),
+                    'message'    => __( 'Choose the plan that fits your rollout. Activation is instant — enter your license key in the Settings → License page and premium features unlock immediately.', 'ultraguard-pro' ),
                     'actions'    => [
                         [
                             'type'         => 'button',
@@ -358,7 +358,7 @@ class UpgradePage extends BasePage {
                             'text'         => __( 'Activate Existing License', 'ultraguard-pro' ),
                             'button_style' => 'secondary',
                             'icon'         => 'dashicons-admin-network',
-                            'url'          => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=settings' ),
+                            'url'          => self_admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=settings' ),
                         ],
                     ],
                 ],

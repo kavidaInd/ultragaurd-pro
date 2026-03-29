@@ -1171,7 +1171,7 @@ class AntivirusAjax {
     private function verify(): void {
         check_ajax_referer( self::NONCE_ACTION, 'nonce' );
 
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()->permissionError()->send( 403 );
             wp_die();
         }
@@ -1216,7 +1216,7 @@ class AntivirusAjax {
      */
     public function handle_rt_antivirus_status(): void {
         check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()->permissionError()->send( 403 );
             return;
         }
@@ -1260,7 +1260,7 @@ class AntivirusAjax {
      */
     public function handle_rt_file_scanner_status(): void {
         check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()->permissionError()->send( 403 );
             return;
         }

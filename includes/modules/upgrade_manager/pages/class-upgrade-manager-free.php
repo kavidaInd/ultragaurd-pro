@@ -16,13 +16,13 @@ class UpgradeManagerFree extends UpgradeManagerPage {
             'id'        => 'ultraguard-upgrade-manager-free',
             'page_slug' => 'upgrade-manager-free',
             'header'    => [
-                'title'    => __( 'Free Plan & License Activation', 'ultraguard-pro' ),
-                'subtitle' => __( 'Understand the Free plan, see what Pro unlocks, and activate an existing license from one place.', 'ultraguard-pro' ),
+                'title'    => __( 'Plan & License Activation', 'ultraguard-pro' ),
+                'subtitle' => __( 'Understand the Free plan, see what paid tiers unlock, and activate an existing license from one place.', 'ultraguard-pro' ),
                 'badge'    => $this->status_badge( $status ),
                 'actions'  => [
                     $this->create_url_button( __( 'License Dashboard', 'ultraguard-pro' ), $this->get_page_url( 'upgrade-manager' ), 'secondary', 'dashicons-awards' ),
                     $this->create_ajax_button( __( 'Refresh Status', 'ultraguard-pro' ), 'ultraguard_upgrade_manager_refresh_status', [], 'secondary', 'dashicons-update' ),
-                    $this->create_url_button( __( 'View Pricing', 'ultraguard-pro' ), $status['upgrade_url'], 'primary', 'dashicons-external' ),
+                    $this->create_url_button( __( 'View Plans', 'ultraguard-pro' ), $status['upgrade_url'], 'primary', 'dashicons-external' ),
                 ],
             ],
             'data'      => [
@@ -30,11 +30,15 @@ class UpgradeManagerFree extends UpgradeManagerPage {
                     'type'       => 'alert-box',
                     'alert_type' => $status['is_pro'] ? 'success' : 'warning',
                     'title'      => $status['is_pro']
-                        ? __( 'A Pro license is already active on this site', 'ultraguard-pro' )
+                        ? __( 'A paid license is already active on this site', 'ultraguard-pro' )
                         : sprintf( __( 'Free plan: %d advanced modules are still locked', 'ultraguard-pro' ), count( $locked_modules ) ),
                     'message'    => $status['is_pro']
-                        ? __( 'This page remains useful if you want to activate a replacement key later, but your current site is already covered by a Pro plan.', 'ultraguard-pro' )
-                        : __( 'Free protection remains active, but advanced monitoring, reporting, reputation, uptime, WooCommerce security, and premium intelligence modules require Pro. Activating a license here validates it and unlocks the Pro tier immediately.', 'ultraguard-pro' ),
+                        ? sprintf(
+                            /* translators: %s: active plan label */
+                            __( 'This page remains useful if you want to activate a replacement key later, but your current site is already covered by the %s plan.', 'ultraguard-pro' ),
+                            $status['plan_label']
+                        )
+                        : __( 'Free protection remains active, but advanced monitoring, reporting, reputation, uptime, WooCommerce security, and premium intelligence modules require a paid plan. Activating a license here validates it and unlocks the paid tier immediately.', 'ultraguard-pro' ),
                 ],
                 [
                     'type'  => 'card',
@@ -63,11 +67,11 @@ class UpgradeManagerFree extends UpgradeManagerPage {
                     'type'    => 'grid',
                     'columns' => 12,
                     'gap'     => '20px',
-                    'items'   => $this->benefit_cards( $locked_modules, __( 'Unlock With Pro', 'ultraguard-pro' ) ),
+                    'items'   => $this->benefit_cards( $locked_modules, __( 'Unlock With Paid Plan', 'ultraguard-pro' ) ),
                 ],
                 [
                     'type'  => 'card',
-                    'title' => __( 'Locked Pro Modules', 'ultraguard-pro' ),
+                    'title' => __( 'Locked Premium Modules', 'ultraguard-pro' ),
                     'icon'  => 'dashicons-lock',
                     'data'  => [
                         [

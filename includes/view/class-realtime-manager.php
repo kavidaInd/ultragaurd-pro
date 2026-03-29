@@ -74,6 +74,14 @@ class RealtimeManager {
      * @static
      */
     private static $instance = null;
+
+    private function current_user_can_manage(): bool {
+        if ( function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) ) {
+            return \UltraguardPro\ultraguard_current_user_can_manage();
+        }
+
+        return current_user_can( 'manage_options' ) || ( is_multisite() && current_user_can( 'manage_network_options' ) );
+    }
     
     /**
      * Registered real-time updates
@@ -409,7 +417,11 @@ class RealtimeManager {
         
         // Check capability
         $capability = $update_config['config']['capability'] ?? 'manage_options';
-        if ( ! current_user_can( $capability ) ) {
+        $can_manage = 'manage_options' === $capability
+            ? $this->current_user_can_manage()
+            : current_user_can( $capability );
+
+        if ( ! $can_manage ) {
             $this->send_error( __( 'Insufficient permissions', 'ultraguard-pro' ), 403 );
         }
         
@@ -583,7 +595,7 @@ class RealtimeManager {
         
         $this->verify_nonce( $nonce, 'ultraguard_admin_nonce' );
         
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! $this->current_user_can_manage() ) {
             $this->send_error( __( 'Insufficient permissions for cleanup', 'ultraguard-pro' ), 403 );
         }
         
@@ -683,7 +695,7 @@ class RealtimeManager {
         
         $config = array(
             'interval'    => $update_config['config']['interval'] ?? 5000,
-            'endpoint'    => admin_url( 'admin-ajax.php' ),
+            'endpoint'    => self_admin_url( 'admin-ajax.php' ),
             'nonce'       => wp_create_nonce( 'ultraguard_admin_nonce' ),
             'timeout'     => $update_config['config']['timeout'] ?? 300,
             'retry_limit' => $update_config['config']['retry_limit'] ?? 3,

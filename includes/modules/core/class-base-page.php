@@ -60,8 +60,8 @@ abstract class BasePage {
         $this->cache                 = $plugin->cache;
         $this->ajax_response_builder = new AjaxResponseBuilder();
 
-        $this->admin_url     = admin_url( 'admin.php' );
-        $this->dashboard_url = admin_url( 'admin.php?page=ultraguard-pro-dashboard' );
+        $this->admin_url     = self_admin_url( 'admin.php' );
+        $this->dashboard_url = self_admin_url( 'admin.php?page=ultraguard-pro-dashboard' );
 
         // Populate handler shortcuts from the module registry
         $dashboard_module = $plugin->modules->get( 'dashboard' );
@@ -319,7 +319,7 @@ abstract class BasePage {
 
         $feature     = \UltraguardPro\support\UpgradeManager::feature( $feature_key );
         $upgrade_url = \UltraguardPro\support\UpgradeManager::upgrade_page_url();
-        $activate_url = admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade-manager-free' );
+        $activate_url = self_admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade-manager-free' );
 
         if ( ! $feature ) {
             return [
@@ -417,6 +417,107 @@ abstract class BasePage {
                     'url'          => $upgrade_url,
                 ],
             ],
+        ];
+    }
+
+    /**
+     * Prepend a premium-module notice to a module page when the current
+     * license tier does not include that module.
+     *
+     * Soft-gated modules still render normally for free users, but the page
+     * should clearly state that write actions are disabled until the upgrade.
+     *
+     * @param string $module_id    Registered module slug.
+     * @param string $module_name  Human-readable module name.
+     * @param array  $data         Existing page data array.
+     * @return array
+     */
+    protected function prepend_soft_gated_module_notice( string $module_id, string $module_name, array $data ): array {
+        $manager = $this->plugin->modules->get_module_manager();
+
+        if ( ! $manager ) {
+            return $data;
+        }
+
+        $modules = $manager->get_all_modules( true );
+        $module  = $modules[ $module_id ] ?? null;
+
+        if ( ! is_array( $module ) ) {
+            return $data;
+        }
+
+        $license_required = (string) ( $module['license_required'] ?? 'free' );
+        $license_ok       = (bool) ( $module['license_ok'] ?? true );
+
+        if ( 'free' === $license_required || $license_ok ) {
+            return $data;
+        }
+
+        array_unshift(
+            $data,
+            [
+                'type'       => 'alert-box',
+                'alert_type' => 'warning',
+                'title'      => sprintf(
+                    /* translators: %s: module name */
+                    __( '%s is a Premium Module', 'ultraguard-pro' ),
+                    $module_name
+                ),
+                'message'    => sprintf(
+                    /* translators: 1: module name, 2: required license tier */
+                    __( 'You are viewing the %1$s dashboard in preview mode. Sample data is shown, and saving changes or running mutating actions is disabled until you upgrade to %2$s.', 'ultraguard-pro' ),
+                    $module_name,
+                    strtoupper( $license_required )
+                ),
+                'actions'    => [
+                    [
+                        'type'         => 'button',
+                        'text'         => __( 'Upgrade to Pro', 'ultraguard-pro' ),
+                        'button_style' => 'primary',
+                        'url'          => $manager->get_upgrade_url(),
+                    ],
+                ],
+            ]
+        );
+
+        return $data;
+    }
+
+    /**
+     * Whether a module page should show preview/sample data instead of live
+     * production data because the current license does not include it.
+     */
+    protected function is_soft_gated_module_preview( string $module_id ): bool {
+        $manager = $this->plugin->modules->get_module_manager();
+
+        if ( ! $manager ) {
+            return false;
+        }
+
+        $modules = $manager->get_all_modules( true );
+        $module  = $modules[ $module_id ] ?? null;
+
+        if ( ! is_array( $module ) ) {
+            return false;
+        }
+
+        return 'free' !== (string) ( $module['license_required'] ?? 'free' )
+            && empty( $module['license_ok'] );
+    }
+
+    /**
+     * Standard preview-data notice used by soft-gated premium module pages.
+     */
+    protected function soft_gated_preview_data_notice( string $module_name, string $message = '' ): array {
+        return [
+            'type'       => 'alert-box',
+            'alert_type' => 'info',
+            'title'      => __( 'Preview Data Shown In Free Mode', 'ultraguard-pro' ),
+            'message'    => $message ?: sprintf(
+                /* translators: %s: module name */
+                __( '%s is currently showing curated sample data so you can explore the workflow safely. Upgrade to unlock live data, real scans, and save actions.', 'ultraguard-pro' ),
+                $module_name
+            ),
         ];
     }
 

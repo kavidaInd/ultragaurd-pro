@@ -108,7 +108,7 @@ class ComplianceReportsModule extends AbstractModule {
             return;
         }
 
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             wp_die( esc_html__( 'You do not have permission to view this report.', 'ultraguard-pro' ), 403 );
         }
 
@@ -204,7 +204,7 @@ class ComplianceReportsModule extends AbstractModule {
 
         wp_localize_script( 'ultraguard-compliance-reports-page', 'ultraguardComplianceReports', [
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
-            'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+            'ajaxUrl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
                 'generating' => __( 'Generating report…', 'ultraguard-pro' ),
                 'generated'  => __( 'Report generated. Click Print / Save PDF in the table below.', 'ultraguard-pro' ),

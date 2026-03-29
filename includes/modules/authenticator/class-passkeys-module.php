@@ -146,7 +146,7 @@ class PasskeysModule extends AbstractModule {
             true
         );
         wp_localize_script( 'ultraguard-passkeys', 'ugPasskeys', [
-            'ajaxurl' => admin_url( 'admin-ajax.php' ),
+            'ajaxurl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
                 'error_browser'  => __( 'Your browser does not support passkeys.', 'ultraguard-pro' ),
                 'error_auth'     => __( 'Authentication failed. Please try again.', 'ultraguard-pro' ),
@@ -181,7 +181,7 @@ class PasskeysModule extends AbstractModule {
         // Provide ajaxurl + a fresh nonce matching the dashboard's ajax_nonce_action
         // ('ultraguard_admin_nonce'), which is what all buttons on that page send.
         wp_localize_script( 'ultraguard-passkeys', 'ugPasskeys', [
-            'ajaxurl' => admin_url( 'admin-ajax.php' ),
+            'ajaxurl' => self_admin_url( 'admin-ajax.php' ),
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
             'i18n'    => [
                 'error_browser'  => __( 'Your browser does not support passkeys.', 'ultraguard-pro' ),
@@ -242,4 +242,3 @@ class PasskeysModule extends AbstractModule {
         }
     }
 }
-

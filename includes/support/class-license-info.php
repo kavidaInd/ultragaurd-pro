@@ -322,6 +322,8 @@ final class LicenseInfo {
     /** API endpoint base URL */
     const API_URL = 'https://ultraguard.net/wp-json/ultraguard/v2';
     const API_URL_V2 = 'https://ultraguard.net/wp-json/ultraguard/v2';
+    const SERVER_BASE_URL = 'https://ultraguard.net';
+    const SERVER_API_NAMESPACE = 'ultraguard/v2';
     
     /** License endpoints */
     const ENDPOINT_VALIDATE = '/license/validate';
@@ -662,7 +664,7 @@ final class LicenseInfo {
      * @return void
      */
     public static function handleMessageAck_static(): void {
-        if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
+        if ( ! is_admin() || ! function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) || ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             return;
         }
 
@@ -695,7 +697,7 @@ final class LicenseInfo {
      * @return void
      */
     public static function renderServerMessages_static(): void {
-        if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
+        if ( ! is_admin() || ! function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) || ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             return;
         }
 
@@ -771,7 +773,13 @@ final class LicenseInfo {
      * @return self
      */
     public function withKey(string $key): self {
-        $this->license_key = sanitize_text_field(trim($key));
+        $key = sanitize_text_field(trim($key));
+
+        if ( function_exists( 'get_option' ) && $key !== (string) get_option( self::OPTION_KEY, '' ) ) {
+            $this->invalidateCachedStatus();
+        }
+
+        $this->license_key = $key;
         return $this;
     }
 
@@ -782,7 +790,13 @@ final class LicenseInfo {
      * @return self
      */
     public function withEmail(string $email): self {
-        $this->license_email = sanitize_email($email);
+        $email = sanitize_email($email);
+
+        if ( function_exists( 'get_option' ) && $email !== (string) get_option( self::OPTION_EMAIL, '' ) ) {
+            $this->invalidateCachedStatus();
+        }
+
+        $this->license_email = $email;
         return $this;
     }
 
@@ -1079,6 +1093,19 @@ final class LicenseInfo {
     }
 
     /**
+     * Check if the active license is an Agency tier.
+     *
+     * @return bool
+     */
+    public function isAgency(): bool {
+        $status = $this->getStatus();
+        $plan   = sanitize_key( (string) ( $status['plan'] ?? 'free' ) );
+
+        return (bool) ( $status['is_pro'] ?? false )
+            && in_array( $plan, [ 'agency', 'agency_pro', 'agency-plan', 'agency_plan' ], true );
+    }
+
+    /**
      * Check if license is valid
      *
      * @return bool
@@ -1137,6 +1164,7 @@ final class LicenseInfo {
             $stored = get_option( self::OPTION_DATA, [] );
             update_option(self::OPTION_DATA, array_merge( is_array( $stored ) ? $stored : [], is_array( $result['data'] ?? null ) ? $result['data'] : [] ) );
             CacheManager::get_instance()->set('ug_license_status', (string) ( $result['data']['status'] ?? 'valid' ), 'asset');
+            $this->invalidateCachedStatus();
             $this->handleSuccess($result);
         } else {
             $this->maybeDowngradeToFree( $result, 'validate' );
@@ -1153,6 +1181,8 @@ final class LicenseInfo {
      */
     public function activate(): self {
         $this->current_operation = 'activate';
+
+        $this->ensureCredentialsLoaded();
 
         if (empty($this->license_key)) {
             return $this->handleError(new \WP_Error('no_key', 'License key required'));
@@ -1173,6 +1203,7 @@ final class LicenseInfo {
             $stored = get_option( self::OPTION_DATA, [] );
             update_option(self::OPTION_DATA, array_merge( is_array( $stored ) ? $stored : [], is_array( $result['data'] ?? null ) ? $result['data'] : [] ) );
             CacheManager::get_instance()->set('ug_license_status', 'valid', 'asset');
+            $this->invalidateCachedStatus();
             
             $this->handleSuccess($result);
             
@@ -1198,18 +1229,44 @@ final class LicenseInfo {
     public function deactivate(): self {
         $this->current_operation = 'deactivate';
 
+        $this->ensureCredentialsLoaded();
+
+        if ( '' === $this->license_key ) {
+            $this->persistFreeState( 'deactivate' );
+            $this->handleSuccess( [
+                'success' => true,
+                'status'  => 'free',
+                'plan'    => 'free',
+                'is_pro'  => false,
+                'message' => __( 'No active Pro license is configured. UltraGuard is already running in Free mode.', 'ultraguard-pro' ),
+            ] );
+
+            return $this;
+        }
+
         $result = $this->callApi(self::ENDPOINT_DEACTIVATE, [
             'license_key' => $this->license_key,
+            'email' => $this->license_email,
             'site_url' => home_url(),
         ]);
 
-        // Clear local data regardless of API response
-        delete_option(self::OPTION_KEY);
-        delete_option(self::OPTION_EMAIL);
-        delete_option(self::OPTION_DATA);
-        delete_transient(self::TRANSIENT_STATUS);
-        
-        $this->handleSuccess(['success' => true, 'message' => 'License deactivated']);
+        if ( empty( $result['success'] ) ) {
+            return $this->handleError(
+                new \WP_Error(
+                    'deactivation_failed',
+                    (string) ( $result['message'] ?? __( 'Unable to deactivate the license. The local Pro state was kept so you can retry safely.', 'ultraguard-pro' ) )
+                )
+            );
+        }
+
+        $this->persistFreeState( 'deactivate' );
+        $this->handleSuccess( [
+            'success' => true,
+            'status'  => 'free',
+            'plan'    => 'free',
+            'is_pro'  => false,
+            'message' => __( 'License deactivated.', 'ultraguard-pro' ),
+        ] );
 
         return $this;
     }
@@ -1221,8 +1278,12 @@ final class LicenseInfo {
      */
     public function getStatus(): array {
         $cache_key = 'license_status';
+
+        $this->ensureCredentialsLoaded();
+        $forced = $this->force;
+        $this->force = false;
         
-        if (!$this->force && isset(self::$cache[$cache_key])) {
+        if ( ! $forced && isset(self::$cache[$cache_key]) ) {
             return self::$cache[$cache_key];
         }
 
@@ -1240,61 +1301,26 @@ final class LicenseInfo {
             ];
         }
 
-        $cached_status = CacheManager::get_instance()->get( 'ug_license_status', 'asset' );
-        $data          = get_option( self::OPTION_DATA, [] );
-        $license_key   = (string) get_option( self::OPTION_KEY, '' );
-        $email         = (string) get_option( self::OPTION_EMAIL, '' );
-
-        $status = strtolower( (string) ( $cached_status ?: ( $data['status'] ?? 'free' ) ) );
-        $plan   = strtolower( (string) ( $data['plan'] ?? $data['plan_name'] ?? $data['tier'] ?? $data['license_type'] ?? '' ) );
-
-        $valid_statuses = [ 'valid', 'lifetime', 'trial', 'active' ];
-        $free_statuses  = [ 'free', 'invalid', 'inactive', 'expired', 'revoked', 'cancelled', 'canceled', 'suspended', 'unknown', '' ];
-        $free_plans     = [ 'free', 'community', 'starter', 'basic' ];
-
-        $data_is_pro = null;
-        if ( isset( $data['is_pro'] ) ) {
-            $data_is_pro = filter_var( $data['is_pro'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE );
+        if ( ! $forced ) {
+            $cached_status = get_transient( self::TRANSIENT_STATUS );
+            if ( is_array( $cached_status ) ) {
+                self::$cache[$cache_key] = $cached_status;
+                return self::$cache[$cache_key];
+            }
         }
 
-        $is_valid = in_array( $status, $valid_statuses, true );
-
-        if ( null !== $data_is_pro ) {
-            $is_pro = $data_is_pro && $is_valid;
-        } elseif ( $is_valid ) {
-            $is_pro = '' === $plan || ! in_array( $plan, $free_plans, true );
-        } else {
-            $is_pro = false;
+        if ( $forced ) {
+            $refreshed = $this->refreshRemoteStatus();
+            if ( is_array( $refreshed ) ) {
+                self::$cache[$cache_key] = $refreshed;
+                set_transient( self::TRANSIENT_STATUS, self::$cache[$cache_key], self::CACHE_LICENSE );
+                return self::$cache[$cache_key];
+            }
         }
 
-        if ( in_array( $status, $free_statuses, true ) ) {
-            $is_pro = false;
-        }
+        self::$cache[$cache_key] = $this->buildStatusSnapshot();
 
-        $normalized_plan = $is_pro ? ( $plan ?: 'pro' ) : 'free';
-        $expires_at      = (string) ( $data['expires_at'] ?? $data['expires'] ?? $data['expiry_date'] ?? $data['valid_until'] ?? '' );
-        $manage_url      = (string) ( $data['billing_portal_url'] ?? $data['manage_url'] ?? $data['account_url'] ?? '' );
-        $upgrade_url     = (string) ( $data['upgrade_url'] ?? '' );
-        $free_delay_days = isset( $data['free_delay_days'] ) ? (int) $data['free_delay_days'] : self::FREE_UPDATE_DELAY;
-        $subscriber      = get_option( self::OPTION_SUBSCRIBER, [] );
-        $messages        = get_option( self::OPTION_MESSAGES, [] );
-
-        self::$cache[$cache_key] = [
-            'status'       => $status,
-            'plan'         => $normalized_plan,
-            'is_pro'       => $is_pro,
-            'is_valid'     => $is_valid,
-            'license_key'  => $this->maskKey( $license_key ),
-            'email'        => $email,
-            'expires_at'   => $expires_at,
-            'manage_url'   => $manage_url,
-            'upgrade_url'  => $upgrade_url,
-            'data'         => $data,
-            'subscriber'   => is_array( $subscriber ) ? $subscriber : [],
-            'messages'     => is_array( $messages ) ? $messages : [],
-            'free_layout'  => is_array( $data['free_layout'] ?? null ) ? $data['free_layout'] : [],
-            'update_delay' => $is_pro ? 0 : max( 0, $free_delay_days ),
-        ];
+        set_transient( self::TRANSIENT_STATUS, self::$cache[$cache_key], self::CACHE_LICENSE );
 
         return self::$cache[$cache_key];
     }
@@ -2021,6 +2047,10 @@ final class LicenseInfo {
             'hack_reports' => 0,
         ]);
 
+        $stats['server_base_url'] = self::serverBaseUrl();
+        $stats['server_api_base'] = self::serverApiBaseUrl();
+        $stats['sslverify']       = self::shouldVerifySslForUrl( self::serverBaseUrl() );
+
         return $stats;
     }
 
@@ -2073,8 +2103,6 @@ final class LicenseInfo {
     private function callApi(string $endpoint, array $data): array {
         $this->ensureCredentialsLoaded();
 
-        $url = $this->getApiBaseForEndpoint( $endpoint ) . $endpoint;
-
         $body = array_merge($data, [
             'site_url' => home_url(),
             'site_name' => get_bloginfo('name'),
@@ -2088,44 +2116,59 @@ final class LicenseInfo {
             $body['email'] = $this->license_email ?: (string) get_option( 'admin_email', '' );
         }
 
-        $result = SecureRemoteTransport::signed_request_json(
-            'POST',
-            $url,
-            $endpoint,
-            $body,
-            $this->getRequestSigningKey( $endpoint, $body ),
-            home_url(),
-            'UltraGuardPro/' . (defined('ULTRAGUARD_PRO_VERSION') ? ULTRAGUARD_PRO_VERSION : '1.0.0'),
-            [
-                'timeout'   => $this->timeout,
-                'sslverify' => true,
-            ],
-            $this->requireSignedResponses(),
-            $this->getRequestIdentityKey( $endpoint, $body )
-        );
+        $last_failure = null;
 
-        if ( ! $result['success'] ) {
-            $this->updateStats($this->current_operation, false);
-            $error_body = is_array( $result['body'] ?? null ) ? $result['body'] : [];
+        foreach ( self::endpointUrlCandidates( $endpoint ) as $url ) {
+            $result = SecureRemoteTransport::signed_request_json(
+                'POST',
+                $url,
+                $endpoint,
+                $body,
+                $this->getRequestSigningKey( $endpoint, $body ),
+                home_url(),
+                'UltraGuardPro/' . (defined('ULTRAGUARD_PRO_VERSION') ? ULTRAGUARD_PRO_VERSION : '1.0.0'),
+                [
+                    'timeout'   => $this->timeout,
+                    'sslverify' => self::shouldVerifySslForUrl( $url ),
+                ],
+                $this->requireSignedResponses(),
+                $this->getRequestIdentityKey( $endpoint, $body )
+            );
 
-            return [
-                'success' => false,
-                'message' => (string) ( $error_body['message'] ?? $result['message'] ?? 'Request failed' ),
-                'code'    => $error_body['code'] ?? ( $result['code'] ?? 'request_failed' ),
-                'status'  => is_numeric( $result['code'] ?? null ) ? (int) $result['code'] : 0,
-                'body'    => $error_body,
-            ];
+            if ( ! $result['success'] ) {
+                $error_body    = is_array( $result['body'] ?? null ) ? $result['body'] : [];
+                $last_failure  = [
+                    'success' => false,
+                    'message' => (string) ( $error_body['message'] ?? $result['message'] ?? 'Request failed' ),
+                    'code'    => $error_body['code'] ?? ( $result['code'] ?? 'request_failed' ),
+                    'status'  => is_numeric( $result['code'] ?? null ) ? (int) $result['code'] : 0,
+                    'body'    => $error_body,
+                    'url'     => $url,
+                ];
+
+                continue;
+            }
+
+            $this->updateStats($this->current_operation, true);
+
+            $body = is_array( $result['body'] ?? null ) ? $result['body'] : [ 'success' => false, 'message' => 'Invalid API response', 'code' => 'invalid_response' ];
+
+            if ( is_array( $body ) ) {
+                $this->persistRemoteState( $body );
+            }
+
+            return $body;
         }
 
-        $this->updateStats($this->current_operation, true);
+        $this->updateStats($this->current_operation, false);
 
-        $body = is_array( $result['body'] ?? null ) ? $result['body'] : [ 'success' => false, 'message' => 'Invalid API response', 'code' => 'invalid_response' ];
-
-        if ( is_array( $body ) ) {
-            $this->persistRemoteState( $body );
-        }
-
-        return $body;
+        return is_array( $last_failure ) ? $last_failure : [
+            'success' => false,
+            'message' => 'Request failed',
+            'code'    => 'request_failed',
+            'status'  => 0,
+            'body'    => [],
+        ];
     }
 
     /**
@@ -2200,6 +2243,98 @@ final class LicenseInfo {
     }
 
     /**
+     * Revalidate the stored license against the remote service when a forced status read is requested.
+     *
+     * @return array|null
+     */
+    private function refreshRemoteStatus(): ?array {
+        $this->ensureCredentialsLoaded();
+
+        if ( '' === $this->license_key ) {
+            return $this->buildStatusSnapshot();
+        }
+
+        $result = $this->callApi(
+            self::ENDPOINT_VALIDATE,
+            [
+                'license_key' => $this->license_key,
+                'email'       => $this->license_email,
+                'site_url'    => home_url(),
+            ]
+        );
+
+        if ( empty( $result['success'] ) ) {
+            $this->maybeDowngradeToFree( $result, 'status_refresh' );
+            return null;
+        }
+
+        return $this->buildStatusSnapshot();
+    }
+
+    /**
+     * Build the current normalized status payload from local state.
+     *
+     * @return array
+     */
+    private function buildStatusSnapshot(): array {
+        $cached_status = CacheManager::get_instance()->get( 'ug_license_status', 'asset' );
+        $data          = get_option( self::OPTION_DATA, [] );
+        $license_key   = '' !== $this->license_key ? $this->license_key : (string) get_option( self::OPTION_KEY, '' );
+        $email         = '' !== $this->license_email ? $this->license_email : (string) get_option( self::OPTION_EMAIL, '' );
+
+        $status = strtolower( (string) ( $cached_status ?: ( $data['status'] ?? 'free' ) ) );
+        $plan   = strtolower( (string) ( $data['plan'] ?? $data['plan_name'] ?? $data['tier'] ?? $data['license_type'] ?? '' ) );
+
+        $valid_statuses = [ 'valid', 'lifetime', 'trial', 'active' ];
+        $free_statuses  = [ 'free', 'invalid', 'inactive', 'expired', 'revoked', 'cancelled', 'canceled', 'suspended', 'unknown', '' ];
+        $free_plans     = [ 'free', 'community', 'starter', 'basic' ];
+
+        $data_is_pro = null;
+        if ( isset( $data['is_pro'] ) ) {
+            $data_is_pro = filter_var( $data['is_pro'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE );
+        }
+
+        $is_valid = in_array( $status, $valid_statuses, true );
+
+        if ( null !== $data_is_pro ) {
+            $is_pro = $data_is_pro && $is_valid;
+        } elseif ( $is_valid ) {
+            $is_pro = '' === $plan || ! in_array( $plan, $free_plans, true );
+        } else {
+            $is_pro = false;
+        }
+
+        if ( in_array( $status, $free_statuses, true ) ) {
+            $is_pro = false;
+        }
+
+        $normalized_plan = $is_pro ? ( $plan ?: 'pro' ) : 'free';
+        $expires_at      = (string) ( $data['expires_at'] ?? $data['expires'] ?? $data['expiry_date'] ?? $data['valid_until'] ?? '' );
+        $manage_url      = (string) ( $data['billing_portal_url'] ?? $data['manage_url'] ?? $data['account_url'] ?? '' );
+        $upgrade_url     = (string) ( $data['upgrade_url'] ?? '' );
+        $free_delay_days = isset( $data['free_delay_days'] ) ? (int) $data['free_delay_days'] : self::FREE_UPDATE_DELAY;
+        $subscriber      = get_option( self::OPTION_SUBSCRIBER, [] );
+        $messages        = get_option( self::OPTION_MESSAGES, [] );
+
+        return [
+            'status'       => $status,
+            'plan'         => $normalized_plan,
+            'is_pro'       => $is_pro,
+            'is_valid'     => $is_valid,
+            'license_key'  => $this->maskKey( $license_key ),
+            'email'        => $email,
+            'expires_at'   => $expires_at,
+            'manage_url'   => $manage_url,
+            'upgrade_url'  => $upgrade_url,
+            'data'         => is_array( $data ) ? $data : [],
+            'subscriber'   => is_array( $subscriber ) ? $subscriber : [],
+            'messages'     => is_array( $messages ) ? $messages : [],
+            'free_layout'  => is_array( $data['free_layout'] ?? null ) ? $data['free_layout'] : [],
+            'update_delay' => $is_pro ? 0 : max( 0, $free_delay_days ),
+        ];
+    }
+
+    /**
      * Build the common site-registration payload sent to the backend.
      *
      * @return array
@@ -2228,8 +2363,61 @@ final class LicenseInfo {
      * @param string $endpoint
      * @return string
      */
-    private function getApiBaseForEndpoint( string $endpoint ): string {
-        return self::API_URL_V2;
+    public static function serverBaseUrl(): string {
+        return untrailingslashit( self::SERVER_BASE_URL );
+    }
+
+    public static function serverApiBaseUrl(): string {
+        return self::serverBaseUrl() . '/wp-json/' . trim( self::SERVER_API_NAMESPACE, '/' );
+    }
+
+    public static function endpointUrlCandidates( string $endpoint ): array {
+        $normalized_path = trim( self::SERVER_API_NAMESPACE . '/' . ltrim( $endpoint, '/' ), '/' );
+        $base_url        = self::serverBaseUrl();
+        $host            = strtolower( (string) wp_parse_url( $base_url, PHP_URL_HOST ) );
+        $is_local_host   = (
+            '' === $host
+            || 'localhost' === $host
+            || '127.0.0.1' === $host
+            || '::1' === $host
+            || str_ends_with( $host, '.test' )
+            || str_ends_with( $host, '.local' )
+            || str_ends_with( $host, '.localhost' )
+        );
+
+        $candidates = [
+            self::serverApiBaseUrl() . '/' . ltrim( $endpoint, '/' ),
+        ];
+
+        if ( $is_local_host ) {
+            $candidates[] = $base_url . '/?rest_route=/' . $normalized_path;
+            $candidates[] = $base_url . '/index.php?rest_route=/' . $normalized_path;
+        }
+
+        return array_values(
+            array_unique(
+                $candidates
+            )
+        );
+    }
+
+    private static function shouldVerifySslForUrl( string $url ): bool {
+        $host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+        $default = true;
+
+        if (
+            '' === $host
+            || 'localhost' === $host
+            || '127.0.0.1' === $host
+            || '::1' === $host
+            || str_ends_with( $host, '.test' )
+            || str_ends_with( $host, '.local' )
+            || str_ends_with( $host, '.localhost' )
+        ) {
+            $default = false;
+        }
+
+        return (bool) apply_filters( 'ultraguard_pro/license_server_sslverify', $default, $url );
     }
 
     /**
@@ -2316,6 +2504,8 @@ final class LicenseInfo {
             $stored = [];
         }
 
+        $state_changed = false;
+
         $license_payload = [];
         if ( isset( $result['data'] ) && is_array( $result['data'] ) ) {
             $license_payload = array_merge( $license_payload, $result['data'] );
@@ -2354,15 +2544,21 @@ final class LicenseInfo {
 
         if ( ! empty( $license_payload ) ) {
             update_option( self::OPTION_DATA, array_merge( $stored, $license_payload ), false );
-            unset( self::$cache['license_status'] );
+            $state_changed = true;
         }
 
         if ( isset( $result['subscriber'] ) && is_array( $result['subscriber'] ) ) {
             update_option( self::OPTION_SUBSCRIBER, $result['subscriber'], false );
+            $state_changed = true;
         }
 
         if ( isset( $result['messages'] ) && is_array( $result['messages'] ) ) {
             update_option( self::OPTION_MESSAGES, $this->sanitizeMessages( $result['messages'] ), false );
+            $state_changed = true;
+        }
+
+        if ( $state_changed ) {
+            $this->invalidateCachedStatus();
         }
     }
 
@@ -2491,9 +2687,20 @@ final class LicenseInfo {
         ];
 
         update_option( self::OPTION_DATA, $free_state, false );
-        delete_transient( self::TRANSIENT_STATUS );
         CacheManager::get_instance()->set( 'ug_license_status', 'free', 'asset' );
+        delete_option( self::OPTION_KEY );
+        delete_option( self::OPTION_EMAIL );
+
+        $this->license_key   = '';
+        $this->license_email = '';
+        $this->invalidateCachedStatus();
+    }
+
+    private function invalidateCachedStatus(): void {
+        delete_transient( self::TRANSIENT_STATUS );
         unset( self::$cache['license_status'] );
+        $this->last_result = [];
+        $this->last_error  = null;
     }
 
     private function requireSignedResponses(): bool {

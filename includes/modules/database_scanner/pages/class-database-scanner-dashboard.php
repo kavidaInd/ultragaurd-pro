@@ -29,21 +29,22 @@ class DatabaseScannerDashboard extends BasePage {
     public function get_scheme( $context ): array {
         $nonce  = $this->create_nonce( 'ultraguard_admin_nonce' );
         $is_pro = LicenseInfo::instance()->isPro();
+        $preview_mode = $this->is_soft_gated_module_preview( 'database_scanner' );
 
-        // ── Stats (always load — free users see zeros) ─────────────────────────
         $table   = $this->plugin->modules->get_db_tables()->get_table( 'db_scan_results' );
-        $summary = $table ? $table->get_summary() : [
-            'total' => 0, 'pending' => 0, 'cleaned' => 0, 'ignored' => 0, 'critical' => 0, 'high' => 0,
-        ];
+        $summary = $preview_mode
+            ? [ 'total' => 16, 'pending' => 7, 'cleaned' => 6, 'ignored' => 3, 'critical' => 2, 'high' => 3, 'medium' => 1, 'low' => 1 ]
+            : ( $table ? $table->get_summary() : [
+                'total' => 0, 'pending' => 0, 'cleaned' => 0, 'ignored' => 0, 'critical' => 0, 'high' => 0,
+            ] );
 
         // ── Chart data ────────────────────────────────────────────────────────
         // Threats grouped by type (spam_links / pharma_hack / eval_injection / etc.)
-        $threat_type_chart = $table
-            ? $table->get_pie_chart_data( 'threat_type', 'id', 'COUNT', [ 'status' => 'pending' ], 8 )
-            : [ 'labels' => [], 'data' => [
-                // Pro upsell card — shown only to free users, auto-hidden for Pro
-                ! $is_pro ? $this->pro_upsell_card( 'database_scan' ) : [],
-], 'colors' => [] ];
+        $threat_type_chart = $preview_mode
+            ? [ 'labels' => [ 'spam_links', 'pharma_hack', 'eval_injection' ], 'data' => [ 3, 2, 2 ], 'colors' => [ '#dc2626', '#f97316', '#155eef' ] ]
+            : ( $table
+                ? $table->get_pie_chart_data( 'threat_type', 'id', 'COUNT', [ 'status' => 'pending' ], 8 )
+                : [ 'labels' => [], 'data' => [], 'colors' => [] ] );
 
         // Threats grouped by severity level
         $severity_chart = [
@@ -58,9 +59,11 @@ class DatabaseScannerDashboard extends BasePage {
         ];
 
         // DB table distribution (which tables have findings)
-        $table_dist_chart = $table
-            ? $table->get_pie_chart_data( 'db_table', 'id', 'COUNT', [ 'status' => 'pending' ], 8 )
-            : [ 'labels' => [], 'data' => [], 'colors' => [] ];
+        $table_dist_chart = $preview_mode
+            ? [ 'labels' => [ 'wp_posts', 'wp_options', 'wp_postmeta' ], 'data' => [ 4, 2, 1 ], 'colors' => [ '#dc2626', '#f97316', '#22c55e' ] ]
+            : ( $table
+                ? $table->get_pie_chart_data( 'db_table', 'id', 'COUNT', [ 'status' => 'pending' ], 8 )
+                : [ 'labels' => [], 'data' => [], 'colors' => [] ] );
 
         // ── Scan status transient ──────────────────────────────────────────────
         $scan_status = get_transient( 'ultraguard_db_scan_status' ) ?: [
@@ -78,9 +81,11 @@ class DatabaseScannerDashboard extends BasePage {
         }
 
         // ── Results rows (read-only, visible to all users) ─────────────────────
-        $items = $table
-            ? $table->paginate( 1, 100, [ 'status' => 'pending' ], 'threat_level', 'DESC' )
-            : [ 'records' => [] ];
+        $items = $preview_mode
+            ? [ 'records' => $this->preview_results() ]
+            : ( $table
+                ? $table->paginate( 1, 100, [ 'status' => 'pending' ], 'threat_level', 'DESC' )
+                : [ 'records' => [] ] );
 
         $rows = array_map( function ( $r ) use ( $nonce, $is_pro ) {
             $r           = (array) $r;
@@ -231,6 +236,10 @@ class DatabaseScannerDashboard extends BasePage {
             ],
 
             'data' => array_values( array_filter( [
+                $preview_mode ? $this->soft_gated_preview_data_notice(
+                    __( 'Database Scanner', 'ultraguard-pro' ),
+                    __( 'These malicious SQL findings, table hotspots, and cleanup actions are sample database-scan results. Upgrade to scan your live WordPress tables and remediate real injections safely.', 'ultraguard-pro' )
+                ) : null,
 
                 // ── Soft nudge for free users (non-blocking) ───────────────────
                 UpgradeManager::should_show_nudge()
@@ -628,4 +637,34 @@ class DatabaseScannerDashboard extends BasePage {
         ];
     }
 
+    private function preview_results(): array {
+        return [
+            [
+                'id'              => 301,
+                'db_table'        => 'wp_posts',
+                'column_name'     => 'post_content',
+                'row_id'          => 928,
+                'threat_type'     => 'spam_links',
+                'threat_level'    => 'critical',
+                'content_excerpt' => '<a href="https://malicious-example.tld">Cheap meds</a>',
+                'matched_pattern' => 'Injected anchor farm',
+                'status'          => 'pending',
+                'created_at'      => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ),
+                'cleaned_at'      => '',
+            ],
+            [
+                'id'              => 302,
+                'db_table'        => 'wp_options',
+                'column_name'     => 'option_value',
+                'row_id'          => 144,
+                'threat_type'     => 'eval_injection',
+                'threat_level'    => 'high',
+                'content_excerpt' => 'eval(base64_decode(...))',
+                'matched_pattern' => 'Obfuscated PHP payload',
+                'status'          => 'pending',
+                'created_at'      => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 2 ),
+                'cleaned_at'      => '',
+            ],
+        ];
+    }
 }

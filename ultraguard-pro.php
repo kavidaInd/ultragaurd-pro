@@ -91,8 +91,17 @@ function ultraguard_get_capability(): string {
     return ultraguard_pro()->get_capability();
 }
 
+function ultraguard_current_user_can_manage(): bool {
+    if ( current_user_can( 'manage_options' ) ) {
+        return true;
+    }
+
+    return is_multisite() && current_user_can( 'manage_network_options' );
+}
+
 // Start
 add_action( 'plugins_loaded', __NAMESPACE__ . '\\ultraguard_pro', 5 );
+add_action( 'wp_initialize_site', __NAMESPACE__ . '\\ultraguard_pro_initialize_new_site', 20 );
 
 // ─── Activation / Deactivation / Uninstall ────────────────────────────────────
 require_once ULTRAGUARD_PRO_PATH . 'includes/lifecycle.php';

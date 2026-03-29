@@ -166,14 +166,6 @@ class LoginLimiterModule extends AbstractModule {
                 'p'     => 19,
                 'icon'  => 'dashicons-admin-settings',
             ],
-            [
-                'id'    => 'login-protect',
-                'title' => __( 'Login URL Protection', 'ultraguard-pro' ),
-                'menu'  => __( 'Login URL Protection', 'ultraguard-pro' ),
-                'class' => pages\LoginProtectDashboard::class,
-                'p'     => 20,
-                'icon'  => 'dashicons-admin-links',
-            ],
         ];
 
         foreach ( $subpages as $p ) {
@@ -256,7 +248,7 @@ class LoginLimiterModule extends AbstractModule {
         $threat_t  = $db_tables ? $db_tables->get_table( 'threat_ips' ) : null;
         if ( $threat_t && $threat_t->is_threat( $ip ) ) {
             // Allow admins through regardless
-            if ( is_user_logged_in() && current_user_can( 'manage_options' ) ) { return; }
+        if ( is_user_logged_in() && \UltraguardPro\ultraguard_current_user_can_manage() ) { return; }
             status_header( 403 );
             wp_die(
                 esc_html__( 'Access denied. Your IP address has been flagged by UltraGuard threat intelligence.', 'ultraguard-pro' ),
@@ -549,19 +541,9 @@ class LoginLimiterModule extends AbstractModule {
 
     public function enqueue_assets(): void {
         $ug_page = sanitize_key( $_GET['ug_page'] ?? '' );
-        if ( ! in_array( $ug_page, [ 'login-protect', 'login-protect-settings' ], true ) ) {
+        if ( ! in_array( $ug_page, [ 'login-limiter', 'login-attempts', 'ip-management', 'lockouts', 'login-limiter-settings' ], true ) ) {
             return;
         }
-
-        $base_url = plugin_dir_url( __FILE__ ) . '../login_protect/assets/';
-        $version  = defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0.0';
-
-        wp_enqueue_style( 'ultraguard-login-protect-page', $base_url . 'css/login-protect-page.css', [ 'admin-base', 'admin-components' ], $version );
-        wp_enqueue_script( 'ultraguard-login-protect-page', $base_url . 'js/login-protect-page.js', [ 'jquery', 'ultraguard-core', 'ultraguard-managers' ], $version, true );
-        wp_localize_script( 'ultraguard-login-protect-page', 'ultraguardLoginProtect', [
-            'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
-            'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-        ] );
     }
 
     // ── Internal factory ──────────────────────────────────────────────────────

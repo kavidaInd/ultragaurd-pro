@@ -247,7 +247,7 @@ class UptimeMonitorModule extends AbstractModule {
 
         wp_localize_script( 'ultraguard-uptime-monitor-page', 'ultraguardUptimeMonitor', [
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
-            'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+            'ajaxUrl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
                 'checking' => __( 'Running uptime and SSL checks...', 'ultraguard-pro' ),
                 'failed'   => __( 'Unable to complete the uptime monitor request.', 'ultraguard-pro' ),

@@ -88,6 +88,8 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
+        $this->require_pro_feature( 'ip_intelligence', __( 'save IP Intelligence settings', 'ultraguard-pro' ) );
+
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'ip_intelligence_enabled'                  => [ 'type' => 'bool', 'default' => true ],
             'ip_intelligence_abuseipdb_api_key'        => [ 'type' => 'text', 'default' => '' ],

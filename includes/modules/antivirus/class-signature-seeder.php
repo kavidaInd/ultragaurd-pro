@@ -64,6 +64,10 @@ class SignatureSeeder {
         $result['source']  = $fetched['source'];
         $result['version'] = $version;
 
+        if ( ! empty( $fetched['up_to_date'] ) ) {
+            return $result;
+        }
+
         if ( empty( $data['signatures'] ) || ! is_array( $data['signatures'] ) ) {
             $result['error'] = 'No signatures array found in payload.';
             return $result;
@@ -159,15 +163,19 @@ class SignatureSeeder {
     }
 
     public function get_bundled_version(): string {
-        $result = $this->remote->fetch( self::DATA_TYPE, '', false );
-        return $result['version'] ?? '';
+        return $this->remote->local_version( self::DATA_TYPE );
     }
 
     public function update_available(): bool {
         $installed = $this->get_installed_version();
         if ( ! $installed ) { return true; }
+
+        if ( $this->remote->remote_update_available( self::DATA_TYPE, $installed ) ) {
+            return true;
+        }
+
         $available = $this->get_bundled_version();
-        return $available && version_compare( $available, $installed, '>' );
+        return '' !== $available && version_compare( $available, $installed, '>' );
     }
 
     // ── Private helpers ────────────────────────────────────────────────────────

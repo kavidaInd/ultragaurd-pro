@@ -1683,7 +1683,11 @@ class AjaxResponseBuilder {
      * @return bool
      */
     public function validateCapability($capability) {
-        if (!current_user_can($capability)) {
+        $has_capability = 'manage_options' === $capability
+            ? \UltraguardPro\ultraguard_current_user_can_manage()
+            : current_user_can($capability);
+
+        if (!$has_capability) {
             $this->permissionError();
             return false;
         }

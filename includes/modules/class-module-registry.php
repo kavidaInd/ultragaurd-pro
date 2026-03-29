@@ -97,7 +97,7 @@ class ModuleRegistry {
                 . $e->getMessage() . " in " . $e->getFile() . " on line " . $e->getLine() );
 
             add_action( 'admin_notices', function () use ( $id ) {
-                if ( current_user_can( 'manage_options' ) ) {
+                if ( function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) && \UltraguardPro\ultraguard_current_user_can_manage() ) {
                     echo '<div class="notice notice-error"><p>' .
                         esc_html( sprintf(
                             /* translators: %s: module slug */

@@ -27,6 +27,7 @@ class FirewallSeeder {
     const PATTERNS_VERSION_OPTION = 'ultraguard_firewall_patterns_db_version';
     const PATTERNS_SEEDED_OPTION  = 'ultraguard_firewall_patterns_seeded';
     const RULES_VERSION_OPTION    = 'ultraguard_firewall_rules_db_version';
+    const RULES_HASH_OPTION       = 'ultraguard_firewall_rules_db_hash';
     const RULES_SEEDED_OPTION     = 'ultraguard_firewall_rules_seeded';
     const TYPE_PATTERNS           = 'attack-patterns';
     const TYPE_RULES              = 'firewall-rules';
@@ -51,10 +52,18 @@ class FirewallSeeder {
     public function needs_seeding(): bool {
         if ( ! get_option( self::PATTERNS_SEEDED_OPTION ) ) { return true; }
         if ( ! get_option( self::RULES_SEEDED_OPTION ) )    { return true; }
-        $p = $this->remote->fetch( self::TYPE_PATTERNS, (string) get_option( self::PATTERNS_VERSION_OPTION, '' ) );
-        if ( version_compare( $p['version'], (string) get_option( self::PATTERNS_VERSION_OPTION, '' ), '>' ) ) { return true; }
-        $r = $this->remote->fetch( self::TYPE_RULES, (string) get_option( self::RULES_VERSION_OPTION, '' ) );
-        return version_compare( $r['version'], (string) get_option( self::RULES_VERSION_OPTION, '' ), '>' );
+        $patterns_version = (string) get_option( self::PATTERNS_VERSION_OPTION, '' );
+        $rules_version    = (string) get_option( self::RULES_VERSION_OPTION, '' );
+        $rules_hash       = (string) get_option( self::RULES_HASH_OPTION, '' );
+
+        if ( $this->remote->remote_update_available( self::TYPE_PATTERNS, $patterns_version ) ) { return true; }
+        if ( $this->remote->remote_update_available( self::TYPE_RULES, $rules_hash ) ) { return true; }
+
+        $bundled_patterns = $this->remote->local_version( self::TYPE_PATTERNS );
+        if ( '' !== $bundled_patterns && version_compare( $bundled_patterns, $patterns_version, '>' ) ) { return true; }
+
+        $bundled_rules = $this->remote->local_version( self::TYPE_RULES );
+        return '' !== $bundled_rules && version_compare( $bundled_rules, $rules_version, '>' );
     }
 
     // ── Patterns ───────────────────────────────────────────────────────────────
@@ -74,6 +83,10 @@ class FirewallSeeder {
         $version = $fetched['version'];
         $result['source']  = $fetched['source'];
         $result['version'] = $version;
+
+        if ( ! empty( $fetched['up_to_date'] ) ) {
+            return $result;
+        }
 
         if ( empty( $data['patterns'] ) || ! is_array( $data['patterns'] ) ) {
             return $this->set_error( $result, 'No patterns array found in payload.' );
@@ -143,9 +156,10 @@ class FirewallSeeder {
     public function seed_rules( bool $force = false ): array {
         global $wpdb;
         $result = $this->blank_result();
+        $current_hash = $force ? '' : (string) get_option( self::RULES_HASH_OPTION, '' );
 
         $fetched = $this->remote->fetch( self::TYPE_RULES,
-            $force ? '' : (string) get_option( self::RULES_VERSION_OPTION, '' ), $force );
+            $current_hash, $force );
 
         if ( $fetched['error'] ) {
             return $this->set_error( $result, 'Fetch failed: ' . $fetched['error'] );
@@ -153,8 +167,13 @@ class FirewallSeeder {
 
         $data    = $fetched['data'];
         $version = $fetched['version'];
+        $hash    = $this->extract_rules_hash( $data );
         $result['source']  = $fetched['source'];
         $result['version'] = $version;
+
+        if ( ! empty( $fetched['up_to_date'] ) ) {
+            return $result;
+        }
 
         if ( empty( $data['rules'] ) || ! is_array( $data['rules'] ) ) {
             return $this->set_error( $result, 'No rules array found in payload.' );
@@ -163,7 +182,8 @@ class FirewallSeeder {
         $result['total'] = count( $data['rules'] );
 
         if ( ! $force && $fetched['source'] !== 'remote'
-             && get_option( self::RULES_VERSION_OPTION ) === $version ) {
+             && get_option( self::RULES_VERSION_OPTION ) === $version
+             && get_option( self::RULES_HASH_OPTION ) === $hash ) {
             $result['skipped'] = $result['total'];
             return $result;
         }
@@ -222,6 +242,7 @@ class FirewallSeeder {
         }
 
         update_option( self::RULES_VERSION_OPTION, $version, false );
+        update_option( self::RULES_HASH_OPTION, $hash, false );
         update_option( self::RULES_SEEDED_OPTION,  time(),   false );
         CacheManager::get_instance()->invalidate_db(); // Targeted DB-query cache flush after bulk seed
         do_action( 'ultraguard_pro/firewall/rules_seeded', $result );
@@ -274,6 +295,20 @@ class FirewallSeeder {
 
     private function blank_result(): array {
         return [ 'inserted' => 0, 'skipped' => 0, 'total' => 0, 'version' => '', 'source' => 'local', 'error' => null ];
+    }
+
+    private function extract_rules_hash( array $data ): string {
+        $meta_hash = (string) ( $data['_meta']['hash'] ?? '' );
+        if ( '' !== $meta_hash ) {
+            return $meta_hash;
+        }
+
+        $rules = is_array( $data['rules'] ?? null ) ? $data['rules'] : [];
+        if ( empty( $rules ) ) {
+            return '';
+        }
+
+        return hash( 'sha256', wp_json_encode( $rules ) ?: '[]' );
     }
 
     private function set_error( array $result, string $msg ): array {

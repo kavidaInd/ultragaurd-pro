@@ -1820,7 +1820,7 @@ class Settings {
         }
         
         // Mask sensitive data for non-admin users
-        if (!current_user_can('manage_options')) {
+        if (!\UltraguardPro\ultraguard_current_user_can_manage()) {
             $sensitive_keys = [
                 'telegram_bot_token', 
                 'slack_webhook_url', 
@@ -2297,7 +2297,7 @@ class Settings {
      * Check if current user is admin
      */
     private function isCurrentUserAdmin(): bool {
-        return current_user_can('manage_options');
+        return \UltraguardPro\ultraguard_current_user_can_manage();
     }
     
     /**
@@ -3789,7 +3789,7 @@ class Settings {
             }
 
             $is_allowlisted = in_array( $setting_name, self::PUBLIC_SETTING_ALLOWLIST, true );
-            $can_manage     = is_user_logged_in() && current_user_can( 'manage_options' );
+        $can_manage     = is_user_logged_in() && \UltraguardPro\ultraguard_current_user_can_manage();
 
             if ( ! $is_allowlisted && ! is_user_logged_in() ) {
                 return [

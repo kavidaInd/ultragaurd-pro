@@ -115,6 +115,8 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
+        $this->require_pro_feature( 'compliance_reports', __( 'save Compliance Reports settings', 'ultraguard-pro' ) );
+
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'compliance_reports_organization_name' => [ 'type' => 'text', 'default' => get_bloginfo( 'name' ) ],
             'compliance_reports_contact_name'      => [ 'type' => 'text', 'default' => '' ],
@@ -145,7 +147,7 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
             'action'    => 'ultraguard_compliance_download_report',
             'report_id' => $report_id,
             'nonce'     => wp_create_nonce( static::NONCE ),
-        ], admin_url( 'admin-ajax.php' ) );
+        ], self_admin_url( 'admin-ajax.php' ) );
     }
 
     private function get_report( int $report_id ): array {

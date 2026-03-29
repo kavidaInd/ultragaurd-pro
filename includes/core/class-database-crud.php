@@ -1858,7 +1858,7 @@ class DatabaseCrud {
      */
     private static function check_capabilities() {
         // 1. Logged-in admin — always allowed.
-        if ( current_user_can( 'manage_options' ) ) {
+        if ( function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) && \UltraguardPro\ultraguard_current_user_can_manage() ) {
             return true;
         }
 

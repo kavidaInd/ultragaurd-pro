@@ -32,7 +32,7 @@ class TrafficCaptureEngine extends BaseController {
             return;
         }
 
-        if ( (bool) $this->plugin->settings->get_option( 'traffic_monitor_ignore_logged_in', true ) && is_user_logged_in() && current_user_can( 'manage_options' ) ) {
+        if ( (bool) $this->plugin->settings->get_option( 'traffic_monitor_ignore_logged_in', true ) && is_user_logged_in() && \UltraguardPro\ultraguard_current_user_can_manage() ) {
             return;
         }
 

@@ -61,6 +61,8 @@ class UptimeMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
+        $this->require_pro_feature( 'uptime_monitor', __( 'save Uptime Monitor settings', 'ultraguard-pro' ) );
+
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'uptime_monitor_enabled'           => [ 'type' => 'bool', 'default' => true ],
             'uptime_monitor_check_url'         => [ 'type' => 'text', 'default' => home_url() ],

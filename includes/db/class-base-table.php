@@ -1991,14 +1991,18 @@ abstract class BaseTable
         $capabilities = $this->get_required_capabilities($operation);
 
         foreach ($capabilities as $capability) {
-            if (!current_user_can($capability)) {
+            $current_user_can = 'manage_options' === $capability
+                ? \UltraguardPro\ultraguard_current_user_can_manage()
+                : current_user_can($capability);
+
+            if (!$current_user_can) {
                 // Allow cron and AJAX operations for system tasks
                 if (wp_doing_cron() || wp_doing_ajax()) {
                     continue;
                 }
 
                 // Allow administrators to bypass some checks in debug mode
-                if (defined('WP_DEBUG') && WP_DEBUG && current_user_can('manage_options')) {
+                if (defined('WP_DEBUG') && WP_DEBUG && \UltraguardPro\ultraguard_current_user_can_manage()) {
                     continue;
                 }
 

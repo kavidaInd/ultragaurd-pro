@@ -55,14 +55,15 @@ class UpgradeManagerModule extends AbstractModule {
 
         $admin->register_page( [
             'id'               => 'upgrade-manager-free',
-            'page_title'       => __( 'Free Plan & Activation', 'ultraguard-pro' ),
-            'menu_title'       => __( 'Free Plan', 'ultraguard-pro' ),
+            'page_title'       => __( 'Activation', 'ultraguard-pro' ),
+            'menu_title'       => __( 'Activation', 'ultraguard-pro' ),
             'capability'       => 'manage_options',
             'scheme_callback'  => [ new pages\UpgradeManagerFree( $this->plugin ), 'get_scheme' ],
             'parent_id'        => 'upgrade-manager',
             'priority'         => 101,
             'group'            => 'System',
             'icon'             => 'dashicons-unlock',
+            
             'show_free_footer' => false,
         ] );
 

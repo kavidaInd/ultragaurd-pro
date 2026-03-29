@@ -474,7 +474,7 @@ class LayoutRenderer extends BaseRenderer {
         $attributes = [
             'method' => in_array( strtolower( $form_config['method'] ), ['post', 'get'], true ) ? $form_config['method'] : 'post',
             // For AJAX forms use admin-ajax.php; for regular forms honour the scheme URL.
-            'action' => $ajax_action_name ? esc_url( admin_url( 'admin-ajax.php' ) ) : esc_url( $form_config['action'] ),
+                'action' => $ajax_action_name ? esc_url( self_admin_url( 'admin-ajax.php' ) ) : esc_url( $form_config['action'] ),
             'class'  => sanitize_html_class( $form_config['class'] ),
             'id'     => sanitize_html_class( $form_config['id'] ),
         ];

@@ -152,7 +152,7 @@ class OnboardingModule extends AbstractModule {
      *   • Skips if onboarding was already completed.
      */
     public function maybe_redirect_to_wizard(): void {
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             return;
         }
 
@@ -196,7 +196,7 @@ class OnboardingModule extends AbstractModule {
      * at the point of output. The manage_options capability check is the gate.
      */
     public function render_wizard(): void {
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             wp_die( esc_html__( 'You do not have permission to access this page.', 'ultraguard-pro' ) );
         }
 

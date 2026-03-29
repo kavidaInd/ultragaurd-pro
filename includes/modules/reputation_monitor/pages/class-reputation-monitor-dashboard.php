@@ -19,15 +19,42 @@ class ReputationMonitorDashboard extends BasePage {
 
     public function get_scheme( $context ): array {
         $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
+        $preview_mode = $this->is_soft_gated_module_preview( 'reputation_monitor' );
 
-        $engine   = $this->engine();
         $nonce    = $this->create_nonce( 'ultraguard_admin_nonce' );
-        $summary  = $engine->run_quick_summary();
-        $results  = $engine->get_check_summary();
-        $history  = $engine->get_history( 50 );
-        $stats    = $engine->get_stats();
+
+        if ( $preview_mode ) {
+            $summary = [
+                'overall_status'         => 'warning',
+                'sources_monitoring'     => 6,
+                'currently_blacklisted'  => 1,
+                'clean_since'            => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 24 ),
+                'total_checks_run'       => 148,
+            ];
+            $results = $this->preview_results();
+            $history = $this->preview_history();
+            $stats   = [
+                'labels'      => [ 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun' ],
+                'clean'       => [ 5, 4, 6, 5, 7, 6 ],
+                'blacklisted' => [ 1, 1, 0, 2, 1, 1 ],
+            ];
+        } else {
+            $engine   = $this->engine();
+            $summary  = $engine->run_quick_summary();
+            $results  = $engine->get_check_summary();
+            $history  = $engine->get_history( 50 );
+            $stats    = $engine->get_stats();
+        }
         $overall  = (string) $summary['overall_status'];
         $banner   = 'clean' === $overall ? __( 'Your site is CLEAN', 'ultraguard-pro' ) : sprintf( __( 'Blacklist attention needed on %d source(s)', 'ultraguard-pro' ), (int) $summary['currently_blacklisted'] );
+
+        $data = [
+            ! $is_pro ? $this->pro_upsell_card( 'reputation_monitor' ) : [],
+            $preview_mode ? $this->soft_gated_preview_data_notice(
+                __( 'Blacklist & Reputation Monitor', 'ultraguard-pro' ),
+                __( 'These blacklist checks, history entries, and trend charts are sample reputation records. Upgrade to watch your real domain and IP status across live providers.', 'ultraguard-pro' )
+            ) : [],
+        ];
 
         return [
             'type'      => 'page',
@@ -41,10 +68,7 @@ class ReputationMonitorDashboard extends BasePage {
                     $this->create_ajax_button( __( 'Check Now', 'ultraguard-pro' ), 'ultraguard_reputation_check_now', [], 'primary', 'dashicons-update' ),
                 ],
             ],
-            'data'      => [
-                // Pro upsell card — shown only to free users, auto-hidden for Pro
-                ! $is_pro ? $this->pro_upsell_card( 'reputation_monitor' ) : [],
-
+            'data'      => $this->prepend_soft_gated_module_notice( 'reputation_monitor', __( 'Blacklist & Reputation Monitor', 'ultraguard-pro' ), array_merge( array_values( array_filter( $data ) ), [
                 [
                     'type'  => 'card',
                     'title' => __( 'Overall Status', 'ultraguard-pro' ),
@@ -165,7 +189,7 @@ class ReputationMonitorDashboard extends BasePage {
                         ],
                     ],
                 ],
-            ],
+            ] ) ),
             'form'      => [ 'enable' => false ],
             'nonce'     => $nonce,
         ];
@@ -268,5 +292,55 @@ class ReputationMonitorDashboard extends BasePage {
         }
 
         return $this->engine;
+    }
+
+    private function preview_results(): array {
+        return [
+            [
+                'source_name'     => 'Google Safe Browsing',
+                'source_id'       => 'google_safe_browsing',
+                'status'          => 'clean',
+                'last_checked_at' => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS * 2 ),
+                'target'          => home_url(),
+                'details'         => __( 'No unsafe content flags detected.', 'ultraguard-pro' ),
+            ],
+            [
+                'source_name'     => 'Spamhaus DBL',
+                'source_id'       => 'spamhaus',
+                'status'          => 'blacklisted',
+                'last_checked_at' => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS * 3 ),
+                'target'          => wp_parse_url( home_url(), PHP_URL_HOST ),
+                'details'         => __( 'Domain listed for recent phishing-like traffic patterns. Review delisting workflow.', 'ultraguard-pro' ),
+            ],
+            [
+                'source_name'     => 'Norton Safe Web',
+                'source_id'       => 'norton',
+                'status'          => 'clean',
+                'last_checked_at' => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS * 4 ),
+                'target'          => home_url(),
+                'details'         => __( 'Trusted storefront reputation confirmed.', 'ultraguard-pro' ),
+            ],
+        ];
+    }
+
+    private function preview_history(): array {
+        return [
+            [
+                'source_name'   => 'Spamhaus DBL',
+                'target'        => wp_parse_url( home_url(), PHP_URL_HOST ),
+                'old_status'    => 'clean',
+                'new_status'    => 'blacklisted',
+                'threat_type'   => 'phishing',
+                'created_at'    => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 2 ),
+            ],
+            [
+                'source_name'   => 'Google Safe Browsing',
+                'target'        => home_url(),
+                'old_status'    => 'warning',
+                'new_status'    => 'clean',
+                'threat_type'   => 'malware',
+                'created_at'    => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 10 ),
+            ],
+        ];
     }
 }

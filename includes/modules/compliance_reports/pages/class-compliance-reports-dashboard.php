@@ -19,12 +19,25 @@ class ComplianceReportsDashboard extends BasePage {
 
     public function get_scheme( $context ): array {
         $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
+        $preview_mode = $this->is_soft_gated_module_preview( 'compliance_reports' );
 
         $engine   = $this->engine();
-        $table    = $this->plugin->modules->get_db_tables()->get_table( 'generated_reports' );
-        $reports  = $table && method_exists( $table, 'get_recent' ) ? $table->get_recent( 25 ) : [];
+        if ( $preview_mode ) {
+            $reports = $this->preview_reports();
+        } else {
+            $table   = $this->plugin->modules->get_db_tables()->get_table( 'generated_reports' );
+            $reports = $table && method_exists( $table, 'get_recent' ) ? $table->get_recent( 25 ) : [];
+        }
         $sections = $engine->get_available_sections();
         $stats    = $this->build_stats( $reports );
+
+        $data = [
+            ! $is_pro ? $this->pro_upsell_card( 'compliance_reports' ) : [],
+            $preview_mode ? $this->soft_gated_preview_data_notice(
+                __( 'Compliance Reports', 'ultraguard-pro' ),
+                __( 'These generated reports and evidence summaries are sample artifacts that demonstrate the final audit output. Upgrade to build reports from your site\'s real security activity.', 'ultraguard-pro' )
+            ) : [],
+        ];
 
         return [
             'type'      => 'page',
@@ -45,10 +58,7 @@ class ComplianceReportsDashboard extends BasePage {
                     ], 'primary', 'dashicons-media-document' ),
                 ],
             ],
-            'data'      => [
-                // Pro upsell card — shown only to free users, auto-hidden for Pro
-                ! $is_pro ? $this->pro_upsell_card( 'compliance_reports' ) : [],
-
+            'data'      => $this->prepend_soft_gated_module_notice( 'compliance_reports', __( 'Compliance Reports', 'ultraguard-pro' ), array_merge( array_values( array_filter( $data ) ), [
                 [
                     'type'    => 'grid',
                     'columns' => 12,
@@ -121,7 +131,7 @@ class ComplianceReportsDashboard extends BasePage {
                         ],
                     ],
                 ],
-            ],
+            ] ) ),
             'form'      => [ 'enable' => false ],
         ];
     }
@@ -227,7 +237,7 @@ class ComplianceReportsDashboard extends BasePage {
             'page'             => 'ultraguard-pro-dashboard',
             'ug_print_report'  => $report_id,
             'nonce'            => wp_create_nonce( 'ultraguard_print_report_' . $report_id ),
-        ], admin_url( 'admin.php' ) );
+        ], self_admin_url( 'admin.php' ) );
     }
 
     private function engine(): ReportBuilderEngine {
@@ -236,5 +246,34 @@ class ComplianceReportsDashboard extends BasePage {
         }
 
         return $this->engine;
+    }
+
+    private function preview_reports(): array {
+        return [
+            [
+                'id'              => 31,
+                'report_title'    => 'Security Audit Report',
+                'report_type'     => 'security_audit',
+                'date_range_from' => gmdate( 'Y-m-01' ),
+                'date_range_to'   => gmdate( 'Y-m-d' ),
+                'generated_by'    => 1,
+                'created_at'      => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 2 ),
+                'file_size'       => 248300,
+                'status'          => 'complete',
+                'file_path'       => '',
+            ],
+            [
+                'id'              => 32,
+                'report_title'    => 'PCI-DSS Report',
+                'report_type'     => 'pci_dss',
+                'date_range_from' => gmdate( 'Y-m-01', strtotime( '-1 month' ) ),
+                'date_range_to'   => gmdate( 'Y-m-t', strtotime( '-1 month' ) ),
+                'generated_by'    => 1,
+                'created_at'      => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 17 ),
+                'file_size'       => 196420,
+                'status'          => 'complete',
+                'file_path'       => '',
+            ],
+        ];
     }
 }

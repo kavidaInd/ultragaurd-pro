@@ -253,7 +253,7 @@ class ReputationMonitorModule extends AbstractModule {
 
         wp_localize_script( 'ultraguard-reputation-monitor-page', 'ultraguardReputationMonitor', [
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
-            'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+            'ajaxUrl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
                 'checking' => __( 'Running reputation checks...', 'ultraguard-pro' ),
                 'checked'  => __( 'Reputation check complete.', 'ultraguard-pro' ),

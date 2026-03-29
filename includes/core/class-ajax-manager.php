@@ -80,6 +80,29 @@ class AjaxManager {
      * @access private
      */
     private $action_configs = [];
+
+    private function current_user_can_for_capability( string $capability ): bool {
+        if ( '' === $capability ) {
+            return true;
+        }
+
+        if ( current_user_can( $capability ) ) {
+            return true;
+        }
+
+        return is_multisite()
+            && 'manage_options' === $capability
+            && function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' )
+            && \UltraguardPro\ultraguard_current_user_can_manage();
+    }
+
+    private function current_user_can_manage(): bool {
+        if ( function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) ) {
+            return \UltraguardPro\ultraguard_current_user_can_manage();
+        }
+
+        return current_user_can( 'manage_options' ) || ( is_multisite() && current_user_can( 'manage_network_options' ) );
+    }
     
     /**
      * Instance for singleton pattern
@@ -347,7 +370,7 @@ class AjaxManager {
 
         // 2. Capability check — empty string means guest-safe (no login required).
         $required_cap = $cfg['cap'] ?? 'manage_options';
-        if ( $required_cap !== '' && ! current_user_can( $required_cap ) ) {
+        if ( ! $this->current_user_can_for_capability( (string) $required_cap ) ) {
             $this->log_security_event( 'unauthorized_ajax_access', [
                 'action'  => $action,
                 'user_id' => get_current_user_id(),
@@ -399,7 +422,7 @@ class AjaxManager {
     public function handle_save_options() {
         $this->verify_nonce( 'ultraguard_save_options' );
         
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
         
@@ -455,7 +478,7 @@ class AjaxManager {
     public function handle_load_data() {
         $this->verify_nonce( 'ultraguard_load_data' );
         
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
         
@@ -488,7 +511,7 @@ class AjaxManager {
     public function handle_refresh_widget() {
         $this->verify_nonce( 'ultraguard_refresh_widget' );
         
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
         
@@ -565,7 +588,7 @@ class AjaxManager {
     public function handle_search() {
         $this->verify_nonce( 'ultraguard_search' );
         
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
         
@@ -614,7 +637,7 @@ class AjaxManager {
     public function handle_bulk_action() {
         $this->verify_nonce( 'ultraguard_bulk_action' );
         
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
         
@@ -1167,7 +1190,7 @@ class AjaxManager {
     public function handle_widget_action() {
         $this->verify_nonce( 'ultraguard_widget_action' );
 
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
 
@@ -1206,7 +1229,7 @@ class AjaxManager {
     public function handle_export() {
         $this->verify_nonce( 'ultraguard_export' );
 
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
 
@@ -1287,7 +1310,7 @@ class AjaxManager {
     public function handle_import() {
         $this->verify_nonce( 'ultraguard_import' );
 
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
 
@@ -1389,7 +1412,7 @@ class AjaxManager {
      */
     public function handle_rt_security_score(): void {
         check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! $this->current_user_can_manage() ) {
             wp_send_json_error( [ 'code' => 'permission_denied' ], 403 );
             return;
         }
@@ -1432,7 +1455,7 @@ class AjaxManager {
      */
     public function handle_rt_threat_feed(): void {
         check_ajax_referer( 'ultraguard_admin_nonce', 'nonce' );
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! $this->current_user_can_manage() ) {
             wp_send_json_error( [ 'code' => 'permission_denied' ], 403 );
             return;
         }

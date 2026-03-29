@@ -416,17 +416,7 @@ class CacheManager {
 
         $ok = true;
         do {
-            $result = $wpdb->query(
-                $wpdb->prepare(
-                    "DELETE FROM {$wpdb->options}
-                      WHERE option_name LIKE %s
-                         OR option_name LIKE %s
-                      LIMIT %d",
-                    $like_val,
-                    $like_to,
-                    $batch
-                )
-            );
+            $result = $this->run_transient_delete_batch( $like_val, $like_to, $batch );
             if ( false === $result ) { $ok = false; break; }
             if ( $result < $batch )  { break; }
         } while ( true );
@@ -447,6 +437,51 @@ class CacheManager {
         }
 
         return $ok;
+    }
+
+    private function run_transient_delete_batch( string $like_val, string $like_to, int $batch ) {
+        global $wpdb;
+
+        $attempt = 0;
+
+        do {
+            $attempt++;
+            $previous_suppression = $wpdb->suppress_errors( true );
+            $result               = $wpdb->query(
+                $wpdb->prepare(
+                    "DELETE FROM {$wpdb->options}
+                      WHERE option_name LIKE %s
+                         OR option_name LIKE %s
+                      LIMIT %d",
+                    $like_val,
+                    $like_to,
+                    $batch
+                )
+            );
+            $error_message = (string) $wpdb->last_error;
+            $wpdb->suppress_errors( $previous_suppression );
+
+            if ( false !== $result ) {
+                return $result;
+            }
+
+            if ( ! $this->is_lock_contention_error( $error_message ) || $attempt >= 3 ) {
+                if ( '' !== $error_message ) {
+                    Logger::warning( '[CacheManager] Transient cleanup skipped: ' . $error_message );
+                }
+
+                return false;
+            }
+
+            usleep( 50000 * $attempt );
+        } while ( true );
+    }
+
+    private function is_lock_contention_error( string $error_message ): bool {
+        $error_message = strtolower( $error_message );
+
+        return false !== strpos( $error_message, 'deadlock found' )
+            || false !== strpos( $error_message, 'lock wait timeout exceeded' );
     }
 
     /** For test isolation only. */

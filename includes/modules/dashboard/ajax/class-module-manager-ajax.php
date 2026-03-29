@@ -196,7 +196,7 @@ class ModuleManagerAjax {
     private function verify(): void {
         check_ajax_referer( self::NONCE, 'nonce' );
 
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()->permissionError()->send( 403 );
             wp_die();
         }

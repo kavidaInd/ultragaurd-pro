@@ -1237,7 +1237,7 @@ abstract class BaseWidget {
      * wp_send_json($response);
      */
     public function ajax_configure( $new_config ) {
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) || ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             return array(
                 'success' => false,
                 'error' => esc_html__( 'Insufficient permissions', 'ultraguard-pro' )
@@ -1281,7 +1281,7 @@ abstract class BaseWidget {
      * wp_send_json($response);
      */
     public function ajax_export() {
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) || ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             return array(
                 'success' => false,
                 'error' => esc_html__( 'Insufficient permissions', 'ultraguard-pro' )

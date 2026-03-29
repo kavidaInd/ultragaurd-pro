@@ -134,7 +134,9 @@ class SecureRemoteTransport {
             return array_merge( $result, [ 'body' => null, 'raw_body' => '' ] );
         }
 
-        if ( ! self::verify_response( $result['response'], (string) $result['request_id'], $signing_key, $strict ) ) {
+        $verified = self::verify_response( $result['response'], (string) $result['request_id'], $signing_key, $strict );
+
+        if ( $strict && ! $verified ) {
             return array_merge( $result, [
                 'success'  => false,
                 'message'  => 'Response verification failed',
@@ -173,7 +175,7 @@ class SecureRemoteTransport {
             ] );
         }
 
-        return array_merge( $result, [ 'body' => $json, 'raw_body' => $raw_body, 'code' => $code ] );
+        return array_merge( $result, [ 'body' => $json, 'raw_body' => $raw_body, 'code' => $code, 'signature_verified' => $verified ] );
     }
 
     public static function download( string $url, string $destination, array $args = [] ): array {

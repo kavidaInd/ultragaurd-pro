@@ -200,7 +200,7 @@ class DeactivationModal {
 (function(){
 'use strict';
 var NONCE   = <?php echo wp_json_encode( $nonce ); ?>;
-var AJAXURL = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
+                    var AJAXURL = <?php echo wp_json_encode( self_admin_url( 'admin-ajax.php' ) ); ?>;
 var PLUGIN  = <?php echo wp_json_encode( $basename ); ?>;
 
 var overlay  = document.getElementById('ug-deact-overlay');

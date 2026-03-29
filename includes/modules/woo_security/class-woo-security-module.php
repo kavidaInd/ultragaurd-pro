@@ -243,7 +243,7 @@ class WooSecurityModule extends AbstractModule {
 
         wp_localize_script( 'ultraguard-woo-security-admin', 'ultraguardWooSecurity', [
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
-            'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+            'ajaxUrl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
                 'scanning' => __( 'Scanning checkout scripts...', 'ultraguard-pro' ),
                 'failed'   => __( 'Unable to complete the requested WooCommerce security action.', 'ultraguard-pro' ),

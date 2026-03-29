@@ -38,15 +38,19 @@ class PasskeysDashboard extends BasePage {
     }
 
     public function get_scheme( $context ): array {
-        if ( ! LicenseInfo::instance()->isPro() ) {
-            return $this->upgrade_prompt();
-        }
-
         $nonce        = $this->create_nonce( 'ultraguard_admin_nonce' );
-        $user_id      = get_current_user_id();
-        $is_enrolled  = $this->manager()->is_enrolled( $user_id );
-        $credentials  = $this->manager()->list_credentials( $user_id );
-        $unused_count = $this->manager()->get_unused_recovery_code_count( $user_id );
+        $preview_mode = $this->is_soft_gated_module_preview( 'authenticator' );
+
+        if ( $preview_mode ) {
+            $is_enrolled  = true;
+            $credentials  = $this->preview_credentials();
+            $unused_count = 8;
+        } else {
+            $user_id      = get_current_user_id();
+            $is_enrolled  = $this->manager()->is_enrolled( $user_id );
+            $credentials  = $this->manager()->list_credentials( $user_id );
+            $unused_count = $this->manager()->get_unused_recovery_code_count( $user_id );
+        }
 
         // Build rows in the keyed format the render engine expects,
         // matching the pattern used by antivirus quarantine, audit log, etc.
@@ -93,7 +97,11 @@ class PasskeysDashboard extends BasePage {
                 ],
             ],
 
-            'data' => [
+            'data' => $this->prepend_soft_gated_module_notice( 'authenticator', __( 'Passkeys', 'ultraguard-pro' ), array_values( array_filter( [
+                $preview_mode ? $this->soft_gated_preview_data_notice(
+                    __( 'Passkeys', 'ultraguard-pro' ),
+                    __( 'These passkeys and recovery-code counts are sample records showing a completed passwordless rollout. Upgrade to register real devices and enable live login protection.', 'ultraguard-pro' )
+                ) : [],
 
                 // ── Enrollment status stat cards ─────────────────────────────
                 [
@@ -204,7 +212,7 @@ class PasskeysDashboard extends BasePage {
                     ] ],
                 ],
 
-            ],
+            ] ) ) ),
 
             'form' => [ 'enable' => false ],
         ];
@@ -240,21 +248,22 @@ class PasskeysDashboard extends BasePage {
         );
     }
 
-    private function upgrade_prompt(): array {
+    private function preview_credentials(): array {
         return [
-            'type'  => 'page',
-            'id'    => 'passkeys-dashboard',
-            'data'  => [ [
-                'type'  => 'card',
-                'class' => 'upgrade-required',
-                'data'  => [ [
-                    'type'    => 'upgrade-cta',
-                    'title'   => __( 'Passkeys require UltraGuard Pro', 'ultraguard-pro' ),
-                    'message' => __( 'Upgrade to Pro to enable FIDO2 / WebAuthn passwordless authentication for your WordPress site.', 'ultraguard-pro' ),
-                    'url'     => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade' ),
-                ] ],
-            ] ],
-            'form'  => [ 'enable' => false ],
+            [
+                'id'          => 21,
+                'device_name' => 'MacBook Pro Touch ID',
+                'aaguid'      => 'adce0002-35bc-c60a-648b-0b25f1f05503',
+                'last_used'   => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ),
+                'created_at'  => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 8 ),
+            ],
+            [
+                'id'          => 22,
+                'device_name' => 'YubiKey 5 NFC',
+                'aaguid'      => 'fa2b99dc-9e39-4257-8f92-4a30d23c4118',
+                'last_used'   => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 4 ),
+                'created_at'  => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 19 ),
+            ],
         ];
     }
 }

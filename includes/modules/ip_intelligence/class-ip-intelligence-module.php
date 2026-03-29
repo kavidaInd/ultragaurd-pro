@@ -148,7 +148,7 @@ class IpIntelligenceModule extends AbstractModule {
         wp_enqueue_script( 'ultraguard-ip-intelligence-page', $module_url . 'assets/js/ip-intelligence-page.js', [ 'jquery', 'ultraguard-core', 'ultraguard-managers' ], $version, true );
         wp_localize_script( 'ultraguard-ip-intelligence-page', 'ultraguardIpIntelligence', [
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
-            'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+            'ajaxUrl' => self_admin_url( 'admin-ajax.php' ),
         ] );
     }
 }

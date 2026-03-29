@@ -135,14 +135,14 @@ class TwoFactorModule extends AbstractModule {
 
         login_header( __( 'Two-Factor Verification', 'ultraguard-pro' ), '<p>' . esc_html__( 'Enter the 6-digit code from your authenticator app or use one of your backup codes.', 'ultraguard-pro' ) . '</p>' );
         ?>
-        <form method="post" action="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
+<form method="post" action="<?php echo esc_url( self_admin_url( 'admin-ajax.php' ) ); ?>">
             <input type="hidden" name="action" value="ultraguard_2fa_verify_login">
             <input type="hidden" name="nonce" value="<?php echo esc_attr( wp_create_nonce( 'ultraguard_admin_nonce' ) ); ?>">
             <input type="hidden" name="token" value="<?php echo esc_attr( $token ); ?>">
             <p><label for="ultraguard_2fa_code"><?php esc_html_e( 'Authentication code', 'ultraguard-pro' ); ?></label><input type="text" name="code" id="ultraguard_2fa_code" class="input" inputmode="numeric" autocomplete="one-time-code"></p>
             <p class="submit"><button type="submit" class="button button-primary button-large"><?php esc_html_e( 'Verify and sign in', 'ultraguard-pro' ); ?></button></p>
         </form>
-        <form method="post" action="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
+<form method="post" action="<?php echo esc_url( self_admin_url( 'admin-ajax.php' ) ); ?>">
             <input type="hidden" name="action" value="ultraguard_2fa_verify_backup">
             <input type="hidden" name="nonce" value="<?php echo esc_attr( wp_create_nonce( 'ultraguard_admin_nonce' ) ); ?>">
             <input type="hidden" name="token" value="<?php echo esc_attr( $token ); ?>">
@@ -224,7 +224,7 @@ class TwoFactorModule extends AbstractModule {
 
         wp_localize_script( 'ultraguard-two-factor-page', 'ultraguardTwoFactor', [
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
-            'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+            'ajaxUrl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
                 'scanInstructions' => __( 'Scan this QR code with Google Authenticator, Authy, Microsoft Authenticator, or another compatible app.', 'ultraguard-pro' ),
                 'verifyInstructions' => __( 'After scanning, enter the current 6-digit code shown in your authenticator app to confirm setup.', 'ultraguard-pro' ),
@@ -300,4 +300,3 @@ class TwoFactorModule extends AbstractModule {
         return true;
     }
 }
-

@@ -2152,7 +2152,7 @@ class RenderEngine {
             'ultraguard-conditional-rendering',
             'ultraguardConditionalConfig',
             [
-                'ajaxurl' => admin_url( 'admin-ajax.php' ),
+                'ajaxurl' => self_admin_url( 'admin-ajax.php' ),
                 'nonce' => wp_create_nonce( 'ultraguard_admin_nonce' ),
                 'debug' => self::$config['debug'],
                 'validation_strictness' => self::$config['conditional_rendering']['validation_strictness']

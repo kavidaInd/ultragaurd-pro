@@ -113,7 +113,7 @@ class TrafficMonitorModule extends AbstractModule {
 
         wp_localize_script( 'ultraguard-traffic-monitor-page', 'ultraguardTrafficMonitor', [
             'nonce'         => wp_create_nonce( 'ultraguard_admin_nonce' ),
-            'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
+            'ajaxUrl'       => self_admin_url( 'admin-ajax.php' ),
             'refreshEvery'  => 10000,
             'i18n'          => [
                 'blocked'     => __( 'IP blocked.', 'ultraguard-pro' ),

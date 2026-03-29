@@ -45,6 +45,8 @@ class ReputationMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
+        $this->require_pro_feature( 'reputation_monitor', __( 'save Reputation Monitor settings', 'ultraguard-pro' ) );
+
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'reputation_monitor_enabled'           => [ 'type' => 'bool', 'default' => true ],
             'reputation_monitor_google_api_key'    => [ 'type' => 'text', 'default' => '' ],

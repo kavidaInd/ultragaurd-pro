@@ -570,7 +570,7 @@ class Utils {
      */
     public static function is_current_user_admin() {
         if (self::$caches['current_user_admin'] === null) {
-            self::$caches['current_user_admin'] = current_user_can('manage_options');
+            self::$caches['current_user_admin'] = \UltraguardPro\ultraguard_current_user_can_manage();
         }
 
         return (bool) self::$caches['current_user_admin'];

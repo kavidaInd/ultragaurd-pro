@@ -48,7 +48,7 @@ class ServerCommunication {
 
     // ── Constants ──────────────────────────────────────────────────────────────
 
-    /** Base URL of the UltraGuard intelligence API. */
+    /** Default base URL of the UltraGuard intelligence API. */
     public const API_BASE = 'https://ultraguard.net/wp-json/ultraguard/v2';
 
     // Push endpoints (realtime, non-blocking)
@@ -170,6 +170,45 @@ class ServerCommunication {
      */
     public static function get_sync_resources(): array {
         return self::SYNC_RESOURCES;
+    }
+
+    public static function apiBaseUrl(): string {
+        if ( class_exists( LicenseInfo::class ) && method_exists( LicenseInfo::class, 'serverApiBaseUrl' ) ) {
+            return LicenseInfo::serverApiBaseUrl();
+        }
+
+        return self::API_BASE;
+    }
+
+    /**
+     * @return string[]
+     */
+    public static function endpointUrlCandidates( string $endpoint ): array {
+        if ( class_exists( LicenseInfo::class ) && method_exists( LicenseInfo::class, 'endpointUrlCandidates' ) ) {
+            return LicenseInfo::endpointUrlCandidates( $endpoint );
+        }
+
+        return [
+            self::apiBaseUrl() . '/' . ltrim( $endpoint, '/' ),
+        ];
+    }
+
+    public static function shouldVerifySslForUrl( string $url ): bool {
+        $host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+
+        if (
+            '' === $host
+            || 'localhost' === $host
+            || '127.0.0.1' === $host
+            || '::1' === $host
+            || str_ends_with( $host, '.test' )
+            || str_ends_with( $host, '.local' )
+            || str_ends_with( $host, '.localhost' )
+        ) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -538,10 +577,10 @@ class ServerCommunication {
             $this->get_transport_identity_key()
         );
 
-        SecureRemoteTransport::request( 'POST', self::API_BASE . $endpoint, [
+        SecureRemoteTransport::request( 'POST', self::apiBaseUrl() . $endpoint, [
             'blocking'  => false,       // ← does NOT wait for response
             'timeout'   => 0.01,
-            'sslverify' => true,
+            'sslverify' => self::shouldVerifySslForUrl( self::apiBaseUrl() . $endpoint ),
             'headers'   => $request['headers'],
             'body'      => $request['body_json'],
         ] );
@@ -600,24 +639,31 @@ class ServerCommunication {
                 'timestamp'   => gmdate( 'Y-m-d\TH:i:s\Z' ),
             ];
 
-            $result = SecureRemoteTransport::signed_request_json(
-                'POST',
-                self::API_BASE . self::EP_PUSH_BATCH,
-                self::EP_PUSH_BATCH,
-                $body,
-                $transport_key,
-                home_url(),
-                'UltraGuardPro/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0' ),
-                [
-                    'blocking'  => true,
-                    'timeout'   => 8,
-                    'sslverify' => true,
-                ],
-                $this->require_signed_responses(),
-                $this->get_transport_identity_key()
-            );
+            $accepted = false;
 
-            $accepted = ! empty( $result['success'] );
+            foreach ( self::endpointUrlCandidates( self::EP_PUSH_BATCH ) as $url ) {
+                $result = SecureRemoteTransport::signed_request_json(
+                    'POST',
+                    $url,
+                    self::EP_PUSH_BATCH,
+                    $body,
+                    $transport_key,
+                    home_url(),
+                    'UltraGuardPro/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0' ),
+                    [
+                        'blocking'  => true,
+                        'timeout'   => 8,
+                        'sslverify' => self::shouldVerifySslForUrl( $url ),
+                    ],
+                    $this->require_signed_responses(),
+                    $this->get_transport_identity_key()
+                );
+
+                if ( ! empty( $result['success'] ) ) {
+                    $accepted = true;
+                    break;
+                }
+            }
 
             if ( ! $accepted ) {
                 // Increment attempt counters and keep for next time
@@ -1007,29 +1053,35 @@ class ServerCommunication {
             'ts'          => time(),
         ] );
         $transport_key = $this->get_transport_license_key();
+        $last_error = 'Request failed';
 
-        $url      = add_query_arg( $params, self::API_BASE . $endpoint );
-        $result   = SecureRemoteTransport::signed_request_json(
-            'GET',
-            $url,
-            $endpoint,
-            [],
-            $transport_key,
-            home_url(),
-            'UltraGuardPro/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0' ),
-            [
-                'timeout'   => 20,
-                'sslverify' => true,
-            ],
-            $this->require_signed_responses(),
-            $this->get_transport_identity_key()
-        );
+        foreach ( self::endpointUrlCandidates( $endpoint ) as $base_url ) {
+            $url    = add_query_arg( $params, $base_url );
+            $result = SecureRemoteTransport::signed_request_json(
+                'GET',
+                $url,
+                $endpoint,
+                [],
+                $transport_key,
+                home_url(),
+                'UltraGuardPro/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0' ),
+                [
+                    'timeout'   => 20,
+                    'sslverify' => self::shouldVerifySslForUrl( $url ),
+                ],
+                $this->require_signed_responses(),
+                $this->get_transport_identity_key()
+            );
 
-        if ( ! $result['success'] ) {
-            return [ 'success' => false, 'message' => $result['message'] ?? 'Request failed' ];
+            if ( ! $result['success'] ) {
+                $last_error = (string) ( $result['message'] ?? $last_error );
+                continue;
+            }
+
+            return array_merge( [ 'success' => true ], is_array( $result['body'] ?? null ) ? $result['body'] : [] );
         }
 
-        return array_merge( [ 'success' => true ], is_array( $result['body'] ?? null ) ? $result['body'] : [] );
+        return [ 'success' => false, 'message' => $last_error ];
     }
 
     private function get_transport_license_key(): string {

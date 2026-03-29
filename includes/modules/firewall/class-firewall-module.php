@@ -1199,7 +1199,7 @@ class FirewallModule extends AbstractModule {
         }
 
         // Tier 2: is_admin() + logged-in manage_options user (belt-and-suspenders)
-        if ( is_admin() && is_user_logged_in() && current_user_can( 'manage_options' ) ) {
+        if ( is_admin() && is_user_logged_in() && \UltraguardPro\ultraguard_current_user_can_manage() ) {
             return true;
         }
 

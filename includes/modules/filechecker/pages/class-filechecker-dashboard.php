@@ -34,13 +34,14 @@ class FilecheckerDashboard extends BasePage {
 
     public function get_scheme( $context ): array {
         $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
+        $preview_mode = $this->is_soft_gated_module_preview( 'filechecker' );
 
         $db   = $this->plugin->modules->get_db_tables();
         $fi   = $db ? $db->get_table( 'file_integrity' ) : null;
         $sess = $db ? $db->get_table( 'scan_sessions' )  : null;
 
-        $summary   = $fi   ? $fi->get_integrity_summary()    : [];
-        $scan_stat = $sess ? $sess->get_scan_statistics()     : [];
+        $summary   = $preview_mode ? $this->preview_summary() : ( $fi ? $fi->get_integrity_summary() : [] );
+        $scan_stat = $preview_mode ? [ 'last_scan_at' => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ] : ( $sess ? $sess->get_scan_statistics() : [] );
 
         $total      = (int) ( $summary['total']      ?? 0 );
         $changes    = (int) ( $summary['modified']   ?? 0 );
@@ -49,17 +50,17 @@ class FilecheckerDashboard extends BasePage {
         $quarantine = (int) ( $summary['quarantined']?? 0 );
         $last_scan  = (string) ( $scan_stat['last_scan_at'] ?? '' );
 
-        $progress    = get_transient( 'ultraguard_fc_scan_in_progress' );
+        $progress    = $preview_mode ? null : get_transient( 'ultraguard_fc_scan_in_progress' );
         $is_scanning = ! empty( $progress );
         $scan_pct    = $is_scanning ? (int) ( $progress['percent'] ?? 0 ) : 0;
         $scan_type   = $is_scanning ? ucfirst( $progress['type']   ?? 'full' ) : '';
 
-        $recent = $fi ? $fi->get_by(
+        $recent = $preview_mode ? $this->preview_recent_changes() : ( $fi ? $fi->get_by(
             [ 'status IN' => [ 'modified', 'suspicious', 'added' ] ],
             8,
             'last_checked_at',
             'DESC'
-        ) : [];
+        ) : [] );
 
         $nonce = $this->create_nonce( 'ultraguard_admin_nonce' );
 
@@ -103,9 +104,13 @@ class FilecheckerDashboard extends BasePage {
                 ],
             ],
 
-            'data' => [
+            'data' => array_values( array_filter( [
                 // Pro upsell card — shown only to free users, auto-hidden for Pro
                 ! $is_pro ? $this->pro_upsell_card( 'file_integrity_scan' ) : [],
+                $preview_mode ? $this->soft_gated_preview_data_notice(
+                    __( 'File Integrity Checker', 'ultraguard-pro' ),
+                    __( 'These changed files, quarantine counts, and scan summaries are sample integrity records. Upgrade to scan your live filesystem and review real modifications safely.', 'ultraguard-pro' )
+                ) : [],
 
                 // Row 1 → stat cards
                 $this->stat_row( $total, $changes, $added, $suspicious, $quarantine ),
@@ -146,7 +151,7 @@ class FilecheckerDashboard extends BasePage {
                         ],
                     ],
                 ],
-            ],
+            ] ) ),
 
             'form' => [ 'enable' => false ],
         ], $context );
@@ -537,6 +542,47 @@ class FilecheckerDashboard extends BasePage {
                     ],
                     'security_theme' => true,
                 ],
+            ],
+        ];
+    }
+
+    private function preview_summary(): array {
+        return [
+            'total'       => 12436,
+            'modified'    => 7,
+            'added'       => 3,
+            'suspicious'  => 2,
+            'quarantined' => 1,
+        ];
+    }
+
+    private function preview_recent_changes(): array {
+        return [
+            [
+                'id'              => 401,
+                'file_path'       => WP_CONTENT_DIR . '/plugins/checkout-helper/assets/js/cart-widget.js',
+                'status'          => 'suspicious',
+                'change_type'     => 'content_modified',
+                'file_hash'       => '9f2a30cd5e11ab',
+                'previous_hash'   => '5f0a19cd2c01dd',
+                'file_size'       => 18220,
+                'file_type'       => 'js',
+                'is_core_file'    => 0,
+                'is_approved'     => 0,
+                'last_checked_at' => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS * 5 ),
+            ],
+            [
+                'id'              => 402,
+                'file_path'       => WP_CONTENT_DIR . '/themes/storefront-child/functions.php',
+                'status'          => 'modified',
+                'change_type'     => 'content_modified',
+                'file_hash'       => '2f0b44de7812ac',
+                'previous_hash'   => '7a4d17fa66be02',
+                'file_size'       => 6440,
+                'file_type'       => 'php',
+                'is_core_file'    => 0,
+                'is_approved'     => 0,
+                'last_checked_at' => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS * 11 ),
             ],
         ];
     }

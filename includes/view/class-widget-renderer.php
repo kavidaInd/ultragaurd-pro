@@ -441,7 +441,9 @@ class WidgetRenderer extends BaseRenderer {
      * @static
      */
     private static function check_capability( $capability = 'read' ) {
-        return current_user_can( $capability );
+        return 'manage_options' === $capability
+            ? \UltraguardPro\ultraguard_current_user_can_manage()
+            : current_user_can( $capability );
     }
     
     /**
@@ -713,7 +715,7 @@ class WidgetRenderer extends BaseRenderer {
 
             // Build base URL for pagination links
             // Get current admin URL with all parameters
-            $current_url = admin_url( 'admin.php' );
+            $current_url = self_admin_url( 'admin.php' );
 
             // Start with base parameters
             $base_params = [
@@ -766,7 +768,7 @@ class WidgetRenderer extends BaseRenderer {
                         $sort_params['order'] = $new_order;
                         $sort_params['paged'] = $current_page; // Keep current page when sorting
 
-                        $sort_url = add_query_arg( $sort_params, admin_url( 'admin.php' ) );
+                    $sort_url = add_query_arg( $sort_params, self_admin_url( 'admin.php' ) );
 
                         $sort_class .= ' ultraguard-sort-' . $current_order;
                     } else {
@@ -776,7 +778,7 @@ class WidgetRenderer extends BaseRenderer {
                         $sort_params['order'] = 'asc';
                         $sort_params['paged'] = $current_page; // Keep current page when sorting
 
-                        $sort_url = add_query_arg( $sort_params, admin_url( 'admin.php' ) );
+                    $sort_url = add_query_arg( $sort_params, self_admin_url( 'admin.php' ) );
                     }
                 }
 
@@ -1010,11 +1012,11 @@ class WidgetRenderer extends BaseRenderer {
                 }
                 $search_params['paged'] = 1; // Reset to page 1 when searching
 
-                $search_form_url = add_query_arg( $search_params, admin_url( 'admin.php' ) );
-                $clear_search_url = add_query_arg( $base_params, admin_url( 'admin.php' ) );
+                $search_form_url = add_query_arg( $search_params, self_admin_url( 'admin.php' ) );
+                $clear_search_url = add_query_arg( $base_params, self_admin_url( 'admin.php' ) );
 
                 $search_html = '<div class="ultraguard-table-search">' .
-                              '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '" class="ultraguard-search-form">' .
+                              '<form method="get" action="' . esc_url( self_admin_url( 'admin.php' ) ) . '" class="ultraguard-search-form">' .
                               '<input type="hidden" name="page" value="' . esc_attr( $base_params['page'] ) . '" />' .
                               '<input type="hidden" name="ug_page" value="' . esc_attr( $base_params['ug_page'] ) . '" />' .
                               $instance->get_hidden_inputs_except( ['page', 'ug_page', 's', 'paged', 'page_size'] ) .
@@ -1105,7 +1107,7 @@ protected function render_server_side_pagination( $current_page, $total_pages, $
     if ( $current_page > 1 ) {
         $prev_params = $base_params;
         $prev_params['paged'] = $current_page - 1;
-        $prev_url = add_query_arg( $prev_params, admin_url( 'admin.php' ) );
+                    $prev_url = add_query_arg( $prev_params, self_admin_url( 'admin.php' ) );
         $pagination_html .= '<a href="' . esc_url( $prev_url ) . '" class="ultraguard-pagination-prev button">' .
                            '&laquo; ' . esc_html__( 'Previous', 'ultraguard-pro' ) . '</a>';
     } else {
@@ -1127,7 +1129,7 @@ protected function render_server_side_pagination( $current_page, $total_pages, $
     if ( $start_page > 1 ) {
         $first_params = $base_params;
         $first_params['paged'] = 1;
-        $first_url = add_query_arg( $first_params, admin_url( 'admin.php' ) );
+                    $first_url = add_query_arg( $first_params, self_admin_url( 'admin.php' ) );
         $pagination_html .= '<a href="' . esc_url( $first_url ) . '" class="ultraguard-pagination-page button" title="' . 
                            esc_attr__( 'First page', 'ultraguard-pro' ) . '">1</a>';
         
@@ -1143,7 +1145,7 @@ protected function render_server_side_pagination( $current_page, $total_pages, $
         } else {
             $page_params = $base_params;
             $page_params['paged'] = $i;
-            $page_url = add_query_arg( $page_params, admin_url( 'admin.php' ) );
+                    $page_url = add_query_arg( $page_params, self_admin_url( 'admin.php' ) );
             $pagination_html .= '<a href="' . esc_url( $page_url ) . '" class="ultraguard-pagination-page button" title="' . 
                                esc_attr__( 'Page ', 'ultraguard-pro' ) . absint( $i ) . '">' . absint( $i ) . '</a>';
         }
@@ -1157,7 +1159,7 @@ protected function render_server_side_pagination( $current_page, $total_pages, $
         
         $last_params = $base_params;
         $last_params['paged'] = $total_pages;
-        $last_url = add_query_arg( $last_params, admin_url( 'admin.php' ) );
+                    $last_url = add_query_arg( $last_params, self_admin_url( 'admin.php' ) );
         $pagination_html .= '<a href="' . esc_url( $last_url ) . '" class="ultraguard-pagination-page button" title="' . 
                            esc_attr__( 'Last page', 'ultraguard-pro' ) . '">' . absint( $total_pages ) . '</a>';
     }
@@ -1166,7 +1168,7 @@ protected function render_server_side_pagination( $current_page, $total_pages, $
     if ( $current_page < $total_pages ) {
         $next_params = $base_params;
         $next_params['paged'] = $current_page + 1;
-        $next_url = add_query_arg( $next_params, admin_url( 'admin.php' ) );
+                    $next_url = add_query_arg( $next_params, self_admin_url( 'admin.php' ) );
         $pagination_html .= '<a href="' . esc_url( $next_url ) . '" class="ultraguard-pagination-next button">' .
                            esc_html__( 'Next', 'ultraguard-pro' ) . ' &raquo;</a>';
     } else {
@@ -1189,10 +1191,10 @@ protected function render_server_side_pagination( $current_page, $total_pages, $
     // Page size form - reset to page 1 when changing page size
     $page_size_params = $base_params;
     $page_size_params['paged'] = 1;
-    $page_size_form_url = add_query_arg( $page_size_params, admin_url( 'admin.php' ) );
+                $page_size_form_url = add_query_arg( $page_size_params, self_admin_url( 'admin.php' ) );
     
     $pagination_html .= '<div class="ultraguard-page-size-form">' .
-                       '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '" class="ultraguard-page-size-form-inline">' .
+                                '<form method="get" action="' . esc_url( self_admin_url( 'admin.php' ) ) . '" class="ultraguard-page-size-form-inline">' .
                        '<input type="hidden" name="page" value="' . esc_attr( $base_params['page'] ) . '" />' .
                        '<input type="hidden" name="ug_page" value="' . esc_attr( $base_params['ug_page'] ) . '" />' .
                        '<input type="hidden" name="paged" value="1" />' . // Always reset to page 1

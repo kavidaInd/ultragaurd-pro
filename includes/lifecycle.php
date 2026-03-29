@@ -18,10 +18,80 @@ require_once __DIR__ . '/core/class-database-schema.php';
 // ─── Shared Lifecycle Helpers ────────────────────────────────────────────────
 
 /**
+ * Run a callback inside each relevant site context for multisite operations.
+ *
+ * @param callable  $callback     Callback receiving current blog ID.
+ * @param bool|null $network_wide Whether to iterate all network sites.
+ * @return void
+ */
+function ultraguard_pro_for_each_site( callable $callback, ?bool $network_wide = null ): void {
+    if ( ! is_multisite() || ! $network_wide ) {
+        $callback( get_current_blog_id() );
+        return;
+    }
+
+    $site_ids = get_sites(
+        [
+            'fields' => 'ids',
+            'number' => 0,
+        ]
+    );
+
+    foreach ( $site_ids as $site_id ) {
+        switch_to_blog( (int) $site_id );
+        try {
+            $callback( (int) $site_id );
+        } finally {
+            restore_current_blog();
+        }
+    }
+}
+
+/**
+ * Determine whether UltraGuard Pro is network-active.
+ *
+ * @return bool
+ */
+function ultraguard_pro_is_network_active(): bool {
+    if ( ! is_multisite() ) {
+        return false;
+    }
+
+    if ( ! function_exists( 'is_plugin_active_for_network' ) ) {
+        require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    }
+
+    return function_exists( 'is_plugin_active_for_network' ) && is_plugin_active_for_network( ULTRAGUARD_PRO_BASENAME );
+}
+
+/**
+ * Check whether the current user can manage plugin lifecycle actions in this context.
+ *
+ * @param string $single_cap  Single-site capability.
+ * @param string $network_cap Multisite/network capability.
+ * @return bool
+ */
+function ultraguard_pro_current_user_can_lifecycle( string $single_cap, string $network_cap ): bool {
+    if ( current_user_can( $single_cap ) ) {
+        return true;
+    }
+
+    return is_multisite() && current_user_can( $network_cap );
+}
+
+/**
  * Cleanup intent persisted from the deactivation questionnaire.
  */
 function ultraguard_pro_get_cleanup_mode(): string {
     $mode = get_option( 'ultraguard_cleanup_on_uninstall', 'none' );
+
+    if ( is_multisite() ) {
+        $network_mode = get_site_option( 'ultraguard_cleanup_on_uninstall', '' );
+        if ( in_array( $network_mode, [ 'soft', 'full' ], true ) ) {
+            return $network_mode;
+        }
+    }
+
     return in_array( $mode, [ 'none', 'soft', 'full' ], true ) ? $mode : 'none';
 }
 
@@ -373,30 +443,30 @@ function ultraguard_pro_cleanup_data( string $mode ): array {
 // ─── Activation ───────────────────────────────────────────────────────────────
 
 function ultraguard_pro_activate( bool $network_wide = false ): void {
-    if ( ! current_user_can( 'activate_plugins' ) ) {
+    if ( ! ultraguard_pro_current_user_can_lifecycle( 'activate_plugins', 'manage_network_plugins' ) ) {
         wp_die( esc_html__( 'You do not have permission to activate plugins.', 'ultraguard-pro' ) );
     }
 
     do_action( 'ultraguard_pro/activation/before' );
 
     try {
-        if ( is_multisite() && $network_wide ) {
-            foreach ( get_sites( [ 'fields' => 'ids' ] ) as $site_id ) {
-                switch_to_blog( $site_id );
-                _ultraguard_single_site_activate();
-                restore_current_blog();
-            }
+        ultraguard_pro_for_each_site(
+            static function (): void {
+                ultraguard_pro_activate_current_site();
+            },
+            $network_wide
+        );
+
+        if ( $network_wide ) {
             update_site_option( 'ultraguard_pro_activated', true );
-            update_site_option( 'ultraguard_pro_version',   ULTRAGUARD_PRO_VERSION );
-        } else {
-            _ultraguard_single_site_activate();
-            update_option( 'ultraguard_pro_activated', true );
-            update_option( 'ultraguard_pro_version',   ULTRAGUARD_PRO_VERSION );
+            update_site_option( 'ultraguard_pro_version', ULTRAGUARD_PRO_VERSION );
         }
 
         ultraguard_pro_set_cleanup_mode( 'none' );
 
-        set_transient( 'ultraguard_pro_activation_redirect', true, 30 );
+        if ( ! $network_wide ) {
+            set_transient( 'ultraguard_pro_activation_redirect', true, 30 );
+        }
         do_action( 'ultraguard_pro/activation/after' );
 
     } catch ( \Exception $e ) {
@@ -407,6 +477,12 @@ function ultraguard_pro_activate( bool $network_wide = false ): void {
             [ 'back_link' => true ]
         );
     }
+}
+
+function ultraguard_pro_activate_current_site(): void {
+    update_option( 'ultraguard_pro_activated', true );
+    update_option( 'ultraguard_pro_version', ULTRAGUARD_PRO_VERSION );
+    _ultraguard_single_site_activate();
 }
 
 function _ultraguard_single_site_activate(): void {
@@ -534,36 +610,44 @@ function _ultraguard_single_site_activate(): void {
 
 // ─── Deactivation ─────────────────────────────────────────────────────────────
 
-function ultraguard_pro_deactivate(): void {
-    if ( ! current_user_can( 'activate_plugins' ) ) {
+function ultraguard_pro_deactivate( bool $network_wide = false ): void {
+    if ( ! ultraguard_pro_current_user_can_lifecycle( 'activate_plugins', 'manage_network_plugins' ) ) {
         wp_die( esc_html__( 'You do not have permission to deactivate plugins.', 'ultraguard-pro' ) );
     }
 
     do_action( 'ultraguard_pro/deactivation/before' );
 
     try {
-        ultraguard_pro_cleanup_runtime();
+        ultraguard_pro_for_each_site(
+            static function (): void {
+                ultraguard_pro_cleanup_runtime();
 
-        // Clean temp files older than 1 hour
-        $temp_dir = trailingslashit( wp_upload_dir()['basedir'] ) . 'ultraguard-pro/temp';
-        if ( is_dir( $temp_dir ) ) {
-            foreach ( glob( trailingslashit( $temp_dir ) . '*' ) ?: [] as $file ) {
-                if ( is_file( $file ) && filemtime( $file ) < strtotime( '-1 hour' ) ) {
-                    @unlink( $file );
+                // Clean temp files older than 1 hour
+                $temp_dir = trailingslashit( wp_upload_dir()['basedir'] ) . 'ultraguard-pro/temp';
+                if ( is_dir( $temp_dir ) ) {
+                    foreach ( glob( trailingslashit( $temp_dir ) . '*' ) ?: [] as $file ) {
+                        if ( is_file( $file ) && filemtime( $file ) < strtotime( '-1 hour' ) ) {
+                            @unlink( $file );
+                        }
+                    }
                 }
-            }
-        }
+
+                delete_option( 'ultraguard_pro_activated' );
+                delete_option( 'ultraguard_pro_version' );
+                delete_transient( 'ultraguard_pro_activation_redirect' );
+
+                // Flush plugin caches
+                \UltraguardPro\core\CacheManager::get_instance()->flush_all_plugin_transients();
+                \UltraguardPro\core\Utils::clear_caches();
+            },
+            $network_wide
+        );
 
         if ( is_multisite() ) {
             delete_site_option( 'ultraguard_pro_activated' );
-        } else {
-            delete_option( 'ultraguard_pro_activated' );
+            delete_site_option( 'ultraguard_pro_version' );
         }
         delete_transient( 'ultraguard_pro_activation_redirect' );
-
-        // Flush plugin caches
-        \UltraguardPro\core\CacheManager::get_instance()->flush_all_plugin_transients();
-        \UltraguardPro\core\Utils::clear_caches();
 
         do_action( 'ultraguard_pro/deactivation/after' );
 
@@ -575,14 +659,52 @@ function ultraguard_pro_deactivate(): void {
 // ─── Uninstall ────────────────────────────────────────────────────────────────
 
 function ultraguard_pro_uninstall(): void {
-    if ( ! current_user_can( 'delete_plugins' ) ) {
+    if ( ! ultraguard_pro_current_user_can_lifecycle( 'delete_plugins', 'manage_network_plugins' ) ) {
         wp_die( esc_html__( 'You do not have permission to delete plugins.', 'ultraguard-pro' ) );
     }
 
     do_action( 'ultraguard_pro/uninstall/before' );
 
-    $mode = ultraguard_pro_get_cleanup_mode();
-    ultraguard_pro_cleanup_data( $mode );
+    $mode      = ultraguard_pro_get_cleanup_mode();
+    $summaries = [];
 
-    do_action( 'ultraguard_pro/uninstall/after' );
+    ultraguard_pro_for_each_site(
+        static function ( int $blog_id ) use ( $mode, &$summaries ): void {
+            $summary = ultraguard_pro_cleanup_data( $mode );
+
+            delete_option( 'ultraguard_pro_activated' );
+            delete_option( 'ultraguard_pro_version' );
+            delete_option( 'ultraguard_cleanup_on_uninstall' );
+
+            $summaries[ $blog_id ] = $summary;
+        },
+        is_multisite()
+    );
+
+    if ( is_multisite() ) {
+        delete_site_option( 'ultraguard_pro_activated' );
+        delete_site_option( 'ultraguard_pro_version' );
+        delete_site_option( 'ultraguard_cleanup_on_uninstall' );
+    }
+
+    do_action( 'ultraguard_pro/uninstall/after', $summaries );
+}
+
+/**
+ * Initialize UltraGuard Pro on newly created sites when the plugin is network-active.
+ *
+ * @param \WP_Site $new_site New site object.
+ * @return void
+ */
+function ultraguard_pro_initialize_new_site( \WP_Site $new_site ): void {
+    if ( ! ultraguard_pro_is_network_active() ) {
+        return;
+    }
+
+    switch_to_blog( (int) $new_site->blog_id );
+    try {
+        ultraguard_pro_activate_current_site();
+    } finally {
+        restore_current_blog();
+    }
 }

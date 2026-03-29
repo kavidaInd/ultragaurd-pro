@@ -4,7 +4,7 @@
  *
  * Security contract on EVERY handler:
  *   1. check_ajax_referer( NONCE, 'nonce' ) — CSRF protection
- *   2. current_user_can( 'manage_options' ) — privilege gate
+ *   2. site admin or network admin capability check — privilege gate
  *   3. Input sanitisation before use
  *
  * Registered actions:
@@ -325,12 +325,12 @@ class ServerCommunicationAjax {
     public function handle_test_pull(): void {
         $this->authorize();
 
-        $url = add_query_arg( [
+        $params = [
             'site_url'    => home_url(),
             'is_pro'      => LicenseInfo::instance()->isPro() ? '1' : '0',
             'plugin_ver'  => defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '',
             'ts'          => time(),
-        ], ServerCommunication::API_BASE . ServerCommunication::EP_PULL_MANIFEST );
+        ];
 
         $license_data  = get_option( LicenseInfo::OPTION_DATA, [] );
         $identity_key  = (string) get_option( LicenseInfo::OPTION_KEY, '' );
@@ -349,22 +349,34 @@ class ServerCommunicationAjax {
             $identity_key = 'ultraguard-public';
         }
 
-        $start    = microtime( true );
-        $result   = SecureRemoteTransport::signed_request(
-            'GET',
-            $url,
-            ServerCommunication::EP_PULL_MANIFEST,
-            [],
-            $transport_key,
-            home_url(),
-            'UltraGuardPro/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0' ),
-            [
-                'timeout'   => 15,
-                'sslverify' => true,
-            ],
-            $identity_key
-        );
-        $elapsed  = round( ( microtime( true ) - $start ) * 1000 );
+        $start   = microtime( true );
+        $result  = [ 'success' => false, 'message' => 'Unknown error' ];
+        $used_url = '';
+
+        foreach ( ServerCommunication::endpointUrlCandidates( ServerCommunication::EP_PULL_MANIFEST ) as $base_url ) {
+            $url     = add_query_arg( $params, $base_url );
+            $used_url = $url;
+            $result  = SecureRemoteTransport::signed_request(
+                'GET',
+                $url,
+                ServerCommunication::EP_PULL_MANIFEST,
+                [],
+                $transport_key,
+                home_url(),
+                'UltraGuardPro/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0' ),
+                [
+                    'timeout'   => 15,
+                    'sslverify' => ServerCommunication::shouldVerifySslForUrl( $url ),
+                ],
+                $identity_key
+            );
+
+            if ( ! empty( $result['success'] ) ) {
+                break;
+            }
+        }
+
+        $elapsed = round( ( microtime( true ) - $start ) * 1000 );
 
         if ( ! $result['success'] || ! is_array( $result['response'] ) ) {
             AjaxResponseBuilder::make()
@@ -392,6 +404,7 @@ class ServerCommunicationAjax {
             ->success( __( 'Server connection successful.', 'ultraguard-pro' ) )
             ->addData( 'http_code',     $code )
             ->addData( 'latency_ms',    $elapsed )
+            ->addData( 'server_url',    $used_url )
             ->addData( 'server_time',   $body['server_time'] ?? null )
             ->addData( 'api_version',   $body['api_version'] ?? null )
             ->addNotification(
@@ -407,7 +420,7 @@ class ServerCommunicationAjax {
     private function authorize(): void {
         check_ajax_referer( self::NONCE, 'nonce' );
 
-        if ( ! current_user_can( 'manage_options' ) ) {
+        if ( ! function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) || ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()
                 ->permissionError( __( 'Insufficient permissions.', 'ultraguard-pro' ) )
                 ->send();

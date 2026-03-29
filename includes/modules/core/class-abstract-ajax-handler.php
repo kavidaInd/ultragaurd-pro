@@ -208,7 +208,11 @@ abstract class AbstractAjaxHandler {
      */
     protected function verify_cap( string $cap = 'manage_options' ): void {
         $this->verify_nonce_only();
-        if ( ! current_user_can( $cap ) ) {
+        $has_capability = 'manage_options' === $cap
+            ? \UltraguardPro\ultraguard_current_user_can_manage()
+            : current_user_can( $cap );
+
+        if ( ! $has_capability ) {
             wp_send_json_error( [
                 'message' => __( 'Insufficient permissions.', 'ultraguard-pro' ),
                 'code'    => 'permission_denied',
