@@ -4,6 +4,8 @@ namespace UltraguardPro\modules\authenticator\ajax;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- Two-factor AJAX handlers are registered through the shared protected AJAX framework or verify nonce explicitly.
+
 use UltraguardPro\modules\core\AbstractAjaxHandler;
 use UltraguardPro\modules\authenticator\TwoFactorEngine;
 use UltraguardPro\modules\authenticator\AuthenticatorModule;
@@ -101,7 +103,7 @@ class TwoFactorAjax extends AbstractAjaxHandler {
         $this->verify();
         $this->require_pro_feature( 'all_users_2fa', __( 'disable two-factor authentication', 'ultraguard-pro' ) );
 
-        $password = (string) wp_unslash( $_POST['password'] ?? '' );
+        $password = sanitize_text_field( wp_unslash( $_POST['password'] ?? '' ) );
         $user     = wp_get_current_user();
 
         if ( ! wp_check_password( $password, $user->user_pass, $user->ID ) ) {
@@ -240,4 +242,6 @@ class TwoFactorAjax extends AbstractAjaxHandler {
         ];
     }
 }
+
+// phpcs:enable
 

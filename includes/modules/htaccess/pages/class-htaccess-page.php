@@ -24,6 +24,7 @@ class HtaccessPage extends BasePage {
 
         $htaccess_path = ABSPATH . '.htaccess';
         $file_exists   = file_exists( $htaccess_path );
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- direct writability check for page status only.
         $file_writable = $file_exists && is_writable( $htaccess_path );
         $file_size     = $file_exists ? filesize( $htaccess_path ) : 0;
         $file_modified = $file_exists ? filemtime( $htaccess_path ) : 0;

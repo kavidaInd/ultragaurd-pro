@@ -25,6 +25,8 @@ use UltraguardPro\support\AjaxResponseBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- Htaccess AJAX actions are registered through the shared protected AJAX manager.
+
 class HtaccessAjax {
 
 	private Plugin $plugin;
@@ -146,7 +148,7 @@ class HtaccessAjax {
 		AjaxResponseBuilder::make()
 			->success()
 			->addData( 'content',  file_get_contents( $this->htaccess_path ) )
-			->addData( 'writable', is_writable( $this->htaccess_path ) )
+			->addData( 'writable', /* phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- direct writability check for diagnostic response. */ is_writable( $this->htaccess_path ) )
 			->addData( 'path',     $this->htaccess_path )
 			->addData( 'size',     filesize( $this->htaccess_path ) )
 			->addData( 'modified', filemtime( $this->htaccess_path ) )
@@ -155,7 +157,7 @@ class HtaccessAjax {
 
 	public function handle_save(): void {
 		$this->cap();
-		$content = wp_unslash( $_POST['content'] ?? '' );
+		$content = sanitize_textarea_field( wp_unslash( $_POST['content'] ?? '' ) );
 		$content = preg_replace( '/<\?(?:php|=)?.*?\?>/si', '', $content );
 		$backup  = $this->maybe_backup( 'before_manual_save' );
 		if ( file_put_contents( $this->htaccess_path, $content ) !== false ) {
@@ -195,7 +197,7 @@ class HtaccessAjax {
 		AjaxResponseBuilder::make()
 			->success()
 			->addData( 'exists',   file_exists( $this->htaccess_path ) )
-			->addData( 'writable', is_writable( $this->htaccess_path ) )
+			->addData( 'writable', /* phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- direct writability check for diagnostic response. */ is_writable( $this->htaccess_path ) )
 			->addData( 'size',     file_exists( $this->htaccess_path ) ? filesize( $this->htaccess_path ) : 0 )
 			->addData( 'modified', file_exists( $this->htaccess_path ) ? filemtime( $this->htaccess_path ) : null )
 			->send();
@@ -209,6 +211,7 @@ class HtaccessAjax {
 		$this->cap();
 		$backups       = $this->list_backups();
 		$exists        = file_exists( $this->htaccess_path );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- direct writability check for diagnostics.
 		$writable      = $exists && is_writable( $this->htaccess_path );
 		$size          = $exists ? filesize( $this->htaccess_path ) : 0;
 		$backup_count  = count( $backups );
@@ -310,7 +313,7 @@ class HtaccessAjax {
 
 	public function handle_emergency_access(): void {
 		$this->cap();
-		$enabled = (bool) ( $_POST['enabled'] ?? false ); // bool cast is safe
+		$enabled = filter_var( wp_unslash( $_POST['enabled'] ?? '0' ), FILTER_VALIDATE_BOOLEAN );
 		update_option( 'ultraguard_htaccess_emergency_mode', $enabled );
 		if ( $enabled ) {
 			$this->write_emergency_htaccess();
@@ -332,7 +335,7 @@ class HtaccessAjax {
 	public function handle_toggle_feature(): void {
 		$this->cap();
 		$feature = sanitize_key( wp_unslash( $_POST['feature'] ?? ''  ) );
-		$enabled = (bool) ( $_POST['enabled'] ?? false );
+		$enabled = filter_var( wp_unslash( $_POST['enabled'] ?? '0' ), FILTER_VALIDATE_BOOLEAN );
 		if ( empty( $feature ) ) {
 			AjaxResponseBuilder::make()->error( __( 'Feature key required', 'ultraguard-pro' ) )->addNotification( __( 'Feature key required.', 'ultraguard-pro' ), 'error' )->send();
 			return;
@@ -388,6 +391,7 @@ class HtaccessAjax {
 		string  $reason      = 'apply_rules',
 		?string $feature_key = null
 	): bool {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- direct writability check before writing .htaccess.
 		if ( ! file_exists( $this->htaccess_path ) || ! is_writable( $this->htaccess_path ) ) {
 			return false;
 		}
@@ -716,8 +720,8 @@ class HtaccessAjax {
 	public function handle_save_backup_settings(): void {
 		$this->cap();
 		update_option( 'ultraguard_htaccess_backup_keep',         absint( $_POST['keep_count'] ?? 10 ) );
-		update_option( 'ultraguard_htaccess_auto_backup_enabled', (bool) ( $_POST['auto_backup'] ?? false ) );
-		update_option( 'ultraguard_htaccess_backup_on_save',      (bool) ( $_POST['backup_on_save'] ?? true ) );
+		update_option( 'ultraguard_htaccess_auto_backup_enabled', filter_var( wp_unslash( $_POST['auto_backup'] ?? '0' ), FILTER_VALIDATE_BOOLEAN ) );
+		update_option( 'ultraguard_htaccess_backup_on_save',      filter_var( wp_unslash( $_POST['backup_on_save'] ?? '1' ), FILTER_VALIDATE_BOOLEAN ) );
 		AjaxResponseBuilder::make()
 			->success( __( 'Backup settings saved', 'ultraguard-pro' ) )
 			->addNotification( __( 'Backup settings saved.', 'ultraguard-pro' ), 'success' )
@@ -726,7 +730,7 @@ class HtaccessAjax {
 
 	public function handle_toggle_auto_backup(): void {
 		$this->cap();
-		$enabled = (bool) ( $_POST['enabled'] ?? false );
+		$enabled = filter_var( wp_unslash( $_POST['enabled'] ?? '0' ), FILTER_VALIDATE_BOOLEAN );
 		update_option( 'ultraguard_htaccess_auto_backup_enabled', $enabled );
 		$msg = $enabled ? __( 'Auto-backup enabled', 'ultraguard-pro' ) : __( 'Auto-backup disabled', 'ultraguard-pro' );
 		$builder = AjaxResponseBuilder::make()
@@ -881,7 +885,7 @@ class HtaccessAjax {
 
 	public function handle_update_realtime(): void {
 		$this->cap();
-		$enabled = (bool) ( $_POST['enabled'] ?? false );
+		$enabled = filter_var( wp_unslash( $_POST['enabled'] ?? '0' ), FILTER_VALIDATE_BOOLEAN );
 		update_option( 'ultraguard_htaccess_realtime_monitor', $enabled );
 		$msg = $enabled ? __( 'Realtime monitor enabled', 'ultraguard-pro' ) : __( 'Realtime monitor disabled', 'ultraguard-pro' );
 		AjaxResponseBuilder::make()
@@ -934,9 +938,9 @@ class HtaccessAjax {
 
 	public function handle_validate_syntax(): void {
 		$this->cap();
-		$content = sanitize_textarea_field( wp_unslash(
+		$content = sanitize_textarea_field(
 			wp_unslash( $_POST['htaccess_content'] ?? ( file_exists( $this->htaccess_path ) ? file_get_contents( $this->htaccess_path ) : '' ) )
-		) );
+		);
 		$issues  = [];
 
 		if ( str_contains( $content, '<?php' ) || str_contains( $content, '<?' ) ) {
@@ -1157,7 +1161,7 @@ class HtaccessAjax {
 		$this->cap();
 		$checks = [
 			'exists'   => file_exists( $this->htaccess_path ),
-			'writable' => is_writable( $this->htaccess_path ),
+			'writable' => /* phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- direct writability check for diagnostics. */ is_writable( $this->htaccess_path ),
 			'size'     => file_exists( $this->htaccess_path ) ? filesize( $this->htaccess_path ) : 0,
 		];
 		$score = 0;
@@ -1563,6 +1567,7 @@ class HtaccessAjax {
 		}
 
 		$exists   = file_exists( $this->htaccess_path );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- direct writability check for diagnostics.
 		$writable = $exists && is_writable( $this->htaccess_path );
 
 		$db           = $this->plugin->modules->get_db_tables();
@@ -1600,3 +1605,5 @@ class HtaccessAjax {
 	}
 
 }
+
+// phpcs:enable

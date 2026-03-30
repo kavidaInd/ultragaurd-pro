@@ -989,12 +989,12 @@ class RealtimeManager {
      * @see    wp_unslash()
      */
     private function get_sanitized_post_param( string $key, $default = '' ) {
-        if ( ! isset( $_POST[ $key ] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        if ( ! isset( $_POST[ $key ] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.NonceVerification.Missing -- helper is only used after nonce verification in realtime AJAX handlers.
             return $default;
         }
 
-        return is_string( $_POST[ $key ] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Type check only // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Type-check only, value retrieved via sanitized helper
-            ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) )
+        return is_string( $_POST[ $key ] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.NonceVerification.Missing -- type check only; helper is only used after nonce verification.
+            ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- helper is only used after nonce verification in realtime AJAX handlers.
             : $default;
     }
 
@@ -1010,7 +1010,7 @@ class RealtimeManager {
      */
     private function is_valid_request(): bool {
         return wp_doing_ajax() && isset( $_SERVER['REQUEST_METHOD'] ) &&
-               'POST' === $_SERVER['REQUEST_METHOD'] && ! empty( $_POST );
+               'POST' === $_SERVER['REQUEST_METHOD'] && ! empty( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- request-shape guard only; nonce is verified in action handlers.
     }
 
     /**

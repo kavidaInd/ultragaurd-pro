@@ -1838,8 +1838,19 @@ abstract class BaseTable
                       ORDER BY period DESC
                       LIMIT %d";
 
-            $query = $wpdb->prepare($query, $limit);
-            $results = $wpdb->get_results($query, ARRAY_A);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+            $results = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT DATE_FORMAT({$date_field}, '{$escaped_date_format}') as period,
+                             {$agg_sql} as value
+                      FROM {$table_name}
+                      {$where_sql}
+                      GROUP BY period
+                      ORDER BY period DESC
+                      LIMIT %d",
+                    $limit
+                ),
+                ARRAY_A
+            ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- identifiers and SQL fragments are validated before assembly.
             $results = is_array($results) ? $results : [];
             $results = array_reverse($results);
 
@@ -2720,6 +2731,7 @@ abstract class BaseTable
         $where_sql = 'WHERE ' . implode(' AND ', $where_parts);
 
         if (!empty($where_values)) {
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- WHERE fragment is prepared independently before final query assembly.
             $where_sql = $wpdb->prepare($where_sql, $where_values);
         }
 
@@ -2813,6 +2825,7 @@ abstract class BaseTable
         $where_sql = 'WHERE ' . implode(' AND ', $where_parts);
 
         if (!empty($where_values)) {
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- WHERE fragment is prepared independently before final query assembly.
             $where_sql = $wpdb->prepare($where_sql, $where_values);
         }
 
@@ -2878,11 +2891,18 @@ abstract class BaseTable
 
         $where_values[] = $limit;
 
-        if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
-        }
-
-        $results = $wpdb->get_results($query, ARRAY_A);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+        $results = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT {$group_field}, {$agg_function}({$agg_field}) as aggregate_value
+                 FROM {$table_name}
+                 {$where_clause}
+                 GROUP BY {$group_field}
+                 ORDER BY aggregate_value DESC
+                 LIMIT %d",
+                $where_values
+            ),
+            ARRAY_A
+        ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- identifiers and SQL fragments are validated before assembly.
         return is_array($results) ? $results : [];
     }
 

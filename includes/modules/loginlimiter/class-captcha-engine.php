@@ -51,9 +51,6 @@ class CaptchaEngine {
             echo '<div class="g-recaptcha" data-sitekey="' . esc_attr( $site_key ) . '"></div>';
         } elseif ( self::PROVIDER_RECAPTCHA_V3 === $provider ) {
             echo '<input type="hidden" name="g-recaptcha-response" id="ultraguard-recaptcha-v3-response" value="">';
-            echo '<script>document.addEventListener("DOMContentLoaded",function(){if(typeof grecaptcha!=="undefined"){grecaptcha.ready(function(){grecaptcha.execute("'
-                . esc_js( $site_key )
-                . '",{action:"login"}).then(function(token){var field=document.getElementById("ultraguard-recaptcha-v3-response");if(field){field.value=token;}});});}});</script>';
         }
 
         echo '</div>';
@@ -70,37 +67,25 @@ class CaptchaEngine {
             return;
         }
 
-        if ( self::PROVIDER_TURNSTILE === $provider ) {
-            wp_enqueue_script(
-                'ultraguard-turnstile',
-                'https://challenges.cloudflare.com/turnstile/v0/api.js',
-                [],
-                null,
-                true
-            );
-            return;
-        }
+        wp_enqueue_script(
+            'ultraguard-captcha-loader',
+            ULTRAGUARD_PRO_URL . 'assets/js/ultraguard-captcha-loader.js',
+            [],
+            ULTRAGUARD_PRO_VERSION,
+            true
+        );
 
-        if ( self::PROVIDER_RECAPTCHA_V2 === $provider ) {
-            wp_enqueue_script(
-                'ultraguard-recaptcha-v2',
-                'https://www.google.com/recaptcha/api.js',
-                [],
-                null,
-                true
-            );
-            return;
-        }
-
-        if ( self::PROVIDER_RECAPTCHA_V3 === $provider ) {
-            wp_enqueue_script(
-                'ultraguard-recaptcha-v3',
-                'https://www.google.com/recaptcha/api.js?render=' . rawurlencode( $site_key ),
-                [],
-                null,
-                true
-            );
-        }
+        wp_add_inline_script(
+            'ultraguard-captcha-loader',
+            'window.ultraguardCaptchaConfigs = window.ultraguardCaptchaConfigs || []; window.ultraguardCaptchaConfigs.push(' . wp_json_encode(
+                [
+                    'provider' => $provider,
+                    'siteKey'  => $site_key,
+                    'context'  => 'login',
+                ]
+            ) . ');',
+            'before'
+        );
     }
 
     /**

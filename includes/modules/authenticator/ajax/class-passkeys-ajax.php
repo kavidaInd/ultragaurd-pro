@@ -24,6 +24,8 @@ use UltraguardPro\support\AjaxResponseBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- Passkeys AJAX handlers are registered through the shared protected AJAX framework or explicit public action helpers.
+
 class PasskeysAjax extends AbstractAjaxHandler {
 
     /** Nonce action used by every handler in this class. */
@@ -426,7 +428,7 @@ class PasskeysAjax extends AbstractAjaxHandler {
      * Clients may send raw JSON or a base64-encoded JSON string.
      */
     private function decode_json_post( string $key ): ?array {
-        $raw = wp_unslash( $_POST[ $key ] ?? '' );
+        $raw = wp_unslash( $_POST[ $key ] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON is decoded and validated below before use.
         if ( empty( $raw ) ) { return null; }
 
         if ( $raw[0] !== '{' ) {
@@ -460,3 +462,5 @@ class PasskeysAjax extends AbstractAjaxHandler {
         ];
     }
 }
+
+// phpcs:enable

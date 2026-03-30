@@ -4,6 +4,8 @@ namespace UltraguardPro\modules\api_security\ajax;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- API Security AJAX handlers are registered through the shared protected AJAX framework.
+
 use UltraguardPro\modules\core\AbstractAjaxHandler;
 use UltraguardPro\modules\api_security\ApiSecurityEngine;
 use UltraguardPro\core\DatabaseCrud;
@@ -38,7 +40,7 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
         }
 
         $generated       = $this->engine()->generate_api_key();
-        $allowed_routes  = array_values( array_filter( array_map( 'trim', (array) wp_unslash( $_POST['allowed_routes'] ?? [] ) ) ) );
+        $allowed_routes  = array_values( array_filter( array_map( 'trim', array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['allowed_routes'] ?? [] ) ) ) ) );
         $allowed_methods = array_values( array_filter( array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['allowed_methods'] ?? [] ) ) ) );
         $expires_at      = sanitize_text_field( wp_unslash( $_POST['expires_at'] ?? '' ) );
 
@@ -265,3 +267,5 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
         ];
     }
 }
+
+// phpcs:enable

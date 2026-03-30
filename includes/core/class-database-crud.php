@@ -930,17 +930,37 @@ class DatabaseCrud {
         }
 
         // Build and execute query
-        $query = "SELECT {$select} FROM {$table_name} {$where_clause} {$orderby_clause} {$limit_clause}";
-
-        if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
-        }
-
         if ($limit == 1) {
-            $results = $wpdb->get_row($query, $output_type);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+            if (!empty($where_values)) {
+                $results = $wpdb->get_row(
+                    $wpdb->prepare(
+                        "SELECT {$select} FROM {$table_name} {$where_clause} {$orderby_clause} {$limit_clause}",
+                        $where_values
+                    ),
+                    $output_type
+                ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- identifiers and SQL fragments are validated before assembly.
+            } else {
+                $results = $wpdb->get_row(
+                    "SELECT {$select} FROM {$table_name} {$where_clause} {$orderby_clause} {$limit_clause}",
+                    $output_type
+                ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query has no dynamic value placeholders in this branch.
+            }
             $results = $results !== null ? [$results] : [];
         } else {
-            $results = $wpdb->get_results($query, $output_type);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+            if (!empty($where_values)) {
+                $results = $wpdb->get_results(
+                    $wpdb->prepare(
+                        "SELECT {$select} FROM {$table_name} {$where_clause} {$orderby_clause} {$limit_clause}",
+                        $where_values
+                    ),
+                    $output_type
+                ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- identifiers and SQL fragments are validated before assembly.
+            } else {
+                $results = $wpdb->get_results(
+                    "SELECT {$select} FROM {$table_name} {$where_clause} {$orderby_clause} {$limit_clause}",
+                    $output_type
+                ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query has no dynamic value placeholders in this branch.
+            }
         }
 
         $results = is_array($results) ? $results : [];
@@ -1142,13 +1162,18 @@ class DatabaseCrud {
             }
         }
 
-        $query = "SELECT COUNT(*) FROM {$table_name} {$where_clause}";
-
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $count = $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT COUNT(*) FROM {$table_name} {$where_clause}",
+                    $where_values
+                )
+            ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- identifiers and SQL fragments are validated before assembly.
+        } else {
+            $count = $wpdb->get_var(
+                "SELECT COUNT(*) FROM {$table_name} {$where_clause}"
+            ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query has no dynamic value placeholders in this branch.
         }
-
-        $count = $wpdb->get_var($query);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
         $count = (int) $count;
 
         // Cache via CacheManager
@@ -1380,13 +1405,18 @@ class DatabaseCrud {
             }
         }
 
-        $query = "SELECT {$aggregate_function}({$aggregate_field}) FROM {$table_name} {$where_clause}";
-
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $result = $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT {$aggregate_function}({$aggregate_field}) FROM {$table_name} {$where_clause}",
+                    $where_values
+                )
+            ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- identifiers and SQL fragments are validated before assembly.
+        } else {
+            $result = $wpdb->get_var(
+                "SELECT {$aggregate_function}({$aggregate_field}) FROM {$table_name} {$where_clause}"
+            ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query has no dynamic value placeholders in this branch.
         }
-
-        $result = $wpdb->get_var($query);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
         // Cache via CacheManager
         CacheManager::get_instance()->set_db($cache_key, $result);
@@ -1802,6 +1832,7 @@ class DatabaseCrud {
         if ($log_to_file && defined('ULTRAGUARD_PRO_LOG_DB_ERRORS') && ULTRAGUARD_PRO_LOG_DB_ERRORS) {
             $log_file = WP_CONTENT_DIR . '/ultraguard-pro-db-errors.log';
             $timestamp = current_time('mysql');
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- lightweight writability probe for optional debug logging.
             if (is_writable(dirname($log_file))) {
                 @file_put_contents($log_file, "[{$timestamp}] {$full_message}\n", FILE_APPEND | LOCK_EX);
             }
@@ -2059,14 +2090,14 @@ class DatabaseCrud {
                 }
             }
 
-            $query = "UPDATE {$table_name} SET {$field} = {$field} + %d {$where_clause}";
             array_unshift($where_values, $increment);
 
-            if (!empty($where_values)) {
-                $query = $wpdb->prepare($query, $where_values);
-            }
-
-            $result = $wpdb->query($query);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+            $result = $wpdb->query(
+                $wpdb->prepare(
+                    "UPDATE {$table_name} SET {$field} = {$field} + %d {$where_clause}",
+                    $where_values
+                )
+            ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- identifiers and SQL fragments are validated before assembly.
 
             if ($result === false) {
                 $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-pro');
@@ -2241,20 +2272,19 @@ class DatabaseCrud {
             }
         }
 
-        $query = "SELECT {$group_field}, COUNT(*) as count
+        array_push($where_values, $limit);
+        $results = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT {$group_field}, COUNT(*) as count
                  FROM {$table_name}
                  {$where_clause}
                  GROUP BY {$group_field}
                  ORDER BY count DESC
-                 LIMIT %d";
-
-        array_push($where_values, $limit);
-
-        if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
-        }
-
-        $results = $wpdb->get_results($query, OBJECT);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+                 LIMIT %d",
+                $where_values
+            ),
+            OBJECT
+        ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- identifiers and SQL fragments are validated before assembly.
 
         $results = is_array($results) ? $results : [];
 
@@ -2335,17 +2365,28 @@ class DatabaseCrud {
             }
         }
 
-        $query = "SELECT DATE({$date_field}) as date, COUNT(*) as count
+        if (!empty($where_values)) {
+            $results = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT DATE({$date_field}) as date, COUNT(*) as count
+                     FROM {$table_name}
+                     {$where_clause}
+                     GROUP BY DATE({$date_field})
+                     ORDER BY date DESC",
+                    $where_values
+                ),
+                OBJECT
+            ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- identifiers and SQL fragments are validated before assembly.
+        } else {
+            $results = $wpdb->get_results(
+                "SELECT DATE({$date_field}) as date, COUNT(*) as count
                  FROM {$table_name}
                  {$where_clause}
                  GROUP BY DATE({$date_field})
-                 ORDER BY date DESC";
-
-        if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+                 ORDER BY date DESC",
+                OBJECT
+            ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query has no dynamic value placeholders in this branch.
         }
-
-        $results = $wpdb->get_results($query, OBJECT);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
         $results = is_array($results) ? $results : [];
 

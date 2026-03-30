@@ -44,6 +44,8 @@ use UltraguardPro\support\AjaxResponseBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- Antivirus AJAX handlers verify nonce centrally via $this->verify().
+
 class AntivirusAjax {
 
     use ModuleAjaxSettingsTrait;
@@ -535,6 +537,7 @@ class AntivirusAjax {
             return;
         }
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- atomic move into quarantine within the local filesystem.
         if ( ! @rename( $src, $dest ) ) {
             AjaxResponseBuilder::make()
                 ->error( __( 'Could not move file to quarantine. Check file permissions.', 'ultraguard-pro' ) )
@@ -620,6 +623,7 @@ class AntivirusAjax {
             return;
         }
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- atomic restore from quarantine within the local filesystem.
         if ( ! @rename( $item['quarantine_path'], $item['original_path'] ) ) {
             AjaxResponseBuilder::make()
                 ->error( __( 'Could not restore file. Check directory permissions.', 'ultraguard-pro' ) )
@@ -821,7 +825,7 @@ class AntivirusAjax {
         $modal_id     = sanitize_key( wp_unslash( $_POST['modal_id'] ?? ''  ) );
         $name         = sanitize_text_field( wp_unslash( $_POST['name']         ?? '' ) );
         $threat_level = sanitize_key( wp_unslash( $_POST['threat_level'] ?? 'medium'  ) );
-        $is_active    = (int) (bool) ( $_POST['is_active'] ?? 1 );
+        $is_active    = filter_var( wp_unslash( $_POST['is_active'] ?? '1' ), FILTER_VALIDATE_BOOLEAN ) ? 1 : 0;
 
         if ( ! $id ) {
             AjaxResponseBuilder::make()->error( __( 'Invalid signature ID.', 'ultraguard-pro' ) )->send();
@@ -1063,6 +1067,7 @@ class AntivirusAjax {
 
         $rows = $scan_table->get_by( [ 'status' => 'infected' ], 5000, 'created_at', 'DESC' );
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- streaming CSV export to a plugin-owned temporary file.
         $fp = fopen( $filepath, 'w' );
         if ( ! $fp ) {
             AjaxResponseBuilder::make()->error( __( 'Could not create export file.', 'ultraguard-pro' ) )->addNotification( __( 'Could not create export file.', 'ultraguard-pro' ), 'error' )->send();
@@ -1081,6 +1086,7 @@ class AntivirusAjax {
                 $r['created_at'],
             ] );
         }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closes the CSV export handle opened above.
         fclose( $fp );
 
         $export_url = trailingslashit( $upload_dir['baseurl'] ) . 'ultraguard-pro/exports/' . $filename;
@@ -1405,3 +1411,5 @@ class AntivirusAjax {
             ->send();
     }
 }
+
+// phpcs:enable

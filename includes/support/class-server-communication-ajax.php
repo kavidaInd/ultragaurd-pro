@@ -110,8 +110,8 @@ class ServerCommunicationAjax {
         $settings = [];
         foreach ( ServerCommunication::get_sync_resources() as $resource => $config ) {
             $settings[ $resource ] = [
-                'enabled'  => ! empty( $_POST[ 'ultraguard_si_' . $resource . '_enabled' ] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Boolean check only
-                'interval' => sanitize_key( wp_unslash( (string) ( $_POST[ 'ultraguard_si_' . $resource . '_interval' ] ?? '' ) )),
+                'enabled'  => ! empty( $_POST[ 'ultraguard_si_' . $resource . '_enabled' ] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.NonceVerification.Missing -- boolean check only after authorize().
+                'interval' => sanitize_key( wp_unslash( (string) ( $_POST[ 'ultraguard_si_' . $resource . '_interval' ] ?? '' ) )), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- authorize() verifies nonce and capability before reading request data.
             ];
         }
 
@@ -131,7 +131,7 @@ class ServerCommunicationAjax {
     public function handle_pull_now(): void {
         $this->authorize();
 
-        $resource = sanitize_key( wp_unslash( $_POST['resource'] ?? ''  ) );
+        $resource = sanitize_key( wp_unslash( $_POST['resource'] ?? ''  ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- authorize() verifies nonce and capability before reading request data.
         $allowed  = [ 'blacklist', 'signatures', 'vulndb', 'fw_rules', 'htaccess' ];
 
         if ( ! in_array( $resource, $allowed, true ) ) {
@@ -149,7 +149,7 @@ class ServerCommunicationAjax {
             'htaccess'   => 'pull_htaccess',
         ];
 
-        set_time_limit( 60 );
+        set_time_limit( 60 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- bounded execution window for an intentional long-running admin sync action.
 
         try {
             $this->si->{$method_map[ $resource ]}();
@@ -182,7 +182,7 @@ class ServerCommunicationAjax {
     public function handle_pull_all(): void {
         $this->authorize();
 
-        set_time_limit( 120 );
+        set_time_limit( 120 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- bounded execution window for an intentional long-running admin sync action.
 
         $results = [];
         foreach ( [ 'pull_blacklist', 'pull_signatures', 'pull_vulndb', 'pull_fw_rules', 'pull_htaccess' ] as $method ) {

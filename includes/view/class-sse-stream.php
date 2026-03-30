@@ -418,6 +418,7 @@ class SseStream {
     private function fetch_htaccess_status(): array {
         $htaccess_path = ABSPATH . '.htaccess';
         $exists        = file_exists( $htaccess_path );
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- direct writability check for SSE temp directory diagnostics.
         $writable      = $exists && is_writable( $htaccess_path );
 
         $change_tbl  = $this->tbl( 'htaccess_change_log' );

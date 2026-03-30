@@ -2363,13 +2363,13 @@ class Settings {
 
         switch (strtoupper($method)) {
             case 'GET':
-                $value = isset( $_GET[$key ] ) ? wp_unslash( $_GET[ $key ] ) : $default; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by caller
+                $value = isset( $_GET[$key ] ) ? wp_unslash( $_GET[ $key ] ) : $default; // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Generic helper for sanitized request reads; validation happens in callers.
                 break;
             case 'POST':
-                $value = isset( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : $default; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via type-specific handlers below
+                $value = isset( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : $default; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Generic helper for sanitized request reads; validation happens in callers.
                 break;
             case 'REQUEST':
-                $value = isset( $_REQUEST[$key ] ) ? wp_unslash( $_REQUEST[ $key ] ) : $default; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by caller
+                $value = isset( $_REQUEST[$key ] ) ? wp_unslash( $_REQUEST[ $key ] ) : $default; // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Generic helper for sanitized request reads; validation happens in callers.
                 break;
         }
 
@@ -2542,6 +2542,7 @@ class Settings {
 
         // Get the AJAX action early so public read-only routes can bypass the
         // admin capability gate and fall through to their own allowlist checks.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Action is read first so the public allowlisted route can decide whether nonce validation is required.
         $action = $this->sanitization_engine->quick_sanitize(wp_unslash( $_POST['action'] ?? '' ), 'text');
 
         // Check capabilities first
@@ -2869,7 +2870,7 @@ class Settings {
         $response = AjaxResponseBuilder::make();
 
         try {
-            $nonce = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) );
+            $nonce = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Reading the nonce field in order to validate it.
 
             // Validate nonce
             if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_admin_nonce', 'ultraguard_save_consolidated_settings', 'ultraguard_save_settings' ] ) ) {
@@ -2881,7 +2882,7 @@ class Settings {
             }
 
             // Get the submitted data
-            $settings_data = $_POST ?? [];
+            $settings_data = wp_unslash( $_POST ?? [] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce validated above; values are sanitized by downstream setting handlers.
 
             if (empty($settings_data)) {
                 return [
@@ -3098,7 +3099,7 @@ class Settings {
     private function handle_reset_all_settings(): array {
         try {
             // Get confirmation from POST
-            $confirmed = filter_var($_POST['confirmed'] ?? false, FILTER_VALIDATE_BOOLEAN);
+            $confirmed = filter_var( wp_unslash( $_POST['confirmed'] ?? false ), FILTER_VALIDATE_BOOLEAN ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Reset requests are gated by the protected settings AJAX dispatcher.
 
             if (!$confirmed) {
                 // Ask for confirmation with warning
@@ -3436,6 +3437,7 @@ class Settings {
             $all_writable = true;
 
             foreach ($directories as $dir) {
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- direct writability check for export directory.
                 $writable = is_writable($dir);
                 $results[$dir] = $writable;
 
@@ -3539,7 +3541,7 @@ class Settings {
      */
     private function handle_save_module_settings(): array {
         try {
-            $nonce = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) );
+            $nonce = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Reading the nonce field in order to validate it.
 
             // Validate nonce
             if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_save_module_settings', 'ultraguard_save_module' ] ) ) {
@@ -3550,10 +3552,13 @@ class Settings {
                 ];
             }
 
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce validated above.
             $module = $this->sanitization_engine->quick_sanitize(wp_unslash( $_POST['module'] ?? '' ), 'text');
+            // phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce validated above; scalar values sanitized immediately below.
             $settings = isset( $_POST['settings'] ) && is_array( wp_unslash( $_POST['settings'] ) ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash
-               ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['settings'] ) )
-               : [];
+                ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['settings'] ) )
+                : [];
+            // phpcs:enable
 
             if (empty($module) || empty($settings)) {
                 return [
@@ -3682,7 +3687,7 @@ class Settings {
     private function handle_import_settings(): array {
         try {
             $response = AjaxResponseBuilder::make();
-            $nonce    = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) );
+            $nonce    = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Reading the nonce field in order to validate it.
 
             // Validate nonce
             if (!$response->validateNonce($nonce, 'ultraguard_import_settings')) {
@@ -3693,12 +3698,16 @@ class Settings {
                 ];
             }
 
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce validated above; imported payload is validated before use.
             $import_data = isset( $_POST['import_data'] ) ? wp_unslash( $_POST['import_data'] ) : '';
 
             if (empty($import_data)) {
                 // Check for file upload — validate before reading.
+                // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce validated above for this import request.
                 if ( ! empty( $_FILES['import_file']['tmp_name'] ) ) {
+                    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce validated above for this import request.
                     $tmp = isset( $_FILES['import_file'] ) ? sanitize_text_field( wp_unslash( $_FILES['import_file']['tmp_name'] ) ) : '';
+                    // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce validated above; uploaded file size is cast to int before use.
                     $tmp_size = (int) ( $_FILES['import_file']['size'] ?? 0 );
                     if ( ! is_uploaded_file( $tmp ) ) {
                         return [ 'success' => false, 'message' => __( 'Invalid upload source.', 'ultraguard-pro' ), 'code' => 400 ];
@@ -3796,6 +3805,7 @@ class Settings {
      */
     private function handle_get_setting(): array {
         try {
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Public allowlisted requests are handled intentionally here.
             $setting_name = $this->sanitization_engine->quick_sanitize(wp_unslash( $_POST['setting_name'] ?? '' ), 'text');
 
             if (empty($setting_name)) {
@@ -3835,7 +3845,7 @@ class Settings {
 
             if ( ! $is_public_guest_request ) {
                 $response = AjaxResponseBuilder::make();
-                $nonce    = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) );
+                $nonce    = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Reading the nonce field in order to validate it.
 
                 if ( ! $response->validateNonce( $nonce, 'ultraguard_get_setting' ) ) {
                     return [
@@ -3890,7 +3900,7 @@ class Settings {
     private function handle_update_setting(): array {
         try {
             $response = AjaxResponseBuilder::make();
-            $nonce    = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) );
+            $nonce    = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Reading the nonce field in order to validate it.
 
             // Validate nonce
             if (!$response->validateNonce($nonce, 'ultraguard_update_setting')) {
@@ -3901,8 +3911,9 @@ class Settings {
                 ];
             }
 
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce validated above.
             $setting_name = $this->sanitization_engine->quick_sanitize(wp_unslash( $_POST['setting_name'] ?? '' ), 'text');
-            $setting_value = isset( $_POST['setting_value'] ) ? sanitize_text_field( wp_unslash( $_POST['setting_value'] ) ) : '';
+            $setting_value = isset( $_POST['setting_value'] ) ? sanitize_text_field( wp_unslash( $_POST['setting_value'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce validated above.
 
             if (empty($setting_name)) {
                 return [
@@ -4016,7 +4027,7 @@ class Settings {
      */
     private function handle_bulk_update_settings(): array {
         try {
-            $nonce = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) );
+            $nonce = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Reading the nonce field in order to validate it.
 
             // Validate nonce
             if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_bulk_update_settings', 'ultraguard_bulk_update' ] ) ) {
@@ -4027,7 +4038,7 @@ class Settings {
                 ];
             }
 
-            $settings = wp_unslash( $_POST['settings'] ?? [] );
+            $settings = wp_unslash( $_POST['settings'] ?? [] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce validated above; settings are sanitized by the bulk update flow.
 
             if (empty($settings)) {
                 return [
@@ -4128,7 +4139,7 @@ class Settings {
      */
     private function handle_validate_settings(): array {
         try {
-            $nonce = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) );
+            $nonce = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Reading the nonce field in order to validate it.
 
             // Validate nonce
             if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_validate_settings', 'ultraguard_validate' ] ) ) {
@@ -4139,9 +4150,11 @@ class Settings {
                 ];
             }
 
+            // phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce validated above; scalar values sanitized immediately below.
             $settings = isset( $_POST['settings'] ) && is_array( wp_unslash( $_POST['settings'] ) ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash
-               ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['settings'] ) )
-               : $this->settings;
+                ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['settings'] ) )
+                : $this->settings;
+            // phpcs:enable
 
             $validation_result = $this->validate_settings($settings);
 

@@ -202,11 +202,12 @@ class DatabaseScannerEngine {
         $rows  = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT option_id, option_name, option_value FROM {$wpdb->options}
-                 WHERE option_name NOT LIKE '\_%'
+                 WHERE option_name NOT LIKE %s
                    AND LENGTH(option_value) > 20
                    AND option_id > %d
                  ORDER BY option_id ASC
                  LIMIT %d",
+                '\_%',
                 $cursor,
                 $limit
             ),
@@ -292,11 +293,12 @@ class DatabaseScannerEngine {
         $rows  = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT umeta_id, user_id, meta_key, meta_value FROM {$wpdb->usermeta}
-                 WHERE meta_key NOT LIKE '\_%'
+                 WHERE meta_key NOT LIKE %s
                    AND LENGTH(meta_value) > 30
                    AND umeta_id > %d
                  ORDER BY umeta_id ASC
                  LIMIT %d",
+                '\_%',
                 $cursor,
                 $limit
             ),

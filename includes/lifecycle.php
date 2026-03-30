@@ -293,11 +293,11 @@ function ultraguard_pro_remove_options_and_transients( bool $include_settings = 
     if ( $include_settings ) {
         if ( ! empty( $bare_enabled_options ) ) {
             $placeholders = implode( ',', array_fill( 0, count( $bare_enabled_options ), '%s' ) );
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table names come from trusted wpdb properties.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- query uses prepare(); interpolated table names come from trusted wpdb properties and placeholders are expanded explicitly.
             $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name IN ($placeholders)", ...$bare_enabled_options ) );
 
             if ( is_multisite() ) {
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table names come from trusted wpdb properties.
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- query uses prepare(); interpolated table names come from trusted wpdb properties and placeholders are expanded explicitly.
                 $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->sitemeta} WHERE meta_key IN ($placeholders)", ...$bare_enabled_options ) );
             }
         }
@@ -357,7 +357,7 @@ function ultraguard_pro_drop_all_module_tables(): array {
                 $dropped[] = $manifest['id'];
             }
         } catch ( \Throwable $e ) {
-            error_log( 'UltraGuard Pro uninstall: schema drop failed for ' . ( $manifest['id'] ?? 'unknown' ) . ' — ' . $e->getMessage() );
+            \UltraguardPro\core\Logger::error( 'UltraGuard Pro uninstall: schema drop failed for ' . ( $manifest['id'] ?? 'unknown' ), [ 'error' => $e->getMessage() ] );
         }
     }
 
@@ -388,13 +388,16 @@ function ultraguard_pro_remove_upload_directories(): array {
             );
 
             foreach ( $files as $fi ) {
-                $fi->isDir() ? @rmdir( $fi->getRealPath() ) : wp_delete_file( $fi->getRealPath() );
+                $fi->isDir()
+                    ? ( /* phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- cleanup of empty plugin-owned directories during uninstall. */ @rmdir( $fi->getRealPath() ) )
+                    : wp_delete_file( $fi->getRealPath() );
             }
 
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- cleanup of empty plugin-owned upload directory during uninstall.
             @rmdir( $dir );
             $removed[] = basename( $dir );
         } catch ( \Throwable $e ) {
-            error_log( 'UltraGuard Pro cleanup: failed to remove directory ' . $dir . ' — ' . $e->getMessage() );
+            \UltraguardPro\core\Logger::error( 'UltraGuard Pro cleanup: failed to remove directory ' . $dir, [ 'error' => $e->getMessage() ] );
         }
     }
 
@@ -472,7 +475,7 @@ function ultraguard_pro_activate( bool $network_wide = false ): void {
         do_action( 'ultraguard_pro/activation/after' );
 
     } catch ( \Exception $e ) {
-        error_log( 'Ultraguard Pro activation failed: ' . $e->getMessage() );
+        \UltraguardPro\core\Logger::error( 'Ultraguard Pro activation failed', [ 'error' => $e->getMessage() ] );
         wp_die(
             /* translators: %1$s: error message */
             sprintf( esc_html__( 'Ultraguard Pro activation failed: %s', 'ultraguard-pro' ), esc_html( $e->getMessage() ) ),
@@ -503,7 +506,7 @@ function _ultraguard_single_site_activate(): void {
         if ( file_exists( $path ) ) {
             require_once $path;
         } else {
-            error_log( "UltraGuard Pro activation: core dep not found — {$path}" );
+            \UltraguardPro\core\Logger::error( 'UltraGuard Pro activation: core dependency not found', [ 'path' => $path ] );
         }
     }
 
@@ -515,7 +518,7 @@ function _ultraguard_single_site_activate(): void {
         if ( file_exists( $dep_path ) ) {
             require_once $dep_path;
         } else {
-            error_log( "UltraGuard Pro activation: module dep not found — {$dep_path}" );
+            \UltraguardPro\core\Logger::error( 'UltraGuard Pro activation: module dependency not found', [ 'path' => $dep_path ] );
         }
     }
 
@@ -595,7 +598,7 @@ function _ultraguard_single_site_activate(): void {
         try {
             ( new $seeder_class() )->seed();
         } catch ( \Throwable $e ) {
-            error_log( 'UltraGuard Pro: Signature seeding failed during activation: ' . $e->getMessage() );
+            \UltraguardPro\core\Logger::error( 'UltraGuard Pro: Signature seeding failed during activation', [ 'error' => $e->getMessage() ] );
         }
     }
 
@@ -605,7 +608,7 @@ function _ultraguard_single_site_activate(): void {
         try {
             ( new $firewall_seeder_class() )->seed();
         } catch ( \Throwable $e ) {
-            error_log( 'UltraGuard Pro: Firewall seeding failed during activation: ' . $e->getMessage() );
+            \UltraguardPro\core\Logger::error( 'UltraGuard Pro: Firewall seeding failed during activation', [ 'error' => $e->getMessage() ] );
         }
     }
 
@@ -663,7 +666,7 @@ function ultraguard_pro_deactivate( bool $network_wide = false ): void {
         do_action( 'ultraguard_pro/deactivation/after' );
 
     } catch ( \Exception $e ) {
-        error_log( 'Ultraguard Pro deactivation error: ' . $e->getMessage() );
+        \UltraguardPro\core\Logger::error( 'Ultraguard Pro deactivation error', [ 'error' => $e->getMessage() ] );
     }
 }
 

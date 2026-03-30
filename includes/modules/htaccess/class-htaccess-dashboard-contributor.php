@@ -68,7 +68,7 @@ class HtaccessDashboardContributor {
 		$backup_files = is_dir( $backup_dir ) ? ( glob( $backup_dir . 'htaccess-*.txt' ) ?: [] ) : [];
 		$backup_count = count( $backup_files );
 
-		$writable = $exists && is_writable( $path );
+		$writable = $exists && is_writable( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- direct writability check for dashboard status only.
 
 		// ── Stat card: Security Score ─────────────────────────────────────────
 //		do_action( 'ultraguard_dashboard_register_stat', [

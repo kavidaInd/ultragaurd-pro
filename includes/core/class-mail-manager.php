@@ -833,7 +833,7 @@ class MailManager {
             'Type' => $event_data['type'] ?? 'N/A',
             'Time' => $event_data['timestamp'] ?? current_time('mysql'),
             'URL' => $event_data['url'] ?? 'N/A',
-            'User Agent' => $event_data['user_agent'] ?? $_SERVER['HTTP_USER_AGENT'] ?? 'N/A',
+            'User Agent' => $event_data['user_agent'] ?? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? 'N/A' ) ),
             'Site' => $site,
         ];
 
@@ -1420,13 +1420,16 @@ class MailManager {
         $status = $result ? 'SUCCESS' : 'FAILED';
         $error = $this->last_error ? $this->last_error->get_error_message() : 'none';
 
-        error_log(sprintf(
-            '[UltraGuard Mail] %s - To: %s, Subject: %s, Error: %s',
-            $status,
-            $to_list,
-            $this->subject,
-            $error
-        ));
+        \UltraguardPro\core\Logger::log(
+            $result ? 'info' : 'error',
+            sprintf(
+                '[UltraGuard Mail] %s - To: %s, Subject: %s, Error: %s',
+                $status,
+                $to_list,
+                $this->subject,
+                $error
+            )
+        );
     }
 
     /**
@@ -1436,7 +1439,7 @@ class MailManager {
      */
     private function log_error(string $message): void {
         if ($this->debug_mode) {
-            error_log('[UltraGuard Mail] ' . $message);
+            \UltraguardPro\core\Logger::error( '[UltraGuard Mail] ' . $message );
         }
     }
 
@@ -1602,6 +1605,7 @@ class MailManager {
 
         $footer = $this->build_footer();
 
+        // phpcs:ignore PluginCheck.CodeAnalysis.Heredoc.NotAllowed -- large HTML email template is maintained as a readable heredoc.
         return <<<HTML
 <!DOCTYPE html>
 <html lang="en">

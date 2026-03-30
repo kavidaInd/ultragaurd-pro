@@ -24,6 +24,8 @@ use UltraguardPro\support\AjaxResponseBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- File Checker AJAX handlers verify nonce centrally via $this->verify().
+
 class FilecheckerAjax {
 
     use ModuleAjaxSettingsTrait;
@@ -433,7 +435,7 @@ class FilecheckerAjax {
      */
     public function handle_toggle_monitoring(): void {
         $this->verify();
-        $enabled = filter_var( $_POST['enabled'] ?? false, FILTER_VALIDATE_BOOLEAN );
+        $enabled = filter_var( wp_unslash( $_POST['enabled'] ?? '0' ), FILTER_VALIDATE_BOOLEAN );
 
         $this->plugin->settings->save_module_settings( 'filechecker', [
             'filechecker_enabled' => $enabled,
@@ -873,3 +875,5 @@ class FilecheckerAjax {
         return $engine;
     }
 }
+
+// phpcs:enable

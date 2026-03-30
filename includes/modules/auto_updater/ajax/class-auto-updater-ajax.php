@@ -4,6 +4,8 @@ namespace UltraguardPro\modules\auto_updater\ajax;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- Auto Updater AJAX handlers are registered through the shared protected AJAX framework.
+
 use UltraguardPro\modules\auto_updater\UpdateEngine;
 use UltraguardPro\modules\core\AbstractAjaxHandler;
 
@@ -120,3 +122,5 @@ class AutoUpdaterAjax extends AbstractAjaxHandler {
         return $this->engine;
     }
 }
+
+// phpcs:enable

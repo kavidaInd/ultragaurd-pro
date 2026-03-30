@@ -28,7 +28,7 @@ class HtaccessBackups extends BasePage {
             'filename'         => esc_html( basename( $f ) ),
             'size'             => esc_html( $this->format_file_size( filesize( $f ) ) ),
             'created'          => esc_html( date_i18n( 'Y-m-d H:i:s', filemtime( $f ) ) ),
-            'age'              => esc_html( $this->format_time_ago( date( 'Y-m-d H:i:s', filemtime( $f ) ) ) ),
+            'age'              => esc_html( human_time_diff( filemtime( $f ), current_time( 'timestamp' ) ) . ' ' . __( 'ago', 'ultraguard-pro' ) ),
             'type'             => [
                 'content' => str_contains( $f, 'manual' ) ? __( 'Manual', 'ultraguard-pro' ) : ( str_contains( $f, 'auto' ) ? __( 'Auto', 'ultraguard-pro' ) : __( 'System', 'ultraguard-pro' ) ),
                 'class'   => str_contains( $f, 'manual' ) ? 'info' : 'secondary',
@@ -49,7 +49,7 @@ class HtaccessBackups extends BasePage {
                             [ 'type' => 'text', 'name' => 'vbk_type', 'label' => __( 'Type',     'ultraguard-pro' ), 'value' => str_contains( $f, 'manual' ) ? __( 'Manual', 'ultraguard-pro' ) : ( str_contains( $f, 'auto' ) ? __( 'Auto', 'ultraguard-pro' ) : __( 'System', 'ultraguard-pro' ) ), 'readonly' => true ],
                             [ 'type' => 'text', 'name' => 'vbk_size', 'label' => __( 'Size',     'ultraguard-pro' ), 'value' => esc_html( $this->format_file_size( filesize( $f ) ) ),                       'readonly' => true ],
                             [ 'type' => 'text', 'name' => 'vbk_dt',   'label' => __( 'Created',  'ultraguard-pro' ), 'value' => esc_html( date_i18n( 'Y-m-d H:i:s', filemtime( $f ) ) ),                    'readonly' => true ],
-                            [ 'type' => 'text', 'name' => 'vbk_age',  'label' => __( 'Age',      'ultraguard-pro' ), 'value' => esc_html( $this->format_time_ago( date( 'Y-m-d H:i:s', filemtime( $f ) ) ) ), 'readonly' => true ],
+                            [ 'type' => 'text', 'name' => 'vbk_age',  'label' => __( 'Age',      'ultraguard-pro' ), 'value' => esc_html( human_time_diff( filemtime( $f ), current_time( 'timestamp' ) ) . ' ' . __( 'ago', 'ultraguard-pro' ) ), 'readonly' => true ],
                         ] ),
                     ],
                 ],

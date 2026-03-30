@@ -4,6 +4,8 @@ namespace UltraguardPro\modules\ip_intelligence\ajax;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- IP Intelligence AJAX handlers are registered through the shared protected AJAX framework.
+
 use UltraguardPro\modules\core\AbstractAjaxHandler;
 use UltraguardPro\modules\ip_intelligence\FeedSyncEngine;
 
@@ -120,3 +122,5 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
         return $this->engine;
     }
 }
+
+// phpcs:enable

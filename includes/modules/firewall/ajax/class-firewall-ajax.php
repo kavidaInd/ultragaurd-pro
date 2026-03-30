@@ -20,6 +20,8 @@ use UltraguardPro\support\AjaxResponseBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- Firewall AJAX actions are registered through the shared protected AJAX manager.
+
 class FirewallAjax {
 
     private Plugin $plugin;
@@ -1128,7 +1130,7 @@ class FirewallAjax {
         $this->cap();
 
         $code       = strtoupper( sanitize_key( wp_unslash( $_POST['country_code'] ?? ''  ) ) );
-        $set_active = (int) ( $_POST['set_active'] ?? 1 );
+        $set_active = filter_var( wp_unslash( $_POST['set_active'] ?? '1' ), FILTER_VALIDATE_BOOLEAN ) ? 1 : 0;
 
         if ( strlen( $code ) !== 2 ) {
             AjaxResponseBuilder::make()
@@ -1760,7 +1762,7 @@ class FirewallAjax {
         $this->cap();
         $id        = absint( $_POST['whitelist_id'] ?? 0 );
         $label     = sanitize_text_field( wp_unslash( $_POST['label'] ?? '' ) );
-        $is_active = (int) (bool) ( $_POST['is_active'] ?? 1 );
+        $is_active = filter_var( wp_unslash( $_POST['is_active'] ?? '1' ), FILTER_VALIDATE_BOOLEAN ) ? 1 : 0;
 
         if ( ! $id ) {
             AjaxResponseBuilder::make()->error( __( 'Invalid record ID.', 'ultraguard-pro' ) )->send();
@@ -1952,3 +1954,5 @@ class FirewallAjax {
     }
 
 }
+
+// phpcs:enable

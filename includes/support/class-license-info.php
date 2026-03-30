@@ -1640,8 +1640,8 @@ final class LicenseInfo {
             'license_key' => $this->license_key,
             'site_url' => home_url(),
             'timestamp' => current_time('mysql'),
-            'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
-            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? '',
+            'ip' => sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) ),
+            'user_agent' => sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ),
         ], $data, $this->data, $this->meta);
 
         if ($this->async) {

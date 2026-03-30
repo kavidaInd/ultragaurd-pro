@@ -38,11 +38,11 @@ class TrafficCaptureEngine extends BaseController {
             return;
         }
 
-        $user_agent = sanitize_text_field( substr( wp_unslash( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ), 0, 500 ) );
-        $method     = sanitize_text_field( strtoupper( wp_unslash( (string) ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) ) );
-        $uri        = sanitize_textarea_field( substr( wp_unslash( (string) ( $_SERVER['REQUEST_URI'] ?? '/' ) ), 0, 2000 ) );
-        $host       = sanitize_text_field( substr( wp_unslash( (string) ( $_SERVER['HTTP_HOST'] ?? '' ) ), 0, 255 ) );
-        $referrer   = sanitize_textarea_field( substr( wp_unslash( (string) ( $_SERVER['HTTP_REFERER'] ?? '' ) ), 0, 1000 ) );
+        $user_agent = sanitize_text_field( substr( wp_unslash( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ), 0, 500 ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- unslashed and sanitized before use.
+        $method     = sanitize_text_field( strtoupper( wp_unslash( (string) ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- unslashed and sanitized before use.
+        $uri        = sanitize_textarea_field( substr( wp_unslash( (string) ( $_SERVER['REQUEST_URI'] ?? '/' ) ), 0, 2000 ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- unslashed and sanitized before use.
+        $host       = sanitize_text_field( substr( wp_unslash( (string) ( $_SERVER['HTTP_HOST'] ?? '' ) ), 0, 255 ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- unslashed and sanitized before use.
+        $referrer   = sanitize_textarea_field( substr( wp_unslash( (string) ( $_SERVER['HTTP_REFERER'] ?? '' ) ), 0, 1000 ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- unslashed and sanitized before use.
 
         if ( $this->should_ignore_request( $user_agent, $uri ) ) {
             return;
@@ -124,11 +124,12 @@ class TrafficCaptureEngine extends BaseController {
         $order      = strtoupper( $filters['order'] ?? 'DESC' ) === 'ASC' ? 'ASC' : 'DESC';
         $where_sql  = implode( ' AND ', $where );
 
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal WHERE/ORDER fragments are assembled only from validated allowlists and placeholders.
+        $row_query_values = array_merge( $values, [ $limit, $offset ] );
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal WHERE/ORDER fragments are assembled only from validated allowlists and placeholders.
         $rows = $wpdb->get_results(
-            $wpdb->prepare(
-                "SELECT * FROM `{$safe_table}` WHERE {$where_sql} ORDER BY {$order_by} {$order} LIMIT %d OFFSET %d",
-                array_merge( $values, [ $limit, $offset ] )
+            $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholder count is satisfied by runtime spread values.
+                "SELECT * FROM `{$safe_table}` WHERE {$where_sql} ORDER BY {$order_by} {$order} LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- validated table, where, and order fragments are assembled from allowlists/placeholders.
+                ...$row_query_values
             ),
             ARRAY_A
         ) ?: [];
@@ -137,14 +138,14 @@ class TrafficCaptureEngine extends BaseController {
             $row = $this->backfill_geo_for_row( $row, $table );
         }
 
+        $count_query = ! empty( $values )
+            ? $wpdb->prepare( "SELECT COUNT(*) FROM `{$safe_table}` WHERE {$where_sql}", ...$values ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- validated table/WHERE fragments with runtime placeholder list.
+            : "SELECT COUNT(*) FROM `{$safe_table}` WHERE {$where_sql}";
+
         return [
             'rows'  => $rows,
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal WHERE fragment is assembled only from validated allowlists and placeholders.
-            'total' => (int) $wpdb->get_var(
-                ! empty( $values )
-                    ? $wpdb->prepare( "SELECT COUNT(*) FROM `{$safe_table}` WHERE {$where_sql}", $values )
-                    : "SELECT COUNT(*) FROM `{$safe_table}` WHERE {$where_sql}"
-            ),
+            'total' => (int) $wpdb->get_var( $count_query ),
             'page'  => $page,
             'limit' => $limit,
         ];
@@ -159,12 +160,14 @@ class TrafficCaptureEngine extends BaseController {
 
         $this->backfill_missing_geo_rows( $table, $since );
 
-        $timeline = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal table identifier is resolved by plugin table registry.
+        $timeline = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal table identifier is resolved by plugin table registry.
             $wpdb->prepare(
                 "SELECT DATE_FORMAT(created_at, '%%Y-%%m-%%d %%H:00:00') AS bucket,
                         SUM(CASE WHEN threat_level = 'none' THEN 1 ELSE 0 END) AS clean_count,
                         SUM(CASE WHEN threat_level <> 'none' THEN 1 ELSE 0 END) AS threat_count
-                 FROM `{$safe_table}`
+                 " .
+                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- validated internal table identifier.
+                 "FROM `{$safe_table}`
                  WHERE created_at >= %s
                  GROUP BY bucket
                  ORDER BY bucket ASC",
@@ -193,10 +196,12 @@ class TrafficCaptureEngine extends BaseController {
             )
         );
 
-        $countries = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal table identifier is resolved by plugin table registry.
+        $countries = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal table identifier is resolved by plugin table registry.
             $wpdb->prepare(
                 "SELECT ip_country, ip_country_name, COUNT(*) AS total
-                 FROM `{$safe_table}`
+                 " .
+                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- validated internal table identifier.
+                 "FROM `{$safe_table}`
                  WHERE created_at >= %s AND ip_country IS NOT NULL AND ip_country <> ''
                  GROUP BY ip_country, ip_country_name
                  ORDER BY total DESC
@@ -244,7 +249,7 @@ class TrafficCaptureEngine extends BaseController {
         $type   = 'clean';
         $level  = 'none';
 
-        if ( strpos( $uri_lower, 'wp-login.php' ) !== false && strtoupper( wp_unslash( (string) ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) === 'POST' ) {
+        if ( strpos( $uri_lower, 'wp-login.php' ) !== false && strtoupper( wp_unslash( (string) ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) === 'POST' ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- unslashed server method is compared to a fixed literal only.
             $type  = 'brute_force';
             $level = 'medium';
         }
@@ -374,10 +379,12 @@ class TrafficCaptureEngine extends BaseController {
         global $wpdb;
 
         $safe_table = esc_sql( $table );
-        $rows = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+        $rows = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- validated table identifier and prepared scalar values.
             $wpdb->prepare(
                 "SELECT id, ip_address, ip_country, ip_country_name, ip_city
-                 FROM `{$safe_table}`
+                 " .
+                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- validated internal table identifier.
+                 "FROM `{$safe_table}`
                  WHERE created_at >= %s
                    AND ip_address <> ''
                    AND ( ip_country IS NULL OR ip_country = '' )

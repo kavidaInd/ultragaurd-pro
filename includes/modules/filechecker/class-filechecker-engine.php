@@ -253,6 +253,7 @@ Options -Indexes
         $dest = $qdir . sanitize_file_name( basename( $file_path ) )
               . '.' . time() . '.quar';
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- atomic move into quarantine within the local filesystem.
         if ( ! @rename( $file_path, $dest ) ) { return false; }
 
         // Record in quarantine table
@@ -305,6 +306,7 @@ Options -Indexes
         $dir = dirname( $row['original_path'] );
         wp_mkdir_p( $dir );
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- atomic restore from quarantine within the local filesystem.
         if ( ! @rename( $row['quarantine_path'], $row['original_path'] ) ) {
             return false;
         }

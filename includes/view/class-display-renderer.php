@@ -498,7 +498,7 @@ class DisplayRenderer extends BaseRenderer {
         if ( $aria_label ) {
             $attributes['aria-label'] = $aria_label;
         } else {
-            $attributes['aria-label'] = esc_attr( strip_tags( $content ) );
+            $attributes['aria-label'] = esc_attr( wp_strip_all_tags( $content ) );
         }
 
         // Build attributes string

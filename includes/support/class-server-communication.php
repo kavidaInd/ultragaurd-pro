@@ -296,9 +296,9 @@ class ServerCommunication {
             'ip_address'   => $ip,
             'reason'       => $reason,
             'threat_level' => $threat,
-            'request_uri'  => sanitize_text_field( $_SERVER['REQUEST_URI'] ?? '' ),
-            'method'       => sanitize_text_field( $_SERVER['REQUEST_METHOD'] ?? 'GET' ),
-            'user_agent'   => sanitize_text_field( substr( $_SERVER['HTTP_USER_AGENT'] ?? '', 0, 500 ) ),
+            'request_uri'  => sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ),
+            'method'       => sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ),
+            'user_agent'   => sanitize_text_field( substr( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 0, 500 ) ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- unslashed and sanitized before dispatch.
         ] );
     }
 

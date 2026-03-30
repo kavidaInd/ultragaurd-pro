@@ -25,6 +25,8 @@ use UltraguardPro\support\AjaxResponseBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- Notifications AJAX handlers verify nonce centrally via $this->verify().
+
 class NotificationsAjax {
 
     use ModuleAjaxSettingsTrait;
@@ -114,7 +116,7 @@ class NotificationsAjax {
             'subject_template'   => sanitize_text_field( wp_unslash( $_POST['subject_template']   ?? '' ) ),
             'message_template'   => wp_kses_post( wp_unslash( $_POST['message_template'] ?? '' ) ),
             'webhook_secret'     => sanitize_text_field( wp_unslash( $_POST['webhook_secret']     ?? '' ) ) ?: null,
-            'is_active'          => filter_var( $_POST['is_active'] ?? true, FILTER_VALIDATE_BOOLEAN ) ? 1 : 0,
+            'is_active'          => filter_var( wp_unslash( $_POST['is_active'] ?? '1' ), FILTER_VALIDATE_BOOLEAN ) ? 1 : 0,
             'cooldown_minutes'   => max( 0, absint( $_POST['cooldown_minutes']        ?? 60 ) ),
         ];
 
@@ -285,7 +287,7 @@ class NotificationsAjax {
             'channel_type'   => sanitize_key( wp_unslash( $_POST['channel_type']          ?? 'email'  ) ),
             'address'        => sanitize_text_field( wp_unslash( $_POST['address']        ?? '' ) ),
             'webhook_secret' => sanitize_text_field( wp_unslash( $_POST['webhook_secret'] ?? '' ) ) ?: null,
-            'is_active'      => filter_var( $_POST['is_active'] ?? true, FILTER_VALIDATE_BOOLEAN ) ? 1 : 0,
+            'is_active'      => filter_var( wp_unslash( $_POST['is_active'] ?? '1' ), FILTER_VALIDATE_BOOLEAN ) ? 1 : 0,
         ];
 
         if ( empty( $data['name'] ) || empty( $data['address'] ) ) {
@@ -628,3 +630,5 @@ class NotificationsAjax {
         return trailingslashit( $upload['baseurl'] ) . 'ultraguard-pro/exports/' . $filename;
     }
 }
+
+// phpcs:enable

@@ -102,16 +102,18 @@ class ApiSecurityModule extends AbstractModule {
             return $result;
         }
 
-        if ( isset( $_SERVER['REQUEST_URI'] ) && false !== strpos( (string) $_SERVER['REQUEST_URI'], '/wp-json/' ) ) {
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- REQUEST_URI is unslashed and parsed immediately below for internal REST inspection.
+        if ( isset( $_SERVER['REQUEST_URI'] ) && false !== strpos( (string) wp_unslash( $_SERVER['REQUEST_URI'] ), '/wp-json/' ) ) {
             $engine = new ApiSecurityEngine( $this->plugin );
-            $uri          = (string) wp_parse_url( (string) $_SERVER['REQUEST_URI'], PHP_URL_PATH );
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- REQUEST_URI is unslashed and reduced to the path component immediately.
+            $uri          = (string) wp_parse_url( (string) wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH );
             $rest_path    = preg_replace( '#^.*?/wp-json#', '', $uri );
             $rest_path    = $rest_path ? $rest_path : '/';
             $rest_request = new \WP_REST_Request(
-                sanitize_text_field( (string) ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ),
+                sanitize_text_field( (string) wp_unslash( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ),
                 sanitize_text_field( $rest_path )
             );
-            $auth_header = isset( $_SERVER['HTTP_AUTHORIZATION'] ) ? (string) $_SERVER['HTTP_AUTHORIZATION'] : '';
+            $auth_header = isset( $_SERVER['HTTP_AUTHORIZATION'] ) ? sanitize_text_field( (string) wp_unslash( $_SERVER['HTTP_AUTHORIZATION'] ) ) : '';
             if ( '' !== $auth_header ) {
                 $rest_request->set_header( 'authorization', $auth_header );
             }
@@ -208,7 +210,7 @@ class ApiSecurityModule extends AbstractModule {
     }
 
     public function enqueue_assets(): void {
-        $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
+        $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen detection.
         if ( ! in_array( $ug_page, [ 'api-security', 'api-security-settings' ], true ) ) {
             return;
         }

@@ -26,6 +26,8 @@ use UltraguardPro\support\AjaxResponseBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- Login Limiter AJAX handlers verify nonce centrally via $this->verify().
+
 class LoginLimiterAjax {
 
     use ModuleAjaxSettingsTrait;
@@ -1044,3 +1046,5 @@ class LoginLimiterAjax {
     }
 
 }
+
+// phpcs:enable

@@ -28,33 +28,33 @@ class TrafficMonitorAjax extends AbstractAjaxHandler {
 
     public function handle_get_logs(): void {
         $filters = [
-            'page'         => absint( $_POST['page'] ?? 1 ),
-            'ip'           => sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) ),
-            'threat'       => sanitize_key( wp_unslash( $_POST['threat'] ?? ''  ) ),
-            'date_from'    => sanitize_text_field( wp_unslash( $_POST['date_from'] ?? '' ) ),
-            'date_to'      => sanitize_text_field( wp_unslash( $_POST['date_to'] ?? '' ) ),
-            'blocked_only' => ! empty( $_POST['blocked_only'] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Boolean check only
-            'orderby'      => sanitize_key( wp_unslash( $_POST['orderby'] ?? 'created_at'  ) ),
-            'order'        => sanitize_key( wp_unslash( $_POST['order'] ?? 'DESC'  ) ),
+            'page'         => absint( $_POST['page'] ?? 1 ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
+            'ip'           => sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
+            'threat'       => sanitize_key( wp_unslash( $_POST['threat'] ?? ''  ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
+            'date_from'    => sanitize_text_field( wp_unslash( $_POST['date_from'] ?? '' ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
+            'date_to'      => sanitize_text_field( wp_unslash( $_POST['date_to'] ?? '' ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
+            'blocked_only' => ! empty( $_POST['blocked_only'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- nonce verified centrally; boolean presence check only.
+            'orderby'      => sanitize_key( wp_unslash( $_POST['orderby'] ?? 'created_at'  ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
+            'order'        => sanitize_key( wp_unslash( $_POST['order'] ?? 'DESC'  ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
         ];
 
-        $this->send_success( $this->engine()->get_live_traffic( $filters, absint( $_POST['limit'] ?? 50 ) ) );
+        $this->send_success( $this->engine()->get_live_traffic( $filters, absint( $_POST['limit'] ?? 50 ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
     }
 
     public function handle_block_ip(): void {
-        $ip = sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) );
+        $ip = sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
         do_action( 'ultraguard_pro/traffic_monitor/block_ip', $ip, 'Blocked from traffic monitor', 'high' );
         $this->send_success( [ 'message' => __( 'IP blocked.', 'ultraguard-pro' ) ] );
     }
 
     public function handle_whitelist_ip(): void {
-        $ip = sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) );
+        $ip = sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
         do_action( 'ultraguard_pro/traffic_monitor/whitelist_ip', $ip, 'Whitelisted from traffic monitor' );
         $this->send_success( [ 'message' => __( 'IP whitelisted.', 'ultraguard-pro' ) ] );
     }
 
     public function handle_get_stats(): void {
-        $this->send_success( $this->engine()->get_traffic_stats( absint( $_POST['hours'] ?? 24 ) ) );
+        $this->send_success( $this->engine()->get_traffic_stats( absint( $_POST['hours'] ?? 24 ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
     }
 
     public function handle_clear_logs(): void {
@@ -71,11 +71,11 @@ class TrafficMonitorAjax extends AbstractAjaxHandler {
 
         $data = $this->engine()->get_live_traffic( [
             'page'         => 1,
-            'ip'           => sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) ),
-            'threat'       => sanitize_key( wp_unslash( $_POST['threat'] ?? ''  ) ),
-            'date_from'    => sanitize_text_field( wp_unslash( $_POST['date_from'] ?? '' ) ),
-            'date_to'      => sanitize_text_field( wp_unslash( $_POST['date_to'] ?? '' ) ),
-            'blocked_only' => ! empty( $_POST['blocked_only'] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Boolean check only
+            'ip'           => sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
+            'threat'       => sanitize_key( wp_unslash( $_POST['threat'] ?? ''  ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
+            'date_from'    => sanitize_text_field( wp_unslash( $_POST['date_from'] ?? '' ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
+            'date_to'      => sanitize_text_field( wp_unslash( $_POST['date_to'] ?? '' ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
+            'blocked_only' => ! empty( $_POST['blocked_only'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- nonce verified centrally; boolean presence check only.
         ], 5000 );
 
         $csv = "time,ip,country,method,uri,threat,response_code,blocked\n";
@@ -103,7 +103,7 @@ class TrafficMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
-        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
+        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [ // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
             'traffic_monitor_enabled'              => [ 'type' => 'bool', 'default' => true ],
             'traffic_monitor_retention_days'       => [ 'type' => 'int', 'default' => 7, 'min' => 1, 'max' => 90 ],
             'traffic_monitor_ignore_logged_in'     => [ 'type' => 'bool', 'default' => true ],

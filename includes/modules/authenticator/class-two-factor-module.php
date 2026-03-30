@@ -106,7 +106,7 @@ class TwoFactorModule extends AbstractModule {
         set_transient( self::TRANSIENT_PREFIX . $token, [
             'user_id'    => (int) $user->ID,
             'user_login' => $user_login,
-            'remember'   => ! empty( $_REQUEST['rememberme'] ),
+            'remember'   => ! empty( $_REQUEST['rememberme'] ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only login form state carried into the pending session.
             'created_at' => time(),
         ], 10 * MINUTE_IN_SECONDS );
 
@@ -118,7 +118,7 @@ class TwoFactorModule extends AbstractModule {
     }
 
     public function inject_login_form_notice(): void {
-        if ( 'ultraguard_2fa_verify' !== sanitize_key( wp_unslash( $_GET['action'] ?? '' ) ) ) {
+        if ( 'ultraguard_2fa_verify' !== sanitize_key( wp_unslash( $_GET['action'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only login screen detection.
             return;
         }
 
@@ -126,7 +126,7 @@ class TwoFactorModule extends AbstractModule {
     }
 
     public function render_verification_ui(): void {
-        $token   = sanitize_text_field( wp_unslash( $_GET['token'] ?? '' ) );
+        $token   = sanitize_text_field( wp_unslash( $_GET['token'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Token is validated via pending-session lookup, not used for mutation.
         $pending = $this->get_pending_session( $token );
 
         if ( ! $pending ) {
@@ -185,7 +185,7 @@ class TwoFactorModule extends AbstractModule {
             return;
         }
 
-        $enabled = ! empty( $_POST['ultraguard_two_factor_enabled'] ) ? 1 : 0; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Boolean check only
+        $enabled = ! empty( wp_unslash( $_POST['ultraguard_two_factor_enabled'] ?? '' ) ) ? 1 : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- User profile save is already nonce-protected by WordPress core; this is a boolean presence check only.
         $table->set_enabled_flag( $user_id, $enabled );
     }
 
@@ -209,7 +209,7 @@ class TwoFactorModule extends AbstractModule {
     }
 
     public function enqueue_assets(): void {
-        $ug_page      = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
+        $ug_page      = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen detection.
         $module_pages = [ 'authenticator', 'two-factor', 'two-factor-settings' ];
 
         if ( ! in_array( $ug_page, $module_pages, true ) ) {

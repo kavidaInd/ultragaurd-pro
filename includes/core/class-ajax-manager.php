@@ -428,7 +428,7 @@ class AjaxManager {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
 
-        $options = isset( $_POST['options'] ) ? wp_unslash( $_POST['options'] ) : []; // wp_unslash before sanitization
+        $options = isset( $_POST['options'] ) ? wp_unslash( $_POST['options'] ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above; array is sanitized field-by-field below.
 
         if ( empty( $options ) || ! is_array( $options ) ) {
             $this->send_error( esc_html__( 'No options provided', 'ultraguard-pro' ) );
@@ -485,8 +485,8 @@ class AjaxManager {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
 
-        $source  = isset( $_POST['source'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['source'] ) ) : [];
-        $context = isset( $_POST['context'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['context'] ) ) : [];
+        $source  = isset( $_POST['source'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['source'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and values are sanitized through sanitize_array().
+        $context = isset( $_POST['context'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['context'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and values are sanitized through sanitize_array().
 
         if ( ! class_exists( 'UltraguardPro\view\DataLoader' ) ) {
             $this->send_error( esc_html__( 'Data loader not available', 'ultraguard-pro' ) );
@@ -518,9 +518,9 @@ class AjaxManager {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
 
-        $widget_id = isset( $_POST['widget_id'] ) ? sanitize_key( wp_unslash( $_POST['widget_id'] ) ) : '';
-        $config    = isset( $_POST['config'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['config'] ) ) : [];
-        $data      = isset( $_POST['data'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['data'] ) ) : [];
+        $widget_id = isset( $_POST['widget_id'] ) ? sanitize_key( wp_unslash( $_POST['widget_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+        $config    = isset( $_POST['config'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['config'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and values are sanitized through sanitize_array().
+        $data      = isset( $_POST['data'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['data'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and values are sanitized through sanitize_array().
 
         if ( empty( $widget_id ) ) {
             $this->send_error( esc_html__( 'Widget ID required', 'ultraguard-pro' ) );
@@ -557,9 +557,9 @@ class AjaxManager {
     public function handle_validate_field() {
         $this->verify_nonce( 'ultraguard_validate_field' );
 
-        $field = isset( $_POST['field'] ) ? sanitize_key( wp_unslash( $_POST['field'] ) ) : '';
-        $value = isset( $_POST['value'] ) ? $this->sanitize_validation_value( wp_unslash( $_POST['value'] ) ) : '';
-        $rules = isset( $_POST['rules'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['rules'] ) ) : [];
+        $field = isset( $_POST['field'] ) ? sanitize_key( wp_unslash( $_POST['field'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+        $value = isset( $_POST['value'] ) ? $this->sanitize_validation_value( wp_unslash( $_POST['value'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and value is sanitized by sanitize_validation_value().
+        $rules = isset( $_POST['rules'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['rules'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and values are sanitized through sanitize_array().
 
         if ( empty( $field ) ) {
             $this->send_error( esc_html__( 'Field name required', 'ultraguard-pro' ) );
@@ -595,9 +595,9 @@ class AjaxManager {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
 
-        $query = isset( $_POST['query'] ) ? sanitize_text_field( wp_unslash( $_POST['query'] ) ) : '';
-        $type  = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : '';
-        $limit = isset( $_POST['limit'] ) ? absint( $_POST['limit'] ) : 10;
+        $query = isset( $_POST['query'] ) ? sanitize_text_field( wp_unslash( $_POST['query'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+        $type  = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+        $limit = isset( $_POST['limit'] ) ? absint( wp_unslash( $_POST['limit'] ) ) : 10; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
 
         if ( empty( $query ) ) {
             $this->send_error( esc_html__( 'Search query required', 'ultraguard-pro' ) );
@@ -644,8 +644,8 @@ class AjaxManager {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
 
-        $action = isset( $_POST['bulk_action'] ) ? sanitize_key( wp_unslash( $_POST['bulk_action'] ) ) : '';
-        $items  = isset( $_POST['items'] ) ? array_map( 'absint', (array) $_POST['items'] ) : [];
+        $action = isset( $_POST['bulk_action'] ) ? sanitize_key( wp_unslash( $_POST['bulk_action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+        $items  = isset( $_POST['items'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['items'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above and each item is sanitized with absint().
 
         if ( empty( $action ) ) {
             $this->send_error( esc_html__( 'No action specified', 'ultraguard-pro' ) );
@@ -1198,9 +1198,9 @@ class AjaxManager {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
 
-        $widget_id = isset( $_POST['widget_id'] ) ? sanitize_key( wp_unslash( $_POST['widget_id'] ) ) : '';
-        $action    = isset( $_POST['widget_action'] ) ? sanitize_key( wp_unslash( $_POST['widget_action'] ) ) : '';
-        $data      = isset( $_POST['data'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['data'] ) ) : [];
+        $widget_id = isset( $_POST['widget_id'] ) ? sanitize_key( wp_unslash( $_POST['widget_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+        $action    = isset( $_POST['widget_action'] ) ? sanitize_key( wp_unslash( $_POST['widget_action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+        $data      = isset( $_POST['data'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['data'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and values are sanitized through sanitize_array().
 
         if ( empty( $widget_id ) || empty( $action ) ) {
             $this->send_error( esc_html__( 'Widget ID and action are required', 'ultraguard-pro' ) );
@@ -1238,8 +1238,8 @@ class AjaxManager {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
 
-        $export_type = isset( $_POST['export_type'] ) ? sanitize_key( wp_unslash( $_POST['export_type'] ) ) : 'settings';
-        $format      = isset( $_POST['format'] ) ? sanitize_key( wp_unslash( $_POST['format'] ) ) : 'json';
+        $export_type = isset( $_POST['export_type'] ) ? sanitize_key( wp_unslash( $_POST['export_type'] ) ) : 'settings'; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+        $format      = isset( $_POST['format'] ) ? sanitize_key( wp_unslash( $_POST['format'] ) ) : 'json'; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
 
         $data = apply_filters( 'ultraguard_export_data', [], $export_type );
 
@@ -1322,14 +1322,14 @@ class AjaxManager {
         $import_data = null;
 
         // Accept JSON payload in POST body
-        if ( ! empty( $_POST['import_data'] ) ) {
-            $raw = wp_unslash( $_POST['import_data'] );
+        if ( ! empty( $_POST['import_data'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+            $raw = wp_unslash( $_POST['import_data'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above; JSON payload is decoded and validated immediately after.
             $import_data = json_decode( $raw, true );
         }
 
         // Or accept uploaded JSON file
-        if ( null === $import_data && ! empty( $_FILES['import_file']['tmp_name'] ) ) {
-            $tmp = isset( $_FILES['import_file'] ) ? sanitize_text_field( wp_unslash( $_FILES['import_file']['tmp_name'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+        if ( null === $import_data && ! empty( $_FILES['import_file']['tmp_name'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+            $tmp = isset( $_FILES['import_file'] ) ? sanitize_text_field( wp_unslash( $_FILES['import_file']['tmp_name'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- nonce verified above; uploaded file path is unslashed before sanitization.
             if ( is_uploaded_file( $tmp ) ) {
                 // Enforce a 512 KB size cap before reading to prevent memory exhaustion.
                 if ( filesize( $tmp ) > 512 * 1024 ) {

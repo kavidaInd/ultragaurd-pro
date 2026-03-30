@@ -341,31 +341,45 @@ class LoginLimiterSettingsPage extends BasePage {
      * Load CAPTCHA test assets only on the Login Limiter settings screen.
      */
     public function enqueue_captcha_test_assets(): void {
-        $page    = sanitize_key( wp_unslash( $_GET['page'] ?? ''  ) );
-        $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen detection for conditional asset loading.
+        $page    = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) );
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen detection for conditional asset loading.
+        $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? '' ) );
 
         if ( 'ultraguard-pro-dashboard' !== $page || 'login-limiter-settings' !== $ug_page ) {
             return;
         }
 
         wp_enqueue_script(
-            'ultraguard-turnstile-test',
-            'https://challenges.cloudflare.com/turnstile/v0/api.js',
+            'ultraguard-captcha-loader',
+            ULTRAGUARD_PRO_URL . 'assets/js/ultraguard-captcha-loader.js',
             [],
-            null,
-            true
-        );
-
-        wp_enqueue_script(
-            'ultraguard-recaptcha-test',
-            'https://www.google.com/recaptcha/api.js',
-            [],
-            null,
+            ULTRAGUARD_PRO_VERSION,
             true
         );
 
         wp_add_inline_script(
-            'ultraguard-recaptcha-test',
+            'ultraguard-captcha-loader',
+            'window.ultraguardCaptchaConfigs = window.ultraguardCaptchaConfigs || [];'
+            . 'window.ultraguardCaptchaConfigs.push(' . wp_json_encode(
+                [
+                    'provider' => 'turnstile',
+                    'siteKey'  => (string) $this->plugin->settings->get_option( 'loginlimiter_turnstile_site_key', '' ),
+                    'context'  => 'admin-test',
+                ]
+            ) . ');'
+            . 'window.ultraguardCaptchaConfigs.push(' . wp_json_encode(
+                [
+                    'provider' => 'recaptcha_v2',
+                    'siteKey'  => (string) $this->plugin->settings->get_option( 'loginlimiter_recaptcha_site_key', '' ),
+                    'context'  => 'admin-test',
+                ]
+            ) . ');',
+            'before'
+        );
+
+        wp_add_inline_script(
+            'ultraguard-captcha-loader',
             <<<'JS'
 (function () {
     function updateCaptchaPreview() {

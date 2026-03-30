@@ -22,7 +22,7 @@ class LoginUrlEngine extends BaseController {
             return;
         }
 
-        $uri  = (string) ( $_SERVER['REQUEST_URI'] ?? '' );
+        $uri  = sanitize_textarea_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
         $path = $this->normalise_request_path( $uri );
 
         if ( $this->is_admin_path( $path ) ) {
@@ -147,7 +147,7 @@ class LoginUrlEngine extends BaseController {
                 [
                     'ip_address'     => $ip,
                     'attempted_url'  => sanitize_textarea_field( $uri ),
-                    'user_agent'     => sanitize_textarea_field( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ),
+                    'user_agent'     => sanitize_textarea_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ),
                     'country_code'   => ( 'XX' !== $country_code && preg_match( '/^[A-Z]{2}$/', $country_code ) ) ? $country_code : '',
                     'was_redirected' => $redirected ? 1 : 0,
                     'created_at'     => current_time( 'mysql', true ),
@@ -179,7 +179,7 @@ class LoginUrlEngine extends BaseController {
         do_action( 'ultraguard_pro/login_protect/old_url_hit', [
             'ip_address'     => $ip,
             'attempted_url'  => sanitize_textarea_field( $uri ),
-            'user_agent'     => sanitize_textarea_field( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ),
+            'user_agent'     => sanitize_textarea_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ),
             'was_redirected' => $redirected,
             'created_at'     => current_time( 'mysql', true ),
         ] );
@@ -227,7 +227,7 @@ class LoginUrlEngine extends BaseController {
 
         $home_path   = trim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
         $login_path  = ( $home_path !== '' ? '/' . $home_path : '' ) . '/wp-login.php';
-        $query       = (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_QUERY );
+        $query       = (string) wp_parse_url( sanitize_textarea_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ), PHP_URL_QUERY );
         $request_uri = $login_path . ( $query !== '' ? '?' . $query : '' );
 
         $_SERVER['PHP_SELF']        = $login_path;

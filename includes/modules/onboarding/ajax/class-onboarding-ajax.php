@@ -33,6 +33,8 @@ use UltraguardPro\support\LicenseInfo;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- Onboarding AJAX handlers verify nonce centrally via $this->verify().
+
 class OnboardingAjax {
 
     // ── Site-type → settings preset map ──────────────────────────────────────
@@ -320,7 +322,7 @@ class OnboardingAjax {
     public function handle_seed_baseline(): void {
         $this->verify();
 
-        $task_index = (int) ( $_POST['task_index'] ?? 0 );
+        $task_index = absint( wp_unslash( $_POST['task_index'] ?? 0 ) );
 
         $tasks = $this->get_baseline_tasks();
 
@@ -764,3 +766,5 @@ class OnboardingAjax {
         return array_keys( $this->get_selectable_modules() );
     }
 }
+
+// phpcs:enable

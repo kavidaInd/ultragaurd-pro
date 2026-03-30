@@ -811,7 +811,7 @@ class ChartRenderer extends BaseRenderer {
         if ( ! wp_script_is( 'chart-js', 'registered' ) ) {
             wp_register_script(
                 'chart-js',
-                'https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js',
+                ULTRAGUARD_PRO_URL . 'assets/js/chart.min.js',
                 array(),
                 '3.9.1',
                 true
@@ -824,7 +824,7 @@ class ChartRenderer extends BaseRenderer {
         if ( 'treemap' === $chart_type && ! wp_script_is( 'chart-js-treemap', 'registered' ) ) {
             wp_register_script(
                 'chart-js-treemap',
-                'https://cdn.jsdelivr.net/npm/chartjs-chart-treemap@2.0.0/dist/chartjs-chart-treemap.min.js',
+                ULTRAGUARD_PRO_URL . 'assets/js/chartjs-chart-treemap.min.js',
                 array( 'chart-js' ),
                 '2.0.0',
                 true
@@ -945,7 +945,7 @@ class ChartRenderer extends BaseRenderer {
         if ( ! wp_script_is( 'chart-js-plugin-streaming', 'registered' ) ) {
             wp_register_script(
                 'chart-js-plugin-streaming',
-                'https://cdn.jsdelivr.net/npm/chartjs-plugin-streaming@2.0.0/dist/chartjs-plugin-streaming.min.js',
+                ULTRAGUARD_PRO_URL . 'assets/js/chartjs-plugin-streaming.min.js',
                 array( 'chart-js' ),
                 '2.0.0',
                 true

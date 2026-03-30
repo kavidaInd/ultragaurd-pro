@@ -14,6 +14,8 @@ use UltraguardPro\support\AjaxResponseBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- Module Manager AJAX handlers verify nonce centrally via $this->verify().
+
 class ModuleManagerAjax {
 
     private Plugin $plugin;
@@ -131,7 +133,7 @@ class ModuleManagerAjax {
     public function handle_upload_zip(): void {
         $this->verify();
 
-        $file_error = (int) ( $_FILES['module_zip']['error'] ?? UPLOAD_ERR_NO_FILE );
+        $file_error = (int) ( $_FILES['module_zip']['error'] ?? UPLOAD_ERR_NO_FILE ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Upload error code is cast to int before use.
 
         if ( empty( $_FILES['module_zip'] ) || $file_error !== UPLOAD_ERR_OK ) {
             AjaxResponseBuilder::make()
@@ -141,7 +143,7 @@ class ModuleManagerAjax {
             return;
         }
 
-        $file = isset($_FILES['module_zip'] ) ? $_FILES['module_zip'] : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- FILE upload array, tmp_name sanitized below
+        $file = isset($_FILES['module_zip'] ) ? $_FILES['module_zip'] : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- FILE upload array, tmp_name and name validated below.
 
         $type_check = wp_check_filetype( $file['name'], [ 'zip' => 'application/zip' ] );
         if ( $type_check['ext'] !== 'zip' ) {
@@ -174,6 +176,7 @@ class ModuleManagerAjax {
             return;
         }
 
+        // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- validated upload is moved into a plugin-owned temporary install path.
         if ( ! move_uploaded_file( $file['tmp_name'], $dest ) ) {
             AjaxResponseBuilder::make()
                 ->error( __( 'Failed to save the uploaded file. Check directory permissions.', 'ultraguard-pro' ) )
@@ -291,3 +294,5 @@ class ModuleManagerAjax {
         };
     }
 }
+
+// phpcs:enable

@@ -353,7 +353,7 @@ class FirewallModule extends AbstractModule {
 
         $max_req    = (int) $this->opt( 'firewall_rate_limit_requests', 200 );
         $window_sec = (int) $this->opt( 'firewall_rate_limit_window',   60  );
-        $endpoint   = strtok( sanitize_text_field( $_SERVER['REQUEST_URI'] ?? '/' ), '?' ) ?: '/';
+        $endpoint   = strtok( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ) ), '?' ) ?: '/';
         $count      = $rl_table->hit( $ip, $endpoint, $window_sec );
 
         if ( $count >= $max_req ) {
@@ -421,7 +421,7 @@ class FirewallModule extends AbstractModule {
     // ── Bot detection ──────────────────────────────────────────────────────────
 
     private function check_bad_bot( string $ip ): void {
-        $ua = strtolower( sanitize_text_field( $_SERVER['HTTP_USER_AGENT'] ?? '' ) );
+        $ua = strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ) );
 
         if ( ! $ua ) {
             if ( $this->opt( 'firewall_block_empty_ua', false ) ) {
@@ -461,9 +461,9 @@ class FirewallModule extends AbstractModule {
     // ── WAF ────────────────────────────────────────────────────────────────────
 
     private function run_waf( string $ip ): void {
-        $method = strtoupper( sanitize_text_field( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) );
-        $uri    = sanitize_text_field( $_SERVER['REQUEST_URI'] ?? '' );
-        $ua     = sanitize_text_field( $_SERVER['HTTP_USER_AGENT'] ?? '' );
+        $method = strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) );
+        $uri    = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
+        $ua     = sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) );
 
         $inputs = [
             'uri' => urldecode( $uri ),
@@ -476,7 +476,7 @@ class FirewallModule extends AbstractModule {
             'redirect_to', 'action', '_wpnonce', 'page',
             'post', 'paged', 's', 'return',
         ];
-        foreach ( $_GET as $k => $v ) {
+        foreach ( $_GET as $k => $v ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Firewall intentionally inspects raw request payload during runtime protection.
             if ( in_array( $k, $wp_safe_get_fields, true ) ) { continue; }
             $inputs[ 'get_' . $k ] = is_array( $v ) ? implode( ',', $v ) : (string) $v;
         }
@@ -492,7 +492,7 @@ class FirewallModule extends AbstractModule {
                 'content', 'post_content', 'post_excerpt', 'comment_content',
                 'excerpt', 'wp_customize', 'customized',
             ];
-            foreach ( $_POST as $k => $v ) {
+            foreach ( $_POST as $k => $v ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Firewall intentionally inspects raw request payload during runtime protection.
                 if ( in_array( $k, $wp_safe_post_fields, true ) ) { continue; }
                 // on every Gutenberg save, ACF update, and page-builder request.
                 $content_fields = [ 'content', 'post_content', 'description',
@@ -514,7 +514,7 @@ class FirewallModule extends AbstractModule {
             'HTTP_X_REAL_IP'       => 'x_real_ip',
         ] as $srv => $label ) {
             if ( isset( $_SERVER[ $srv ] ) ) {
-                $inputs[ 'hdr_' . $label ] = sanitize_text_field( $_SERVER[ $srv ] );
+                $inputs[ 'hdr_' . $label ] = sanitize_text_field( wp_unslash( $_SERVER[ $srv ] ) );
             }
         }
 
@@ -643,7 +643,7 @@ class FirewallModule extends AbstractModule {
         // Only flag external URLs that point to executable script files.
         // The overly broad /=\s*https?:\/\// pattern was removed because it
         // fires on WordPress's own redirect_to=https://... login parameter.
-        $host = preg_quote( parse_url( home_url(), PHP_URL_HOST ) ?? '', '/' );
+        $host = preg_quote( wp_parse_url( home_url(), PHP_URL_HOST ) ?? '', '/' );
         $p = [
             '/https?:\\/\\/(?!' . $host . ')[^\\s]+\\.(php|phtml|asp|aspx|jsp)/i',
             '/=\\s*ftp:\\/\\/[^\\s]+\\.(php|phtml|asp|aspx|jsp)/i',
@@ -679,7 +679,7 @@ class FirewallModule extends AbstractModule {
         // Always allow the site's own configured URL — on localhost dev environments
         // home_url() is http://localhost which would otherwise match the SSRF patterns
         // and block every wp-admin request, redirect, and navigation action.
-        $site_host = preg_quote( parse_url( home_url(), PHP_URL_HOST ) ?? '', '/' );
+        $site_host = preg_quote( wp_parse_url( home_url(), PHP_URL_HOST ) ?? '', '/' );
         if ( $site_host && @preg_match( '/https?:\/\/' . $site_host . '/i', $v ) ) {
             return null;
         }
@@ -723,10 +723,10 @@ class FirewallModule extends AbstractModule {
         $rules_table = $this->get_table( 'firewall_rules' );
         if ( ! $rules_table ) { return; }
 
-        $uri    = sanitize_text_field( $_SERVER['REQUEST_URI']    ?? '' );
-        $method = strtoupper( sanitize_text_field( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) );
-        $ua     = sanitize_text_field( $_SERVER['HTTP_USER_AGENT'] ?? '' );
-        $host   = sanitize_text_field( $_SERVER['HTTP_HOST']       ?? '' );
+        $uri    = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
+        $method = strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) );
+        $ua     = sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) );
+        $host   = sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ?? '' ) );
 
         foreach ( $rules_table->get_active_rules() as $rule ) {
             $field   = $rule['match_field'] ?? 'ip';
@@ -764,14 +764,14 @@ class FirewallModule extends AbstractModule {
     public function check_hotlinking(): void {
         if ( ! $this->opt( 'firewall_hotlink_protection', false ) ) { return; }
 
-        $referer = sanitize_text_field( $_SERVER['HTTP_REFERER'] ?? '' );
+        $referer = sanitize_text_field( wp_unslash( $_SERVER['HTTP_REFERER'] ?? '' ) );
         if ( ! $referer ) { return; }
 
-        $uri = sanitize_text_field( $_SERVER['REQUEST_URI'] ?? '' );
+        $uri = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
         if ( ! preg_match( '/\\.(jpg|jpeg|png|gif|webp|svg|mp4|mp3|pdf)(\\?|$)/i', $uri ) ) { return; }
 
-        $site_host    = parse_url( home_url(), PHP_URL_HOST );
-        $referer_host = parse_url( $referer, PHP_URL_HOST );
+        $site_host    = wp_parse_url( home_url(), PHP_URL_HOST );
+        $referer_host = wp_parse_url( $referer, PHP_URL_HOST );
 
         if ( $referer_host && $referer_host !== $site_host ) {
             status_header( 403 );
@@ -862,7 +862,7 @@ class FirewallModule extends AbstractModule {
 
         // Validate the URL before fetching — a filter hook could supply a bad value.
         if ( ! filter_var( $feed_url, FILTER_VALIDATE_URL )
-             || ! in_array( parse_url( $feed_url, PHP_URL_SCHEME ), [ 'https', 'http' ], true ) ) {
+             || ! in_array( wp_parse_url( $feed_url, PHP_URL_SCHEME ), [ 'https', 'http' ], true ) ) {
             return;
         }
 
@@ -1017,7 +1017,7 @@ class FirewallModule extends AbstractModule {
         if ( $br ) {
             $br->record_block(
                 $ip,
-                sanitize_text_field( $_SERVER['REQUEST_URI'] ?? '' ),
+                sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ),
                 $reason,
                 $threat,
                 $rule_id ?: null
@@ -1058,9 +1058,9 @@ class FirewallModule extends AbstractModule {
         if ( ! $logs ) { return; }
         $logs->insert( [
             'ip_address'     => $ip,
-            'request_method' => strtoupper( sanitize_text_field( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ),
-            'request_uri'    => sanitize_text_field( $_SERVER['REQUEST_URI'] ?? '' ),
-            'user_agent'     => sanitize_text_field( $_SERVER['HTTP_USER_AGENT'] ?? '' ),
+            'request_method' => strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) ),
+            'request_uri'    => sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ),
+            'user_agent'     => sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ),
             'action'         => $action,
             'threat_level'   => $threat,
             'rule_id'        => $rule_id,
@@ -1152,7 +1152,7 @@ class FirewallModule extends AbstractModule {
      * @return bool
      */
     private function is_signed_internal_request(): bool {
-        $action = sanitize_text_field( $_SERVER['HTTP_X_ULTRAGUARD_INTERNAL'] ?? '' );
+        $action = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_ULTRAGUARD_INTERNAL'] ?? '' ) );
         $allowed_actions = apply_filters( 'ultraguard_firewall_signed_internal_actions', [
             'uptime-monitor',
             'security-headers-test',
@@ -1162,19 +1162,19 @@ class FirewallModule extends AbstractModule {
             return false;
         }
 
-        $token          = sanitize_text_field( $_SERVER['HTTP_X_ULTRAGUARD_INTERNAL_TOKEN'] ?? '' );
+        $token          = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_ULTRAGUARD_INTERNAL_TOKEN'] ?? '' ) );
         $expected_token = wp_hash( $action . '|' . untrailingslashit( home_url() ), 'auth' );
 
         if ( '' === $token || ! hash_equals( $expected_token, $token ) ) {
             return false;
         }
 
-        $method = strtoupper( sanitize_text_field( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) );
+        $method = strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) );
         if ( ! in_array( $method, [ 'GET', 'HEAD' ], true ) ) {
             return false;
         }
 
-        $request_host = wp_parse_url( ( is_ssl() ? 'https://' : 'http://' ) . ( $_SERVER['HTTP_HOST'] ?? '' ), PHP_URL_HOST );
+        $request_host = wp_parse_url( ( is_ssl() ? 'https://' : 'http://' ) . wp_unslash( $_SERVER['HTTP_HOST'] ?? '' ), PHP_URL_HOST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Host is unslashed and parsed to a hostname immediately.
         $site_host    = wp_parse_url( home_url(), PHP_URL_HOST );
 
         return ! empty( $request_host ) && ! empty( $site_host ) && strtolower( (string) $request_host ) === strtolower( (string) $site_host );
@@ -1203,7 +1203,7 @@ class FirewallModule extends AbstractModule {
      * @return bool  True = skip all firewall checks.
      */
     private function is_safe_admin_request(): bool {
-        $script = wp_normalize_path( $_SERVER['SCRIPT_FILENAME'] ?? '' );
+        $script = wp_normalize_path( wp_unslash( $_SERVER['SCRIPT_FILENAME'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Script filename is unslashed and normalized before comparison.
         $admin  = wp_normalize_path( ABSPATH . 'wp-admin/' );
 
         // Tier 1: script lives inside wp-admin (unconditional)
@@ -1226,7 +1226,7 @@ class FirewallModule extends AbstractModule {
         }
         // Also catch when REQUEST_URI starts with /wp-login.php (e.g. Nginx configs
         // that route through index.php instead of calling wp-login.php directly).
-        $uri = $_SERVER['REQUEST_URI'] ?? '';
+        $uri = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
         if ( $uri && str_contains( $uri, '/wp-login.php' ) ) {
             return true;
         }
@@ -1249,7 +1249,7 @@ class FirewallModule extends AbstractModule {
         if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) { return true; }
 
         $prefix = trailingslashit( rest_get_url_prefix() );
-        $uri    = $_SERVER['REQUEST_URI'] ?? '';
+        $uri    = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
         return $uri && (
             str_contains( $uri, '/' . $prefix ) ||
             str_contains( $uri, '/index.php/' . $prefix )

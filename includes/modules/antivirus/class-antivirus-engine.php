@@ -1368,6 +1368,7 @@ class AntivirusEngine {
         $dest = $quarantine_dir . basename( $result['file_path'] ) . '.' . time() . '.quarantine';
 
         if ( ! file_exists( $result['file_path'] ) ) { return false; }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- atomic move into quarantine within the local filesystem.
         if ( ! @rename( $result['file_path'], $dest ) ) { return false; }
 
         $this->quar_table->insert( [

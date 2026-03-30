@@ -134,7 +134,7 @@ class ReputationCheckEngine extends BaseController {
                 : $this->make_result( 'spamhaus', 'ip', $domain_or_ip, 'clean', '', __( 'No Spamhaus DNSBL listing detected for this IP.', 'ultraguard-pro' ) );
         }
 
-        $host = parse_url( $domain_or_ip, PHP_URL_HOST );
+        $host = wp_parse_url( $domain_or_ip, PHP_URL_HOST );
         $host = $host ? $host : $domain_or_ip;
         $ip   = gethostbyname( $host );
 

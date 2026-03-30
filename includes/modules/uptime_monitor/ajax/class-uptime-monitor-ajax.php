@@ -41,7 +41,7 @@ class UptimeMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_get_history(): void {
-        $this->send_success( [ 'history' => $this->engine()->get_recent_incidents( max( 10, min( 200, absint( $_POST['limit'] ?? 20 ) ) ) ) ] );
+        $this->send_success( [ 'history' => $this->engine()->get_recent_incidents( max( 10, min( 200, absint( $_POST['limit'] ?? 20 ) ) ) ) ] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Ajax action registered through the shared protected handler stack.
     }
 
     public function handle_get_stats(): void {
@@ -63,7 +63,7 @@ class UptimeMonitorAjax extends AbstractAjaxHandler {
     public function handle_save_settings(): void {
         $this->require_pro_feature( 'uptime_monitor', __( 'save Uptime Monitor settings', 'ultraguard-pro' ) );
 
-        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
+        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [ // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Ajax action registered through the shared protected handler stack.
             'uptime_monitor_enabled'           => [ 'type' => 'bool', 'default' => true ],
             'uptime_monitor_check_url'         => [ 'type' => 'text', 'default' => home_url() ],
             'uptime_monitor_additional_urls'   => [ 'type' => 'textarea', 'default' => '' ],

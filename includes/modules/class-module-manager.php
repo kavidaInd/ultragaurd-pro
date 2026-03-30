@@ -211,6 +211,7 @@ class ModuleManager {
         $dest = $this->modules_dir . $id . '/';
         if ( is_dir( $dest ) ) { $this->rmdir_recursive( $dest ); }
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- moving validated extracted module directory into its final plugin-owned location.
         if ( ! rename( $module_tmp, $dest ) ) {
             $this->rmdir_recursive( $tmp );
             return [ 'success' => false, 'message' => __( 'Failed to move module files into place.', 'ultraguard-pro' ) ];
@@ -449,6 +450,7 @@ class ModuleManager {
             $path = $dir . $item;
             is_dir( $path ) ? $this->rmdir_recursive( trailingslashit( $path ) ) : wp_delete_file( $path );
         }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- cleanup of empty temporary module directory.
         @rmdir( $dir );
     }
 

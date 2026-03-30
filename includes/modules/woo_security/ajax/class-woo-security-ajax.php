@@ -32,7 +32,7 @@ class WooSecurityAjax extends AbstractAjaxHandler {
 
     public function handle_get_scan_results(): void {
         $table   = $this->t( 'skimmer_scan_results' );
-        $results = $table && method_exists( $table, 'get_recent' ) ? $table->get_recent( max( 1, min( 200, absint( $_POST['limit'] ?? 50 ) ) ) ) : [];
+        $results = $table && method_exists( $table, 'get_recent' ) ? $table->get_recent( max( 1, min( 200, absint( $_POST['limit'] ?? 50 ) ) ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Ajax action registered through the shared protected handler stack.
         $this->send_success( [ 'results' => $results ] );
     }
 
@@ -57,7 +57,7 @@ class WooSecurityAjax extends AbstractAjaxHandler {
     public function handle_save_settings(): void {
         $this->require_pro_feature( 'woo_security', __( 'save WooCommerce Security settings', 'ultraguard-pro' ) );
 
-        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
+        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [ // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Ajax action registered through the shared protected handler stack.
             'woo_security_enabled'                 => [ 'type' => 'bool', 'default' => true ],
             'woo_security_skimmer_detection'       => [ 'type' => 'bool', 'default' => true ],
             'woo_security_strict_csp'              => [ 'type' => 'bool', 'default' => true ],

@@ -12,6 +12,8 @@ use UltraguardPro\support\AjaxResponseBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- Audit Log AJAX handlers are registered through the shared protected AJAX manager.
+
 class AuditLogAjax {
 
     /** @var Plugin */
@@ -163,3 +165,5 @@ class AuditLogAjax {
         return trailingslashit( $upload['baseurl'] ) . 'ultraguard-pro/exports/' . $filename;
     }
 }
+
+// phpcs:enable

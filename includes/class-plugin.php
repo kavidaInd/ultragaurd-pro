@@ -20,6 +20,7 @@ namespace UltraguardPro;
 
 use UltraguardPro\core\CacheManager;
 use UltraguardPro\core\DatabaseInstaller;
+use UltraguardPro\core\Logger;
 use UltraguardPro\contracts\ModuleInterface;
 use UltraguardPro\modules\ModuleRegistry;
 use UltraguardPro\support\LicenseInfo;
@@ -97,7 +98,8 @@ final class Plugin {
     }
 
     public function load_textdomain(): void {
-        load_plugin_textdomain( 'ultraguard-pro', false, dirname( ULTRAGUARD_PRO_BASENAME ) . '/languages' );
+        // WordPress auto-loads language packs for modern plugins, so no explicit
+        // textdomain bootstrapping is needed here.
     }
 
     // ── Main init (plugins_loaded) ────────────────────────────────────────────
@@ -150,7 +152,7 @@ final class Plugin {
 
         $login_limiter = $this->modules->get( 'login_limiter' );
         if ( $login_limiter ) {
-            $uri = $_SERVER['REQUEST_URI'] ?? '';
+            $uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
             if ( strpos( $uri, 'wp-login.php' ) !== false || strpos( $uri, 'wp-signup.php' ) !== false ) {
                 if ( method_exists( $login_limiter, 'maybe_block_locked_out_ip' ) ) {
                     $login_limiter->maybe_block_locked_out_ip();
@@ -223,7 +225,12 @@ final class Plugin {
             }
             do_action( 'ultraguard_pro/cleanup_logs_completed' );
         } catch ( \Exception $e ) {
-            error_log( 'Ultraguard Pro cleanup failed: ' . $e->getMessage() );
+            Logger::error(
+                'Ultraguard Pro cleanup failed',
+                [
+                    'message' => $e->getMessage(),
+                ]
+            );
         }
     }
 

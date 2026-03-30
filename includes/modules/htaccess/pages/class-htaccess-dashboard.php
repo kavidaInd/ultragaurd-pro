@@ -21,6 +21,7 @@ class HtaccessDashboard extends BasePage {
     public function get_scheme( $context ): array {
         $path     = ABSPATH . '.htaccess';
         $exists   = file_exists( $path );
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- direct writability check for dashboard status only.
         $writable = $exists && is_writable( $path );
         $size     = $exists ? filesize( $path ) : 0;
         $modified = $exists ? filemtime( $path ) : null;

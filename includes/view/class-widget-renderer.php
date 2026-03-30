@@ -689,7 +689,7 @@ class WidgetRenderer extends BaseRenderer {
                 $page_size = absint( $scheme['pagination']['page_size'] ?? 10 );
 
                 // Get current page from URL parameters (check multiple possible names)
-                $current_page = absint( isset( $_GET['paged'] ) ? $_GET['paged'] : ( isset( $_GET['page'] ) ? $_GET['page'] : ( $context['current_page'] ?? 1 ) ) );
+                $current_page = absint( isset( $_GET['paged'] ) ? $_GET['paged'] : ( isset( $_GET['page'] ) ? $_GET['page'] : ( $context['current_page'] ?? 1 ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only pagination state from current admin URL.
 
                 // Calculate total pages
                 $total_pages = $page_size > 0 ? max( 1, ceil( $total_items / $page_size ) ) : 1;
@@ -719,12 +719,12 @@ class WidgetRenderer extends BaseRenderer {
 
             // Start with base parameters
             $base_params = [
-                'page'    => isset( $_GET['page']    ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : 'ultraguard-pro-dashboard',
-                'ug_page' => isset( $_GET['ug_page'] ) ? sanitize_key( wp_unslash( $_GET['ug_page'] ) ) : '',
+                'page'    => isset( $_GET['page']    ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : 'ultraguard-pro-dashboard', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only URL state preservation.
+                'ug_page' => isset( $_GET['ug_page'] ) ? sanitize_key( wp_unslash( $_GET['ug_page'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only URL state preservation.
             ];
 
             // Add other parameters except pagination ones — sanitize each value
-            foreach ( $_GET as $key => $value ) {
+            foreach ( $_GET as $key => $value ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only query parameter preservation for navigation links.
                 if ( in_array( $key, ['paged', 'page', 's', 'sort', 'order', 'page_size'], true ) ) {
                     continue;
                 }
@@ -755,8 +755,8 @@ class WidgetRenderer extends BaseRenderer {
                 $sort_url = '';
                 $sort_class = '';
                 if ( $column_config['sortable'] ) {
-                    $current_sort  = isset( $_GET['sort']  ) ? sanitize_key( wp_unslash( $_GET['sort'] ) ) : '';
-                    $current_order = isset( $_GET['order'] ) ? sanitize_key( wp_unslash( $_GET['order'] ) ) : 'asc';
+                    $current_sort  = isset( $_GET['sort']  ) ? sanitize_key( wp_unslash( $_GET['sort'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only sort state from URL.
+                    $current_order = isset( $_GET['order'] ) ? sanitize_key( wp_unslash( $_GET['order'] ) ) : 'asc'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only sort state from URL.
 
                     if ( $current_sort === $column_key ) {
                         $sort_class = ' ultraguard-sortable-active';
@@ -1002,7 +1002,7 @@ class WidgetRenderer extends BaseRenderer {
                     esc_attr( $scheme['search_placeholder'] ) :
                     __( 'Search...', 'ultraguard-pro' );
 
-                $current_search = sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) );
+                $current_search = sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only search state from URL.
                 $search_value = esc_attr( $current_search );
 
                 // Build search form URL
@@ -1180,7 +1180,7 @@ protected function render_server_side_pagination( $current_page, $total_pages, $
     $pagination_html .= '</div>';
 
     // Page size selector (will trigger page reload)
-    $current_page_size = isset( $_GET['page_size'] ) ? absint( $_GET['page_size'] ) : 10;
+    $current_page_size = isset( $_GET['page_size'] ) ? absint( $_GET['page_size'] ) : 10; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page size state from URL.
     $page_sizes = [10, 25, 50, 100];
 
     $page_size_options = '';
@@ -1216,7 +1216,7 @@ protected function render_server_side_pagination( $current_page, $total_pages, $
 protected function get_hidden_inputs_except( $exclude = [] ) {
     $hidden_html = '';
 
-    foreach ( $_GET as $key => $value ) {
+    foreach ( $_GET as $key => $value ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only query parameter preservation for forms.
         // Skip excluded parameters
         if ( in_array( $key, $exclude ) ) {
             continue;
@@ -1249,7 +1249,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
         $hidden_html = '';
         $exclude = array_merge( $exclude, ['s', 'page_size', 'paged', 'page', 'sort', 'order'] );
 
-        foreach ( $_GET as $key => $value ) {
+        foreach ( $_GET as $key => $value ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only query parameter preservation for forms.
             if ( in_array( $key, $exclude ) ) {
                 continue;
             }
@@ -2841,11 +2841,11 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
 
         $calendar_days_html = '';
         for ( $i = $days - 1; $i >= 0; $i-- ) {
-            $date = date( 'Y-m-d', strtotime( "-{$i} days", $today ) );
+            $date = wp_date( 'Y-m-d', strtotime( "-{$i} days", $today ) );
             $count = $threat_data[ $date ] ?? 0;
             $count = absint( $count );
-            $month = date( 'M', strtotime( $date ) );
-            $year_month = date( 'Y-m', strtotime( $date ) );
+            $month = wp_date( 'M', strtotime( $date ) );
+            $year_month = wp_date( 'Y-m', strtotime( $date ) );
 
             if ( ! isset( $months[ $year_month ] ) ) {
                 $months[ $year_month ] = $month;
@@ -2878,8 +2878,8 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
                 _n( 'threat', 'threats', $count, 'ultraguard-pro' )
             );
 
-            $day_name = date( 'D', strtotime( $date ) );
-            $day_number = date( 'j', strtotime( $date ) );
+            $day_name = wp_date( 'D', strtotime( $date ) );
+            $day_number = wp_date( 'j', strtotime( $date ) );
 
             $calendar_days_html .= '<div class="ultraguard-heatmap-day ultraguard-heatmap-intensity-' . absint( $intensity ) .
                                   '" title="' . esc_attr( $tooltip ) . '" data-date="' . esc_attr( $date ) .
@@ -2958,8 +2958,8 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
  */
 private function get_current_url() {
     $protocol = isset( $_SERVER['HTTPS'] ) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'] ?? '';
-    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    $host = sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ?? '' ) );
+    $uri  = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
 
     return $protocol . '://' . $host . $uri;
 }
@@ -2978,7 +2978,7 @@ private function remove_query_arg( $arg, $url = null ) {
     }
 
     // Parse URL
-    $url_parts = parse_url( $url );
+    $url_parts = wp_parse_url( $url );
 
     if ( ! isset( $url_parts['query'] ) ) {
         return $url;
@@ -3011,7 +3011,7 @@ private function add_query_arg( $args, $url = null ) {
     }
 
     // Parse URL
-    $url_parts = parse_url( $url );
+    $url_parts = wp_parse_url( $url );
 
     // Get existing query params
     $query_params = [];

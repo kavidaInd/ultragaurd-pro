@@ -734,9 +734,9 @@ class RenderEngine {
             'user_roles' => $user_roles,
             'is_pro' => false, // Default for pro user check
             'post_id' => get_the_ID() ?: 0,
-            'page' => isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '',
-            'tab' => isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : '',
-            'section' => isset( $_GET['section'] ) ? sanitize_text_field( wp_unslash( $_GET['section'] ) ) : ''
+            'page' => isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only render context from current admin URL.
+            'tab' => isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only render context from current admin URL.
+            'section' => isset( $_GET['section'] ) ? sanitize_text_field( wp_unslash( $_GET['section'] ) ) : '' // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only render context from current admin URL.
         ] );
     }
 
@@ -1836,7 +1836,7 @@ class RenderEngine {
         ] );
 
         if ( self::$config['debug'] ) {
-            $scheme_debug = esc_html( print_r( $secured_scheme, true ) );
+            $scheme_debug = esc_html( (string) wp_json_encode( $secured_scheme, JSON_PRETTY_PRINT ) );
 
             return sprintf(
                 '<div class="ultraguard-render-error" style="border: 2px solid #dc3232; padding: 10px; margin: 10px 0; background: #ffeaea;">' .

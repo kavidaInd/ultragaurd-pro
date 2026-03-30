@@ -66,7 +66,8 @@ class Utils {
                 continue;
             }
 
-            $ip_candidates = explode(',', (string) $_SERVER[$header]);
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- $header comes from the trusted proxy header allowlist above.
+            $ip_candidates = explode(',', (string) wp_unslash( $_SERVER[ $header ] ) );
             $ip = self::normalize_ip(trim((string) $ip_candidates[0]));
 
             if (!self::validate_ip($ip)) {
@@ -111,7 +112,8 @@ class Utils {
             return (bool) self::$caches['cloudflare_request'];
         }
 
-        $remote_addr = isset($_SERVER['REMOTE_ADDR']) ? self::normalize_ip((string) $_SERVER['REMOTE_ADDR']) : '';
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- REMOTE_ADDR is normalized and validated immediately below.
+        $remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? self::normalize_ip( (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
         if (!self::validate_ip($remote_addr)) {
             self::$caches['cloudflare_request'] = false;
             return false;
@@ -258,7 +260,7 @@ class Utils {
     public static function get_user_agent() {
         if (self::$caches['user_agent'] === null) {
             self::$caches['user_agent'] = isset($_SERVER['HTTP_USER_AGENT'])
-                ? sanitize_text_field((string) $_SERVER['HTTP_USER_AGENT'])
+                ? sanitize_text_field( (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) )
                 : 'Unknown';
         }
 
@@ -273,7 +275,7 @@ class Utils {
     public static function get_request_uri() {
         if (self::$caches['request_uri'] === null) {
             self::$caches['request_uri'] = isset($_SERVER['REQUEST_URI'])
-                ? esc_url_raw((string) $_SERVER['REQUEST_URI'])
+                ? esc_url_raw( (string) wp_unslash( $_SERVER['REQUEST_URI'] ) )
                 : '/';
         }
 
@@ -348,7 +350,7 @@ class Utils {
         ]);
 
         if ($config['trust_cloudflare'] && isset($_SERVER['HTTP_CF_IPCOUNTRY']) && self::is_cloudflare_request()) {
-            $country = strtoupper(sanitize_text_field((string) $_SERVER['HTTP_CF_IPCOUNTRY']));
+            $country = strtoupper( sanitize_text_field( (string) wp_unslash( $_SERVER['HTTP_CF_IPCOUNTRY'] ) ) );
             if (strlen($country) === 2 && ctype_alpha($country)) {
                 return $country;
             }
@@ -548,7 +550,7 @@ class Utils {
             }
         } catch (Exception $e) {
             if (self::is_debug_mode()) {
-                error_log('Ultraguard Pro Security Event [' . $event_type . ']: ' . $message . ' - ' . wp_json_encode($sanitized_data));
+                \UltraguardPro\core\Logger::error( 'Ultraguard Pro Security Event [' . $event_type . ']: ' . $message, $sanitized_data );
             }
 
             return false;

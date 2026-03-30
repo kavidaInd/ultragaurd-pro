@@ -1566,7 +1566,7 @@ class AjaxResponseBuilder {
      */
     public function addBacktrace() {
         if ($this->debug_mode) {
-            $this->response['debug']['backtrace'] = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 5);
+            $this->response['debug']['backtrace'] = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 5); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace -- intentional debug-only trace in builder debug mode.
         }
 
         return $this;
@@ -1854,7 +1854,7 @@ class AjaxResponseBuilder {
      */
     private function buildDomSignature() {
         $signature = $this->sanitizeDomSignature($this->dom_signature);
-        $action    = sanitize_key( wp_unslash( (string) ( $_REQUEST['action'] ?? '' ) ) );
+        $action    = sanitize_key( wp_unslash( (string) ( $_REQUEST['action'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request metadata for DOM signature generation.
 
         if (!empty($action) && empty($signature['action'])) {
             $signature['action'] = $action;
@@ -1881,7 +1881,7 @@ class AjaxResponseBuilder {
             $signature['ids'] = $ids;
         }
 
-        $modalId = sanitize_key( wp_unslash( (string) ( $_REQUEST['modal_id'] ?? '' ) ) );
+        $modalId = sanitize_key( wp_unslash( (string) ( $_REQUEST['modal_id'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request metadata for DOM signature generation.
         if (!empty($modalId)) {
             $signature['modal_id'] = $modalId;
         }
@@ -2091,7 +2091,7 @@ class AjaxResponseBuilder {
     private function extractRequestIds() {
         $ids = [];
 
-        foreach ($_REQUEST as $key => $value) {
+        foreach ($_REQUEST as $key => $value) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only request metadata scan for DOM signature IDs.
             if (!is_scalar($value)) {
                 continue;
             }

@@ -668,7 +668,7 @@ class CronManager {
 
             // Reset timeout
             if ( $timeout > 0 && function_exists( 'set_time_limit' ) ) {
-                @set_time_limit( 0 );
+                @set_time_limit( 0 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- cron runner is explicitly releasing temporary execution limits after controlled jobs.
             }
         }
     }
@@ -749,7 +749,7 @@ class CronManager {
      */
     private function set_timeout( int $timeout ): void {
         if ( function_exists( 'set_time_limit' ) ) {
-            @set_time_limit( $timeout );
+            @set_time_limit( $timeout ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- cron runner intentionally adjusts execution window for controlled background jobs.
         }
     }
 
@@ -1238,8 +1238,7 @@ class CronManager {
         if ( self::$logger ) {
             call_user_func( self::$logger, $level, $message );
         } else {
-            // Fallback to error_log
-            error_log( '[CronManager] ' . $message );
+            \UltraguardPro\core\Logger::log( $level, '[CronManager] ' . $message );
         }
     }
 

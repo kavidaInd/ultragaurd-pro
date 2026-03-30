@@ -121,7 +121,7 @@ class HtaccessSettings extends BasePage {
                                         'items' => [
                                             [ 'text' => __( 'File Path',       'ultraguard-pro' ), 'badge' => [ 'text' => ABSPATH . '.htaccess',                                                                                        'badge_type' => 'secondary' ] ],
                                             [ 'text' => __( 'File Exists',     'ultraguard-pro' ), 'badge' => [ 'text' => file_exists( $path )   ? __( 'Yes', 'ultraguard-pro' ) : __( 'No', 'ultraguard-pro' ),  'badge_type' => file_exists( $path )   ? 'success' : 'danger'   ] ],
-                                            [ 'text' => __( 'Writable',        'ultraguard-pro' ), 'badge' => [ 'text' => is_writable( $path )   ? __( 'Yes', 'ultraguard-pro' ) : __( 'No', 'ultraguard-pro' ),  'badge_type' => is_writable( $path )   ? 'success' : 'warning'  ] ],
+                                            [ 'text' => __( 'Writable',        'ultraguard-pro' ), 'badge' => [ 'text' => /* phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- direct writability check for page diagnostics. */ is_writable( $path )   ? __( 'Yes', 'ultraguard-pro' ) : __( 'No', 'ultraguard-pro' ),  'badge_type' => is_writable( $path )   ? 'success' : 'warning'  ] ],
                                             [ 'text' => __( 'Apache Version',  'ultraguard-pro' ), 'badge' => [ 'text' => function_exists( 'apache_get_version' ) ? apache_get_version() : __( 'Unknown', 'ultraguard-pro' ),            'badge_type' => 'info'      ] ],
                                         ],
                                     ] ],

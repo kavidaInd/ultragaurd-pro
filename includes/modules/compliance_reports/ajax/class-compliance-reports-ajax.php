@@ -4,6 +4,8 @@ namespace UltraguardPro\modules\compliance_reports\ajax;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- Compliance Reports AJAX handlers are registered through the shared protected AJAX framework.
+
 use UltraguardPro\modules\compliance_reports\ReportBuilderEngine;
 use UltraguardPro\modules\core\AbstractAjaxHandler;
 
@@ -31,7 +33,7 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
         $title     = sanitize_text_field( wp_unslash( $_POST['report_title'] ?? '' ) );
         $date_from = sanitize_text_field( wp_unslash( $_POST['date_from'] ?? gmdate( 'Y-m-01' ) ) );
         $date_to   = sanitize_text_field( wp_unslash( $_POST['date_to'] ?? gmdate( 'Y-m-d' ) ) );
-        $sections  = isset( $_POST['sections'] ) ? (array) wp_unslash( $_POST['sections'] ) : $this->engine()->get_default_sections_for_type( $type );
+        $sections  = isset( $_POST['sections'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['sections'] ) ) : $this->engine()->get_default_sections_for_type( $type );
 
         // Always generate as HTML — browser print handles PDF conversion.
         // TCPDF is no longer used; format is stored as 'html' for all reports.
@@ -78,7 +80,7 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
 
         $report = $this->get_report( absint( $_POST['report_id'] ?? 0 ) );
         if ( empty( $report ) ) {
-            $report = $this->get_report( absint( $_GET['report_id'] ?? 0 ) );
+            $report = $this->get_report( absint( $_GET['report_id'] ?? 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Fallback download route is capability-gated and reads a scalar id only.
         }
 
         if ( empty( $report['file_path'] ) || ! file_exists( $report['file_path'] ) ) {
@@ -90,6 +92,7 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
         header( 'Content-Type: ' . $mime );
         header( 'Content-Disposition: attachment; filename="' . basename( $report['file_path'] ) . '"' );
         header( 'Content-Length: ' . filesize( $report['file_path'] ) );
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- direct streaming of a generated local report file to the browser.
         readfile( $report['file_path'] );
         exit;
     }
@@ -168,3 +171,5 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
         return $this->engine;
     }
 }
+
+// phpcs:enable

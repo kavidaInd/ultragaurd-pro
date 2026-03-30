@@ -29,6 +29,8 @@ use UltraguardPro\modules\database_scanner\DatabaseScannerEngine;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- Database Scanner AJAX handlers verify nonce centrally via $this->cap().
+
 class DatabaseScannerAjax {
 
     private const NONCE_ACTION      = 'ultraguard_admin_nonce';
@@ -283,6 +285,7 @@ class DatabaseScannerAjax {
             'limit'   => 5000,
         ] );
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- streaming CSV export to a plugin-owned temporary file.
         $fp = fopen( $filepath, 'w' );
         if ( ! $fp ) {
             AjaxResponseBuilder::make()->error( __( 'Could not create export file.', 'ultraguard-pro' ) )->send();
@@ -308,6 +311,7 @@ class DatabaseScannerAjax {
                 $r['created_at']      ?? '',
             ] );
         }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closes the CSV export handle opened above.
         fclose( $fp );
 
         AjaxResponseBuilder::make()
@@ -333,7 +337,7 @@ class DatabaseScannerAjax {
             return;
         }
 
-        $scheduled = (bool) ( $_POST['database_scanner_scheduled'] ?? false );
+        $scheduled = filter_var( wp_unslash( $_POST['database_scanner_scheduled'] ?? '0' ), FILTER_VALIDATE_BOOLEAN );
 
         $ok = $this->plugin->settings->save_module_settings( 'database_scanner', [
             'database_scanner_scheduled' => $scheduled,
@@ -463,3 +467,5 @@ class DatabaseScannerAjax {
     }
 
 }
+
+// phpcs:enable

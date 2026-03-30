@@ -129,6 +129,7 @@ class UptimeCheckEngine extends BaseController {
                 ];
             }
 
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closes the socket handle opened for the low-level SSL probe.
             fclose( $client );
         }
 
