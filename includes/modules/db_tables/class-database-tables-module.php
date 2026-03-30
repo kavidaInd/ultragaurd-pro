@@ -20,6 +20,8 @@ use UltraguardPro\contracts\ModuleSchemaInterface;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- Database tables module intentionally coordinates schema discovery and install-time table work.
+
 class DatabaseTablesModule extends AbstractModule {
 
     /** @var array<string, class-string>  short_key → FQCN, populated at runtime */

@@ -4,6 +4,8 @@ namespace UltraguardPro\modules\api_security\db;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- API request logging intentionally writes and prunes live request rows.
+
 use UltraguardPro\db\BaseTable;
 
 class ApiRequestLogTable extends BaseTable {

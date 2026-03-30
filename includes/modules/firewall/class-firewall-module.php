@@ -1029,13 +1029,13 @@ class FirewallModule extends AbstractModule {
         $code    = str_contains( $reason, 'Rate limit' ) ? 429 : 403;
         $message = apply_filters(
             'ultraguard_firewall_block_message',
-            __( 'Access denied. Your request has been blocked by the security firewall.', 'ultraguard-pro' ),
+            esc_html__( 'Access denied. Your request has been blocked by the security firewall.', 'ultraguard-pro' ),
             $reason, $threat
         );
 
         status_header( $code );
         nocache_headers();
-        wp_die( esc_html( $message ), esc_html__( 'Access Denied', 'ultraguard-pro' ), [ 'response' => $code ] );
+        wp_die( esc_html( $message ), esc_html__( 'Access Denied', 'ultraguard-pro' ), [ 'response' => absint( $code ) ] );
     }
 
     /**

@@ -1,4 +1,11 @@
 <?php
+
+namespace UltraguardPro\modules\core;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 /**
  * AbstractAjaxHandler — Reusable base class for all module AJAX classes.
  *
@@ -65,8 +72,6 @@
  *
  * @package UltraguardPro\modules\core
  */
-
-namespace UltraguardPro\modules\core;
 
 use UltraguardPro\Plugin;
 use UltraguardPro\support\AjaxResponseBuilder;

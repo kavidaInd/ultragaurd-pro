@@ -669,15 +669,15 @@ class RenderEngine {
             if ( self::$config['error_handling'] === 'strict' ) {
                 throw new RenderException(
                     /* translators: %s: string */
-                    sprintf( __( 'Rendering failed: %s', 'ultraguard-pro' ), $e->getMessage() ),
-                    $e->getCode(),
-                    $e
+                    sprintf( esc_html__( 'Rendering failed: %s', 'ultraguard-pro' ), esc_html( $e->getMessage() ) ),
+                    (int) $e->getCode(),
+                    $e // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception is chained for debugging, not rendered as output.
                 );
             }
 
             return $this->handle_render_error(
                 /* translators: %s: string */
-                sprintf( __( 'Rendering error: %s', 'ultraguard-pro' ), $e->getMessage() ),
+                sprintf( esc_html__( 'Rendering error: %s', 'ultraguard-pro' ), esc_html( $e->getMessage() ) ),
                 $scheme
             );
         }
@@ -961,7 +961,7 @@ class RenderEngine {
             } else {
                 throw new RenderException(
                     /* translators: %s: string */
-                    sprintf( __( 'Renderer not found for type: %s', 'ultraguard-pro' ), $type )
+                    sprintf( esc_html__( 'Renderer not found for type: %s', 'ultraguard-pro' ), esc_html( $type ) )
                 );
             }
         }
@@ -972,7 +972,7 @@ class RenderEngine {
         if ( ! is_string( $renderer_class ) || ! $renderer_class ) {
             throw new RenderException(
                 /* translators: %s: string */
-                sprintf( __( 'Invalid renderer class for type: %s', 'ultraguard-pro' ), $type )
+                sprintf( esc_html__( 'Invalid renderer class for type: %s', 'ultraguard-pro' ), esc_html( $type ) )
             );
         }
 
@@ -982,7 +982,7 @@ class RenderEngine {
             if ( ! class_exists( $renderer_class ) ) {
                 throw new RenderException(
                     /* translators: %s: string */
-                    sprintf( __( 'Renderer class not found: %s', 'ultraguard-pro' ), $renderer_class )
+                    sprintf( esc_html__( 'Renderer class not found: %s', 'ultraguard-pro' ), esc_html( $renderer_class ) )
                 );
             }
 
@@ -995,7 +995,7 @@ class RenderEngine {
                 } else {
                     throw new RenderException(
                         /* translators: %1$s: string, %2$s: string */
-                        sprintf( __( 'Render method not found: %1$s::%2$s', 'ultraguard-pro' ), $renderer_class, $render_method )
+                        sprintf( esc_html__( 'Render method not found: %1$s::%2$s', 'ultraguard-pro' ), esc_html( $renderer_class ), esc_html( $render_method ) )
                     );
                 }
             }
@@ -1037,7 +1037,7 @@ class RenderEngine {
             } else {
                 throw new RenderException(
                     /* translators: %1$s: string, %2$s: string */
-                    sprintf( __( 'Renderer method not callable: %1$s::%2$s', 'ultraguard-pro' ), $renderer_class, $render_method )
+                    sprintf( esc_html__( 'Renderer method not callable: %1$s::%2$s', 'ultraguard-pro' ), esc_html( $renderer_class ), esc_html( $render_method ) )
                 );
             }
         } catch ( \Exception $e ) {
@@ -1054,9 +1054,9 @@ class RenderEngine {
 
             throw new RenderException(
                 /* translators: %1$s: string, %2$s: string */
-                sprintf( __( 'Rendering failed for %1$s: %2$s', 'ultraguard-pro' ), $type, $e->getMessage() ),
-                $e->getCode(),
-                $e
+                sprintf( esc_html__( 'Rendering failed for %1$s: %2$s', 'ultraguard-pro' ), esc_html( $type ), esc_html( $e->getMessage() ) ),
+                (int) $e->getCode(),
+                $e // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception is chained for debugging, not rendered as output.
             );
         }
     }

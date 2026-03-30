@@ -21,6 +21,8 @@ use UltraguardPro\core\CacheManager;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- AJAX analytics and maintenance endpoints intentionally query live security tables for real-time responses.
+
 /**
  * AJAX Manager
  *

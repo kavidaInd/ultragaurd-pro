@@ -12,6 +12,8 @@ use UltraguardPro\core\DatabaseCrud;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Rate limiting needs direct live reads/writes against throttling records.
+
 class RateLimitingTable extends BaseTable {
 
     protected $table_name  = 'ultraguard_rate_limiting';

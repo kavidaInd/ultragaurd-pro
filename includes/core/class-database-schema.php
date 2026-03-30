@@ -30,6 +30,8 @@ namespace UltraguardPro\core;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- Schema registry intentionally inspects and compares real DB structure.
+
 class DatabaseSchema {
 
     /** @var array<string, string> Runtime cache: short_key|unprefixed_name → full_prefixed_name */
@@ -240,9 +242,10 @@ class DatabaseSchema {
             // Validate the table name before querying (no user input here, but be safe)
             $safe_table = preg_replace( '/[^a-zA-Z0-9_]/', '', $full_table_name );
             if ( $safe_table !== $full_table_name ) { return; }
+            $safe_table = esc_sql( $safe_table );
 
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-            $cols = $wpdb->get_results( "SHOW COLUMNS FROM `{$safe_table}`", ARRAY_A );  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+            $cols = $wpdb->get_results( "SHOW COLUMNS FROM `{$safe_table}`", ARRAY_A );  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- internal identifier sanitized to safe SQL characters only.
 
             if ( ! empty( $cols ) && is_array( $cols ) ) {
                 foreach ( $cols as $col ) {

@@ -25,6 +25,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Central low-level DB abstraction layer for the plugin. Queries here are intentional and wrapped by validation/caching helpers.
+// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter -- This CRUD layer builds queries from validated table/column fragments and prepared values by design.
+
 /**
  * Enhanced Database CRUD Operations
  *

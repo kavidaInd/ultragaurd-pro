@@ -4,6 +4,8 @@ namespace UltraguardPro\modules\reputation_monitor;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Reputation monitor intentionally queries live reputation data for admin summaries.
+
 use UltraguardPro\Plugin;
 use UltraguardPro\core\DatabaseSchema;
 use UltraguardPro\core\MailManager;

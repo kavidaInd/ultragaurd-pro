@@ -283,7 +283,7 @@ class ModulesManagerPage extends BasePage {
         printf(
             '<div class="ug-module-card ug-module-card--%s" data-module-name="%s" data-module-id="%s">',
             esc_attr( $state ),
-            $search_str,
+            esc_attr( $search_str ),
             esc_attr( $id )
         );
 
@@ -291,15 +291,15 @@ class ModulesManagerPage extends BasePage {
         printf(
             '<div class="ug-module-icon-wrap ug-module-icon-wrap--%s"><span class="dashicons %s ug-module-icon"></span></div>',
             esc_attr( $state ),
-            $icon
+            esc_attr( $icon )
         );
 
         // Body
         echo '<div class="ug-module-body">';
         echo '<div class="ug-module-name-row">';
-        printf( '<span class="ug-module-name">%s</span>', $name );
-        printf( '<span class="ug-module-tag ug-module-tag--version">v%s</span>', $version );
-        printf( '<span class="ug-module-tag ug-module-tag--%s">%s</span>', $type_key, $type_label );
+        printf( '<span class="ug-module-name">%s</span>', esc_html( $name ) );
+        printf( '<span class="ug-module-tag ug-module-tag--version">v%s</span>', esc_html( $version ) );
+        printf( '<span class="ug-module-tag ug-module-tag--%s">%s</span>', esc_attr( $type_key ), esc_html( $type_label ) );
 
         // License badge
         if ( $license_required === 'pro' ) {
@@ -333,7 +333,7 @@ class ModulesManagerPage extends BasePage {
 
         echo '</div>'; // .name-row
         if ( $desc ) {
-            printf( '<p class="ug-module-desc">%s</p>', $desc );
+            printf( '<p class="ug-module-desc">%s</p>', esc_html( $desc ) );
         }
         echo '</div>'; // .ug-module-body
 

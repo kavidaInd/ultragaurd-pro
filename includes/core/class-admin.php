@@ -329,8 +329,8 @@ class Admin{
                     __METHOD__,
                     sprintf(
                         /* translators: %s: field name */
-                        __( 'Missing required field: %s', 'ultraguard-pro' ),
-                        $field
+                        esc_html__( 'Missing required field: %s', 'ultraguard-pro' ),
+                        esc_html( $field )
                     ),
                     '1.0.0'
                 );
@@ -346,8 +346,8 @@ class Admin{
                 __METHOD__,
                 sprintf(
                     /* translators: %s: page ID */
-                    __( 'Page with ID "%s" is already registered', 'ultraguard-pro' ),
-                    $page_id
+                    esc_html__( 'Page with ID "%s" is already registered', 'ultraguard-pro' ),
+                    esc_html( $page_id )
                 ),
                 '1.0.0'
             );
@@ -406,7 +406,7 @@ class Admin{
         if ( ! $is_lazy_format && ! is_callable( $cb ) ) {
             _doing_it_wrong(
                 __METHOD__,
-                __( 'Scheme callback must be a valid callable', 'ultraguard-pro' ),
+                esc_html__( 'Scheme callback must be a valid callable', 'ultraguard-pro' ),
                 '1.0.0'
             );
             return false;
@@ -1223,10 +1223,12 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                 <h4><?php esc_html_e( 'UltraGuard Pro', 'ultraguard-pro' ); ?></h4>
                 <p>
                     <?php
-                    printf(
+                    echo esc_html(
+                        sprintf(
                         /* translators: Placeholder values are inserted into this string. */
                         esc_html__( 'Threat updates delayed %d days on Free. Pro gets them instantly.', 'ultraguard-pro' ),
                         $delay_days
+                        )
                     );
                     ?>
                 </p>
@@ -1270,12 +1272,14 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                         <strong><?php esc_html_e( 'Free Plan — Definition updates delivered within 24 hours.', 'ultraguard-pro' ); ?></strong>
                         <p>
                             <?php
-                            printf(
-                                esc_html__(
+                            echo esc_html(
+                                sprintf(
+                                    esc_html__(
                                     'Your malware signatures, antivirus database and firewall rules are pushed %d days after release. During that window your site is not protected against newly discovered threats.',
                                     'ultraguard-pro'
-                                ),
-                                $delay_days
+                                    ),
+                                    $delay_days
+                                )
                             );
                             ?>
                             <a href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" class="ultraguard-upgrade-link">
@@ -1301,11 +1305,13 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
             <div class="ultraguard-footer-branding">
                 <strong><?php esc_html_e( 'UltraGuard', 'ultraguard-pro' ); ?></strong>
                 <?php
-                printf(
+                echo esc_html(
+                    sprintf(
                     /* translators: 1: Plugin version number. 2: Copyright year. */
                     esc_html__( ' %1$s © %2$s All rights reserved.', 'ultraguard-pro' ),
                     $version,
                     $year
+                    )
                 );
                 ?>
             </div>
@@ -1346,7 +1352,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                         type: 'POST',
                         data: {
                             action: 'ultraguard_dismiss_free_footer',
-                            nonce: '<?php echo wp_create_nonce( 'ultraguard_dismiss_footer' ); ?>'
+                            nonce: <?php echo wp_json_encode( wp_create_nonce( 'ultraguard_dismiss_footer' ) ); ?>
                         },
                         success: function() {
                             $('#ultraguard-free-footer').addClass('ultraguard-footer-dismissed');
@@ -1509,7 +1515,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         // data-nonce, data-confirm, etc.) that wp_kses_post strips entirely.
         echo wp_kses( $output, self::get_plugin_allowed_html() );
 
-        echo RenderEngine::render_footer_modals();
+        echo wp_kses( RenderEngine::render_footer_modals(), self::get_plugin_allowed_html() );
 
         /**
          * Action after page render
@@ -1569,16 +1575,21 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
             <p>
                 <strong><?php esc_html_e( 'UltraGuard Free Plan:', 'ultraguard-pro' ); ?></strong>
                 <?php
-                printf(
-                    esc_html__(
-                        'Security definition updates are delayed by %d days. %sUpgrade to Pro%s for real-time protection.',
-                        'ultraguard-pro'
-                    ),
-                    $delay_days,
-                    '<a href="' . esc_url( $upgrade_url ) . '" target="_blank" style="font-weight:600;color:#b45309;">',
-                    '</a>'
+                echo esc_html(
+                    sprintf(
+                        /* translators: %d: number of days. */
+                        esc_html__(
+                            'Security definition updates are delayed by %d days.',
+                            'ultraguard-pro'
+                        ),
+                        $delay_days
+                    )
                 );
                 ?>
+                <a href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" style="font-weight:600;color:#b45309;">
+                    <?php esc_html_e( 'Upgrade to Pro', 'ultraguard-pro' ); ?>
+                </a>
+                <?php esc_html_e( 'for real-time protection.', 'ultraguard-pro' ); ?>
             </p>
             <button type="button" class="notice-dismiss ultraguard-notice-dismiss" data-notice="free-footer">
                 <span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'ultraguard-pro' ); ?></span>
@@ -1590,7 +1601,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
             $('.ultraguard-notice-dismiss').on('click', function() {
                 $.post(ajaxurl, {
                     action: 'ultraguard_dismiss_free_footer',
-                    nonce: '<?php echo wp_create_nonce( 'ultraguard_dismiss_footer' ); ?>'
+                    nonce: <?php echo wp_json_encode( wp_create_nonce( 'ultraguard_dismiss_footer' ) ); ?>
                 });
                 $(this).closest('.notice').fadeOut();
             });

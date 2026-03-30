@@ -25,6 +25,9 @@ use UltraguardPro\core\DataCodec;
 // Prevent direct access
 defined('ABSPATH') || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Abstract table layer intentionally performs controlled $wpdb reads/writes for all child table classes.
+// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter -- Query fragments in this base table layer are derived from validated schema metadata and sanitized method inputs.
+
 /**
  * Abstract base class for database table operations
  *

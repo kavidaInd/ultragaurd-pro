@@ -22,6 +22,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Settings migration and legacy option introspection intentionally query live option state.
+
 class Settings {
 
     private static $instance = null;

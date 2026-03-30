@@ -306,8 +306,8 @@ class OnboardingPage {
             printf(
                 '<div class="ug-wstep %s" data-step="%d"><div class="ug-wstep-dot">%s</div><span class="ug-wstep-label">%s</span></div>',
                 esc_attr( $cls ),
-                $n,
-                $n < $cur ? '&#10003;' : $n,
+                absint( $n ),
+                esc_html( $n < $cur ? "\u{2713}" : (string) $n ),
                 esc_html( $label )
             );
             $i++;

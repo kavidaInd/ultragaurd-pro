@@ -600,7 +600,7 @@ class SseStream {
     }
 
     private function send_heartbeat( int $tick ): void {
-        echo ": heartbeat tick={$tick} ts=" . time() . "\n\n";
+        echo ': heartbeat tick=' . absint( $tick ) . ' ts=' . time() . "\n\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SSE heartbeat protocol stream, not HTML output.
         $this->flush_output();
     }
 

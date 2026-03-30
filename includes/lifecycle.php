@@ -12,6 +12,8 @@ namespace UltraguardPro;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- Lifecycle routines intentionally perform activation, uninstall, and schema maintenance queries.
+
 require_once __DIR__ . '/core/class-database.php';
 require_once __DIR__ . '/core/class-database-schema.php';
 

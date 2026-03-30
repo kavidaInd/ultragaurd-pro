@@ -27,6 +27,8 @@ use UltraguardPro\core\Utils;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Audit log module intentionally reads live event rows for admin reporting.
+
 class AuditLogModule extends AbstractModule {
 
     public function get_id(): string { return 'audit_log'; }
@@ -59,6 +61,7 @@ class AuditLogModule extends AbstractModule {
         if ( ! $tbl_name ) {
             return;
         }
+        $safe_table_name = esc_sql( $tbl_name );
 
         // Guard: skip silently if the table does not exist yet (first activation)
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -73,7 +76,7 @@ class AuditLogModule extends AbstractModule {
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
         $wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table name is resolved internally.
-            "DELETE FROM `{$tbl_name}` WHERE created_at < %s LIMIT 500",
+            "DELETE FROM `{$safe_table_name}` WHERE created_at < %s LIMIT 500",
             $cutoff
         ) );
     }

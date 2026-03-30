@@ -23,6 +23,8 @@ use UltraguardPro\core\DatabaseCrud;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Signature seeding intentionally reads/writes the raw signatures dataset during activation and updates.
+
 class SignatureSeeder {
 
     const VERSION_OPTION   = 'ultraguard_antivirus_sig_db_version';
@@ -89,6 +91,7 @@ class SignatureSeeder {
             error_log( '[UltraGuard SignatureSeeder] ' . $result['error'] );
             return $result;
         }
+        $safe_table = esc_sql( $table );
 
         // ── 4. Preload existing hashes (one SELECT, O(1) lookup) ───────────────
         // Direct $wpdb call: intentional exemption from DatabaseCrud routing.
@@ -96,7 +99,7 @@ class SignatureSeeder {
         // boots, so DatabaseSchema's table registry is empty and
         // DatabaseCrud::get_column() → get_validated_table_name() returns false.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-        $existing_rows = $wpdb->get_col( "SELECT signature_hash FROM `{$table}`" ); // nosemgrep
+        $existing_rows = $wpdb->get_col( "SELECT signature_hash FROM `{$safe_table}`" ); // nosemgrep
         $existing      = $existing_rows ? array_fill_keys( $existing_rows, true ) : [];
 
         // ── 5. Insert new signatures ───────────────────────────────────────────

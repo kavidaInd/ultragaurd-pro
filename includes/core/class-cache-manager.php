@@ -29,6 +29,8 @@ namespace UltraguardPro\core;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Cache invalidation and lookup intentionally inspect DB-backed transient state directly.
+
 class CacheManager {
 
     // ── Singleton ─────────────────────────────────────────────────────────────

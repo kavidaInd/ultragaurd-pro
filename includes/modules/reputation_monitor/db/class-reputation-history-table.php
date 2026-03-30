@@ -4,6 +4,8 @@ namespace UltraguardPro\modules\reputation_monitor\db;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Reputation history table intentionally performs live change-history queries.
+
 use UltraguardPro\core\DatabaseSchema;
 use UltraguardPro\db\BaseTable;
 use UltraguardPro\core\DatabaseCrud;

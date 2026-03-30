@@ -24,6 +24,8 @@ namespace UltraguardPro\core;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- Legacy database compatibility shim intentionally performs low-level DB lookups and install-time table delegation.
+
 class Database {
 
     /**
@@ -46,8 +48,9 @@ class Database {
         $success = true;
 
         foreach ( self::get_table_names() as $key => $name ) {
+            $safe_name = esc_sql( $name );
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-            $result = $wpdb->query( "DROP TABLE IF EXISTS `{$name}`" );  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- table name comes from the plugin's internal schema registry.
+            $result = $wpdb->query( "DROP TABLE IF EXISTS `{$safe_name}`" );  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- table name comes from the plugin's internal schema registry.
             if ( false === $result ) {
                 error_log( "Ultraguard Pro: Failed to drop table [{$key}]" );
                 $success = false;

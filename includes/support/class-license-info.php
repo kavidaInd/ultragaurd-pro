@@ -796,7 +796,7 @@ final class LicenseInfo {
                 echo '<p><strong>' . esc_html( $title ) . '</strong></p>';
             }
             if ( '' !== $body ) {
-                echo '<p>' . $body . '</p>';
+                echo '<p>' . esc_html( $body ) . '</p>';
             }
 
             if ( '' !== $cta_label && '' !== $cta_url ) {

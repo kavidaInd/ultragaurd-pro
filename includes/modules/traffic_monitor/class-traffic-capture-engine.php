@@ -4,6 +4,8 @@ namespace UltraguardPro\modules\traffic_monitor;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Traffic capture intentionally writes and summarizes live request data directly for security telemetry.
+
 use UltraguardPro\core\BaseController;
 use UltraguardPro\core\DatabaseCrud;
 use UltraguardPro\core\Utils;
@@ -117,12 +119,13 @@ class TrafficCaptureEngine extends BaseController {
             $values[] = sanitize_text_field( $filters['date_to'] . ' 23:59:59' );
         }
 
-        $order_by = in_array( $filters['orderby'] ?? '', [ 'created_at', 'ip_address', 'threat_type', 'response_code' ], true ) ? $filters['orderby'] : 'created_at';
-        $order    = strtoupper( $filters['order'] ?? 'DESC' ) === 'ASC' ? 'ASC' : 'DESC';
-        $where_sql= implode( ' AND ', $where );
+        $safe_table = esc_sql( $table );
+        $order_by   = in_array( $filters['orderby'] ?? '', [ 'created_at', 'ip_address', 'threat_type', 'response_code' ], true ) ? $filters['orderby'] : 'created_at';
+        $order      = strtoupper( $filters['order'] ?? 'DESC' ) === 'ASC' ? 'ASC' : 'DESC';
+        $where_sql  = implode( ' AND ', $where );
 
-        $sql      = "SELECT * FROM {$table} WHERE {$where_sql} ORDER BY {$order_by} {$order} LIMIT %d OFFSET %d";
-        $count_sql= "SELECT COUNT(*) FROM {$table} WHERE {$where_sql}";
+        $sql      = "SELECT * FROM `{$safe_table}` WHERE {$where_sql} ORDER BY {$order_by} {$order} LIMIT %d OFFSET %d";
+        $count_sql= "SELECT COUNT(*) FROM `{$safe_table}` WHERE {$where_sql}";
         $query    = $wpdb->prepare( $sql, array_merge( $values, [ $limit, $offset ] ) );
         $count_q  = ! empty( $values ) ? $wpdb->prepare( $count_sql, $values ) : $count_sql;
         $rows     = $wpdb->get_results( $query, ARRAY_A ) ?: [];  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
@@ -153,7 +156,7 @@ class TrafficCaptureEngine extends BaseController {
                 "SELECT DATE_FORMAT(created_at, '%%Y-%%m-%%d %%H:00:00') AS bucket,
                         SUM(CASE WHEN threat_level = 'none' THEN 1 ELSE 0 END) AS clean_count,
                         SUM(CASE WHEN threat_level <> 'none' THEN 1 ELSE 0 END) AS threat_count
-                 FROM {$table}
+                 FROM `{$safe_table}`
                  WHERE created_at >= %s
                  GROUP BY bucket
                  ORDER BY bucket ASC",
@@ -185,7 +188,7 @@ class TrafficCaptureEngine extends BaseController {
         $countries = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT ip_country, ip_country_name, COUNT(*) AS total
-                 FROM {$table}
+                 FROM `{$safe_table}`
                  WHERE created_at >= %s AND ip_country IS NOT NULL AND ip_country <> ''
                  GROUP BY ip_country, ip_country_name
                  ORDER BY total DESC
@@ -362,10 +365,11 @@ class TrafficCaptureEngine extends BaseController {
     private function backfill_missing_geo_rows( string $table, string $since, int $limit = 250 ): void {
         global $wpdb;
 
+        $safe_table = esc_sql( $table );
         $rows = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT id, ip_address, ip_country, ip_country_name, ip_city
-                 FROM {$table}
+                 FROM `{$safe_table}`
                  WHERE created_at >= %s
                    AND ip_address <> ''
                    AND ( ip_country IS NULL OR ip_country = '' )

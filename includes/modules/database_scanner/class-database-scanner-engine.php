@@ -18,6 +18,8 @@ use UltraguardPro\core\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Database scanner must inspect live WordPress tables directly for malicious payload detection.
+
 class DatabaseScannerEngine {
 
     private const STATUS_TRANSIENT = 'ultraguard_db_scan_status';

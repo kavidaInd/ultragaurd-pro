@@ -4,6 +4,8 @@ namespace UltraguardPro\modules\reputation_monitor\db;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Reputation blacklist table intentionally performs live lookup/reporting queries.
+
 use UltraguardPro\core\DatabaseSchema;
 use UltraguardPro\db\BaseTable;
 

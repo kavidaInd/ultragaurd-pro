@@ -435,12 +435,12 @@ class DashboardPage extends BasePage {
 
             // Cell 1: dashicon (wp_kses_post allows <span> with class)
             echo '<td width="44" valign="middle" align="center">';
-            echo '<span class="dashicons ' . $icon . '"></span>';
+            echo '<span class="dashicons ' . esc_attr( $icon ) . '"></span>';
             echo '</td>';
 
             // Cell 2: title — use <b> which is allowlisted
             echo '<td valign="middle">';
-            echo '<b>' . $title . '</b>';
+            echo '<b>' . esc_html( $title ) . '</b>';
             echo '</td>';
 
             // Cell 3: status text — plain text in its own cell keeps it separate
@@ -453,33 +453,45 @@ class DashboardPage extends BasePage {
             // Cell 4: action button
             echo '<td width="90" valign="middle" align="right">';
             if ( is_array( $footer ) && ! empty( $footer['url'] ) ) {
+                $button_text = isset( $footer['text'] ) ? sanitize_text_field( (string) $footer['text'] ) : __( 'Open', 'ultraguard-pro' );
+                $button_url  = esc_url_raw( (string) $footer['url'] );
+                // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- ActionRenderer escapes this pre-sanitized button configuration when rendering.
                 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ActionRenderer escapes button markup internally.
                 echo ActionRenderer::render_button(
                     [
                         'type'         => 'button',
-                        'text'         => $footer['text'] ?? __( 'Open', 'ultraguard-pro' ),
+                        'text'         => $button_text,
                         'button_style' => 'secondary',
                         'size'         => 'small',
-                        'url'          => $footer['url'],
+                        'url'          => $button_url,
                     ],
                     []
                 );
+                // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
             } elseif ( is_array( $footer ) && ! empty( $footer['ajax'] ) ) {
+                $button_text   = isset( $footer['text'] ) ? sanitize_text_field( (string) $footer['text'] ) : __( 'Open', 'ultraguard-pro' );
+                $ajax_action   = isset( $footer['ajax']['action'] ) ? sanitize_key( (string) $footer['ajax']['action'] ) : '';
+                $ajax_nonce    = isset( $footer['ajax']['nonce'] ) ? sanitize_text_field( (string) $footer['ajax']['nonce'] ) : '';
+                $ajax_payload  = isset( $footer['ajax']['data'] ) && is_array( $footer['ajax']['data'] )
+                    ? map_deep( $footer['ajax']['data'], static fn ( $value ) => is_scalar( $value ) ? sanitize_text_field( (string) $value ) : $value )
+                    : [];
+                // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- ActionRenderer escapes this pre-sanitized AJAX button configuration when rendering.
                 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ActionRenderer escapes button markup internally.
                 echo ActionRenderer::render_button(
                     [
                         'type'         => 'button',
-                        'text'         => $footer['text'] ?? __( 'Open', 'ultraguard-pro' ),
+                        'text'         => $button_text,
                         'button_style' => 'secondary',
                         'size'         => 'small',
                         'ajax'         => [
-                            'action' => $footer['ajax']['action'] ?? '',
-                            'nonce'  => $footer['ajax']['nonce'] ?? '',
-                            'data'   => $footer['ajax']['data'] ?? [],
+                            'action' => $ajax_action,
+                            'nonce'  => $ajax_nonce,
+                            'data'   => $ajax_payload,
                         ],
                     ],
                     []
                 );
+                // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
             }
             echo '</td>';
 

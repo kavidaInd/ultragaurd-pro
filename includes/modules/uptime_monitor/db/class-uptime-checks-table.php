@@ -4,6 +4,8 @@ namespace UltraguardPro\modules\uptime_monitor\db;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Uptime checks table intentionally performs live status/history queries for monitoring.
+
 use UltraguardPro\db\BaseTable;
 use UltraguardPro\core\DatabaseCrud;
 

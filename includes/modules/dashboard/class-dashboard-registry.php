@@ -1,4 +1,11 @@
 <?php
+
+namespace UltraguardPro\modules\dashboard;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 /**
  * DashboardRegistry — Dynamic dashboard contribution service.
  *
@@ -49,10 +56,6 @@
  *
  * @package UltraguardPro\modules\dashboard
  */
-
-namespace UltraguardPro\modules\dashboard;
-
-if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class DashboardRegistry {
 

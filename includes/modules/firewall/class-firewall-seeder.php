@@ -22,6 +22,8 @@ use UltraguardPro\core\DatabaseCrud;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Firewall seeding intentionally syncs raw rule and pattern datasets against live tables.
+
 class FirewallSeeder {
 
     const PATTERNS_VERSION_OPTION = 'ultraguard_firewall_patterns_db_version';
@@ -253,12 +255,14 @@ class FirewallSeeder {
 
     private function load_existing( string $table, string $column ): array {
         global $wpdb;
+        $safe_table  = esc_sql( $table );
+        $safe_column = esc_sql( $column );
         // Direct $wpdb call: intentional exemption from DatabaseCrud routing.
         // Seeders run during first-time activation BEFORE DatabaseTablesModule boots,
         // so DatabaseSchema's registry is empty and DatabaseCrud::get_column() would
         // return [] (get_validated_table_name() returns false for unknown tables).
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
-        $rows = $wpdb->get_col( "SELECT `{$column}` FROM `{$table}`" ); // nosemgrep
+        $rows = $wpdb->get_col( "SELECT `{$safe_column}` FROM `{$safe_table}`" ); // nosemgrep
         return $rows ? array_fill_keys( $rows, true ) : [];
     }
 

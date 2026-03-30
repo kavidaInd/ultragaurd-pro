@@ -515,7 +515,8 @@ class CronManager {
             }
         } catch ( \Exception $e ) {
             $this->log( sprintf( 'Failed to register cron job "%s": %s', $this->hook, $e->getMessage() ), 'error' );
-            throw new \RuntimeException( esc_html( 'Failed to register cron job.' ), 0, $e );
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception is chained for debugging, not rendered as output.
+            throw new \RuntimeException( esc_html__( 'Failed to register cron job.', 'ultraguard-pro' ), 0, $e );
         }
 
         return $this;
