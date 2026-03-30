@@ -202,7 +202,7 @@ class OnboardingModule extends AbstractModule {
 
         $page = new pages\OnboardingPage( $this->plugin );
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted plugin output, see docblock.
-        echo $page->render();
+        echo $page->render(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer output uses esc_* internally  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer output, escaped internally via esc_* functions
     }
 
     // ── Static helpers ────────────────────────────────────────────────────────

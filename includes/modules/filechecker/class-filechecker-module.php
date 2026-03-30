@@ -278,7 +278,7 @@ class FilecheckerModule extends AbstractModule {
      */
     public function enqueue_assets(): void {
         // Only load on filechecker pages — mirrors the pattern used by AntivirusModule.
-        $ug_page   = sanitize_key( $_GET['ug_page'] ?? '' );
+        $ug_page   = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
         $fc_pages  = [
             'filechecker', 'filechecker-monitoring', 'filechecker-changes',
             'filechecker-quarantine', 'filechecker-history', 'filechecker-settings',

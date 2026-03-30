@@ -47,6 +47,7 @@ class FilecheckerQuarantine extends BasePage {
 
             $view_modal = [
                 'id'      => 'fc-view-quar-' . $id,
+                /* translators: %d: integer */
                 'title'   => sprintf( __( 'Quarantine Record #%d', 'ultraguard-pro' ), $id ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [

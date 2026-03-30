@@ -104,6 +104,7 @@ class HtaccessDashboardContributor {
 			'value'    => $score,
 			'max'      => 100,
 			'status'   => $score >= 75 ? 'success' : ( $score >= 50 ? 'warning' : 'secondary' ),
+			/* translators: %1$d: integer, %2$d: integer */
 			'label'    => sprintf( __( '%1$d / %2$d rules active', 'ultraguard-pro' ), $enabled_count, $total_features ),
 			'priority' => 40,
 		] );
@@ -112,6 +113,7 @@ class HtaccessDashboardContributor {
 		do_action( 'ultraguard_dashboard_register_tile', [
 			'title'    => __( '.htaccess', 'ultraguard-pro' ),
 			'icon'     => 'dashicons-media-code',
+			/* translators: %d: integer */
 			'content'  => $exists ? sprintf( __( '%d%% protected', 'ultraguard-pro' ), $score ) : __( 'File missing', 'ultraguard-pro' ),
 			'footer'   => [ 'type' => 'button', 'text' => __( 'Open', 'ultraguard-pro' ), 'button_style' => 'secondary', 'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=htaccess' ) ],
 			'priority' => 40,

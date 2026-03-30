@@ -295,6 +295,7 @@ class HtaccessPage extends BasePage {
                             [ 'preset' => $preset['key'] ],
                             'secondary',
                             'dashicons-plus-alt',
+                            /* translators: %s: string */
                             sprintf( __( 'Apply the "%s" preset to your .htaccess?', 'ultraguard-pro' ), $preset['title'] )
                         ),
                     ],

@@ -78,7 +78,7 @@ use UltraguardPro\core\CacheManager;
  * ]);
  */
 class RenderEngine {
-    
+
     /**
      * Registered renderers - static for single initialization
      *
@@ -91,7 +91,7 @@ class RenderEngine {
      * @static
      */
     private static $renderers = [];
-    
+
     /**
      * Engine configuration - static for single initialization
      *
@@ -122,7 +122,7 @@ class RenderEngine {
      * @static
      */
     private static $config = [];
-    
+
     /**
      * Current rendering context
      *
@@ -143,7 +143,7 @@ class RenderEngine {
      * @access private
      */
     private $context = [];
-    
+
     /**
      * Instance for singleton pattern
      *
@@ -154,7 +154,7 @@ class RenderEngine {
      * @static
      */
     private static $instance = null;
-    
+
     /**
      * Cache for renderer method lookups
      *
@@ -166,7 +166,7 @@ class RenderEngine {
      * @static
      */
     private static $renderer_cache = [];
-    
+
     /**
      * Cache for validated schemes
      *
@@ -178,7 +178,7 @@ class RenderEngine {
      * @static
      */
     private static $scheme_cache = [];
-    
+
     /**
      * Cache for type category mappings
      *
@@ -190,7 +190,7 @@ class RenderEngine {
      * @static
      */
     private static $type_category_cache = [];
-    
+
     /**
      * Cache for conditional rendering results
      *
@@ -202,7 +202,7 @@ class RenderEngine {
      * @static
      */
     private static $conditional_cache = [];
-    
+
     /**
      * Cache for field states
      *
@@ -214,7 +214,7 @@ class RenderEngine {
      * @static
      */
     private static $field_state_cache = [];
-    
+
     /**
      * Track field dependencies for dynamic updates
      *
@@ -225,7 +225,7 @@ class RenderEngine {
      * @access private
      */
     private $field_dependencies = [];
-    
+
     /**
      * Whether renderers and config have been initialized
      *
@@ -237,7 +237,7 @@ class RenderEngine {
      * @static
      */
     private static $initialized = false;
-    
+
     /**
      * Conditional Renderer instance
      *
@@ -248,7 +248,7 @@ class RenderEngine {
      * @access private
      */
     private $conditional_renderer = null;
-    
+
     /**
     * Collected modals to render in footer
     *
@@ -299,7 +299,7 @@ class RenderEngine {
         }
         return static::$instance;
     }
-    
+
     /**
      * Private constructor
      *
@@ -328,7 +328,7 @@ class RenderEngine {
     private function init_conditional_renderer() {
         $this->conditional_renderer = ConditionalRenderer::get_instance();
     }
-    
+
     /**
      * Initialize renderers with simplified chart approach
      *
@@ -346,7 +346,7 @@ class RenderEngine {
         if ( self::$initialized && ! empty( self::$renderers ) ) {
             return;
         }
-        
+
         // Only set default renderers if not already set
         if ( empty( self::$renderers ) ) {
             self::$renderers = [
@@ -371,7 +371,7 @@ class RenderEngine {
                 'panel-group'      => 'UltraguardPro\\view\\LayoutRenderer',
                 'carousel'         => 'UltraguardPro\\view\\LayoutRenderer',
                 'kanban-board'     => 'UltraguardPro\\view\\LayoutRenderer',
-                
+
                 // Widget Renderers (Updated with new components)
                 'stat-card'        => 'UltraguardPro\\view\\WidgetRenderer',
                 'chart'            => 'UltraguardPro\\view\\ChartRenderer',
@@ -389,7 +389,7 @@ class RenderEngine {
                 'backup-status'    => 'UltraguardPro\\view\\WidgetRenderer',
                 'performance-impact'=> 'UltraguardPro\\view\\WidgetRenderer',
                 'card'             => 'UltraguardPro\\view\\WidgetRenderer',
-                
+
                 // New Components added to WidgetRenderer
                 'modal'            => 'UltraguardPro\\view\\WidgetRenderer',
                 'dropdown'         => 'UltraguardPro\\view\\WidgetRenderer',
@@ -398,7 +398,7 @@ class RenderEngine {
                 'security-dashboard'    => 'UltraguardPro\\view\\WidgetRenderer',
                 'vulnerability-scanner' => 'UltraguardPro\\view\\WidgetRenderer',
                 'threat-heatmap'        => 'UltraguardPro\\view\\ChartRenderer',
-                
+
                 // Form Renderers
                 'text'             => 'UltraguardPro\\view\\FormRenderer',
                 'textarea'         => 'UltraguardPro\\view\\FormRenderer',
@@ -428,7 +428,7 @@ class RenderEngine {
                 'json-editor'      => 'UltraguardPro\\view\\FormRenderer',
                 'country-selector' => 'UltraguardPro\\view\\FormRenderer',
                 'schedule-picker'  => 'UltraguardPro\\view\\FormRenderer',
-                
+
                 // Action Renderers
                 'button'           => 'UltraguardPro\\view\\ActionRenderer',
                 'button-group'     => 'UltraguardPro\\view\\ActionRenderer',
@@ -439,7 +439,7 @@ class RenderEngine {
                 'action-bar'       => 'UltraguardPro\\view\\ActionRenderer',
                 'link-button'      => 'UltraguardPro\\view\\ActionRenderer',
                 'icon-button'      => 'UltraguardPro\\view\\ActionRenderer',
-                
+
                 // Display Renderers
                 'html'             => 'UltraguardPro\\view\\DisplayRenderer',
                 'message'          => 'UltraguardPro\\view\\DisplayRenderer',
@@ -462,7 +462,7 @@ class RenderEngine {
                 'breadcrumb'       => 'UltraguardPro\\view\\DisplayRenderer',
                 'loading'          => 'UltraguardPro\\view\\DisplayRenderer',
                 'security-badge'   => 'UltraguardPro\\view\\DisplayRenderer',
-                
+
                 // Data Renderers
                 'dynamic'          => 'UltraguardPro\\view\\DataRenderer',
                 'ajax-content'     => 'UltraguardPro\\view\\DataRenderer',
@@ -470,7 +470,7 @@ class RenderEngine {
                 'shortcode'        => 'UltraguardPro\\view\\DataRenderer',
                 'widget-area'      => 'UltraguardPro\\view\\DataRenderer',
                 'menu'             => 'UltraguardPro\\view\\DataRenderer',
-                
+
                 // Grid Renderers
                 'grid'             => 'UltraguardPro\\view\\GridRenderer',
                 'auto-grid'        => 'UltraguardPro\\view\\GridRenderer',
@@ -478,7 +478,7 @@ class RenderEngine {
                 'grid-item'        => 'UltraguardPro\\view\\GridRenderer',
             ];
         }
-        
+
         /**
          * Filter the available renderers
          *
@@ -489,10 +489,10 @@ class RenderEngine {
         if ( has_filter( 'ultraguard_render_engine_renderers' ) ) {
             self::$renderers = apply_filters( 'ultraguard_render_engine_renderers', self::$renderers );
         }
-        
+
         self::$initialized = true;
     }
-    
+
     /**
      * Initialize configuration with conditional rendering settings
      *
@@ -511,7 +511,7 @@ class RenderEngine {
         if ( self::$initialized && ! empty( self::$config ) ) {
             return;
         }
-        
+
         // Only set default config if not already set
         if ( empty( self::$config ) ) {
             self::$config = [
@@ -574,7 +574,7 @@ class RenderEngine {
                 ]
             ];
         }
-        
+
         /**
          * Filter the render engine configuration
          *
@@ -586,7 +586,7 @@ class RenderEngine {
             self::$config = apply_filters( 'ultraguard_render_engine_config', self::$config );
         }
     }
-    
+
     /**
      * Main rendering orchestrator with conditional rendering support
      *
@@ -612,34 +612,34 @@ class RenderEngine {
     public function render( $scheme, $context = [] ) {
         // Fast path: return empty string for empty schemes
         if ( empty( $scheme ) || ! is_array( $scheme ) ) {
-            return $this->handle_render_error( 
-                __( 'Empty or invalid scheme provided', 'ultraguard-pro' ), 
+            return $this->handle_render_error(
+                __( 'Empty or invalid scheme provided', 'ultraguard-pro' ),
                 [ 'type' => 'unknown' ]
             );
         }
-        
+
         // Secure context with defaults and sanitization
         $this->context = $this->prepare_context( $context );
-        
+
         // Check recursion depth early
         if ( $this->context['recursion_depth'] > self::$config['max_recursion_depth'] ) {
-            return $this->handle_render_error( 
-                __( 'Maximum recursion depth exceeded', 'ultraguard-pro' ), 
-                $scheme 
+            return $this->handle_render_error(
+                __( 'Maximum recursion depth exceeded', 'ultraguard-pro' ),
+                $scheme
             );
         }
-        
+
         // Secure scheme with basic defaults
         $scheme = $this->prepare_scheme( $scheme );
-        
+
         // Validate scheme
         if ( ! $this->validate_scheme( $scheme ) ) {
-            return $this->handle_render_error( 
-                __( 'Invalid scheme structure', 'ultraguard-pro' ), 
-                $scheme 
+            return $this->handle_render_error(
+                __( 'Invalid scheme structure', 'ultraguard-pro' ),
+                $scheme
             );
         }
-        
+
         // Render cache is intentionally disabled for admin pages.
         // Admin pages display live security data (scan results, threats, quarantine) that
         // must always reflect the latest database state. Caching rendered HTML for 15 minutes
@@ -647,19 +647,19 @@ class RenderEngine {
         // The DB-query layer (BaseTable + CacheManager, 5 min TTL, auto-invalidated on writes)
         // is the correct and sufficient caching layer for this plugin.
         $cache_key = false;
-        
+
         if ( has_action( 'ultraguard_pre_render' ) ) {
             do_action( 'ultraguard_pre_render', $scheme, $this->context );
         }
-        
+
         // Apply filters
         $scheme = $this->apply_filters( $scheme, $this->context );
-        
+
         // Check conditional rendering - NEW: Comprehensive conditional check
         if ( ! $this->should_render_scheme( $scheme ) ) {
             return '';
         }
-        
+
         // Route to appropriate renderer
         try {
             $output = $this->route_renderer( $scheme['type'], $scheme, $this->context );
@@ -667,37 +667,39 @@ class RenderEngine {
             throw $e;
         } catch ( \Exception $e ) {
             if ( self::$config['error_handling'] === 'strict' ) {
-                throw new RenderException( 
+                throw new RenderException(
+                    /* translators: %s: string */
                     sprintf( __( 'Rendering failed: %s', 'ultraguard-pro' ), $e->getMessage() ),
                     $e->getCode(),
                     $e
                 );
             }
-            
-            return $this->handle_render_error( 
+
+            return $this->handle_render_error(
+                /* translators: %s: string */
                 sprintf( __( 'Rendering error: %s', 'ultraguard-pro' ), $e->getMessage() ),
-                $scheme 
+                $scheme
             );
         }
-        
+
         if ( has_filter( 'ultraguard_post_render' ) ) {
             $output = apply_filters( 'ultraguard_post_render', $output, $scheme, $this->context );
         }
-        
+
         // Add dependency tracking data if enabled
         if ( self::$config['conditional_rendering']['dependent_field_updates'] && ! empty( $this->field_dependencies ) ) {
             $output = $this->add_dependency_data( $output, $scheme );
         }
-        
+
         // Render cache write skipped — cache_enabled is false (see above).
-        
+
         if ( has_action( 'ultraguard_post_render_complete' ) ) {
             do_action( 'ultraguard_post_render_complete', $output, $scheme, $this->context );
         }
-        
+
         return $output;
     }
-    
+
     /**
      * Prepare context with enhanced defaults for conditional rendering
      *
@@ -719,7 +721,7 @@ class RenderEngine {
         // Get current user roles
         $user = wp_get_current_user();
         $user_roles = $user->exists() ? (array) $user->roles : [];
-        
+
         return wp_parse_args( $context, [
             'user_id' => absint( get_current_user_id() ),
             'is_admin' => wp_validate_boolean( is_admin() ),
@@ -737,7 +739,7 @@ class RenderEngine {
             'section' => isset( $_GET['section'] ) ? sanitize_text_field( wp_unslash( $_GET['section'] ) ) : ''
         ] );
     }
-    
+
     /**
      * Prepare scheme with enhanced defaults for conditional rendering
      *
@@ -784,17 +786,17 @@ class RenderEngine {
             'value' => '',
             'options' => []
         ];
-        
+
         $prepared = wp_parse_args( $scheme, $defaults );
-        
+
         // Ensure conditions is always an array
         if ( ! empty( $prepared['conditions'] ) && ! is_array( $prepared['conditions'] ) ) {
             $prepared['conditions'] = [ $prepared['conditions'] ];
         }
-        
+
         return $prepared;
     }
-    
+
     /**
      * Generate cache key with conditional rendering considerations
      *
@@ -812,23 +814,23 @@ class RenderEngine {
      */
     private function generate_cache_key( array $scheme ): string {
         static $keys = [];
-        
+
         // Include conditional rendering state in cache key
         $conditional_state = '';
         if ( self::$config['conditional_rendering']['enabled'] ) {
             $conditional_state = $this->get_conditional_state_hash( $scheme );
         }
-        
-        $key_data = $scheme['type'] . '|' . $scheme['id'] . '|' . 
+
+        $key_data = $scheme['type'] . '|' . $scheme['id'] . '|' .
                     $this->context['user_id'] . '|' . $conditional_state;
-        
+
         if ( ! isset( $keys[ $key_data ] ) ) {
             $keys[ $key_data ] = 'ultraguard_render_' . md5( wp_json_encode( $scheme ) . wp_json_encode( $this->context ) . $conditional_state );
         }
-        
+
         return $keys[ $key_data ];
     }
-    
+
     /**
      * Get hash of conditional state for caching
      *
@@ -847,10 +849,10 @@ class RenderEngine {
             'user_roles' => $this->context['user_roles'],
             'is_pro' => $this->context['is_pro']
         ];
-        
+
         return md5( wp_json_encode( $conditional_data ) );
     }
-    
+
     /**
      * Sanitize scheme data
      *
@@ -873,12 +875,12 @@ class RenderEngine {
         if ( isset( self::$scheme_cache[ $cache_key ] ) ) {
             return self::$scheme_cache[ $cache_key ];
         }
-        
+
         $sanitized = [];
-        
+
         foreach ( $scheme as $key => $value ) {
             $sanitized_key = sanitize_key( $key );
-            
+
             if ( is_array( $value ) ) {
                 $sanitized[ $sanitized_key ] = $this->sanitize_scheme( $value );
             } else {
@@ -916,11 +918,11 @@ class RenderEngine {
                 }
             }
         }
-        
+
         self::$scheme_cache[ $cache_key ] = $sanitized;
         return $sanitized;
     }
-    
+
     /**
      * Route to specific renderer based on type - ENHANCED for conditional rendering
      *
@@ -944,115 +946,121 @@ class RenderEngine {
     protected function route_renderer( $type, $scheme, $context ) {
         // Validate type parameter
         if ( ! is_string( $type ) || ! $type ) {
-            throw new RenderException( 
-                __( 'Invalid renderer type provided', 'ultraguard-pro' ) 
+            throw new RenderException(
+                __( 'Invalid renderer type provided', 'ultraguard-pro' )
             );
         }
-        
+
         // Sanitize type
         $type = sanitize_key( $type );
-        
+
         // Check if renderer exists
         if ( ! isset( self::$renderers[ $type ] ) ) {
             if ( self::$config['safe_mode'] ) {
                 $type = 'container';
             } else {
-                throw new RenderException( 
-                    sprintf( __( 'Renderer not found for type: %s', 'ultraguard-pro' ), $type ) 
+                throw new RenderException(
+                    /* translators: %s: string */
+                    sprintf( __( 'Renderer not found for type: %s', 'ultraguard-pro' ), $type )
                 );
             }
         }
-        
+
         $renderer_class = self::$renderers[ $type ];
-        
+
         // Validate renderer class
         if ( ! is_string( $renderer_class ) || ! $renderer_class ) {
-            throw new RenderException( 
-                sprintf( __( 'Invalid renderer class for type: %s', 'ultraguard-pro' ), $type ) 
+            throw new RenderException(
+                /* translators: %s: string */
+                sprintf( __( 'Invalid renderer class for type: %s', 'ultraguard-pro' ), $type )
             );
         }
-        
+
         // Check cache for renderer method
         $cache_key = $type . '_' . $renderer_class;
         if ( ! isset( self::$renderer_cache[ $cache_key ] ) ) {
             if ( ! class_exists( $renderer_class ) ) {
-                throw new RenderException( 
-                    sprintf( __( 'Renderer class not found: %s', 'ultraguard-pro' ), $renderer_class ) 
+                throw new RenderException(
+                    /* translators: %s: string */
+                    sprintf( __( 'Renderer class not found: %s', 'ultraguard-pro' ), $renderer_class )
                 );
             }
-            
+
             // Determine render method
             $render_method = 'render_' . str_replace( '-', '_', $type );
-            
+
             if ( ! method_exists( $renderer_class, $render_method ) ) {
                 if ( method_exists( $renderer_class, 'render' ) ) {
                     $render_method = 'render';
                 } else {
-                    throw new RenderException( 
-                        sprintf( __( 'Render method not found: %s::%s', 'ultraguard-pro' ), $renderer_class, $render_method ) 
+                    throw new RenderException(
+                        /* translators: %1$s: string, %2$s: string */
+                        sprintf( __( 'Render method not found: %1$s::%2$s', 'ultraguard-pro' ), $renderer_class, $render_method )
                     );
                 }
             }
-            
+
             self::$renderer_cache[ $cache_key ] = $render_method;
         }
-        
+
         $render_method = self::$renderer_cache[ $cache_key ];
-        
+
         try {
             // Secure scheme for renderer with type-specific defaults
             $secured_scheme = $this->secure_scheme_for_renderer( $type, $scheme );
-            
+
             // Apply conditional rendering modifications
             $secured_scheme = $this->apply_conditional_modifications( $secured_scheme, $context );
-            
+
             if ( has_filter( 'ultraguard_pre_renderer_scheme' ) ) {
                 $secured_scheme = apply_filters( 'ultraguard_pre_renderer_scheme', $secured_scheme, $type, $context );
             }
-            
+
             // Track dependencies if this is a form field
             if ( in_array( $type, [ 'text', 'textarea', 'select', 'radio', 'checkbox', 'toggle', 'slider', 'number' ] ) ) {
                 $this->track_field_dependencies( $secured_scheme );
             }
-            
+
             if ( is_callable( [ $renderer_class, $render_method ] ) ) {
                 $output = call_user_func( [ $renderer_class, $render_method ], $secured_scheme, $context );
-                
+
                 if ( ! is_string( $output ) ) {
-                    throw new RenderException( 
-                        __( 'Renderer returned non-string output', 'ultraguard-pro' ) 
+                    throw new RenderException(
+                        __( 'Renderer returned non-string output', 'ultraguard-pro' )
                     );
                 }
-                
+
                 // Apply post-render conditional modifications
                 $output = $this->apply_post_render_modifications( $output, $secured_scheme, $context );
-                
+
                 return $output;
             } else {
-                throw new RenderException( 
-                    sprintf( __( 'Renderer method not callable: %s::%s', 'ultraguard-pro' ), $renderer_class, $render_method ) 
+                throw new RenderException(
+                    /* translators: %1$s: string, %2$s: string */
+                    sprintf( __( 'Renderer method not callable: %1$s::%2$s', 'ultraguard-pro' ), $renderer_class, $render_method )
                 );
             }
         } catch ( \Exception $e ) {
             if ( self::$config['debug'] ) {
                 \UltraguardPro\core\Logger::error(
-                    sprintf( 
-                    'UltraGuard Pro Render Error: %s in %s on line %d', 
-                    $e->getMessage(), 
-                    $e->getFile(), 
-                    $e->getLine() 
+                    sprintf(
+                    'UltraGuard Pro Render Error: %s in %s on line %d',
+                    $e->getMessage(),
+                    $e->getFile(),
+                    $e->getLine()
                 )
                 );
             }
-            
-            throw new RenderException( 
-                sprintf( __( 'Rendering failed for %s: %s', 'ultraguard-pro' ), $type, $e->getMessage() ),
+
+            throw new RenderException(
+                /* translators: %1$s: string, %2$s: string */
+                sprintf( __( 'Rendering failed for %1$s: %2$s', 'ultraguard-pro' ), $type, $e->getMessage() ),
                 $e->getCode(),
                 $e
             );
         }
     }
-    
+
     /**
      * Apply conditional modifications to scheme before rendering
      *
@@ -1069,80 +1077,80 @@ class RenderEngine {
         if ( ! self::$config['conditional_rendering']['enabled'] ) {
             return $scheme;
         }
-        
+
         $modified_scheme = $scheme;
-        
+
         // Check if field should be shown based on dependencies
         if ( ! empty( $scheme['depends_on'] ) ) {
             $cache_key = 'should_show_' . md5( wp_json_encode( $scheme['depends_on'] ) . wp_json_encode( $context ) );
-            
-            if ( self::$config['conditional_rendering']['cache_conditional_results'] && 
+
+            if ( self::$config['conditional_rendering']['cache_conditional_results'] &&
                  isset( self::$conditional_cache[ $cache_key ] ) ) {
                 $should_show = self::$conditional_cache[ $cache_key ];
             } else {
                 $should_show = $this->conditional_renderer->should_show_field( $scheme, $context );
-                
+
                 if ( self::$config['conditional_rendering']['cache_conditional_results'] ) {
                     self::$conditional_cache[ $cache_key ] = $should_show;
                 }
             }
-            
+
             if ( ! $should_show ) {
                 $modified_scheme['hidden'] = true;
                 return $modified_scheme;
             }
         }
-        
+
         // Apply permission-based field states
         if ( ! empty( $scheme['permission_condition'] ) || ! empty( $scheme['disabled'] ) ) {
             $state_cache_key = 'field_state_' . md5( serialize( $scheme ) . serialize( $context ) );
-            
-            if ( self::$config['conditional_rendering']['cache_conditional_results'] && 
+
+            if ( self::$config['conditional_rendering']['cache_conditional_results'] &&
                  isset( self::$field_state_cache[ $state_cache_key ] ) ) {
                 $field_state = self::$field_state_cache[ $state_cache_key ];
             } else {
                 $field_state = $this->conditional_renderer->get_field_state( $scheme, $context );
-                
+
                 if ( self::$config['conditional_rendering']['cache_conditional_results'] ) {
                     self::$field_state_cache[ $state_cache_key ] = $field_state;
                 }
             }
-            
+
             if ( ! $field_state['enabled'] ) {
                 $modified_scheme['disabled'] = true;
                 $modified_scheme['readonly'] = true;
-                
+
                 // Add disabled class
                 if ( ! empty( $modified_scheme['class'] ) ) {
                     $modified_scheme['class'] .= ' ' . self::$config['conditional_rendering']['default_disabled_class'];
                 } else {
                     $modified_scheme['class'] = self::$config['conditional_rendering']['default_disabled_class'];
                 }
-                
+
                 // Add data attributes for JavaScript
                 if ( ! isset( $modified_scheme['attributes'] ) ) {
                     $modified_scheme['attributes'] = [];
                 }
-                
+
                 $modified_scheme['attributes']['data-disabled-reason'] = $field_state['reason'];
                 if ( ! empty( $field_state['message'] ) ) {
                     $modified_scheme['attributes']['data-disabled-message'] = esc_attr( $field_state['message'] );
                 }
             }
         }
-        
+
         // Apply validation rules if present
         if ( ! empty( $scheme['validation_rules'] ) && is_array( $scheme['validation_rules'] ) ) {
             if ( ! isset( $modified_scheme['attributes'] ) ) {
                 $modified_scheme['attributes'] = [];
             }
-            
+
             $modified_scheme['attributes']['data-validation-rules'] = wp_json_encode( $scheme['validation_rules'] );
         }
-        
+
         return $modified_scheme;
     }
-    
+
     /**
      * Apply post-render modifications
      *
@@ -1160,11 +1168,11 @@ class RenderEngine {
         if ( ! self::$config['conditional_rendering']['enabled'] ) {
             return $output;
         }
-        
+
         // Add disabled message if field is disabled and message should be shown
         if ( ! empty( $scheme['disabled'] ) && self::$config['conditional_rendering']['show_field_messages'] ) {
             $field_state = $this->conditional_renderer->get_field_state( $scheme, $context );
-            
+
             if ( ! $field_state['enabled'] && ! empty( $field_state['message'] ) ) {
                 $message_id = 'ultraguard-message-' . sanitize_html_class( $scheme['id'] );
                 $message_html = sprintf(
@@ -1173,10 +1181,10 @@ class RenderEngine {
                     esc_attr( $field_state['reason'] ),
                     wp_kses_post( is_array( $field_state['message'] ) ? esc_html( wp_json_encode( $field_state['message'] ) ) : (string)( $field_state['message'] ) )
                 );
-                
+
                 // Append message to output
                 $output .= $message_html;
-                
+
                 // Wrap field if needed
                 if ( strpos( $output, '<div class="ultraguard-field-wrapper' ) === false ) {
                     $output = sprintf(
@@ -1187,7 +1195,7 @@ class RenderEngine {
                 }
             }
         }
-        
+
         return $output;
     }
     /**
@@ -1347,16 +1355,16 @@ class RenderEngine {
         if ( ! self::$config['conditional_rendering']['dependent_field_updates'] ) {
             return;
         }
-        
+
         if ( ! empty( $scheme['depends_on'] ) ) {
             $field_id = $scheme['id'] ?? '';
             if ( ! $field_id ) {
                 return;
             }
-            
+
             // Extract dependencies from depends_on
             $dependencies = $this->extract_dependency_fields( $scheme['depends_on'] );
-            
+
             if ( ! empty( $dependencies ) ) {
                 $this->field_dependencies[ $field_id ] = [
                     'dependencies' => $dependencies,
@@ -1366,7 +1374,7 @@ class RenderEngine {
             }
         }
     }
-    
+
     /**
      * Extract dependency fields from condition
      *
@@ -1387,13 +1395,13 @@ class RenderEngine {
                     $fields[] = $field;
                 }
             }
-            
+
             if ( isset( $condition['conditions'] ) && is_array( $condition['conditions'] ) ) {
                 foreach ( $condition['conditions'] as $sub_condition ) {
                     $fields = $this->extract_dependency_fields( $sub_condition, $fields );
                 }
             }
-            
+
             // Check array values
             foreach ( $condition as $value ) {
                 if ( is_array( $value ) ) {
@@ -1401,10 +1409,10 @@ class RenderEngine {
                 }
             }
         }
-        
+
         return array_unique( $fields );
     }
-    
+
     /**
      * Add dependency data to output
      *
@@ -1420,17 +1428,17 @@ class RenderEngine {
         if ( empty( $this->field_dependencies ) ) {
             return $output;
         }
-        
+
         // Add dependency data as a script
         $dependency_json = wp_json_encode( $this->field_dependencies );
         $script = sprintf(
             '<script type="application/json" class="ultraguard-dependency-data">%s</script>',
             $dependency_json
         );
-        
+
         return $output . $script;
     }
-    
+
     /**
      * Secure scheme with type-specific defaults
      *
@@ -1460,7 +1468,7 @@ class RenderEngine {
         } else {
             $category = self::$type_category_cache[ $type ];
         }
-        
+
         $type_defaults = [
             'layout' => [
                 'class' => '',
@@ -1503,12 +1511,12 @@ class RenderEngine {
                 'depends_on' => null
             ]
         ];
-        
+
         $defaults = $type_defaults[ $category ] ?? $type_defaults['layout'];
-        
+
         return wp_parse_args( $scheme, $defaults );
     }
-    
+
     /**
      * Execute rendering filters
      *
@@ -1534,26 +1542,26 @@ class RenderEngine {
             'conditions' => [],
             'depends_on' => null
         ] );
-        
+
         if ( has_filter( 'ultraguard_pre_render_scheme' ) ) {
             $filtered_scheme = apply_filters( 'ultraguard_pre_render_scheme', $secured_scheme, $context );
         } else {
             $filtered_scheme = $secured_scheme;
         }
-        
+
         $scheme_type = $filtered_scheme['type'];
         if ( $scheme_type && $scheme_type !== 'unknown' && has_filter( "ultraguard_pre_render_scheme_{$scheme_type}" ) ) {
             $filtered_scheme = apply_filters( "ultraguard_pre_render_scheme_{$scheme_type}", $filtered_scheme, $context );
         }
-        
+
         $scheme_id = $filtered_scheme['id'] ?? '';
         if ( $scheme_id && has_filter( "ultraguard_pre_render_scheme_{$scheme_id}" ) ) {
             $filtered_scheme = apply_filters( "ultraguard_pre_render_scheme_{$scheme_id}", $filtered_scheme, $context );
         }
-        
+
         return $filtered_scheme;
     }
-    
+
     /**
      * Validate scheme structure with conditional rendering support
      *
@@ -1570,33 +1578,33 @@ class RenderEngine {
         if ( ! is_array( $scheme ) || empty( $scheme ) ) {
             return false;
         }
-        
+
         if ( ! isset( $scheme['type'] ) || ! is_string( $scheme['type'] ) ) {
             return false;
         }
-        
+
         // Cache valid types
         static $valid_types = null;
         if ( $valid_types === null ) {
             $valid_types = array_keys( self::$renderers );
         }
-        
+
         if ( ! in_array( $scheme['type'], $valid_types, true ) ) {
             if ( ! self::$config['safe_mode'] ) {
                 return false;
             }
         }
-        
+
         // Validate conditional rendering configuration if present
         if ( self::$config['conditional_rendering']['enabled'] && self::$config['conditional_rendering']['validate_dependencies'] ) {
             if ( ! $this->validate_conditional_configuration( $scheme ) ) {
                 return false;
             }
         }
-        
+
         return true;
     }
-    
+
     /**
      * Validate conditional rendering configuration
      *
@@ -1614,7 +1622,7 @@ class RenderEngine {
             if ( ! $this->conditional_renderer->validate_condition( $scheme['depends_on'] ) ) {
                 if ( self::$config['debug'] ) {
                     \UltraguardPro\core\Logger::error(
-                        sprintf( 
+                        sprintf(
                         'UltraGuard Pro: Invalid depends_on condition for scheme: %s',
                         $scheme['id'] ?? 'unknown'
                     )
@@ -1623,13 +1631,13 @@ class RenderEngine {
                 return false;
             }
         }
-        
+
         // Validate permission_condition configuration
         if ( ! empty( $scheme['permission_condition'] ) ) {
             if ( ! $this->conditional_renderer->validate_condition( $scheme['permission_condition'] ) ) {
                 if ( self::$config['debug'] ) {
                     \UltraguardPro\core\Logger::error(
-                        sprintf( 
+                        sprintf(
                         'UltraGuard Pro: Invalid permission_condition for scheme: %s',
                         $scheme['id'] ?? 'unknown'
                     )
@@ -1638,7 +1646,7 @@ class RenderEngine {
                 return false;
             }
         }
-        
+
         // Validate conditions configuration
         if ( ! empty( $scheme['conditions'] ) ) {
             if ( is_array( $scheme['conditions'] ) ) {
@@ -1646,7 +1654,7 @@ class RenderEngine {
                     if ( ! $this->conditional_renderer->validate_condition( $condition ) ) {
                         if ( self::$config['debug'] ) {
                             \UltraguardPro\core\Logger::error(
-                                sprintf( 
+                                sprintf(
                                 'UltraGuard Pro: Invalid condition in scheme: %s',
                                 $scheme['id'] ?? 'unknown'
                             )
@@ -1658,7 +1666,7 @@ class RenderEngine {
             } elseif ( ! $this->conditional_renderer->validate_condition( $scheme['conditions'] ) ) {
                 if ( self::$config['debug'] ) {
                     \UltraguardPro\core\Logger::error(
-                        sprintf( 
+                        sprintf(
                         'UltraGuard Pro: Invalid conditions for scheme: %s',
                         $scheme['id'] ?? 'unknown'
                     )
@@ -1667,10 +1675,10 @@ class RenderEngine {
                 return false;
             }
         }
-        
+
         return true;
     }
-    
+
     /**
      * Enhanced: Check if scheme should be rendered based on conditions
      *
@@ -1697,19 +1705,19 @@ class RenderEngine {
             'depends_on' => null,
             'permission_condition' => null
         ] );
-        
+
         // Check basic hidden flag
         if ( ! empty( $secured_scheme['hidden'] ) ) {
             return false;
         }
-        
+
         // Check capability
         if ( ! empty( $secured_scheme['capability'] ) ) {
             if ( ! current_user_can( $secured_scheme['capability'] ) ) {
                 return false;
             }
         }
-        
+
         // Check roles
         if ( ! empty( $secured_scheme['roles'] ) && is_array( $secured_scheme['roles'] ) ) {
             static $current_user_roles = null;
@@ -1717,7 +1725,7 @@ class RenderEngine {
                 $user = wp_get_current_user();
                 $current_user_roles = $user->exists() ? (array) $user->roles : [];
             }
-            
+
             $has_role = false;
             foreach ( $secured_scheme['roles'] as $role ) {
                 if ( in_array( $role, $current_user_roles, true ) ) {
@@ -1725,12 +1733,12 @@ class RenderEngine {
                     break;
                 }
             }
-            
+
             if ( ! $has_role ) {
                 return false;
             }
         }
-        
+
         // Check conditions (backward compatibility)
         if ( ! empty( $secured_scheme['condition'] ) ) {
             try {
@@ -1741,13 +1749,13 @@ class RenderEngine {
                 if ( self::$config['debug'] ) {
                     \UltraguardPro\core\Logger::error( 'UltraGuard Pro Condition Error: ' . $e->getMessage() );
                 }
-                
+
                 if ( ! self::$config['safe_mode'] ) {
                     return false;
                 }
             }
         }
-        
+
         // Check conditions array (new method)
         if ( ! empty( $secured_scheme['conditions'] ) && is_array( $secured_scheme['conditions'] ) ) {
             try {
@@ -1760,13 +1768,13 @@ class RenderEngine {
                 if ( self::$config['debug'] ) {
                     \UltraguardPro\core\Logger::error( 'UltraGuard Pro Conditions Error: ' . $e->getMessage() );
                 }
-                
+
                 if ( ! self::$config['safe_mode'] ) {
                     return false;
                 }
             }
         }
-        
+
         // Check dependencies (using the enhanced ConditionalRenderer)
         if ( self::$config['conditional_rendering']['enabled'] && ! empty( $secured_scheme['depends_on'] ) ) {
             try {
@@ -1777,13 +1785,13 @@ class RenderEngine {
                 if ( self::$config['debug'] ) {
                     \UltraguardPro\core\Logger::error( 'UltraGuard Pro Dependency Error: ' . $e->getMessage() );
                 }
-                
+
                 if ( ! self::$config['safe_mode'] ) {
                     return false;
                 }
             }
         }
-        
+
         // Check permission condition
         if ( self::$config['conditional_rendering']['enabled'] && ! empty( $secured_scheme['permission_condition'] ) ) {
             try {
@@ -1796,16 +1804,16 @@ class RenderEngine {
                 if ( self::$config['debug'] ) {
                     \UltraguardPro\core\Logger::error( 'UltraGuard Pro Permission Error: ' . $e->getMessage() );
                 }
-                
+
                 if ( ! self::$config['safe_mode'] ) {
                     return false;
                 }
             }
         }
-        
+
         return true;
     }
-    
+
     /**
      * Handle rendering errors gracefully
      *
@@ -1826,10 +1834,10 @@ class RenderEngine {
             'type' => 'unknown',
             'id' => 'unknown'
         ] );
-        
+
         if ( self::$config['debug'] ) {
             $scheme_debug = esc_html( print_r( $secured_scheme, true ) );
-            
+
             return sprintf(
                 '<div class="ultraguard-render-error" style="border: 2px solid #dc3232; padding: 10px; margin: 10px 0; background: #ffeaea;">' .
                 '<strong>%s</strong><br>%s<pre>%s</pre></div>',
@@ -1838,17 +1846,17 @@ class RenderEngine {
                 $scheme_debug
             );
         }
-        
+
         if ( self::$config['error_handling'] === 'debug' ) {
             return sprintf(
                 '<div class="ultraguard-render-error" style="display: none;" data-error="%s"></div>',
                 esc_attr( $error )
             );
         }
-        
+
         return '';
     }
-    
+
     /**
      * Set configuration
      *
@@ -1865,7 +1873,7 @@ class RenderEngine {
     public function set_config( $config ) {
         self::$config = wp_parse_args( $config, self::$config );
     }
-    
+
     /**
      * Get configuration
      *
@@ -1878,7 +1886,7 @@ class RenderEngine {
     public function get_config() {
         return self::$config;
     }
-    
+
     /**
      * Get registered renderers
      *
@@ -1891,7 +1899,7 @@ class RenderEngine {
     public function get_renderers() {
         return self::$renderers;
     }
-    
+
     /**
      * Register custom renderer
      *
@@ -1911,25 +1919,25 @@ class RenderEngine {
         if ( ! is_string( $type ) || ! $type || ! is_string( $renderer_class ) || ! $renderer_class ) {
             return false;
         }
-        
+
         $type = sanitize_key( $type );
         $renderer_class = sanitize_text_field( $renderer_class );
-        
+
         if ( ! class_exists( $renderer_class ) ) {
             if ( self::$config['debug'] ) {
                 \UltraguardPro\core\Logger::error( sprintf( 'UltraGuard Pro: Renderer class not found: %s', $renderer_class ) );
             }
             return false;
         }
-        
+
         self::$renderers[ $type ] = $renderer_class;
-        
+
         // Clear renderer cache for this type
         unset( self::$renderer_cache[ $type . '_' . $renderer_class ] );
-        
+
         return true;
     }
-    
+
     /**
      * Unregister renderer
      *
@@ -1945,15 +1953,15 @@ class RenderEngine {
         if ( isset( self::$renderers[ $type ] ) ) {
             $renderer_class = self::$renderers[ $type ];
             unset( self::$renderers[ $type ] );
-            
+
             // Clear renderer cache for this type
             unset( self::$renderer_cache[ $type . '_' . $renderer_class ] );
-            
+
             return true;
         }
         return false;
     }
-    
+
     /**
      * Check if renderer is registered
      *
@@ -1970,7 +1978,7 @@ class RenderEngine {
     public function has_renderer( $type ) {
         return isset( self::$renderers[ $type ] ) && class_exists( self::$renderers[ $type ] );
     }
-    
+
     /**
      * Get current context
      *
@@ -1983,7 +1991,7 @@ class RenderEngine {
     public function get_context() {
         return $this->context;
     }
-    
+
     /**
      * Update context with field values for conditional rendering
      *
@@ -2000,13 +2008,13 @@ class RenderEngine {
      */
     public function update_context( $context ) {
         $this->context = wp_parse_args( $context, $this->context );
-        
+
         // Clear conditional caches when context changes significantly
         if ( isset( $context['field_values'] ) || isset( $context['user_roles'] ) || isset( $context['is_pro'] ) ) {
             $this->clear_conditional_caches();
         }
     }
-    
+
     /**
      * Clear conditional rendering caches
      *
@@ -2022,7 +2030,7 @@ class RenderEngine {
         self::$field_state_cache = [];
         $this->field_dependencies = [];
     }
-    
+
     /**
      * Clear render cache
      *
@@ -2046,10 +2054,10 @@ class RenderEngine {
         self::$renderer_cache = [];
         self::$type_category_cache = [];
         $this->clear_conditional_caches();
-        
+
         return $result !== false;
     }
-    
+
     /**
      * Validate field configuration with dependencies
      *
@@ -2064,7 +2072,7 @@ class RenderEngine {
     public function validate_field_config( $field_config ) {
         return $this->conditional_renderer->validate_field_config( $field_config );
     }
-    
+
     /**
      * Get dependent fields
      *
@@ -2079,7 +2087,7 @@ class RenderEngine {
     public function get_dependent_fields( $field_id, $all_fields ) {
         return $this->conditional_renderer->get_dependent_fields( $field_id, $all_fields );
     }
-    
+
     /**
      * Render field with conditional logic
      *
@@ -2095,7 +2103,7 @@ class RenderEngine {
     public function render_field_with_conditions( $field_config, $context, $field_html ) {
         return $this->conditional_renderer->render_field( $field_config, $context, $field_html );
     }
-    
+
     /**
      * Get field attributes for conditional rendering
      *
@@ -2110,7 +2118,7 @@ class RenderEngine {
     public function get_field_attributes( $field_config, $context ) {
         return $this->conditional_renderer->get_field_attributes( $field_config, $context );
     }
-    
+
     /**
      * Evaluate condition directly
      *
@@ -2125,7 +2133,7 @@ class RenderEngine {
     public function evaluate_condition( $condition, $context ) {
         return $this->conditional_renderer->evaluate( $condition, $context );
     }
-    
+
     /**
      * Add JavaScript for dynamic conditional updates
      *
@@ -2139,7 +2147,7 @@ class RenderEngine {
         if ( ! self::$config['conditional_rendering']['dependent_field_updates'] ) {
             return;
         }
-        
+
         wp_enqueue_script(
             'ultraguard-conditional-rendering',
             plugins_url( 'assets/js/conditional-rendering.js', ULTRA_GUARD_PRO_FILE ),
@@ -2147,7 +2155,7 @@ class RenderEngine {
             '1.2.0',
             true
         );
-        
+
         wp_localize_script(
             'ultraguard-conditional-rendering',
             'ultraguardConditionalConfig',

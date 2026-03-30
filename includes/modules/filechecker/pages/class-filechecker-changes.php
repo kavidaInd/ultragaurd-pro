@@ -175,6 +175,7 @@ class FilecheckerChanges extends BasePage {
 
             $view_modal = [
                 'id'      => 'fc-view-change-' . $id,
+                /* translators: %s: string */
                 'title'   => sprintf( __( 'File Record: %s', 'ultraguard-pro' ), esc_html( basename( $row['file_path'] ?? '' ) ) ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [
@@ -254,6 +255,7 @@ class FilecheckerChanges extends BasePage {
 
         $table_id = 'fc-changes-table' . ( $status_filter ? '-' . $status_filter : '-all' );
         $label    = $status_filter
+            /* translators: %s: string */
             ? sprintf( __( '%s Files', 'ultraguard-pro' ), ucfirst( $status_filter ) )
             : __( 'All Changed Files', 'ultraguard-pro' );
 
@@ -276,6 +278,7 @@ class FilecheckerChanges extends BasePage {
             'pagination'         => [ 'enabled' => true, 'page_size' => 25 ],
             'empty_state'        => [
                 'title'       => $status_filter
+                    /* translators: %s: string */
                     ? sprintf( __( 'No %s files found.', 'ultraguard-pro' ), $status_filter )
                     : __( 'No file changes detected.', 'ultraguard-pro' ),
                 'description' => __( 'All monitored files are clean.', 'ultraguard-pro' ),

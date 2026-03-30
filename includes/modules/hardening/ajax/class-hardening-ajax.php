@@ -72,6 +72,7 @@ class HardeningAjax {
 
         $this->apply_hardening();
 
+        /* translators: %d: integer */
         $msg = sprintf( __( '%d hardening setting(s) saved and applied.', 'ultraguard-pro' ), count( $data ) );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -89,6 +90,7 @@ class HardeningAjax {
         $score   = $this->calculate_score( $results );
 
         $grade = $this->score_to_grade( $score );
+        /* translators: %d: integer */
         $msg   = sprintf( __( 'Hardening audit complete — score: %d/100', 'ultraguard-pro' ), $score );
         $status = $score >= 75 ? 'success' : ( $score >= 50 ? 'warning' : 'error' );
         AjaxResponseBuilder::make()
@@ -388,7 +390,9 @@ class HardeningAjax {
             'pass'    => $perms_ok,
             'severity'=> 'high',
             'detail'  => ! $perms_ok
+                /* translators: %s: string */
                 ? sprintf( __( 'wp-config.php permissions are %s — should be 640 or 600.', 'ultraguard-pro' ), $config_perms )
+                /* translators: %s: string */
                 : sprintf( __( 'wp-config.php permissions are %s (OK).', 'ultraguard-pro' ), $config_perms ),
         ];
 

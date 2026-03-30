@@ -546,7 +546,7 @@ class FilecheckerAjax {
 
         // Delete physical file
         $qpath = $row['quarantine_path'] ?? '';
-        if ( $qpath && file_exists( $qpath ) ) { @unlink( $qpath ); }
+        if ( $qpath && file_exists( $qpath ) ) { wp_delete_file( $qpath ); }
 
         // Mark as deleted in DB (keep audit trail)
         if ( $q_table ) { $q_table->mark_deleted( $id ); }
@@ -595,7 +595,7 @@ class FilecheckerAjax {
 
         foreach ( $rows as $row ) {
             $qpath = $row['quarantine_path'] ?? '';
-            if ( $qpath && file_exists( $qpath ) ) { @unlink( $qpath ); }
+            if ( $qpath && file_exists( $qpath ) ) { wp_delete_file( $qpath ); }
             if ( $q_table ) { $q_table->mark_deleted( (int) $row['id'] ); }
             $deleted++;
         }

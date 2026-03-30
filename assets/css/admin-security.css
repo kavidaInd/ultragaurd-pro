@@ -3102,6 +3102,58 @@
   height: 14px;
 }
 
+.ug-module-upgrade-notice {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+
+.ug-module-upgrade-notice__icon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ug-module-upgrade-notice__icon .dashicons {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+  color: #d97706;
+}
+
+.ug-module-upgrade-notice__content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ug-module-upgrade-notice__title {
+  display: block;
+  margin: 0;
+  font-size: 13px;
+  color: #92400e;
+}
+
+.ug-module-upgrade-notice__text {
+  display: block;
+  font-size: 13px;
+  color: #78350f;
+}
+
+.ug-module-upgrade-notice__action {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
 /* ==========================================================================
    JS-GENERATED STATE CLASSES
    Added dynamically by ultraguard-realtime.js and module JS files.
@@ -3193,6 +3245,15 @@
 .ug-module-card { flex-wrap: wrap; }
   .ug-module-desc { max-width: 100%; white-space: normal; }
   .ug-module-actions { width: 100%; justify-content: flex-end; padding-top: 8px; }
+  .ug-module-upgrade-notice {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .ug-module-upgrade-notice__action {
+    width: 100%;
+    margin-left: 0;
+  }
 }
 
 @media screen and (max-width: 782px) {

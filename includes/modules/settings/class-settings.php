@@ -3,7 +3,7 @@
  * Enhanced Settings Management Class
  * Handles all plugin settings and configurations with full database integration
  * comprehensive sanitization using SanitizationEngine and robust validation using ValidationEngine
- * 
+ *
  * Refactored to use AjaxResponseBuilder (v3.0.0)
  * Last updated: 2024-01-15
  * Changes: All AJAX handlers now use fluent response builder interface with enhanced frontend actions
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 }
 
 class Settings {
-    
+
     private static $instance = null;
 
     const OPTION_NAME = 'ultraguard_pro_settings';
@@ -65,17 +65,17 @@ class Settings {
         '_token',
         '_webhook_url',
     ];
-    
+
     /**
      * Sanitization engine instance
      */
     private $sanitization_engine = null;
-    
+
     /**
      * Validation engine instance
      */
     private $validation_engine = null;
-    
+
     /**
      * Default settings with enhanced structure
      */
@@ -86,7 +86,7 @@ class Settings {
         '_version' => self::SETTINGS_VERSION,
         '_last_updated' => '',
         '_updated_by' => 0,
-        
+
         // =========================================================================
         // GENERAL SETTINGS
         // =========================================================================
@@ -96,7 +96,7 @@ class Settings {
         'log_retention_days' => 30,
         'auto_cleanup' => true,
         'enable_debug_log' => false,
-        
+
         // =========================================================================
         // FIREWALL SETTINGS
         // =========================================================================
@@ -112,7 +112,7 @@ class Settings {
         'rate_limit_period' => 3600,
         'enable_geo_blocking' => false,
         'custom_firewall_rules' => '',
-        
+
         // =========================================================================
         // LOGIN PROTECTION SETTINGS
         // =========================================================================
@@ -128,13 +128,13 @@ class Settings {
         'hide_wp_admin' => false,
         'session_management' => true,
         'inactive_logout' => 3600,
-        
+
         // =========================================================================
         // ANTIVIRUS & FILE INTEGRITY — owned by their modules, not stored here.
         // These keys are read via Settings::get_option() which routes to the
         // ultraguard_antivirus_settings / ultraguard_filechecker_settings blobs.
         // =========================================================================
-        
+
         // =========================================================================
         // HTACCESS PROTECTION SETTINGS
         // =========================================================================
@@ -159,7 +159,7 @@ class Settings {
         'ssl_enforcement' => false,
         'backup_before_actions' => true,
         'emergency_contact' => '',
-        
+
         // =========================================================================
         // LOGGING SETTINGS
         // =========================================================================
@@ -170,7 +170,7 @@ class Settings {
         'export_logs' => false,
         'log_rotation' => true,
         'log_compression' => false,
-        
+
         // =========================================================================
         // PERFORMANCE SETTINGS
         // =========================================================================
@@ -180,7 +180,7 @@ class Settings {
         'max_execution_time' => 300,
         'optimize_database' => true,
         'cleanup_schedule' => 'daily',
-        
+
         // =========================================================================
         // NOTIFICATION SETTINGS
         // =========================================================================
@@ -194,7 +194,7 @@ class Settings {
         'slack_webhook_url' => '',
         'push_notifications' => false,
         'notification_threshold' => 'medium',
-        
+
         // =========================================================================
         // MULTISITE SETTINGS
         // =========================================================================
@@ -211,7 +211,7 @@ class Settings {
         'vulnerability_notify_on_critical' => true,
         'vulnerability_last_scan'          => '',
     ];
-    
+
     /**
      * Validation rules for all settings
      */
@@ -220,7 +220,7 @@ class Settings {
         '_version' => ['required' => false, 'pattern' => '/^[0-9]+\.[0-9]+\.[0-9]+$/'],
         '_last_updated' => ['required' => false, 'datetime' => ['format' => 'Y-m-d H:i:s']],
         '_updated_by' => ['required' => false, 'number' => true],
-        
+
         // General Settings
         'plugin_enabled' => 'bool',
         'admin_email' => ['required' => false, 'email' => true],
@@ -228,7 +228,7 @@ class Settings {
         'log_retention_days' => ['number' => ['min' => 1, 'max' => 365]],
         'auto_cleanup' => 'bool',
         'enable_debug_log' => 'bool',
-        
+
         // Firewall Settings
         'firewall_enabled' => 'bool',
         'firewall_mode' => ['in' => ['learning', 'active', 'disabled']],
@@ -242,7 +242,7 @@ class Settings {
         'rate_limit_period' => ['number' => ['min' => 60, 'max' => 86400]],
         'enable_geo_blocking' => 'bool',
         'custom_firewall_rules' => ['required' => false, 'text' => true],
-        
+
         // Login Protection
         'login_limiter_enabled' => 'bool',
         'max_login_attempts' => ['number' => ['min' => 1, 'max' => 100]],
@@ -256,9 +256,9 @@ class Settings {
         'hide_wp_admin' => 'bool',
         'session_management' => 'bool',
         'inactive_logout' => ['number' => ['min' => 300, 'max' => 86400]],
-        
+
         // Antivirus & FileChecker validation — handled by each module's field_schema().
-        
+
         // HTACCESS Protection
         'htaccess_protection' => 'bool',
         'block_wp_config_access' => 'bool',
@@ -279,7 +279,7 @@ class Settings {
         'ssl_enforcement' => 'bool',
         'backup_before_actions' => 'bool',
         'emergency_contact' => ['required' => false, 'email' => true],
-        
+
         // Logging Settings
         'detailed_logging' => 'bool',
         'log_successful_logins' => 'bool',
@@ -288,7 +288,7 @@ class Settings {
         'export_logs' => 'bool',
         'log_rotation' => 'bool',
         'log_compression' => 'bool',
-        
+
         // Performance Settings
         'cache_scan_results' => 'bool',
         'background_processing' => 'bool',
@@ -296,7 +296,7 @@ class Settings {
         'max_execution_time' => ['number' => ['min' => 30, 'max' => 600]],
         'optimize_database' => 'bool',
         'cleanup_schedule' => ['in' => ['hourly', 'daily', 'weekly', 'monthly']],
-        
+
         // Notification Settings
         'critical_threat_notification' => 'bool',
         'is_daily_summary_email' => 'bool',
@@ -308,12 +308,12 @@ class Settings {
         'slack_webhook_url' => ['required' => false, 'url' => true],
         'push_notifications' => 'bool',
         'notification_threshold' => ['in' => ['low', 'medium', 'high', 'critical']],
-        
+
         // Multisite Settings
         'network_wide_protection' => 'bool',
         'subsite_settings_control' => ['in' => ['none', 'limited', 'full']],
         'centralized_logging' => 'bool',
-    ];    
+    ];
     /**
      * Dynamic module prefix → storage-key registry.
      * Populated by each module calling register_module_prefix() in its constructor.
@@ -345,17 +345,17 @@ class Settings {
      * Current settings cache
      */
     private $settings = [];
-    
+
     /**
      * Plugin instance
      */
     private $plugin = null;
-    
+
     /**
      * Cache key for settings
      */
     private $cache_key = 'ultraguard_pro_settings_cache';
-    
+
     /**
      * Get singleton instance
      */
@@ -371,7 +371,7 @@ class Settings {
         }
         return self::$instance;
     }
-    
+
     /**
      * Constructor
      *
@@ -388,7 +388,7 @@ class Settings {
         // Register custom validators
         $this->register_custom_validators();
     }
-    
+
     /**
      * Register custom validators for specific settings
      */
@@ -398,91 +398,97 @@ class Settings {
             if (empty($value) || !is_array($value)) {
                 return true;
             }
-            
+
             foreach ($value as $ip) {
                 if (!$this->validate_ip($ip) && !$this->is_valid_ip_range($ip)) {
+                    /* translators: %s: string */
                     return sprintf(__('Invalid IP address or range: %s', 'ultraguard-pro'), esc_html($ip));
                 }
             }
             return true;
         });
-        
+
         // Register country code validator
         $this->validation_engine->register_validator('country_code_list', function($value, $args, $context) {
             if (empty($value) || !is_array($value)) {
                 return true;
             }
-            
+
             foreach ($value as $country) {
                 if (!preg_match('/^[A-Z]{2}$/', $country)) {
+                    /* translators: %s: string */
                     return sprintf(__('Invalid country code: %s', 'ultraguard-pro'), esc_html($country));
                 }
             }
             return true;
         });
-        
+
         // Register file extension validatorultraguard_save_dashboard_settings
         $this->validation_engine->register_validator('file_extension_list', function($value, $args, $context) {
             if (empty($value) || !is_array($value)) {
                 return true;
             }
-            
+
             foreach ($value as $extension) {
                 if (!preg_match('/^[a-z0-9]{1,10}$/', strtolower(ltrim($extension, '.')))) {
+                    /* translators: %s: string */
                     return sprintf(__('Invalid file extension: %s', 'ultraguard-pro'), esc_html($extension));
                 }
             }
             return true;
         });
-        
+
         // Register directory path validator
         $this->validation_engine->register_validator('directory_list', function($value, $args, $context) {
             if (empty($value) || !is_array($value)) {
                 return true;
             }
-            
+
             foreach ($value as $directory) {
-                if (!$this->validate_file_path($directory, false) || 
-                    strpos($directory, '..') !== false || 
+                if (!$this->validate_file_path($directory, false) ||
+                    strpos($directory, '..') !== false ||
                     strpos($directory, chr(0)) !== false) {
+                    /* translators: %s: string */
                     return sprintf(__('Invalid directory path: %s', 'ultraguard-pro'), esc_html($directory));
                 }
             }
             return true;
         });
-        
+
         // Register numeric dependency validator
         $this->validation_engine->register_validator('numeric_dependency', function($value, $args, $context) {
             if (empty($args['depends_on']) || !isset($args['condition'])) {
                 return true;
             }
-            
+
             $dependency_value = $this->get_option($args['depends_on']);
-            
+
             if ($args['condition'] === 'less_than' && $value >= $dependency_value) {
+                /* translators: %s: string */
                 return sprintf(__('Value must be less than %s', 'ultraguard-pro'), $dependency_value);
             }
-            
+
             if ($args['condition'] === 'greater_than' && $value <= $dependency_value) {
+                /* translators: %s: string */
                 return sprintf(__('Value must be greater than %s', 'ultraguard-pro'), $dependency_value);
             }
-            
+
             return true;
         });
     }
-    
+
     /**
      * Prevent cloning
      */
     private function __clone() {}
-    
+
     /**
      * Prevent unserialization
      */
     public function __wakeup() {
         throw new \Exception("Cannot unserialize singleton");
     }
-    
+
     /**
      * Enhanced load settings with caching
      */
@@ -492,33 +498,33 @@ class Settings {
             $this->settings = $this->default_settings;
             return;
         }
-        
+
         // Try to get cached settings first
         $cached_settings = $this->get_cache($this->cache_key);
-        
+
         if ($cached_settings !== false && is_array($cached_settings)) {
             $this->settings = $cached_settings;
             return;
         }
-        
+
         $this->load_settings_from_database();
-        
+
         // Cache the settings for 1 hour
         $this->set_cache($this->cache_key, $this->settings, HOUR_IN_SECONDS);
     }
-    
+
     /**
      * Load settings from database with enhanced error handling
      */
     private function load_settings_from_database(): array {
         try {
             $saved_settings = $this->get_wp_option(self::OPTION_NAME, [], false);
-            
+
             // Handle multisite settings with secure fallback
             if (is_multisite() && $this->should_use_network_settings()) {
                 $saved_settings = get_site_option(self::OPTION_NAME, []);
             }
-            
+
             // Validate loaded settings — only checks keys that have a known rule.
             // Module-owned keys have no rules and are intentionally skipped.
             // On error: log and continue with whatever was loaded; do NOT wipe
@@ -529,37 +535,37 @@ class Settings {
                 // Keep $saved_settings — individual bad values will fall back to
                 // defaults via wp_parse_args below.
             }
-            
+
             // Use wp_parse_args for secure merging with defaults
             $this->settings = wp_parse_args($saved_settings, $this->default_settings);
-            
+
             // Ensure admin email is set with secure fallback
             if (empty($this->settings['admin_email'])) {
                 $this->settings['admin_email'] = $this->get_wp_option('admin_email', '');
             }
-            
+
             // Set update tracking with secure defaults
             if (empty($this->settings['_last_updated'])) {
                 $this->settings['_last_updated'] = current_time('mysql');
             }
-            
+
             // Check if settings need migration
             if (!isset($this->settings['_version']) || version_compare($this->settings['_version'], self::SETTINGS_VERSION, '<')) {
                 $this->migrate_settings();
             }
-            
+
             // Validate settings structure
             $this->validate_settings_structure();
-            
+
             return $this->settings;
-            
+
         } catch (\Exception $e) {
             $this->log_error('Failed to load settings: ' . $e->getMessage());
             $this->settings = $this->default_settings;
             return $this->settings;
         }
     }
-    
+
     /**
      * Validate loaded settings before using them
      */
@@ -567,54 +573,55 @@ class Settings {
         if (!is_array($settings)) {
             return [__('Invalid settings format', 'ultraguard-pro')];
         }
-        
+
         $errors = [];
-        
+
         // Validate each setting against rules
         foreach ($settings as $key => $value) {
             if (isset($this->validation_rules[$key])) {
                 $rule = $this->validation_rules[$key];
                 $validation_result = $this->validate_single_setting($key, $value, $rule);
-                
+
                 if ($validation_result !== true) {
-                    $errors[] = sprintf(__('Invalid value for %s: %s', 'ultraguard-pro'), $key, $validation_result);
+                    /* translators: %1$s: string, %2$s: string */
+                    $errors[] = sprintf(__('Invalid value for %1$s: %2$s', 'ultraguard-pro'), $key, $validation_result);
                 }
             }
         }
-        
+
         return empty($errors) ? true : $errors;
     }
-    
+
     /**
      * Validate a single setting using ValidationEngine
      */
     private function validate_single_setting($key, $value, $rule) {
         // Convert rule to ValidationEngine format
         $validation_rules = $this->convert_rule_to_validation_format($rule);
-        
+
         // Skip validation for empty non-required fields
         if (empty($value) && isset($validation_rules['required']) && !$validation_rules['required']) {
             return true;
         }
-        
+
         // Create data array for validation
         $data = [$key => $value];
         $rules = [$key => $validation_rules];
-        
+
         // Validate using ValidationEngine
         $is_valid = $this->validation_engine->validate($data, $rules, [
             'strict_mode' => false,
             'bail' => true
         ]);
-        
+
         if (!$is_valid) {
             $errors = $this->validation_engine->get_errors();
             return $errors[$key] ?? __('Validation failed', 'ultraguard-pro');
         }
-        
+
         return true;
     }
-    
+
     /**
      * Convert internal rule format to ValidationEngine format
      */
@@ -635,10 +642,10 @@ class Settings {
                     return $rule;
             }
         }
-        
+
         if (is_array($rule)) {
             $validation_rules = [];
-            
+
             foreach ($rule as $rule_key => $rule_value) {
                 switch ($rule_key) {
                     case 'required':
@@ -648,13 +655,13 @@ class Settings {
                         }
                         $validation_rules['required'] = true;
                         break;
-                        
+
                     case 'email':
                     case 'url':
                     case 'bool':
                         $validation_rules[$rule_key] = true;
                         break;
-                        
+
                     case 'number':
                         if (is_array($rule_value)) {
                             $validation_rules['number'] = $rule_value;
@@ -662,30 +669,30 @@ class Settings {
                             $validation_rules['number'] = true;
                         }
                         break;
-                        
+
                     case 'in':
                         $validation_rules['in'] = $rule_value;
                         break;
-                        
+
                     case 'pattern':
                         $validation_rules['pattern'] = $rule_value;
                         break;
-                        
+
                     case 'min_length':
                     case 'max_length':
                         $validation_rules[$rule_key] = $rule_value;
                         break;
-                        
+
                     case 'text':
                         // Text validation - just check it's a string
                         $validation_rules['min_length'] = 0;
                         break;
-                        
+
                     case 'array':
                         // Array validation
                         $validation_rules['required'] = false;
                         break;
-                        
+
                     case 'datetime':
                         if (is_array($rule_value) && isset($rule_value['format'])) {
                             $validation_rules['datetime'] = ['format' => $rule_value['format']];
@@ -695,12 +702,12 @@ class Settings {
                         break;
                 }
             }
-            
+
             return $validation_rules;
         }
-        
+
         return [];
-    }    
+    }
     /**
      * Enhanced migrate settings
      */
@@ -709,9 +716,9 @@ class Settings {
         if (!$this->isCurrentUserAdmin()) {
             return;
         }
-        
+
         $old_version = $this->settings['_version'] ?? '1.0.0';
-        
+
         try {
             // Migration from version 1.0.0 to 1.2.0
             if (version_compare($old_version, '1.2.0', '<')) {
@@ -738,29 +745,29 @@ class Settings {
                     'subsite_settings_control' => 'limited',
                     'centralized_logging' => true
                 ];
-                
+
                 $this->settings = wp_parse_args($new_settings, $this->settings);
             }
-            
+
             // Update version and tracking
             $this->settings['_version'] = self::SETTINGS_VERSION;
             $this->settings['_last_updated'] = current_time('mysql');
             $this->settings['_updated_by'] = get_current_user_id();
-            
+
             $this->save_settings_to_database();
-            
+
             // Log the migration
             $this->log_info('Settings migrated successfully', [
                 'from_version' => $old_version,
                 'to_version' => self::SETTINGS_VERSION,
                 'migrated_by' => get_current_user_id()
             ]);
-            
+
         } catch (\Exception $e) {
             $this->log_error('Settings migration failed: ' . $e->getMessage());
         }
     }
-    
+
     /**
      * Validate settings structure
      */
@@ -773,7 +780,7 @@ class Settings {
         // and must be preserved across loads.  Each module is responsible for sanitising
         // and validating its own keys before they reach this class.
     }
-    
+
     /**
      * Register settings with WordPress
      */
@@ -782,7 +789,7 @@ class Settings {
         if (!$this->isCurrentUserAdmin()) {
             return;
         }
-        
+
         register_setting(
             'ultraguard_pro_settings',
             self::OPTION_NAME,
@@ -791,7 +798,7 @@ class Settings {
                 'default' => $this->default_settings
             ]
         );
-        
+
         // Register additional settings for multisite
         if (is_multisite()) {
             register_setting(
@@ -804,7 +811,7 @@ class Settings {
             );
         }
     }
-    
+
     /**
      * Set default options on plugin activation
      */
@@ -813,49 +820,49 @@ class Settings {
         if (!current_user_can('activate_plugins')) {
             return false;
         }
-        
+
         try {
-            $current_settings = $this->should_use_network_settings() ? 
-                get_site_option(self::OPTION_NAME, []) : 
+            $current_settings = $this->should_use_network_settings() ?
+                get_site_option(self::OPTION_NAME, []) :
                 $this->get_wp_option(self::OPTION_NAME, [], false);
-            
+
             if (empty($current_settings)) {
                 $this->settings = $this->default_settings;
-                
+
                 // Set admin email if not already set
                 if (empty($this->settings['admin_email'])) {
                     $this->settings['admin_email'] = $this->get_wp_option('admin_email', '');
                 }
-                
+
                 // Set initial tracking
                 $this->settings['_last_updated'] = current_time('mysql');
                 $this->settings['_updated_by'] = get_current_user_id();
-                
+
                 // Validate default settings before saving
                 $validation_result = $this->validate_settings();
                 if ($validation_result !== true) {
                     $this->log_error('Default settings validation failed: ' . implode(', ', $validation_result));
                     return false;
                 }
-                
+
                 $this->save_settings_to_database();
-                
+
                 // Log the initialization
                 $this->log_info('Default settings initialized', [
                     'initialized_by' => get_current_user_id(),
                     'blog_id' => get_current_blog_id()
                 ]);
             }
-            
+
             $this->clear_cache();
             return true;
-            
+
         } catch (\Exception $e) {
             $this->log_error('Failed to set default options: ' . $e->getMessage());
             return false;
         }
     }
-    
+
     /**
      * Enhanced get option value with security checks and database fallback
      */
@@ -864,30 +871,30 @@ class Settings {
         if (!is_string($option_name) || empty($option_name)) {
             return $default;
         }
-        
+
         // Security: Check for sensitive options
         $sensitive_options = [
-            'telegram_bot_token', 
-            'slack_webhook_url', 
+            'telegram_bot_token',
+            'slack_webhook_url',
             'admin_email',
             'emergency_contact',
             'telegram_chat_id'
         ];
-        
+
         if (in_array($option_name, $sensitive_options) && !$this->isCurrentUserAdmin()) {
             return $default;
         }
-        
+
         // Check if option exists in current settings with secure access
         if (isset($this->settings[$option_name])) {
             // Validate the stored value before returning
             if (isset($this->validation_rules[$option_name])) {
                 $validation_result = $this->validate_single_setting(
-                    $option_name, 
-                    $this->settings[$option_name], 
+                    $option_name,
+                    $this->settings[$option_name],
                     $this->validation_rules[$option_name]
                 );
-                
+
                 if ($validation_result !== true) {
                     $this->log_warning('Invalid stored value for option: ' . $option_name, [
                         'value' => $this->mask_sensitive_data($option_name, $this->settings[$option_name]),
@@ -896,10 +903,10 @@ class Settings {
                     return $default !== null ? $default : ($this->default_settings[$option_name] ?? null);
                 }
             }
-            
+
             return $this->settings[$option_name];
         }
-        
+
         // Try to get from database as fallback
         try {
             $fallback_value = $this->get_option_from_database($option_name);
@@ -909,7 +916,7 @@ class Settings {
         } catch (\Exception $e) {
             $this->log_error('Failed to get option from database: ' . $e->getMessage());
         }
-        
+
         // Final fallback: schema-declared default (module keys), then core defaults.
         $schema_default = $this->get_schema_default( $option_name );
         if ( $schema_default !== null ) {
@@ -918,7 +925,7 @@ class Settings {
 
         return $default !== null ? $default : ($this->default_settings[$option_name] ?? null);
     }
-    
+
     /**
      * Get option directly from database.
      *
@@ -960,7 +967,7 @@ class Settings {
         // 4. Direct WP option — final fallback.
         return get_option( $option_name, null );
     }
-    
+
     /**
      * Enhanced update single option with security, validation, and logging
      */
@@ -969,21 +976,21 @@ class Settings {
         if (!$this->isCurrentUserAdmin()) {
             return false;
         }
-        
+
         // Security: Validate option name
         if (!is_string($option_name) || empty($option_name)) {
             return false;
         }
-        
+
         // NOTE: Nonce verification is intentionally NOT done here.
         // This is a data-layer method; nonce checks must be performed by the
         // module's own AJAX handler before it calls update_option().
         // Checking a fixed nonce action here would break every module that
         // correctly verifies its own nonce before delegating to this method.
-        
+
         try {
             $old_value = $this->get_option($option_name);
-            
+
             // Validate the new value
             if (isset($this->validation_rules[$option_name])) {
                 $validation_result = $this->validate_single_setting($option_name, $value, $this->validation_rules[$option_name]);
@@ -995,25 +1002,25 @@ class Settings {
                     return false;
                 }
             }
-            
+
             $temp_settings = [$option_name => $value];
             $sanitized = $this->sanitize_settings($temp_settings);
-            
+
             if (isset($sanitized[$option_name])) {
                 $this->settings[$option_name] = $sanitized[$option_name];
-                
+
                 // Update tracking information
                 $this->settings['_last_updated'] = current_time('mysql');
                 $this->settings['_updated_by'] = get_current_user_id();
-                
+
                 // Validate settings combinations before saving
                 $this->settings = $this->validate_setting_combinations($this->settings);
-                
+
                 $result = $this->save_settings_to_database();
-                
+
                 if ($result) {
                     $this->clear_cache();
-                    
+
                     // Log the setting change
                     $this->log_info('Setting updated successfully', [
                         'option' => $option_name,
@@ -1022,22 +1029,22 @@ class Settings {
                         'updated_by' => get_current_user_id(),
                         'blog_id' => get_current_blog_id()
                     ]);
-                    
+
                     // Trigger action for other components
                     do_action('ultraguard_pro_setting_updated', $option_name, $sanitized[$option_name], $old_value);
                 }
-                
+
                 return $result;
             }
-            
+
             return false;
-            
+
         } catch (\Exception $e) {
             $this->log_error('Failed to update option: ' . $e->getMessage());
             return false;
         }
     }
-    
+
     /**
      * Enhanced update multiple options
      */
@@ -1046,11 +1053,11 @@ class Settings {
         if (!$this->isCurrentUserAdmin()) {
             return false;
         }
-        
+
         if (!is_array($options)) {
             return false;
         }
-        
+
         try {
             // Validate each option before sanitization
             foreach ($options as $key => $value) {
@@ -1062,22 +1069,22 @@ class Settings {
                     }
                 }
             }
-            
+
             $sanitized_options = $this->sanitize_settings($options);
             $this->settings = wp_parse_args($sanitized_options, $this->settings);
 
             // Update tracking information
             $this->settings['_last_updated'] = current_time('mysql');
             $this->settings['_updated_by'] = get_current_user_id();
-            
+
             // Validate settings combinations before saving
             $this->settings = $this->validate_setting_combinations($this->settings);
-            
+
             $result = $this->save_settings_to_database();
-            
+
             if ($result) {
                 $this->clear_cache();
-                
+
                 // Log the settings update
                 $this->log_info('Multiple settings updated', [
                     'options_updated' => array_keys($sanitized_options),
@@ -1085,19 +1092,19 @@ class Settings {
                     'updated_by' => get_current_user_id(),
                     'blog_id' => get_current_blog_id()
                 ]);
-                
+
                 // Trigger action for other components
                 do_action('ultraguard_pro_settings_bulk_updated', $sanitized_options);
             }
-            
+
             return $result;
-            
+
         } catch (\Exception $e) {
             $this->log_error('Failed to update multiple options: ' . $e->getMessage());
             return false;
         }
     }
-    
+
     /**
      * Save settings to database with multisite support
      */
@@ -1108,14 +1115,14 @@ class Settings {
             return $this->update_wp_option(self::OPTION_NAME, $this->settings);
         }
     }
-    
+
     /**
      * Check if network settings should be used
      */
     private function should_use_network_settings(): bool {
         return is_multisite() && $this->get_option('network_wide_protection', false);
     }
-    
+
     /**
      * Enhanced sanitize settings using SanitizationEngine for robust type handling
      */
@@ -1123,9 +1130,9 @@ class Settings {
         if (!is_array($input)) {
             return [];
         }
-        
+
         $sanitized = [];
-        
+
         foreach ($input as $key => $value) {
             if (!is_string($key) || $key === '') {
                 continue;
@@ -1160,23 +1167,23 @@ class Settings {
                     }
                 }
             }
-            
+
         }
-        
+
         // Validate specific combinations and dependencies
         $sanitized = $this->validate_setting_combinations($sanitized);
 
         return $sanitized;
     }
-    
+
     /**
      * Determine the appropriate sanitization type for a setting
      */
     private function determine_sanitization_type(string $key, $default_value): string {
-        
+
         // Check key name patterns first
             if (strpos($key, 'email') !== false) {
-            if (strpos($key, '_notifications') !== false || 
+            if (strpos($key, '_notifications') !== false ||
                 strpos($key, '_enabled') !== false ||
                 strpos($key, 'is_') !== false ||
                 strpos($key, 'enable_') === 0) {
@@ -1185,71 +1192,71 @@ class Settings {
             return 'email';
         }
 
-        
+
         if (strpos($key, 'url') !== false) {
             return 'url';
         }
-        
+
         if (strpos($key, 'ip') !== false) {
             return 'ip_address';
         }
-        
-        if (strpos($key, 'token') !== false || strpos($key, 'secret') !== false || 
+
+        if (strpos($key, 'token') !== false || strpos($key, 'secret') !== false ||
             strpos($key, 'password') !== false || strpos($key, 'key') !== false) {
             return 'key';
         }
-        
+
         if (strpos($key, 'rules') !== false || strpos($key, 'content') !== false) {
             return 'textarea';
         }
-        
+
         // Determine by default value type
         if (is_bool($default_value)) {
             return 'bool';
         }
-        
+
         if (is_int($default_value)) {
             return 'int';
         }
-        
+
         if (is_float($default_value)) {
             return 'float';
         }
-        
+
         if (is_array($default_value)) {
             return 'array';
         }
-        
+
         if (is_string($default_value)) {
             // Check for specific string patterns
-            if (in_array($key, ['firewall_mode', 'scan_frequency', 'scan_depth', 'notification_threshold', 
+            if (in_array($key, ['firewall_mode', 'scan_frequency', 'scan_depth', 'notification_threshold',
                                'cleanup_schedule', 'integrity_check_frequency', 'subsite_settings_control'])) {
                 return 'text'; // Will be validated separately
             }
-            
+
             if (in_array($key, ['admin_email', 'emergency_contact'])) {
                 return 'email';
             }
-            
+
             if ($key === 'slack_webhook_url') {
                 return 'url';
             }
-            
+
             if (in_array($key, ['custom_htaccess_rules', 'custom_firewall_rules'])) {
                 return 'textarea';
             }
-            
+
             if (in_array($key, ['telegram_bot_token', 'telegram_chat_id'])) {
                 return 'key';
             }
-            
+
             return 'text';
         }
-        
+
         // Default fallback
         return 'text';
     }
-    
+
     /**
      * Apply sanitization using SanitizationEngine with custom rules
      */
@@ -1393,16 +1400,16 @@ class Settings {
             'max_execution_time' => [30, 600],
             'inactive_logout' => [300, 86400]
         ];
-        
+
         if (isset($ranges[$key])) {
             $min = $ranges[$key][0];
             $max = $ranges[$key][1];
             return max($min, min($max, $value));
         }
-        
+
         return $value;
     }
-    
+
     /**
      * Enhanced sanitize array setting with flexible input handling
      * Uses SanitizationEngine for better type handling
@@ -1410,15 +1417,15 @@ class Settings {
     private function sanitize_array_setting($key, $value): array {
         // Convert various input formats to array
         $array_value = $this->normalize_to_array($value);
-        
+
         $sanitized = [];
-        
+
         foreach ($array_value as $item) {
             // Skip empty items
             if ($item === '' || $item === null) {
                 continue;
             }
-            
+
             // Use SanitizationEngine based on array content type
             switch ($key) {
                 case 'blocked_countries':
@@ -1429,7 +1436,7 @@ class Settings {
                         $sanitized[] = $clean_item;
                     }
                     break;
-                    
+
                 case 'whitelist_ips':
                 case 'blacklist_ips':
                     // Validate IP addresses and ranges
@@ -1438,7 +1445,7 @@ class Settings {
                         $sanitized[] = $clean_item;
                     }
                     break;
-                    
+
                 case 'allowed_file_types':
                     // Validate file extensions
                     $clean_item = $this->sanitization_engine->quick_sanitize($item, 'alphanumeric');
@@ -1447,7 +1454,7 @@ class Settings {
                         $sanitized[] = $clean_item;
                     }
                     break;
-                    
+
                 case 'exclude_directories':
                     // Enhanced validation for directories
                     $clean_item = $this->sanitization_engine->quick_sanitize($item, 'text');
@@ -1457,7 +1464,7 @@ class Settings {
                         $sanitized[] = $clean_item;
                     }
                     break;
-                    
+
                 default:
                     // Generic array sanitization
                     $clean_item = $this->sanitization_engine->quick_sanitize($item, 'text');
@@ -1467,13 +1474,13 @@ class Settings {
                     break;
             }
         }
-        
+
         // Remove duplicates and reindex
         $sanitized = array_values(array_unique($sanitized));
-        
+
         return $sanitized;
     }
-    
+
     /**
      * Normalize various input formats to array
      */
@@ -1481,14 +1488,14 @@ class Settings {
         if (is_array($value)) {
             return $value;
         }
-        
+
         if (is_string($value)) {
             $value = trim($value);
-            
+
             if (empty($value)) {
                 return [];
             }
-            
+
             // Handle JSON string
             if ($this->validate_json($value)) {
                 $decoded = json_decode($value, true);
@@ -1496,46 +1503,46 @@ class Settings {
                     return $decoded;
                 }
             }
-            
+
             // Handle comma-separated values
             if (strpos($value, ',') !== false) {
                 return array_map('trim', explode(',', $value));
             }
-            
+
             // Handle newline-separated values
             if (strpos($value, "\n") !== false) {
                 return array_map('trim', explode("\n", $value));
             }
-            
+
             // Handle space-separated values
             if (strpos($value, ' ') !== false) {
                 return array_map('trim', explode(' ', $value));
             }
-            
+
             // Single value
             return [$value];
         }
-        
+
         // Handle other types
         if (is_numeric($value) || is_bool($value)) {
             return [strval($value)];
         }
-        
+
         return [];
     }
-    
+
     /**
      * Enhanced validate setting combinations and dependencies
      */
     private function validate_setting_combinations($settings): array {
         // Use wp_parse_args to ensure all settings have defaults
         $settings = wp_parse_args($settings, $this->default_settings);
-        
+
         // Handle firewall dependencies
         if (isset($settings['firewall_mode']) && $settings['firewall_mode'] === 'disabled') {
             $settings['firewall_enabled'] = false;
         }
-        
+
         if (isset($settings['firewall_enabled']) && !$settings['firewall_enabled']) {
             $settings['firewall_mode'] = 'disabled';
             $settings['rate_limiting_enabled'] = false;
@@ -1543,13 +1550,13 @@ class Settings {
             $settings['block_proxy_users'] = false;
             $settings['enable_geo_blocking'] = false;
         }
-        
+
         // Disable rate limiting specific settings when rate limiting is disabled
         if (isset($settings['rate_limiting_enabled']) && !$settings['rate_limiting_enabled']) {
             $settings['rate_limit_requests'] = $this->default_settings['rate_limit_requests'];
             $settings['rate_limit_period'] = $this->default_settings['rate_limit_period'];
         }
-        
+
         // Login protection dependencies
         if (isset($settings['login_limiter_enabled']) && !$settings['login_limiter_enabled']) {
             $settings['max_login_attempts'] = $this->default_settings['max_login_attempts'];
@@ -1557,40 +1564,40 @@ class Settings {
             $settings['captcha_after_attempts'] = $this->default_settings['captcha_after_attempts'];
             $settings['notify_lockouts'] = false;
         }
-        
+
         // Ensure captcha after attempts is less than or equal to max attempts
         if (isset($settings['captcha_after_attempts']) && isset($settings['max_login_attempts'])) {
             if ($settings['captcha_after_attempts'] > $settings['max_login_attempts']) {
                 $settings['captcha_after_attempts'] = $settings['max_login_attempts'];
             }
         }
-        
+
         // Antivirus & FileChecker dependency rules are handled by their own modules.
-        
+
         // Notification dependencies
         if (isset($settings['is_email_notifications']) && !$settings['is_email_notifications']) {
             $settings['critical_threat_notification'] = false;
             $settings['is_daily_summary_email'] = false;
             $settings['is_weekly_report_email'] = false;
         }
-        
+
         // Telegram notification dependencies
         if (isset($settings['telegram_notifications']) && $settings['telegram_notifications']) {
             if (empty($settings['telegram_bot_token']) || empty($settings['telegram_chat_id'])) {
                 $settings['telegram_notifications'] = false;
             }
         }
-        
+
         // Slack notification dependencies
         if (isset($settings['slack_notifications']) && $settings['slack_notifications']) {
             if (empty($settings['slack_webhook_url'])) {
                 $settings['slack_notifications'] = false;
             }
         }
-        
+
         return $settings;
     }
-    
+
     /**
      * Enhanced export settings with security
      */
@@ -1599,37 +1606,37 @@ class Settings {
         if (!$this->isCurrentUserAdmin()) {
             return wp_json_encode(['error' => 'Insufficient permissions']);
         }
-        
+
         // Security: Nonce verification
         if (wp_doing_ajax() && !$this->verify_nonce('ultraguard_admin_nonce', 'nonce')) {
             return wp_json_encode(['error' => 'Security check failed']);
         }
-        
+
         try {
             $export_data = $this->settings;
-            
+
             // Remove sensitive data from export
             $sensitive_keys = [
-                'telegram_bot_token', 
-                'slack_webhook_url', 
+                'telegram_bot_token',
+                'slack_webhook_url',
                 'telegram_chat_id',
                 'emergency_contact',
                 '_last_updated',
                 '_updated_by'
             ];
-            
+
             foreach ($sensitive_keys as $key) {
                 if (isset($export_data[$key])) {
                     unset($export_data[$key]);
                 }
             }
-            
+
             // Validate export data
             $validation_result = $this->validate_settings($export_data);
             if ($validation_result !== true) {
                 return wp_json_encode(['error' => 'Invalid settings data: ' . implode(', ', $validation_result)]);
             }
-            
+
             // Add export metadata
             $export_data['_export_meta'] = [
                 'exported_at' => current_time('mysql'),
@@ -1638,21 +1645,21 @@ class Settings {
                 'blog_id' => get_current_blog_id(),
                 'plugin_version' => defined('ULTRAGUARD_PRO_VERSION') ? ULTRAGUARD_PRO_VERSION : 'Unknown'
             ];
-            
+
             // Log the export
             $this->log_info('Settings exported successfully', [
                 'exported_by' => get_current_user_id(),
                 'blog_id' => get_current_blog_id()
             ]);
-            
+
             return wp_json_encode($export_data, JSON_PRETTY_PRINT);
-            
+
         } catch (\Exception $e) {
             $this->log_error('Settings export failed: ' . $e->getMessage());
             return wp_json_encode(['error' => 'Export failed: ' . $e->getMessage()]);
         }
     }
-    
+
     /**
      * Enhanced import settings with transaction support and validation
      */
@@ -1661,45 +1668,45 @@ class Settings {
         if (!$this->isCurrentUserAdmin()) {
             return new WP_Error('insufficient_permissions', __('Insufficient permissions', 'ultraguard-pro'));
         }
-        
+
         // Security: Nonce verification
         if (empty($nonce) || !$this->verify_nonce_util($nonce, 'ultraguard_pro_import_settings')) {
             return new WP_Error('invalid_nonce', __('Security check failed', 'ultraguard-pro'));
         }
-        
+
         // Security: Validate JSON data
         if (!is_string($json_data) || empty($json_data)) {
             return new WP_Error('invalid_data', __('Invalid data provided', 'ultraguard-pro'));
         }
-        
+
         // Security: Limit JSON size to prevent DoS
         if (strlen($json_data) > 100000) {
             return new WP_Error('data_too_large', __('Import data too large', 'ultraguard-pro'));
         }
-        
+
         try {
             // Validate JSON
             if (!$this->validate_json($json_data)) {
                 return new WP_Error('invalid_json', __('Invalid JSON format', 'ultraguard-pro'));
             }
-            
+
             $import_data = json_decode($json_data, true);
-            
+
             if (!is_array($import_data)) {
                 return new WP_Error('invalid_format', __('Invalid settings format', 'ultraguard-pro'));
             }
-            
+
             // Validate import data
             $validation_result = $this->validate_settings($import_data);
             if ($validation_result !== true) {
                 return new WP_Error('validation_failed', __('Import data validation failed: ', 'ultraguard-pro') . implode(', ', $validation_result));
             }
-            
+
             // Remove export metadata if present
             if (isset($import_data['_export_meta'])) {
                 unset($import_data['_export_meta']);
             }
-            
+
             // Preserve sensitive data and tracking information with secure defaults
             $preserved_data = [
                 'telegram_bot_token' => $this->settings['telegram_bot_token'] ?? '',
@@ -1711,40 +1718,40 @@ class Settings {
                 '_last_updated' => current_time('mysql'),
                 '_updated_by' => get_current_user_id()
             ];
-            
+
             // Sanitize imported data
             $sanitized_import = $this->sanitize_settings($import_data);
-            
+
             // Merge with preserved data using wp_parse_args for safety
             $this->settings = wp_parse_args($preserved_data, wp_parse_args($sanitized_import, $this->default_settings));
-            
+
             // Save to database
             $result = $this->save_settings_to_database();
-            
+
             if ($result) {
                 $this->clear_cache();
-                
+
                 // Log the import
                 $this->log_info('Settings imported successfully', [
                     'imported_by' => get_current_user_id(),
                     'blog_id' => get_current_blog_id(),
                     'settings_imported' => array_keys($sanitized_import)
                 ]);
-                
+
                 // Trigger action for other components
                 do_action('ultraguard_pro_settings_imported', $sanitized_import);
-                
+
                 return true;
             } else {
                 return new WP_Error('save_failed', __('Failed to save imported settings', 'ultraguard-pro'));
             }
-            
+
         } catch (\Exception $e) {
             $this->log_error('Settings import failed: ' . $e->getMessage());
             return new WP_Error('import_failed', __('Import failed: ' . $e->getMessage(), 'ultraguard-pro'));
         }
     }
-    
+
     /**
      * Enhanced reset settings to defaults with security and logging
      */
@@ -1753,48 +1760,48 @@ class Settings {
         if (!$this->isCurrentUserAdmin()) {
             return false;
         }
-        
+
         // Security: Nonce verification
         if (empty($nonce) || !$this->verify_nonce_util($nonce, 'ultraguard_pro_reset_settings')) {
             return false;
         }
-        
+
         try {
             // Backup current settings for logging
             $old_settings = $this->settings;
-            
+
             // Reset to defaults
             $this->settings = $this->default_settings;
-            
+
             // Preserve admin email and tracking with secure defaults
             $this->settings['admin_email'] = $this->get_wp_option('admin_email', '');
             $this->settings['_last_updated'] = current_time('mysql');
             $this->settings['_updated_by'] = get_current_user_id();
-            
+
             $result = $this->save_settings_to_database();
-            
+
             if ($result) {
                 $this->clear_cache();
-                
+
                 // Log the reset
                 $this->log_warning('Settings reset to defaults', [
                     'reset_by' => get_current_user_id(),
                     'blog_id' => get_current_blog_id(),
                     'old_settings_count' => is_array($old_settings) ? count($old_settings) : 0
                 ]);
-                
+
                 // Trigger action for other components
                 do_action('ultraguard_pro_settings_reset', $old_settings);
             }
-            
+
             return $result;
-            
+
         } catch (\Exception $e) {
             $this->log_error('Settings reset failed: ' . $e->getMessage());
             return false;
         }
     }
-    
+
     /**
      * Enhanced get all settings with security filtering
      */
@@ -1803,9 +1810,9 @@ class Settings {
         if (!$this->isCurrentUserAdmin()) {
             return [];
         }
-        
+
         $all_settings = $this->settings;
-        
+
         // Validate all settings before returning
         foreach ($all_settings as $key => $value) {
             if (isset($this->validation_rules[$key])) {
@@ -1818,110 +1825,111 @@ class Settings {
                 }
             }
         }
-        
+
         // Mask sensitive data for non-admin users
         if (!\UltraguardPro\ultraguard_current_user_can_manage()) {
             $sensitive_keys = [
-                'telegram_bot_token', 
-                'slack_webhook_url', 
+                'telegram_bot_token',
+                'slack_webhook_url',
                 'telegram_chat_id',
                 'emergency_contact'
             ];
-            
+
             foreach ($sensitive_keys as $key) {
                 if (isset($all_settings[$key])) {
                     $all_settings[$key] = '***';
                 }
             }
         }
-        
+
         return $all_settings;
     }
-    
+
     /**
      * Enhanced validate settings with comprehensive checks using ValidationEngine
      */
     public function validate_settings($settings = null) {
         $settings_to_validate = $settings ?: $this->settings;
-        
+
         // Ensure settings is an array
         if (!is_array($settings_to_validate)) {
             return [__('Invalid settings format', 'ultraguard-pro')];
         }
-        
+
         $errors = [];
-        
+
         // Validate each setting using ValidationEngine
         foreach ($settings_to_validate as $key => $value) {
             if (isset($this->validation_rules[$key])) {
                 $validation_result = $this->validate_single_setting($key, $value, $this->validation_rules[$key]);
                 if ($validation_result !== true) {
-                    $errors[] = sprintf(__('%s: %s', 'ultraguard-pro'), $key, $validation_result);
+                    /* translators: %1$s: string, %2$s: string */
+                    $errors[] = sprintf(__('%1$s: %2$s', 'ultraguard-pro'), $key, $validation_result);
                 }
             }
         }
-        
+
         // Validate specific combinations
         $combination_errors = $this->validate_setting_combinations_errors($settings_to_validate);
         if (!empty($combination_errors)) {
             $errors = array_merge($errors, $combination_errors);
         }
-        
+
         return empty($errors) ? true : $errors;
     }
-    
+
     /**
      * Validate setting combinations for errors
      */
     private function validate_setting_combinations_errors($settings): array {
         $errors = [];
-        
+
         // Ensure captcha after attempts is less than or equal to max attempts
         if (isset($settings['captcha_after_attempts'], $settings['max_login_attempts'])) {
             if ($settings['captcha_after_attempts'] > $settings['max_login_attempts']) {
                 $errors[] = __('CAPTCHA after attempts cannot be greater than maximum login attempts', 'ultraguard-pro');
             }
         }
-        
+
         // Validate telegram notification dependencies
         if (isset($settings['telegram_notifications']) && $settings['telegram_notifications']) {
             if (empty($settings['telegram_bot_token']) || empty($settings['telegram_chat_id'])) {
                 $errors[] = __('Telegram notifications require both bot token and chat ID', 'ultraguard-pro');
             }
         }
-        
+
         // Validate slack notification dependencies
         if (isset($settings['slack_notifications']) && $settings['slack_notifications']) {
             if (empty($settings['slack_webhook_url'])) {
                 $errors[] = __('Slack notifications require webhook URL', 'ultraguard-pro');
             }
         }
-        
+
         return $errors;
     }
-    
+
     /**
      * Enhanced clear cache with multisite support
      */
     public function clear_cache(): void {
         // Clear controller cache
         $this->delete_cache($this->cache_key);
-        
+
         // Clear WordPress object cache
         wp_cache_delete('ultraguard_pro_settings_cache_' . get_current_blog_id(), 'options');
-        
+
         // Clear multisite cache if applicable
         if (is_multisite()) {
             wp_cache_delete('ultraguard_pro_network_settings', 'options');
         }
-        
+
         // Clear SanitizationEngine cache
         $this->sanitization_engine->clear_cache();
-        
+
         // Clear ValidationEngine cache
         $this->validation_engine->clear_cache();
     }
-    
+
     /**
      * Enhanced schedule cleanup
      */
@@ -1929,38 +1937,38 @@ class Settings {
         if (!wp_next_scheduled('ultraguard_pro_settings_cleanup')) {
             wp_schedule_event(time(), 'daily', 'ultraguard_pro_settings_cleanup');
         }
-        
+
         add_action('ultraguard_pro_settings_cleanup', [$this, 'perform_cleanup']);
     }
-    
+
     /**
      * Enhanced perform cleanup
      */
     public function perform_cleanup(): void {
         // Clear expired caches
         $this->clear_cache();
-        
+
         // Validate settings structure
         $this->validate_settings_structure();
-        
+
         // Log cleanup
         $this->log_info('Settings cleanup performed', [
             'blog_id' => get_current_blog_id(),
             'timestamp' => current_time('mysql')
         ]);
     }
-    
+
     /**
      * Mask sensitive data for logging
      */
     private function mask_sensitive_data($key, $value) {
         $sensitive_keys = [
-            'telegram_bot_token', 
-            'slack_webhook_url', 
+            'telegram_bot_token',
+            'slack_webhook_url',
             'telegram_chat_id',
             'emergency_contact'
         ];
-        
+
         if (in_array($key, $sensitive_keys) && !empty($value)) {
             $value_str = strval($value);
             if (strlen($value_str) > 4) {
@@ -1968,10 +1976,10 @@ class Settings {
             }
             return '***';
         }
-        
+
         return $value;
     }
-    
+
     /**
      * Sanitize network settings for multisite
      */
@@ -1979,10 +1987,10 @@ class Settings {
         if (!is_multisite() || !current_user_can('manage_network_options')) {
             return [];
         }
-        
+
         return $this->sanitize_settings($input);
     }
-    
+
     /**
      * Get settings schema for validation
      */
@@ -1996,35 +2004,35 @@ class Settings {
         ];
         return $schema;
     }
-    
+
     /**
      * Check if a setting is enabled
      */
     public function is_enabled($setting_name): bool {
         return (bool) $this->get_option($setting_name, false);
     }
-    
+
     /**
      * Get settings version
      */
     public function get_version(): string {
         return $this->get_option('_version', self::SETTINGS_VERSION);
     }
-    
+
     /**
      * Get last updated timestamp
      */
     public function get_last_updated(): string {
         return $this->get_option('_last_updated', '');
     }
-    
+
     /**
      * Get user who last updated settings
      */
     public function get_last_updated_by(): int {
         return (int) $this->get_option('_updated_by', 0);
     }
-    
+
     /**
      * Handle settings update hook
      */
@@ -2035,12 +2043,12 @@ class Settings {
             if ($validation_result !== true) {
                 $this->log_error('Settings update validation failed: ' . implode(', ', $validation_result));
             }
-            
+
             $this->clear_cache();
             do_action('ultraguard_pro_settings_updated', $value, $old_value);
         }
     }
-    
+
     /**
      * Handle network settings update hook
      */
@@ -2051,12 +2059,12 @@ class Settings {
             if ($validation_result !== true) {
                 $this->log_error('Network settings update validation failed: ' . implode(', ', $validation_result));
             }
-            
+
             $this->clear_cache();
             do_action('ultraguard_pro_network_settings_updated', $value, $old_value, $network_id);
         }
     }
-    
+
     /**
      * Get all options (alias for get_all_settings for compatibility)
      */
@@ -2187,7 +2195,7 @@ class Settings {
     public function get_module_settings( string $storage_key ): array {
         return (array) get_option( 'ultraguard_' . $storage_key . '_settings', [] );
     }
-    
+
     // =========================================================================
     // SCHEMA HELPERS
     // =========================================================================
@@ -2292,27 +2300,27 @@ class Settings {
         // =========================================================================
     // UTILITY METHODS
     // =========================================================================
-    
+
     /**
      * Check if current user is admin
      */
     private function isCurrentUserAdmin(): bool {
         return \UltraguardPro\ultraguard_current_user_can_manage();
     }
-    
+
     /**
      * Verify nonce with customizable actions
      */
     private function verify_nonce($action = 'ultraguard_pro', $nonce_field = 'ultraguard_admin_nonce'): bool {
         $nonce = $this->get_request_var($nonce_field, 'POST');
-        
+
         if (empty($nonce)) {
             return false;
         }
-        
+
         return wp_verify_nonce($nonce, $action);
     }
-    
+
     /**
      * Verify nonce utility
      */
@@ -2343,28 +2351,28 @@ class Settings {
 
         return false;
     }
-    
+
     /**
      * Get request variable
      */
     private function get_request_var($key, $method = 'REQUEST', $default = '') {
         $value = $default;
-        
+
         switch (strtoupper($method)) {
             case 'GET':
-                $value = $_GET[$key] ?? $default;
+                $value = isset( $_GET[$key ] ) ? wp_unslash( $_GET[ $key ] ) : $default; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by caller
                 break;
             case 'POST':
-                $value = $_POST[$key] ?? $default;
+                $value = isset( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : $default; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized via type-specific handlers below
                 break;
             case 'REQUEST':
-                $value = $_REQUEST[$key] ?? $default;
+                $value = isset( $_REQUEST[$key ] ) ? wp_unslash( $_REQUEST[ $key ] ) : $default; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by caller
                 break;
         }
-        
+
         return $this->sanitization_engine->quick_sanitize($value, 'text');
     }
-    
+
     /**
      * Validate file path
      */
@@ -2373,28 +2381,28 @@ class Settings {
         if (empty($path) || strpos($path, '..') !== false || strpos($path, chr(0)) !== false) {
             return false;
         }
-        
+
         if ($check_exists) {
             return file_exists($path);
         }
-        
+
         return true;
     }
-    
+
     /**
      * Validate JSON using ValidationEngine
      */
     private function validate_json($json): bool {
         return $this->validation_engine->quick_validate($json, 'json');
     }
-    
+
     /**
      * Validate IP address using ValidationEngine
      */
     private function validate_ip($ip): bool {
         return $this->validation_engine->quick_validate($ip, 'ip_address', ['allow_range' => false, 'version' => 'both']);
     }
-    
+
     /**
      * Check if IP range is valid
      */
@@ -2405,7 +2413,7 @@ class Settings {
             $mask = (int) $mask;
             return $this->validate_ip($ip) && $mask >= 0 && $mask <= 32;
         }
-        
+
         // IP range validation (e.g., 192.168.1.1-192.168.1.100)
         if (strpos($ip_range, '-') !== false) {
             $parts = explode('-', $ip_range);
@@ -2413,45 +2421,45 @@ class Settings {
                 return $this->validate_ip(trim($parts[0])) && $this->validate_ip(trim($parts[1]));
             }
         }
-        
+
         return false;
     }
-    
+
     /**
      * Get WordPress option with caching
      */
     private function get_wp_option($key, $default = false, $use_cache = true) {
         $cache_key = 'option_' . $key;
-        
+
         if ($use_cache) {
             $cached = $this->get_cache($cache_key);
             if ($cached !== false) {
                 return $cached;
             }
         }
-        
+
         $value = get_option($key, $default);
-        
+
         if ($use_cache) {
             $this->set_cache($cache_key, $value, 3600);
         }
-        
+
         return $value;
     }
-    
+
     /**
      * Update WordPress option and clear cache
      */
     private function update_wp_option($key, $value): bool {
         $result = update_option($key, $value);
-        
+
         if ($result) {
             $this->delete_cache('option_' . $key);
         }
-        
+
         return $result;
     }
-    
+
     /**
      * Set cache
      */
@@ -2459,7 +2467,7 @@ class Settings {
         $cache_key = 'ultraguard_settings_' . sanitize_key($key);
         return CacheManager::get_instance()->set_db($cache_key, $data);
     }
-    
+
     /**
      * Get cache
      */
@@ -2467,7 +2475,7 @@ class Settings {
         $cache_key = 'ultraguard_settings_' . sanitize_key($key);
         return CacheManager::get_instance()->get_db($cache_key);
     }
-    
+
     /**
      * Delete cache
      */
@@ -2475,7 +2483,7 @@ class Settings {
         $cache_key = 'ultraguard_settings_' . sanitize_key($key);
         return delete_transient($cache_key);
     }
-    
+
     /**
      * Log error message
      */
@@ -2494,7 +2502,7 @@ class Settings {
             \UltraguardPro\core\Logger::error( 'Ultraguard Pro Settings Error: ' . $message );
         }
     }
-    
+
     /**
      * Log info message
      */
@@ -2508,7 +2516,7 @@ class Settings {
             }
         }
     }
-    
+
     /**
      * Log warning message
      */
@@ -2522,7 +2530,7 @@ class Settings {
             }
         }
     }
-    
+
     /**
      * Handle AJAX requests for settings operations
      */
@@ -2531,8 +2539,8 @@ class Settings {
 
         // Get the AJAX action early so public read-only routes can bypass the
         // admin capability gate and fall through to their own allowlist checks.
-        $action = $this->sanitization_engine->quick_sanitize($_POST['action'] ?? '', 'text');
-        
+        $action = $this->sanitization_engine->quick_sanitize(wp_unslash( $_POST['action'] ?? '' ), 'text');
+
         // Check capabilities first
         if ($action !== 'ultraguard_get_setting' && !$this->isCurrentUserAdmin()) {
             $response->permissionError(__('Insufficient permissions to manage settings.', 'ultraguard-pro'))->send();
@@ -2593,24 +2601,24 @@ class Settings {
         if (is_array($result) && isset($result['success'])) {
             $builder = AjaxResponseBuilder::make();
             $status_code = 200;
-            
+
             if ($result['success']) {
                 $builder->success($result['message'] ?? __('Operation completed successfully', 'ultraguard-pro'));
-                
+
                 // Add data if present
                 if (!empty($result['data'])) {
                     foreach ($result['data'] as $key => $value) {
                         $builder->addData($key, $value);
                     }
                 }
-                
+
                 // Add actions if present
                 if (!empty($result['actions'])) {
                     foreach ($result['actions'] as $action) {
                         $this->add_builder_action($builder, $action);
                     }
                 }
-                
+
                 // Add success notification if not already present
                 if (!isset($result['actions']) || !$this->has_notification($result['actions'], 'success')) {
                     $builder->addNotification($result['message'] ?? __('Success!', 'ultraguard-pro'), 'success', 3000);
@@ -2627,15 +2635,15 @@ class Settings {
                     $result['message'] ?? __('Operation failed', 'ultraguard-pro'),
                     $result['code'] ?? 'operation_failed'
                 );
-                
+
                 // Add error notification
                 $builder->addNotification(
-                    $result['message'] ?? __('An error occurred', 'ultraguard-pro'), 
-                    'error', 
+                    $result['message'] ?? __('An error occurred', 'ultraguard-pro'),
+                    'error',
                     5000
                 );
             }
-            
+
             $builder->send($status_code);
         }
     }
@@ -2647,7 +2655,7 @@ class Settings {
         if (!isset($action['type'])) {
             return;
         }
-        
+
         switch ($action['type']) {
             case 'notification':
                 $builder->addNotification(
@@ -2656,176 +2664,176 @@ class Settings {
                     $action['duration'] ?? 3000
                 );
                 break;
-                
+
             case 'reload':
                 $builder->addReload($action['delay'] ?? 0);
                 break;
-                
+
             case 'redirect':
                 $builder->addRedirect($action['url'] ?? '', $action['delay'] ?? 0);
                 break;
-                
+
             case 'update':
                 $builder->addUpdate($action['selector'] ?? '', $action['content'] ?? '');
                 break;
-                
+
             case 'append':
                 $builder->addAppend($action['selector'] ?? '', $action['content'] ?? '');
                 break;
-                
+
             case 'prepend':
                 $builder->addPrepend($action['selector'] ?? '', $action['content'] ?? '');
                 break;
-                
+
             case 'replace':
                 $builder->addReplace($action['selector'] ?? '', $action['content'] ?? '');
                 break;
-                
+
             case 'remove':
                 $builder->addRemove(
-                    $action['selector'] ?? '', 
+                    $action['selector'] ?? '',
                     $action['animate'] ?? true,
                     $action['duration'] ?? 400
                 );
                 break;
-                
+
             case 'empty':
                 $builder->addEmpty($action['selector'] ?? '');
                 break;
-                
+
             case 'addClass':
                 $builder->addClass($action['selector'] ?? '', $action['class'] ?? '');
                 break;
-                
+
             case 'removeClass':
                 $builder->removeClass($action['selector'] ?? '', $action['class'] ?? '');
                 break;
-                
+
             case 'toggleClass':
                 $builder->toggleClass($action['selector'] ?? '', $action['class'] ?? '');
                 break;
-                
+
             case 'show':
                 $builder->showElement($action['selector'] ?? '');
                 break;
-                
+
             case 'hide':
                 $builder->hideElement($action['selector'] ?? '');
                 break;
-                
+
             case 'fadeIn':
                 $builder->fadeIn($action['selector'] ?? '', $action['duration'] ?? 300);
                 break;
-                
+
             case 'fadeOut':
                 $builder->fadeOut($action['selector'] ?? '', $action['duration'] ?? 300);
                 break;
-                
+
             case 'slideDown':
                 $builder->slideDown($action['selector'] ?? '', $action['duration'] ?? 400);
                 break;
-                
+
             case 'slideUp':
                 $builder->slideUp($action['selector'] ?? '', $action['duration'] ?? 400);
                 break;
-                
+
             case 'slideToggle':
                 $builder->slideToggle($action['selector'] ?? '', $action['duration'] ?? 400);
                 break;
-                
+
             case 'openModal':
                 $builder->openModal($action['modal'] ?? '');
                 break;
-                
+
             case 'closeModal':
                 $builder->closeModal($action['modal'] ?? '');
                 break;
-                
+
             case 'toggleModal':
                 $builder->toggleModal($action['modal'] ?? '');
                 break;
-                
+
             case 'setModalContent':
                 $builder->setModalContent($action['modal'] ?? '', $action['content'] ?? '');
                 break;
-                
+
             case 'reloadDataTable':
                 $builder->reloadDataTable($action['table'] ?? '');
                 break;
-                
+
             case 'updateTableRow':
                 $builder->updateTableRow(
-                    $action['table'] ?? '', 
-                    $action['row'] ?? '', 
+                    $action['table'] ?? '',
+                    $action['row'] ?? '',
                     $action['content'] ?? ''
                 );
                 break;
-                
+
             case 'removeTableRow':
                 $builder->removeTableRow(
-                    $action['table'] ?? '', 
-                    $action['row'] ?? '', 
+                    $action['table'] ?? '',
+                    $action['row'] ?? '',
                     $action['animate'] ?? true,
                     $action['duration'] ?? 400
                 );
                 break;
-                
+
             case 'resetForm':
                 $builder->resetForm($action['form'] ?? '');
                 break;
-                
+
             case 'updateForm':
                 $builder->updateForm($action['form'] ?? '', $action['values'] ?? []);
                 break;
-                
+
             case 'reloadWidget':
                 $builder->reloadWidget($action['widget'] ?? '');
                 break;
-                
+
             case 'updateWidget':
                 $builder->updateWidget($action['widget'] ?? '', $action['content'] ?? '');
                 break;
-                
+
             case 'trigger':
                 $builder->trigger(
-                    $action['target'] ?? 'document', 
-                    $action['event'] ?? '', 
+                    $action['target'] ?? 'document',
+                    $action['event'] ?? '',
                     $action['data'] ?? []
                 );
                 break;
-                
+
             case 'executeScript':
                 $builder->executeScript($action['script'] ?? '');
                 break;
-                
+
             case 'downloadFile':
                 $builder->downloadFile($action['url'] ?? '', $action['filename'] ?? '');
                 break;
-                
+
             case 'scrollTo':
                 $builder->scrollTo(
-                    $action['selector'] ?? '', 
-                    $action['duration'] ?? 500, 
+                    $action['selector'] ?? '',
+                    $action['duration'] ?? 500,
                     $action['offset'] ?? 0
                 );
                 break;
-                
+
             case 'focusElement':
                 $builder->focusElement($action['selector'] ?? '');
                 break;
-                
+
             case 'updateAttribute':
                 $builder->updateAttribute(
-                    $action['selector'] ?? '', 
-                    $action['attribute'] ?? '', 
+                    $action['selector'] ?? '',
+                    $action['attribute'] ?? '',
                     $action['value'] ?? ''
                 );
                 break;
-                
+
             case 'removeAttribute':
                 $builder->removeAttribute($action['selector'] ?? '', $action['attribute'] ?? '');
                 break;
-                
+
             case 'css':
                 $builder->css($action['selector'] ?? '', $action['properties'] ?? []);
                 break;
@@ -2839,7 +2847,7 @@ class Settings {
         if (empty($actions) || !is_array($actions)) {
             return false;
         }
-        
+
         foreach ($actions as $action) {
             if (isset($action['type']) && $action['type'] === 'notification') {
                 if (isset($action['status']) && $action['status'] === $status) {
@@ -2847,7 +2855,7 @@ class Settings {
                 }
             }
         }
-        
+
         return false;
     }
 
@@ -2856,9 +2864,9 @@ class Settings {
      */
     private function handle_save_consolidated_settings(): array {
         $response = AjaxResponseBuilder::make();
-        
+
         try {
-            $nonce = $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '';
+            $nonce = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) );
 
             // Validate nonce
             if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_admin_nonce', 'ultraguard_save_consolidated_settings', 'ultraguard_save_settings' ] ) ) {
@@ -2907,7 +2915,7 @@ class Settings {
                     ]
                 ];
             }
-            
+
             $sanitized_settings = $this->sanitize_settings($settings_data);
 
             // Update settings in database
@@ -2938,6 +2946,7 @@ class Settings {
                         [
                             'type' => 'update',
                             'selector' => '.settings-updated-time',
+                            /* translators: %s: string */
                             'content' => sprintf(__('Last updated: %s', 'ultraguard-pro'), current_time('mysql')),
                             'method' => 'text'
                         ],
@@ -3235,7 +3244,8 @@ class Settings {
 
             return [
                 'success' => true,
-                'message' => sprintf(__('Tests completed: %d/%d passed', 'ultraguard-pro'), $passed_count, $total_count),
+                /* translators: %1$d: integer, %2$d: integer */
+                'message' => sprintf(__('Tests completed: %1$d/%2$d passed', 'ultraguard-pro'), $passed_count, $total_count),
                 'data' => [
                     'results' => $results,
                     'overall_status' => $overall_status,
@@ -3246,7 +3256,8 @@ class Settings {
                 'actions' => [
                     [
                         'type' => 'notification',
-                        'message' => sprintf(__('Configuration tests completed: %d/%d passed', 'ultraguard-pro'), $passed_count, $total_count),
+                        /* translators: %1$d: integer, %2$d: integer */
+                        'message' => sprintf(__('Configuration tests completed: %1$d/%2$d passed', 'ultraguard-pro'), $passed_count, $total_count),
                         'status' => $overall_status === 'success' ? 'success' : 'warning',
                         'duration' => 5000
                     ],
@@ -3297,23 +3308,23 @@ class Settings {
         $html .= '<table class="ultraguard-table">';
         $html .= '<thead><tr><th>' . __('Test', 'ultraguard-pro') . '</th><th>' . __('Status', 'ultraguard-pro') . '</th><th>' . __('Details', 'ultraguard-pro') . '</th></tr></thead>';
         $html .= '<tbody>';
-        
+
         foreach ($results as $testName => $result) {
             $statusClass = $result['success'] ? 'success' : 'error';
             $icon = $result['success'] ? 'dashicons-yes' : 'dashicons-no';
             $statusText = $result['success'] ? __('Passed', 'ultraguard-pro') : __('Failed', 'ultraguard-pro');
-            
+
             $html .= '<tr class="ultraguard-test-' . $statusClass . '">';
             $html .= '<td><strong>' . ucfirst(str_replace('_', ' ', $testName)) . '</strong></td>';
             $html .= '<td><span class="dashicons ' . $icon . '"></span> ' . $statusText . '</td>';
             $html .= '<td>' . ($result['message'] ?? '') . '</td>';
             $html .= '</tr>';
         }
-        
+
         $html .= '</tbody>';
         $html .= '</table>';
         $html .= '</div>';
-        
+
         return $html;
     }
 
@@ -3328,19 +3339,19 @@ class Settings {
                 'test_url' => 'https://example.com',
                 'test_number' => 42
             ];
-            
+
             $test_rules = [
                 'test_email' => 'email',
                 'test_url' => 'url',
                 'test_number' => ['number' => ['min' => 1, 'max' => 100]]
             ];
-            
+
             $is_valid = $this->validation_engine->validate($test_data, $test_rules);
-            
+
             return [
                 'success' => $is_valid,
-                'message' => $is_valid ? 
-                    __('Validation engine working correctly.', 'ultraguard-pro') : 
+                'message' => $is_valid ?
+                    __('Validation engine working correctly.', 'ultraguard-pro') :
                     __('Validation engine test failed.', 'ultraguard-pro')
             ];
         } catch (\Exception $e) {
@@ -3357,14 +3368,14 @@ class Settings {
     private function test_settings_loading(): array {
         try {
             $settings = $this->load_settings_from_database();
-            
+
             // Validate loaded settings
             $validation_result = $this->validate_settings($settings);
-            
+
             return [
                 'success' => $validation_result === true,
-                'message' => $validation_result === true ? 
-                    __('Settings loaded and validated successfully.', 'ultraguard-pro') : 
+                'message' => $validation_result === true ?
+                    __('Settings loaded and validated successfully.', 'ultraguard-pro') :
                     __('Settings loaded but validation failed.', 'ultraguard-pro')
             ];
         } catch (\Exception $e) {
@@ -3432,8 +3443,8 @@ class Settings {
 
             return [
                 'success' => $all_writable,
-                'message' => $all_writable ? 
-                    __('All required directories are writable.', 'ultraguard-pro') : 
+                'message' => $all_writable ?
+                    __('All required directories are writable.', 'ultraguard-pro') :
                     __('Some directories are not writable.', 'ultraguard-pro')
             ];
         } catch (\Exception $e) {
@@ -3453,7 +3464,7 @@ class Settings {
 
             // Validate email using ValidationEngine
             $email_valid = $this->validation_engine->quick_validate($admin_email, 'email');
-            
+
             if (!$email_valid) {
                 return [
                     'success' => false,
@@ -3506,7 +3517,8 @@ class Settings {
             return [
                 'success' => $enabled_count > 0,
                 'message' => sprintf(
-                    __('%d of %d security features are enabled.', 'ultraguard-pro'),
+                    __(/* translators: %1$d: count of enabled features, %2$d: total features */
+                        '%1$d of %2$d security features are enabled.', 'ultraguard-pro'),
                     $enabled_count,
                     $total_count
                 )
@@ -3524,7 +3536,7 @@ class Settings {
      */
     private function handle_save_module_settings(): array {
         try {
-            $nonce = $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '';
+            $nonce = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) );
 
             // Validate nonce
             if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_save_module_settings', 'ultraguard_save_module' ] ) ) {
@@ -3535,8 +3547,8 @@ class Settings {
                 ];
             }
 
-            $module = $this->sanitization_engine->quick_sanitize($_POST['module'] ?? '', 'text');
-            $settings = isset( $_POST['settings'] ) && is_array( $_POST['settings'] )
+            $module = $this->sanitization_engine->quick_sanitize(wp_unslash( $_POST['module'] ?? '' ), 'text');
+            $settings = isset( $_POST['settings'] ) && is_array( wp_unslash( $_POST['settings'] ) ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash
                ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['settings'] ) )
                : [];
 
@@ -3667,8 +3679,8 @@ class Settings {
     private function handle_import_settings(): array {
         try {
             $response = AjaxResponseBuilder::make();
-            $nonce    = $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '';
-            
+            $nonce    = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) );
+
             // Validate nonce
             if (!$response->validateNonce($nonce, 'ultraguard_import_settings')) {
                 return [
@@ -3683,7 +3695,7 @@ class Settings {
             if (empty($import_data)) {
                 // Check for file upload — validate before reading.
                 if ( ! empty( $_FILES['import_file']['tmp_name'] ) ) {
-                    $tmp      = $_FILES['import_file']['tmp_name'];
+                    $tmp = isset( $_FILES['import_file'] ) ? sanitize_text_field( wp_unslash( $_FILES['import_file']['tmp_name'] ) ) : '';
                     $tmp_size = (int) ( $_FILES['import_file']['size'] ?? 0 );
                     if ( ! is_uploaded_file( $tmp ) ) {
                         return [ 'success' => false, 'message' => __( 'Invalid upload source.', 'ultraguard-pro' ), 'code' => 400 ];
@@ -3780,7 +3792,7 @@ class Settings {
      */
     private function handle_get_setting(): array {
         try {
-            $setting_name = $this->sanitization_engine->quick_sanitize($_POST['setting_name'] ?? '', 'text');
+            $setting_name = $this->sanitization_engine->quick_sanitize(wp_unslash( $_POST['setting_name'] ?? '' ), 'text');
 
             if (empty($setting_name)) {
                 return [
@@ -3819,7 +3831,7 @@ class Settings {
 
             if ( ! $is_public_guest_request ) {
                 $response = AjaxResponseBuilder::make();
-                $nonce    = $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '';
+                $nonce    = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) );
 
                 if ( ! $response->validateNonce( $nonce, 'ultraguard_get_setting' ) ) {
                     return [
@@ -3874,8 +3886,8 @@ class Settings {
     private function handle_update_setting(): array {
         try {
             $response = AjaxResponseBuilder::make();
-            $nonce    = $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '';
-            
+            $nonce    = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) );
+
             // Validate nonce
             if (!$response->validateNonce($nonce, 'ultraguard_update_setting')) {
                 return [
@@ -3885,7 +3897,7 @@ class Settings {
                 ];
             }
 
-            $setting_name = $this->sanitization_engine->quick_sanitize($_POST['setting_name'] ?? '', 'text');
+            $setting_name = $this->sanitization_engine->quick_sanitize(wp_unslash( $_POST['setting_name'] ?? '' ), 'text');
             $setting_value = isset( $_POST['setting_value'] ) ? sanitize_text_field( wp_unslash( $_POST['setting_value'] ) ) : '';
 
             if (empty($setting_name)) {
@@ -3899,11 +3911,11 @@ class Settings {
             // Validate the setting value
             if (isset($this->validation_rules[$setting_name])) {
                 $validation_result = $this->validate_single_setting(
-                    $setting_name, 
-                    $setting_value, 
+                    $setting_name,
+                    $setting_value,
                     $this->validation_rules[$setting_name]
                 );
-                
+
                 if ($validation_result !== true) {
                     return [
                         'success' => false,
@@ -4000,7 +4012,7 @@ class Settings {
      */
     private function handle_bulk_update_settings(): array {
         try {
-            $nonce = $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '';
+            $nonce = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) );
 
             // Validate nonce
             if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_bulk_update_settings', 'ultraguard_bulk_update' ] ) ) {
@@ -4042,7 +4054,7 @@ class Settings {
 
             // Sanitize settings first
             $sanitized_settings = $this->sanitize_settings($settings);
-            
+
             $result = $this->update_options($sanitized_settings);
 
             if ($result) {
@@ -4056,6 +4068,7 @@ class Settings {
                     'actions' => [
                         [
                             'type' => 'notification',
+                            /* translators: %d: integer */
                             'message' => sprintf(__('%d settings updated.', 'ultraguard-pro'), count($sanitized_settings)),
                             'status' => 'success',
                             'duration' => 4000
@@ -4111,7 +4124,7 @@ class Settings {
      */
     private function handle_validate_settings(): array {
         try {
-            $nonce = $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '';
+            $nonce = sanitize_text_field( wp_unslash( $_POST['nonce'] ?? $_POST['_ultraguard_nonce'] ?? '' ) );
 
             // Validate nonce
             if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_validate_settings', 'ultraguard_validate' ] ) ) {
@@ -4122,7 +4135,7 @@ class Settings {
                 ];
             }
 
-            $settings = isset( $_POST['settings'] ) && is_array( $_POST['settings'] )
+            $settings = isset( $_POST['settings'] ) && is_array( wp_unslash( $_POST['settings'] ) ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash
                ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['settings'] ) )
                : $this->settings;
 
@@ -4213,22 +4226,22 @@ class Settings {
      */
     private function generate_validation_errors_html($errors): string {
         if (empty($errors) || !is_array($errors)) {
-            return '<div class="ultraguard-alert ultraguard-alert-success">' . 
-                   __('All settings are valid.', 'ultraguard-pro') . 
+            return '<div class="ultraguard-alert ultraguard-alert-success">' .
+                   __('All settings are valid.', 'ultraguard-pro') .
                    '</div>';
         }
 
         $html = '<div class="ultraguard-alert ultraguard-alert-error">';
         $html .= '<strong>' . __('Validation Errors:', 'ultraguard-pro') . '</strong>';
         $html .= '<ul class="ultraguard-validation-errors">';
-        
+
         foreach ($errors as $error) {
             $html .= '<li>' . esc_html($error) . '</li>';
         }
-        
+
         $html .= '</ul>';
         $html .= '</div>';
-        
+
         return $html;
     }
 

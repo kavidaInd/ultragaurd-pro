@@ -100,7 +100,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * // 8. CHAIN MULTIPLE EMAILS
  * $mailer = MailManager::make();
- * 
+ *
  * $mailer->to('first@example.com')->subject('First')->html('<p>Hi</p>')->send();
  * $mailer->reset()->to('second@example.com')->subject('Second')->html('<p>Hello</p>')->send();
  *
@@ -110,7 +110,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     ->subject('Test')
  *     ->text('Body')
  *     ->send();
- *     
+ *
  * if (!$result) {
  *     $error = MailManager::make()->getLastError();
  *     error_log('Mail failed: ' . $error->get_error_message());
@@ -146,7 +146,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Class MailManager
- * 
+ *
  * Fluent email builder with license-aware footers and pre-built notifications.
  */
 class MailManager {
@@ -157,10 +157,10 @@ class MailManager {
 
     /** @var string HTML content type */
     public const TYPE_HTML = 'text/html';
-    
+
     /** @var string Plain text content type */
     public const TYPE_TEXT = 'text/plain';
-    
+
     /** @var string Default charset */
     public const CHARSET = 'UTF-8';
 
@@ -292,7 +292,7 @@ class MailManager {
         if (!is_email($address)) {
             throw new \InvalidArgumentException("Invalid email address: {$address}");
         }
-        
+
         return [
             'address' => $address,
             'name' => sanitize_text_field($name),
@@ -392,7 +392,7 @@ class MailManager {
         if (!is_email($address)) {
             throw new \InvalidArgumentException("Invalid from email address: {$address}");
         }
-        
+
         $this->from = [
             'address' => $address,
             'name' => sanitize_text_field($name),
@@ -413,7 +413,7 @@ class MailManager {
         if (!is_email($address)) {
             throw new \InvalidArgumentException("Invalid reply-to email address: {$address}");
         }
-        
+
         $this->reply_to = [
             'address' => $address,
             'name' => sanitize_text_field($name),
@@ -488,7 +488,7 @@ class MailManager {
      */
     public function template(string $template, array $vars = []): self {
         $path = $this->resolve_template_path($template);
-        
+
         if (!$path) {
             $this->log_error("Template not found: {$template}");
             return $this;
@@ -498,7 +498,7 @@ class MailManager {
         $this->body = $this->render_template($path, $vars);
         $this->content_type = self::TYPE_HTML;
         $this->format = 'html';
-        
+
         return $this;
     }
 
@@ -751,7 +751,7 @@ class MailManager {
         ];
 
         CacheManager::get_instance()->set('ug_mail_async_' . uniqid(), $data, 'short');
-        
+
         // Trigger async action
         do_action('ug_send_async_email', $data);
 
@@ -816,16 +816,16 @@ class MailManager {
     public static function intrusionAlert(string $to_address, array $event_data): bool {
         $site = get_bloginfo('name');
         $severity = $event_data['severity'] ?? 'high';
-        
+
         $severity_icons = [
             'critical' => '🔴',
             'high' => '⚠️',
             'medium' => '⚡',
             'low' => 'ℹ️',
         ];
-        
+
         $icon = $severity_icons[$severity] ?? '⚠️';
-        
+
         $subject = sprintf('[%s] %s Security Alert — Intrusion Detected', $site, $icon);
 
         $details = [
@@ -1052,7 +1052,7 @@ class MailManager {
         $this->auto_wrap = true;
         $this->format = 'html';
         $this->plain_text = '';
-        
+
         $this->apply_plugin_defaults();
         return $this;
     }
@@ -1170,7 +1170,7 @@ class MailManager {
      */
     public function _capture_error(\WP_Error $error): void {
         $this->last_error = $error;
-        
+
         if (self::$error_handler) {
             call_user_func(self::$error_handler, $error, $this);
         }
@@ -1293,7 +1293,7 @@ class MailManager {
                 }
             }
         }
-        
+
         return $result;
     }
 
@@ -1363,7 +1363,7 @@ class MailManager {
         // Add X-Mailer
         $version = defined('ULTRAGUARD_PRO_VERSION') ? ULTRAGUARD_PRO_VERSION : '';
         $headers[] = 'X-Mailer: UltraGuard Pro ' . $version;
-        
+
         // Auto-response suppression
         $headers[] = 'X-Auto-Response-Suppress: OOF, DR, RN, NRN, AutoReply';
 
@@ -1419,7 +1419,7 @@ class MailManager {
         $to_list = implode(', ', array_column($this->to, 'address'));
         $status = $result ? 'SUCCESS' : 'FAILED';
         $error = $this->last_error ? $this->last_error->get_error_message() : 'none';
-        
+
         error_log(sprintf(
             '[UltraGuard Mail] %s - To: %s, Subject: %s, Error: %s',
             $status,
@@ -1644,7 +1644,7 @@ class MailManager {
                             </table>
                         </td>
                     </tr>
-                    
+
                     <!-- Content -->
                     <tr>
                         <td class="email-content" style="padding:34px 32px 30px;color:#334155;font-size:15px;line-height:1.75;">
@@ -1652,7 +1652,7 @@ class MailManager {
                             {$content}
                         </td>
                     </tr>
-                    
+
                     <!-- Footer -->
                     <tr>
                         <td style="padding:0;">

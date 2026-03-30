@@ -127,7 +127,9 @@ class AntivirusAjax {
                 $hours          = (int) floor( $diff / HOUR_IN_SECONDS );
                 $minutes        = (int) floor( ( $diff % HOUR_IN_SECONDS ) / MINUTE_IN_SECONDS );
                 $time_str       = $hours > 0
-                    ? sprintf( __( '%dh %dm', 'ultraguard-pro' ), $hours, $minutes )
+                    /* translators: %1$d: integer, %2$d: integer */
+                    ? sprintf( __( '%1$dh %2$dm', 'ultraguard-pro' ), $hours, $minutes )
+                    /* translators: %d: integer */
                     : sprintf( __( '%dm', 'ultraguard-pro' ), $minutes );
 
                 \UltraguardPro\support\AjaxResponseBuilder::make()
@@ -136,6 +138,7 @@ class AntivirusAjax {
                         $time_str
                     ), 'scan_cooldown' )
                     ->addNotification(
+                        /* translators: %s: string */
                         sprintf( __( 'Next scan available in %s. Upgrade to Pro to scan anytime.', 'ultraguard-pro' ), $time_str ),
                         'warning',
                         8000
@@ -149,7 +152,7 @@ class AntivirusAjax {
             update_option( 'ultraguard_av_last_manual_scan', time(), false );
         }
 
-        $scan_type   = sanitize_key( $_POST['scan_type']   ?? 'quick' );
+        $scan_type   = sanitize_key( wp_unslash( $_POST['scan_type']   ?? 'quick'  ) );
         $custom_path = isset( $_POST['custom_path'] )
             ? sanitize_text_field( wp_unslash( $_POST['custom_path'] ) )
             : '';
@@ -212,6 +215,7 @@ class AntivirusAjax {
 
         do_action( 'ultraguard_antivirus_scan_started', $scan_id, $scan_type );
 
+        /* translators: %s: string */
         $start_msg = sprintf( __( '%s scan started successfully.', 'ultraguard-pro' ), ucfirst( $scan_type ) );
         AjaxResponseBuilder::make()
             ->success( $start_msg )
@@ -420,7 +424,7 @@ class AntivirusAjax {
 
         $table   = $this->get_table( 'scan_results' );
         $page    = max( 1, absint( $_POST['page']    ?? 1 ) );
-        $status  = sanitize_key(  $_POST['status']   ?? '' );
+        $status  = sanitize_key( wp_unslash( $_POST['status']   ?? ''  ) );
         $scan_id = sanitize_text_field( wp_unslash( $_POST['scan_id'] ?? '' ) );
 
         if ( ! $table ) {
@@ -442,7 +446,7 @@ class AntivirusAjax {
         $this->verify();
 
         $id       = absint( $_POST['result_id'] ?? 0 );
-        $modal_id = sanitize_key( $_POST['modal_id'] ?? '' );
+        $modal_id = sanitize_key( wp_unslash( $_POST['modal_id'] ?? ''  ) );
         $table    = $this->get_table( 'scan_results' );
 
         if ( ! $id ) {
@@ -494,7 +498,7 @@ class AntivirusAjax {
         $this->verify();
 
         $result_id  = absint( $_POST['result_id'] ?? 0 );
-        $modal_id   = sanitize_key( $_POST['modal_id'] ?? '' );
+        $modal_id   = sanitize_key( wp_unslash( $_POST['modal_id'] ?? ''  ) );
         $scan_table = $this->get_table( 'scan_results' );
         $quar_table = $this->get_table( 'quarantine' );
 
@@ -681,7 +685,7 @@ class AntivirusAjax {
 
         $table  = $this->get_table( 'quarantine' );
         $page   = max( 1, absint( $_POST['page']   ?? 1 ) );
-        $status = sanitize_key( $_POST['status'] ?? 'active' );
+        $status = sanitize_key( wp_unslash( $_POST['status'] ?? 'active'  ) );
 
         if ( ! $table ) {
             AjaxResponseBuilder::make()->success()->addData( 'records', [] )->addData( 'stats', [] )->send();
@@ -704,7 +708,7 @@ class AntivirusAjax {
 
         $table    = $this->get_table( 'vulnerability_scans' );
         $page     = max( 1, absint( $_POST['page']     ?? 1 ) );
-        $severity = sanitize_key( $_POST['severity'] ?? '' );
+        $severity = sanitize_key( wp_unslash( $_POST['severity'] ?? ''  ) );
 
         if ( ! $table ) {
             AjaxResponseBuilder::make()->success()->addData( 'records', [] )->addData( 'summary', [] )->send();
@@ -780,7 +784,7 @@ class AntivirusAjax {
         $this->verify();
 
         $id       = absint( $_POST['result_id'] ?? 0 );
-        $modal_id = sanitize_key( $_POST['modal_id'] ?? '' );
+        $modal_id = sanitize_key( wp_unslash( $_POST['modal_id'] ?? ''  ) );
         $table    = $this->get_table( 'scan_results' );
 
         if ( ! $id ) {
@@ -813,9 +817,9 @@ class AntivirusAjax {
         $this->verify();
 
         $id           = absint( $_POST['sig_id']       ?? 0 );
-        $modal_id     = sanitize_key( $_POST['modal_id'] ?? '' );
+        $modal_id     = sanitize_key( wp_unslash( $_POST['modal_id'] ?? ''  ) );
         $name         = sanitize_text_field( wp_unslash( $_POST['name']         ?? '' ) );
-        $threat_level = sanitize_key( $_POST['threat_level'] ?? 'medium' );
+        $threat_level = sanitize_key( wp_unslash( $_POST['threat_level'] ?? 'medium'  ) );
         $is_active    = (int) (bool) ( $_POST['is_active'] ?? 1 );
 
         if ( ! $id ) {
@@ -876,7 +880,7 @@ class AntivirusAjax {
         $this->verify();
 
         $id       = absint( $_POST['sig_id'] ?? 0 );
-        $modal_id = sanitize_key( $_POST['modal_id'] ?? '' );
+        $modal_id = sanitize_key( wp_unslash( $_POST['modal_id'] ?? ''  ) );
         $table    = $this->get_table( 'malware_signatures' );
 
         if ( ! $id ) {
@@ -949,7 +953,9 @@ class AntivirusAjax {
 
         if ( $result['error'] ) {
             AjaxResponseBuilder::make()
+                /* translators: %s: string */
                 ->error( sprintf( __( 'Signature update failed: %s', 'ultraguard-pro' ), esc_html( $result['error'] ) ) )
+                /* translators: %s: string */
                 ->addNotification( sprintf( __( 'Signature update failed: %s', 'ultraguard-pro' ), esc_html( $result['error'] ) ), 'error' )
                 ->send();
             return;

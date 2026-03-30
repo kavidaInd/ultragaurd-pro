@@ -46,7 +46,8 @@ class HardeningPage extends BasePage {
                 'title'    => __( 'WordPress Hardening', 'ultraguard-pro' ),
                 'subtitle' => __( 'Apply security best-practices to lock down your WordPress installation.', 'ultraguard-pro' ),
                 'badge'    => [
-                    'text'       => sprintf( __( 'Score: %d/100 (Grade %s)', 'ultraguard-pro' ), $score, $grade ),
+                    /* translators: %1$d: integer, %2$s: string */
+                    'text'       => sprintf( __( 'Score: %1$d/100 (Grade %2$s)', 'ultraguard-pro' ), $score, $grade ),
                     'badge_type' => $score_class,
                 ],
                 'actions' => [

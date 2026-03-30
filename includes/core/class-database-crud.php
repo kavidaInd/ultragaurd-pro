@@ -66,7 +66,7 @@ if (!defined('ABSPATH')) {
  * ]);
  */
 class DatabaseCrud {
-    
+
     /**
      * Error messages collected during operations
      *
@@ -75,7 +75,7 @@ class DatabaseCrud {
      * @static
      */
     protected static $errors = [];
-    
+
     /**
      * Cache for database schema lookups to reduce repeated queries
      *
@@ -84,7 +84,7 @@ class DatabaseCrud {
      * @static
      */
     protected static $schema_cache = [];
-    
+
     /**
      * Flag indicating batch mode for error collection
      *
@@ -95,7 +95,7 @@ class DatabaseCrud {
      * @static
      */
     protected static $batch_mode = false;
-    
+
     /**
      * Batch errors collection for bulk operations
      *
@@ -104,7 +104,7 @@ class DatabaseCrud {
      * @static
      */
     protected static $batch_errors = [];
-    
+
     /**
      * Insert record into table with comprehensive validation
      *
@@ -142,81 +142,82 @@ class DatabaseCrud {
         // (firewall blocking a public visitor, cron task without a logged-in user, etc.).
         // Never pass $internal = true from user-facing AJAX handlers or controllers.
         global $wpdb;
-        
+
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '') {
             self::handle_database_error(__('Invalid table key', 'ultraguard-pro'));
             return false;
         }
-        
+
         $table_key = sanitize_key($table_key);
         $data = is_array($data) ? $data : [];
-        
+
         // Security: capability check — skipped for trusted internal callers ($internal = true).
         if ( ! $internal && ! self::check_capabilities() ) {
             self::handle_database_error(__('Insufficient permissions for database insert operation', 'ultraguard-pro'));
             return false;
         }
-        
+
         try {
             // Fire before insert hook only if needed
             if (defined('ULTRA_GUARD_PRO_DEBUG') && ULTRA_GUARD_PRO_DEBUG) {
                 do_action('ultraguard_pro/before_database_insert', $table_key, $data);
             }
-            
+
             // Get table name with caching
             $table_name = self::get_validated_table_name($table_key);
             if (!$table_name) {
                 self::handle_database_error(__('Invalid table name', 'ultraguard-pro'));
                 return false;
             }
-            
+
             // SECURE: Enhanced data sanitization with early validation
             $data = self::sanitize_data($table_key, $data);
             if (empty($data)) {
                 self::handle_database_error(__('No valid data to insert', 'ultraguard-pro'));
                 return false;
             }
-            
+
             // Allow filtering data before insert
             $data = apply_filters('ultraguard_pro/before_insert_data', $data, $table_key);
-            
+
             // Security: Validate required fields
             if (!self::validate_required_fields($table_key, $data)) {
                 self::handle_database_error(__('Required fields missing', 'ultraguard-pro'));
                 return false;
             }
-            
+
             // Security: Use proper format specifiers
             if ($format === null) {
                 $format = self::get_format_specifiers($table_key, $data);
             }
-            
+
             $result = $wpdb->insert($table_name, $data, $format);
-            
+
             if ($result === false) {
                 $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-pro');
+                /* translators: %s: string */
                 throw new \Exception(sprintf(__('Database insert operation failed: %s', 'ultraguard-pro'), $error_message));
             }
-            
+
             $insert_id = !empty($wpdb->insert_id) ? $wpdb->insert_id : false;
-            
+
             // Clear table cache on successful insert
             self::clear_table_cache($table_key);
-            
+
             // Fire after insert hook only if needed
             if (defined('ULTRA_GUARD_PRO_DEBUG') && ULTRA_GUARD_PRO_DEBUG) {
                 do_action('ultraguard_pro/after_database_insert', $table_key, $data, $insert_id, $result);
             }
-            
+
             return $insert_id;
-            
+
         } catch (\Exception $e) {
             self::handle_database_error($e->getMessage());
             return false;
         }
     }
-    
+
     /**
      * Bulk insert multiple records with optimized performance
      *
@@ -249,57 +250,57 @@ class DatabaseCrud {
      */
     public static function bulk_insert($table_key, $data_array, $format = null, bool $internal = false) {
         global $wpdb;
-        
+
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '') {
             self::handle_database_error(__('Invalid table key', 'ultraguard-pro'));
             return false;
         }
-        
+
         $table_key = sanitize_key($table_key);
         $data_array = is_array($data_array) ? $data_array : [];
-        
+
         if (empty($data_array)) {
             self::handle_database_error(__('No data provided for bulk insert', 'ultraguard-pro'));
             return false;
         }
-        
+
         // Security: Verify user capabilities
         if ( ! $internal && ! self::check_capabilities() ) {
             self::handle_database_error(__('Insufficient permissions for database bulk insert operation', 'ultraguard-pro'));
             return false;
         }
-        
+
         try {
             // Enter batch mode for error handling
             self::start_batch();
-            
+
             // Fire before bulk insert hook only if needed
             if (defined('ULTRA_GUARD_PRO_DEBUG') && ULTRA_GUARD_PRO_DEBUG) {
                 do_action('ultraguard_pro/before_bulk_insert', $table_key, $data_array);
             }
-            
+
             // Get table name with caching
             $table_name = self::get_validated_table_name($table_key);
             if (!$table_name) {
                 throw new \Exception(__('Invalid table name', 'ultraguard-pro'));
             }
-            
+
             // Optimized: Use WordPress transaction methods
             $wpdb->query('START TRANSACTION');
-            
+
             $inserted_count = 0;
             $success = true;
-            
+
             // Pre-calculate format if not provided
-            $default_format = ($format === null && !empty($data_array[0])) ? 
-                self::get_format_specifiers($table_key, $data_array[0]) : 
+            $default_format = ($format === null && !empty($data_array[0])) ?
+                self::get_format_specifiers($table_key, $data_array[0]) :
                 $format;
-            
+
             foreach ($data_array as $index => $data) {
                 // SECURE: Ensure data is always an array
                 $data = is_array($data) ? $data : [];
-                
+
                 // Security: Enhanced data sanitization
                 $data = self::sanitize_data($table_key, $data);
                 if (empty($data)) {
@@ -307,35 +308,36 @@ class DatabaseCrud {
                     $success = false;
                     continue;
                 }
-                
+
                 // Allow filtering individual data before insert
                 $data = apply_filters('ultraguard_pro/before_bulk_insert_item', $data, $table_key);
-                
+
                 // Security: Validate required fields
                 if (!self::validate_required_fields($table_key, $data)) {
                     self::handle_database_error(__('Required fields missing in bulk insert at index: ', 'ultraguard-pro') . $index, false);
                     $success = false;
                     continue;
                 }
-                
+
                 // Use pre-calculated format or calculate per item
                 $current_format = ($format !== null) ? $format : $default_format;
                 if ($current_format === null) {
                     $current_format = self::get_format_specifiers($table_key, $data);
                 }
-                
+
                 $result = $wpdb->insert($table_name, $data, $current_format);
-                
+
                 if ($result === false) {
                     $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-pro');
-                    self::handle_database_error(sprintf(__('Bulk insert operation failed at index %d: %s', 'ultraguard-pro'), $index, $error_message), false);
+                    /* translators: %1$d: integer, %2$s: string */
+                    self::handle_database_error(sprintf(__('Bulk insert operation failed at index %1$d: %2$s', 'ultraguard-pro'), $index, $error_message), false);
                     $success = false;
                     continue;
                 }
-                
+
                 $inserted_count++;
             }
-            
+
             if ($success) {
                 $wpdb->query('COMMIT');
                 // Clear cache only if transaction succeeded
@@ -343,17 +345,17 @@ class DatabaseCrud {
             } else {
                 $wpdb->query('ROLLBACK');
             }
-            
+
             // Exit batch mode and consolidate errors
             self::end_batch();
-            
+
             // Fire after bulk insert hook only if needed
             if (defined('ULTRA_GUARD_PRO_DEBUG') && ULTRA_GUARD_PRO_DEBUG) {
                 do_action('ultraguard_pro/after_bulk_insert', $table_key, $inserted_count);
             }
-            
+
             return $success;
-            
+
         } catch (\Exception $e) {
             $wpdb->query('ROLLBACK');
             self::end_batch();
@@ -361,7 +363,7 @@ class DatabaseCrud {
             return false;
         }
     }
-    
+
     /**
      * Update record in table with comprehensive validation
      *
@@ -394,48 +396,48 @@ class DatabaseCrud {
      */
     public static function update($table_key, $data, $where, $format = null, $where_format = null, bool $internal = false) {
         global $wpdb;
-        
+
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '') {
             self::handle_database_error(__('Invalid table key', 'ultraguard-pro'));
             return false;
         }
-        
+
         $table_key = sanitize_key($table_key);
         $data = is_array($data) ? $data : [];
         $where = is_array($where) ? $where : [];
-        
+
         if (empty($data) || empty($where)) {
             self::handle_database_error(__('Update requires data and where conditions', 'ultraguard-pro'));
             return false;
         }
-        
+
         // Security: Verify user capabilities
         if ( ! $internal && ! self::check_capabilities() ) {
             self::handle_database_error(__('Insufficient permissions for database update operation', 'ultraguard-pro'));
             return false;
         }
-        
+
         try {
             // Fire before update hook only if needed
             if (defined('ULTRA_GUARD_PRO_DEBUG') && ULTRA_GUARD_PRO_DEBUG) {
                 do_action('ultraguard_pro/before_database_update', $table_key, $data, $where);
             }
-            
+
             // Get table name with caching
             $table_name = self::get_validated_table_name($table_key);
             if (!$table_name) {
                 self::handle_database_error(__('Invalid table name', 'ultraguard-pro'));
                 return false;
             }
-            
+
             // Security: Enhanced data sanitization
             $data = self::sanitize_data($table_key, $data);
             $where = self::sanitize_data($table_key, $where);
-            
+
             // Allow filtering data before update
             $data = apply_filters('ultraguard_pro/before_update_data', $data, $table_key, $where);
-            
+
             // Security: Use proper format specifiers
             if ($format === null) {
                 $format = self::get_format_specifiers($table_key, $data);
@@ -443,30 +445,31 @@ class DatabaseCrud {
             if ($where_format === null) {
                 $where_format = self::get_format_specifiers($table_key, $where);
             }
-            
+
             $result = $wpdb->update($table_name, $data, $where, $format, $where_format);
-            
+
             if ($result === false) {
                 $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-pro');
+                /* translators: %s: string */
                 throw new \Exception(sprintf(__('Database update operation failed: %s', 'ultraguard-pro'), $error_message));
             }
-            
+
             // Clear table cache on successful update
             self::clear_table_cache($table_key);
-            
+
             // Fire after update hook only if needed
             if (defined('ULTRA_GUARD_PRO_DEBUG') && ULTRA_GUARD_PRO_DEBUG) {
                 do_action('ultraguard_pro/after_database_update', $table_key, $data, $where, $result);
             }
-            
+
             return $result;
-            
+
         } catch (\Exception $e) {
             self::handle_database_error($e->getMessage());
             return false;
         }
     }
-    
+
     /**
      * Update multiple records with conditions
      *
@@ -488,7 +491,7 @@ class DatabaseCrud {
     public static function update_multiple($table_key, $data, $where, $format = null, $where_format = null) {
         return self::update($table_key, $data, $where, $format, $where_format);
     }
-    
+
     /**
      * Delete record from table with validation
      *
@@ -516,70 +519,71 @@ class DatabaseCrud {
      */
     public static function delete($table_key, $where, $where_format = null, bool $internal = false) {
         global $wpdb;
-        
+
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '') {
             self::handle_database_error(__('Invalid table key', 'ultraguard-pro'));
             return false;
         }
-        
+
         $table_key = sanitize_key($table_key);
         $where = is_array($where) ? $where : [];
-        
+
         if (empty($where)) {
             self::handle_database_error(__('Delete requires where conditions', 'ultraguard-pro'));
             return false;
         }
-        
+
         // Security: Verify user capabilities
         if ( ! $internal && ! self::check_capabilities() ) {
             self::handle_database_error(__('Insufficient permissions for database delete operation', 'ultraguard-pro'));
             return false;
         }
-        
+
         try {
             // Fire before delete hook only if needed
             if (defined('ULTRA_GUARD_PRO_DEBUG') && ULTRA_GUARD_PRO_DEBUG) {
                 do_action('ultraguard_pro/before_database_delete', $table_key, $where);
             }
-            
+
             // Get table name with caching
             $table_name = self::get_validated_table_name($table_key);
             if (!$table_name) {
                 self::handle_database_error(__('Invalid table name', 'ultraguard-pro'));
                 return false;
             }
-            
+
             // Security: Enhanced where clause sanitization
             $where = self::sanitize_data($table_key, $where);
             // Security: Use proper format specifiers
             if ($where_format === null) {
                 $where_format = self::get_format_specifiers($table_key, $where);
             }
-            
+
             $result = $wpdb->delete($table_name, $where, $where_format);
-            
+
             if ($result === false) {
                 $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-pro');
+                /* translators: %s: string */
                 throw new \Exception(sprintf(__('Database delete operation failed: %s', 'ultraguard-pro'), $error_message));
             }
-            
+
             // Clear table cache on successful delete
             self::clear_table_cache($table_key);
-            
+
             // Fire after delete hook only if needed
             if (defined('ULTRA_GUARD_PRO_DEBUG') && ULTRA_GUARD_PRO_DEBUG) {
                 do_action('ultraguard_pro/after_database_delete', $table_key, $where, $result);
             }
-            
+
             return $result;
-            
+
         } catch (\Exception $e) {
             self::handle_database_error($e->getMessage());
             return false;
         }
     }
-    
+
     /**
      * Delete multiple records with conditions
      *
@@ -599,7 +603,7 @@ class DatabaseCrud {
     public static function delete_multiple($table_key, $where, $where_format = null) {
         return self::delete($table_key, $where, $where_format);
     }
-    
+
     /**
      * Soft delete record (set status to deleted)
      *
@@ -628,13 +632,13 @@ class DatabaseCrud {
         $table_key = is_string($table_key) ? sanitize_key($table_key) : '';
         $id = intval($id);
         $status_column = is_string($status_column) ? sanitize_key($status_column) : 'status';
-        
+
         $data = [$status_column => 'deleted'];
         $where = ['id' => $id];
-        
+
         return self::update($table_key, $data, $where);
     }
-    
+
     /**
      * Get single record by ID
      *
@@ -662,50 +666,50 @@ class DatabaseCrud {
      */
     public static function get_by_id($table_key, $id, $output_type = OBJECT) {
         global $wpdb;
-        
+
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '') {
             return null;
         }
-        
+
         $table_key = sanitize_key($table_key);
         $id = intval($id);
         $output_type = in_array($output_type, [OBJECT, ARRAY_A]) ? $output_type : OBJECT;
-        
+
         // Get table name with caching
         $table_name = self::get_validated_table_name($table_key);
         if (!$table_name) {
             return null;
         }
-        
+
         // Cache key for this query
         $cache_key = $table_key . '_get_by_id_' . $id . '_' . $output_type;
         $cache_group = 'ultraguard_crud';
         $cached = CacheManager::get_instance()->get_db($cache_key);
-        
+
         if ($cached !== false) {
             return $cached;
         }
-        
+
         // Security: Use prepared statement
         $query = $wpdb->prepare("
-            SELECT * FROM {$table_name} 
+            SELECT * FROM {$table_name}
             WHERE id = %d
         ", $id);
-        
+
         $result = $wpdb->get_row($query, $output_type);
-        
+
         // Cache via CacheManager (TTL controlled from one place)
         if ($result !== null) {
             CacheManager::get_instance()->set_db($cache_key, $result);
         }
-        
+
         // Allow filtering result
         $result = apply_filters('ultraguard_pro/get_by_id_result', $result, $table_key, $id);
-        
+
         return $result;
     }
-    
+
     /**
      * Get single record by custom field
      *
@@ -733,54 +737,54 @@ class DatabaseCrud {
      */
     public static function get_by_field($table_key, $field, $value, $output_type = OBJECT) {
         global $wpdb;
-        
+
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '' || !is_string($field) || $field === '') {
             return null;
         }
-        
+
         $table_key = sanitize_key($table_key);
         $field = sanitize_key($field);
         $output_type = in_array($output_type, [OBJECT, ARRAY_A]) ? $output_type : OBJECT;
-        
+
         // Get table name with caching
         $table_name = self::get_validated_table_name($table_key);
         if (!$table_name) {
             return null;
         }
-        
+
         if (!self::column_exists($table_key, $field)) {
             return null;
         }
-        
+
         // Cache key for this query
         $cache_key = $table_key . '_get_by_field_' . $field . '_' . md5(serialize($value)) . '_' . $output_type;
         $cache_group = 'ultraguard_crud';
         $cached = CacheManager::get_instance()->get_db($cache_key);
-        
+
         if ($cached !== false) {
             return $cached;
         }
-        
+
         // Security: Use prepared statement
         $query = $wpdb->prepare("
-            SELECT * FROM {$table_name} 
+            SELECT * FROM {$table_name}
             WHERE {$field} = %s
         ", $value);
-        
+
         $result = $wpdb->get_row($query, $output_type);
-        
+
         // Cache via CacheManager (TTL controlled from one place)
         if ($result !== null) {
             CacheManager::get_instance()->set_db($cache_key, $result);
         }
-        
+
         // Allow filtering result
         $result = apply_filters('ultraguard_pro/get_by_field_result', $result, $table_key, $field, $value);
-        
+
         return $result;
     }
-    
+
     /**
      * Get multiple records with filters and caching
      *
@@ -820,21 +824,21 @@ class DatabaseCrud {
      */
     public static function get_records($table_key, $args = []) {
         global $wpdb;
-        
+
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '') {
             return [];
         }
-        
+
         $table_key = sanitize_key($table_key);
         $args = is_array($args) ? $args : [];
-        
+
         // Get table name with caching
         $table_name = self::get_validated_table_name($table_key);
         if (!$table_name) {
             return [];
         }
-        
+
         // SECURE: Comprehensive defaults
         $defaults = [
             'select' => '*',
@@ -845,9 +849,9 @@ class DatabaseCrud {
             'offset' => 0,
             'output_type' => OBJECT
         ];
-        
+
         $args = wp_parse_args($args, $defaults);
-        
+
         // Extract with validation
         $select = $args['select'];
         $where = $args['where'];
@@ -856,25 +860,25 @@ class DatabaseCrud {
         $limit = intval($args['limit']);
         $offset = intval($args['offset']);
         $output_type = in_array($args['output_type'], [OBJECT, ARRAY_A]) ? $args['output_type'] : OBJECT;
-        
+
         // Cache key generation
         $cache_key = $table_key . '_get_records_' . md5(serialize($args));
         $cache_group = 'ultraguard_crud';
         $cached = CacheManager::get_instance()->get_db($cache_key);
-        
+
         if ($cached !== false) {
             return $cached;
         }
-        
+
         // Security: Validate select fields
         if ($select !== '*') {
             $select = self::validate_select_fields($table_key, $select);
         }
-        
+
         // Build WHERE clause with prepared statements
         $where_clause = '';
         $where_values = [];
-        
+
         if (!empty($where)) {
             $where_parts = [];
             foreach ($where as $field => $value) {
@@ -882,7 +886,7 @@ class DatabaseCrud {
                 if (!self::column_exists($table_key, $field)) {
                     continue;
                 }
-                
+
                 if (is_array($value)) {
                     // Handle IN clause
                     if (empty($value)) {
@@ -896,12 +900,12 @@ class DatabaseCrud {
                     $where_values[] = $value;
                 }
             }
-            
+
             if (!empty($where_parts)) {
                 $where_clause = 'WHERE ' . implode(' AND ', $where_parts);
             }
         }
-        
+
         // Build ORDER BY clause
         $orderby_clause = '';
         if (!empty($orderby)) {
@@ -909,44 +913,44 @@ class DatabaseCrud {
             $order = in_array(strtoupper($order), ['ASC', 'DESC']) ? $order : 'DESC';
             $orderby_clause = "ORDER BY {$orderby} {$order}";
         }
-        
+
         // Build LIMIT clause
         $limit_clause = '';
         if ($limit > 0) {
             $limit_clause = "LIMIT %d";
             $where_values[] = $limit;
-            
+
             if ($offset > 0) {
                 $limit_clause .= " OFFSET %d";
                 $where_values[] = $offset;
             }
         }
-        
+
         // Build and execute query
         $query = "SELECT {$select} FROM {$table_name} {$where_clause} {$orderby_clause} {$limit_clause}";
-        
+
         if (!empty($where_values)) {
             $query = $wpdb->prepare($query, $where_values);
         }
-        
+
         if ($limit == 1) {
             $results = $wpdb->get_row($query, $output_type);
             $results = $results !== null ? [$results] : [];
         } else {
             $results = $wpdb->get_results($query, $output_type);
         }
-        
+
         $results = is_array($results) ? $results : [];
-        
+
         // Cache via CacheManager
         CacheManager::get_instance()->set_db($cache_key, $results);
-        
+
         // Allow filtering results
         $results = apply_filters('ultraguard_pro/get_records_results', $results, $table_key, $args);
-        
+
         return $results;
     }
-    
+
     /**
      * Get records with pagination and caching
      *
@@ -976,7 +980,7 @@ class DatabaseCrud {
      *     'per_page' => 10,
      *     'where' => ['severity' => 'warning']
      * ]);
-     * echo "Showing page " . $result['pagination']['current_page'] . 
+     * echo "Showing page " . $result['pagination']['current_page'] .
      *      " of " . $result['pagination']['total_pages'];
      * foreach ($result['records'] as $record) {
      *     echo $record->message . "\n";
@@ -990,10 +994,10 @@ class DatabaseCrud {
                 'pagination' => []
             ];
         }
-        
+
         $table_key = sanitize_key($table_key);
         $args = is_array($args) ? $args : [];
-        
+
         // SECURE: Comprehensive defaults
         $defaults = [
             'page' => 1,
@@ -1003,9 +1007,9 @@ class DatabaseCrud {
             'order' => 'DESC',
             'output_type' => OBJECT
         ];
-        
+
         $args = wp_parse_args($args, $defaults);
-        
+
         // Extract with validation
         $page = max(1, intval($args['page']));
         $per_page = max(1, intval($args['per_page']));
@@ -1013,18 +1017,18 @@ class DatabaseCrud {
         $orderby = $args['orderby'];
         $order = $args['order'];
         $output_type = in_array($args['output_type'], [OBJECT, ARRAY_A]) ? $args['output_type'] : OBJECT;
-        
+
         $offset = ($page - 1) * $per_page;
-        
+
         // Cache key generation
         $cache_key = $table_key . '_paginated_' . md5(serialize($args));
         $cache_group = 'ultraguard_crud';
         $cached = CacheManager::get_instance()->get_db($cache_key);
-        
+
         if ($cached !== false) {
             return $cached;
         }
-        
+
         // Get records
         $records = self::get_records($table_key, [
             'where' => $where,
@@ -1034,11 +1038,11 @@ class DatabaseCrud {
             'offset' => $offset,
             'output_type' => $output_type
         ]);
-        
+
         // Get total count (cached)
         $total = self::get_count($table_key, $where);
         $total_pages = $per_page > 0 ? ceil($total / $per_page) : 0;
-        
+
         $result = [
             'records' => is_array($records) ? $records : [],
             'pagination' => [
@@ -1050,16 +1054,16 @@ class DatabaseCrud {
                 'has_next' => $page < $total_pages
             ]
         ];
-        
+
         // Cache via CacheManager
         CacheManager::get_instance()->set_db($cache_key, $result);
-        
+
         // Allow filtering paginated results
         $result = apply_filters('ultraguard_pro/get_paginated_records_result', $result, $table_key, $args);
-        
+
         return $result;
     }
-    
+
     /**
      * Get count of records with caching
      *
@@ -1082,33 +1086,33 @@ class DatabaseCrud {
      */
     public static function get_count($table_key, $where = []) {
         global $wpdb;
-        
+
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '') {
             return 0;
         }
-        
+
         $table_key = sanitize_key($table_key);
         $where = is_array($where) ? $where : [];
-        
+
         // Get table name with caching
         $table_name = self::get_validated_table_name($table_key);
         if (!$table_name) {
             return 0;
         }
-        
+
         // Cache key generation
         $cache_key = $table_key . '_count_' . md5(serialize($where));
         $cache_group = 'ultraguard_crud';
         $cached = CacheManager::get_instance()->get_db($cache_key);
-        
+
         if ($cached !== false) {
             return (int) $cached;
         }
-        
+
         $where_clause = '';
         $where_values = [];
-        
+
         if (!empty($where)) {
             $where_parts = [];
             foreach ($where as $field => $value) {
@@ -1116,7 +1120,7 @@ class DatabaseCrud {
                 if (!self::column_exists($table_key, $field)) {
                     continue;
                 }
-                
+
                 if (is_array($value)) {
                     if (empty($value)) {
                         continue;
@@ -1129,27 +1133,27 @@ class DatabaseCrud {
                     $where_values[] = $value;
                 }
             }
-            
+
             if (!empty($where_parts)) {
                 $where_clause = 'WHERE ' . implode(' AND ', $where_parts);
             }
         }
-        
+
         $query = "SELECT COUNT(*) FROM {$table_name} {$where_clause}";
-        
+
         if (!empty($where_values)) {
             $query = $wpdb->prepare($query, $where_values);
         }
-        
+
         $count = $wpdb->get_var($query);
         $count = (int) $count;
-        
+
         // Cache via CacheManager
         CacheManager::get_instance()->set_db($cache_key, $count);
-        
+
         return $count;
     }
-    
+
     /**
      * Search records with multiple fields and caching
      *
@@ -1172,7 +1176,7 @@ class DatabaseCrud {
      * @see    self::column_exists()
      *
      * @example
-     * $results = DatabaseCrud::search_records('security_logs', 'injection', 
+     * $results = DatabaseCrud::search_records('security_logs', 'injection',
      *     ['message', 'event_type'], ['severity' => 'critical'], 25);
      * foreach ($results as $result) {
      *     echo "Found: " . $result->message . "\n";
@@ -1180,53 +1184,53 @@ class DatabaseCrud {
      */
     public static function search_records($table_key, $search_term, $search_fields = [], $additional_where = [], $limit = 50) {
         global $wpdb;
-        
+
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '') {
             return [];
         }
-        
+
         $table_key = sanitize_key($table_key);
         $search_term = is_string($search_term) ? sanitize_text_field($search_term) : '';
         $search_fields = is_array($search_fields) ? $search_fields : [];
         $additional_where = is_array($additional_where) ? $additional_where : [];
         $limit = intval($limit);
-        
+
         if (empty($search_term)) {
             return [];
         }
-        
+
         // Get table name with caching
         $table_name = self::get_validated_table_name($table_key);
         if (!$table_name) {
             return [];
         }
-        
+
         // Cache key generation
         $cache_key = $table_key . '_search_' . md5($search_term . serialize($search_fields) . serialize($additional_where) . $limit);
         $cache_group = 'ultraguard_crud';
         $cached = CacheManager::get_instance()->get_db($cache_key);
-        
+
         if ($cached !== false) {
             return $cached;
         }
-        
+
         // If no specific fields provided, search in common text fields
         if (empty($search_fields)) {
             $table_definition = self::get_table_definition($table_key);
             $search_fields = [];
-            
+
             if (is_array($table_definition) && isset($table_definition['columns'])) {
                 foreach ($table_definition['columns'] as $column => $definition) {
                     $definition = is_string($definition) ? $definition : '';
-                    if (strpos($definition, 'varchar') !== false || 
+                    if (strpos($definition, 'varchar') !== false ||
                         strpos($definition, 'text') !== false) {
                         $search_fields[] = $column;
                     }
                 }
             }
         }
-        
+
         // Validate search fields
         $valid_search_fields = [];
         foreach ($search_fields as $field) {
@@ -1235,61 +1239,61 @@ class DatabaseCrud {
                 $valid_search_fields[] = $field;
             }
         }
-        
+
         if (empty($valid_search_fields)) {
             return [];
         }
-        
+
         // Build search conditions
         $search_conditions = [];
         $search_values = [];
-        
+
         foreach ($valid_search_fields as $field) {
             $search_conditions[] = "{$field} LIKE %s";
             $search_values[] = '%' . $wpdb->esc_like($search_term) . '%';
         }
-        
+
         $search_clause = '(' . implode(' OR ', $search_conditions) . ')';
-        
+
         // Build additional WHERE conditions
         $where_conditions = [$search_clause];
         $where_values = $search_values;
-        
+
         if (!empty($additional_where)) {
             foreach ($additional_where as $field => $value) {
                 $field = is_string($field) ? sanitize_key($field) : '';
                 if (!self::column_exists($table_key, $field)) {
                     continue;
                 }
-                
+
                 $where_conditions[] = "{$field} = %s";
                 $where_values[] = $value;
             }
         }
-        
+
         $where_clause = 'WHERE ' . implode(' AND ', $where_conditions);
-        
+
         // Build and execute query
         $query = $wpdb->prepare("
-            SELECT * FROM {$table_name} 
+            SELECT * FROM {$table_name}
             {$where_clause}
-            ORDER BY id DESC 
+            ORDER BY id DESC
             LIMIT %d
         ", array_merge($where_values, [$limit]));
-        
+
         $results = $wpdb->get_results($query, OBJECT);
-        
+
         $results = is_array($results) ? $results : [];
-        
+
         // Cache via CacheManager
         CacheManager::get_instance()->set_db($cache_key, $results);
-        
+
         // Allow filtering search results
         $results = apply_filters('ultraguard_pro/search_records_results', $results, $table_key, $search_term);
-        
+
         return $results;
     }
-    
+
     /**
      * Get aggregated data (SUM, AVG, COUNT, etc.) with caching
      *
@@ -1316,46 +1320,46 @@ class DatabaseCrud {
      */
     public static function get_aggregate($table_key, $aggregate_function, $aggregate_field, $where = []) {
         global $wpdb;
-        
+
         // SECURE: Safe parameter validation with early returns
-        if (!is_string($table_key) || $table_key === '' || 
+        if (!is_string($table_key) || $table_key === '' ||
             !is_string($aggregate_function) || !is_string($aggregate_field)) {
             return null;
         }
-        
+
         $table_key = sanitize_key($table_key);
         $aggregate_function = strtoupper($aggregate_function);
         $aggregate_field = sanitize_key($aggregate_field);
         $where = is_array($where) ? $where : [];
-        
+
         // Get table name with caching
         $table_name = self::get_validated_table_name($table_key);
         if (!$table_name) {
             return null;
         }
-        
+
         if (!self::column_exists($table_key, $aggregate_field)) {
             return null;
         }
-        
+
         // Validate aggregate function
         $valid_functions = ['COUNT', 'SUM', 'AVG', 'MIN', 'MAX'];
         if (!in_array($aggregate_function, $valid_functions)) {
             return null;
         }
-        
+
         // Cache key generation
         $cache_key = $table_key . '_aggregate_' . $aggregate_function . '_' . $aggregate_field . '_' . md5(serialize($where));
         $cache_group = 'ultraguard_crud';
         $cached = CacheManager::get_instance()->get_db($cache_key);
-        
+
         if ($cached !== false) {
             return $cached;
         }
-        
+
         $where_clause = '';
         $where_values = [];
-        
+
         if (!empty($where)) {
             $where_parts = [];
             foreach ($where as $field => $value) {
@@ -1363,30 +1367,30 @@ class DatabaseCrud {
                 if (!self::column_exists($table_key, $field)) {
                     continue;
                 }
-                
+
                 $where_parts[] = "{$field} = %s";
                 $where_values[] = $value;
             }
-            
+
             if (!empty($where_parts)) {
                 $where_clause = 'WHERE ' . implode(' AND ', $where_parts);
             }
         }
-        
+
         $query = "SELECT {$aggregate_function}({$aggregate_field}) FROM {$table_name} {$where_clause}";
-        
+
         if (!empty($where_values)) {
             $query = $wpdb->prepare($query, $where_values);
         }
-        
+
         $result = $wpdb->get_var($query);
-        
+
         // Cache via CacheManager
         CacheManager::get_instance()->set_db($cache_key, $result);
-        
+
         return $result;
     }
-    
+
     /**
      * Sanitize data for database operations
      *
@@ -1412,33 +1416,33 @@ class DatabaseCrud {
         if (!is_string($table_key) || $table_key === '' || !is_array($data) || empty($data)) {
             return [];
         }
-        
+
         $table_key = sanitize_key($table_key);
         $sanitized = [];
         $table_definition = self::get_table_definition($table_key);
-        
+
         if (!is_array($table_definition) || !isset($table_definition['columns'])) {
             return $data;
         }
-        
+
         foreach ($data as $key => $value) {
             $key = is_string($key) ? sanitize_key($key) : '';
-            
+
             // Skip if column doesn't exist
             if (!isset($table_definition['columns'][$key])) {
                 continue;
             }
-            
+
             $column_definition = $table_definition['columns'][$key];
             $column_definition = is_string($column_definition) ? $column_definition : '';
-            
+
             // Type-specific sanitization
             if (strpos($column_definition, 'int') !== false) {
                 $sanitized[$key] = intval($value);
-            } elseif (strpos($column_definition, 'decimal') !== false || 
+            } elseif (strpos($column_definition, 'decimal') !== false ||
                       strpos($column_definition, 'float') !== false) {
                 $sanitized[$key] = floatval($value);
-            } elseif (strpos($column_definition, 'text') !== false || 
+            } elseif (strpos($column_definition, 'text') !== false ||
                       strpos($column_definition, 'varchar') !== false) {
                 // Security: Sanitize text fields.
                 // NOTE: Do NOT call esc_sql() here. All callers (insert/update/delete)
@@ -1451,10 +1455,10 @@ class DatabaseCrud {
                 $sanitized[$key] = $value;
             }
         }
-        
+
         return $sanitized;
     }
-    
+
     /**
      * Get format specifiers for wpdb operations
      *
@@ -1476,39 +1480,39 @@ class DatabaseCrud {
         if (!is_string($table_key) || $table_key === '' || !is_array($data) || empty($data)) {
             return array_fill(0, count($data), '%s');
         }
-        
+
         $table_key = sanitize_key($table_key);
         $formats = [];
         $table_definition = self::get_table_definition($table_key);
-        
+
         if (!is_array($table_definition) || !isset($table_definition['columns'])) {
             return array_fill(0, count($data), '%s');
         }
-        
+
         foreach (array_keys($data) as $key) {
             $key = is_string($key) ? sanitize_key($key) : '';
-            
+
             if (!isset($table_definition['columns'][$key])) {
                 $formats[] = '%s';
                 continue;
             }
-            
+
             $column_definition = $table_definition['columns'][$key];
             $column_definition = is_string($column_definition) ? $column_definition : '';
-            
+
             if (strpos($column_definition, 'int') !== false) {
                 $formats[] = '%d';
-            } elseif (strpos($column_definition, 'decimal') !== false || 
+            } elseif (strpos($column_definition, 'decimal') !== false ||
                       strpos($column_definition, 'float') !== false) {
                 $formats[] = '%f';
             } else {
                 $formats[] = '%s';
             }
         }
-        
+
         return $formats;
     }
-    
+
     /**
      * Validate required fields for table
      *
@@ -1530,31 +1534,31 @@ class DatabaseCrud {
         if (!is_string($table_key) || $table_key === '' || !is_array($data)) {
             return false;
         }
-        
+
         $table_key = sanitize_key($table_key);
         $table_definition = self::get_table_definition($table_key);
-        
+
         if (!is_array($table_definition) || !isset($table_definition['columns'])) {
             return false;
         }
-        
+
         foreach ($table_definition['columns'] as $column => $definition) {
             $definition = is_string($definition) ? $definition : '';
-            
+
             // Check if column is required (NOT NULL and no default value)
-            if (strpos($definition, 'NOT NULL') !== false && 
+            if (strpos($definition, 'NOT NULL') !== false &&
                 strpos($definition, 'DEFAULT') === false &&
                 $column !== 'id') {
-                
+
                 if (!isset($data[$column]) || empty($data[$column])) {
                     return false;
                 }
             }
         }
-        
+
         return true;
     }
-    
+
     /**
      * Get validated table name from cache
      *
@@ -1575,27 +1579,27 @@ class DatabaseCrud {
         if (isset(self::$schema_cache['table_names'][$table_key])) {
             return self::$schema_cache['table_names'][$table_key];
         }
-        
+
         $tables = DatabaseSchema::get_table_names();
-        
+
         if (!is_array($tables) || !isset($tables[$table_key])) {
             return false;
         }
-        
+
         $table_name = $tables[$table_key];
-        
+
         // Security: Validate table name
         $table_name = preg_replace('/[^a-zA-Z0-9_]/', '', $table_name);
-        
+
         // Cache the result
         if (!isset(self::$schema_cache['table_names'])) {
             self::$schema_cache['table_names'] = [];
         }
         self::$schema_cache['table_names'][$table_key] = $table_name;
-        
+
         return $table_name;
     }
-    
+
     /**
      * Validate select fields for security
      *
@@ -1617,30 +1621,30 @@ class DatabaseCrud {
         if (!is_string($table_key) || $table_key === '' || !is_string($select_fields) || $select_fields === '') {
             return '*';
         }
-        
+
         $table_key = sanitize_key($table_key);
         $valid_fields = [];
         $fields = explode(',', $select_fields);
-        
+
         foreach ($fields as $field) {
             $field = trim($field);
-            
+
             // Allow aggregate functions and aliases
-            if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*(\s+as\s+[a-zA-Z_][a-zA-Z0-9_]*)?$/i', $field) || 
+            if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*(\s+as\s+[a-zA-Z_][a-zA-Z0-9_]*)?$/i', $field) ||
                 preg_match('/^(COUNT|SUM|AVG|MIN|MAX)\([a-zA-Z_*][a-zA-Z0-9_]*\)(\s+as\s+[a-zA-Z_][a-zA-Z0-9_]*)?$/i', $field)) {
                 $valid_fields[] = $field;
                 continue;
             }
-            
+
             // Validate regular field names
             if (self::column_exists($table_key, $field)) {
                 $valid_fields[] = $field;
             }
         }
-        
+
         return empty($valid_fields) ? '*' : implode(', ', $valid_fields);
     }
-    
+
     /**
      * Validate orderby field
      *
@@ -1662,10 +1666,10 @@ class DatabaseCrud {
         if (!is_string($table_key) || $table_key === '' || !is_string($orderby) || $orderby === '') {
             return 'id';
         }
-        
+
         $table_key = sanitize_key($table_key);
         $orderby = $orderby;
-        
+
         // Allow complex orderby with table aliases
         if (strpos($orderby, '.') !== false) {
             $parts = explode('.', $orderby);
@@ -1673,18 +1677,18 @@ class DatabaseCrud {
         } else {
             $field = $orderby;
         }
-        
+
         // Remove any potential SQL injection
         $field = preg_replace('/[^a-zA-Z0-9_]/', '', $field);
-        
+
         if (self::column_exists($table_key, $field)) {
             return $orderby;
         }
-        
+
         // Default to safe field
         return 'id';
     }
-    
+
     /**
      * Check if column exists with caching
      *
@@ -1707,15 +1711,15 @@ class DatabaseCrud {
         if (isset(self::$schema_cache[$cache_key])) {
             return self::$schema_cache[$cache_key];
         }
-        
+
         $exists = DatabaseSchema::column_exists($table_key, $column);
-        
+
         // Cache the result
         self::$schema_cache[$cache_key] = $exists;
-        
+
         return $exists;
     }
-    
+
     /**
      * Get table definition with caching
      *
@@ -1736,18 +1740,18 @@ class DatabaseCrud {
         if (isset(self::$schema_cache['table_definitions'][$table_key])) {
             return self::$schema_cache['table_definitions'][$table_key];
         }
-        
+
         $definition = DatabaseSchema::get_table_definition($table_key);
-        
+
         // Cache the result
         if (!isset(self::$schema_cache['table_definitions'])) {
             self::$schema_cache['table_definitions'] = [];
         }
         self::$schema_cache['table_definitions'][$table_key] = $definition;
-        
+
         return $definition;
     }
-    
+
     /**
      * Handle database errors
      *
@@ -1767,30 +1771,30 @@ class DatabaseCrud {
      */
     private static function handle_database_error($message, $log_to_file = true) {
         global $wpdb;
-        
+
         // SECURE: Safe parameter validation
         $message = is_string($message) ? $message : __('Unknown database error', 'ultraguard-pro');
-        
+
         $full_message = 'Ultraguard Pro Database Error: ' . $message;
-        
+
         if (!empty($wpdb->last_error)) {
             $full_message .= ' | MySQL Error: ' . $wpdb->last_error;
         }
-        
+
         if (self::$batch_mode) {
             self::$batch_errors[] = $full_message;
         } else {
             self::$errors[] = $full_message;
         }
-        
+
         // Log to WordPress error log only in debug mode
         if (defined('WP_DEBUG') && WP_DEBUG) {
             error_log($full_message);
         }
-        
+
         // Fire error handling hook
         do_action('ultraguard_pro/database_crud_error', $full_message, $message, $wpdb->last_error);
-        
+
         // Log to security log file if enabled
         if ($log_to_file && defined('ULTRAGUARD_PRO_LOG_DB_ERRORS') && ULTRAGUARD_PRO_LOG_DB_ERRORS) {
             $log_file = WP_CONTENT_DIR . '/ultraguard-pro-db-errors.log';
@@ -1800,7 +1804,7 @@ class DatabaseCrud {
             }
         }
     }
-    
+
     /**
      * Start batch error collection
      *
@@ -1819,7 +1823,7 @@ class DatabaseCrud {
         self::$batch_mode = true;
         self::$batch_errors = [];
     }
-    
+
     /**
      * End batch error collection
      *
@@ -1840,7 +1844,7 @@ class DatabaseCrud {
         self::$batch_mode = false;
         self::$batch_errors = [];
     }
-    
+
     /**
      * Check user capabilities for database operations
      *
@@ -1892,7 +1896,7 @@ class DatabaseCrud {
 
         return false;
     }
-    
+
     /**
      * Get last error
      *
@@ -1912,7 +1916,7 @@ class DatabaseCrud {
     public static function get_last_error() {
         return !empty(self::$errors) ? end(self::$errors) : '';
     }
-    
+
     /**
      * Get single row with conditions
      *
@@ -1940,11 +1944,11 @@ class DatabaseCrud {
         if (!is_string($table_key) || $table_key === '') {
             return null;
         }
-        
+
         $table_key = sanitize_key($table_key);
         $where = is_array($where) ? $where : [];
         $output_type = in_array($output_type, [OBJECT, ARRAY_A]) ? $output_type : OBJECT;
-        
+
         $results = self::get_records($table_key, [
             'where' => $where,
             'limit' => 1,
@@ -1979,10 +1983,10 @@ class DatabaseCrud {
         if (!is_string($table_key) || $table_key === '') {
             return false;
         }
-        
+
         $table_key = sanitize_key($table_key);
         $where = is_array($where) ? $where : [];
-        
+
         return self::get_count($table_key, $where) > 0;
     }
 
@@ -2006,7 +2010,7 @@ class DatabaseCrud {
      * @see    self::clear_table_cache()
      *
      * @example
-     * $affected = DatabaseCrud::increment_field('login_attempts', 
+     * $affected = DatabaseCrud::increment_field('login_attempts',
      *     'attempt_count', ['user_id' => 123]);
      */
     public static function increment_field($table_key, $field, $where = [], $increment = 1) {
@@ -2016,7 +2020,7 @@ class DatabaseCrud {
         if (!is_string($table_key) || $table_key === '' || !is_string($field) || $field === '') {
             return false;
         }
-        
+
         $table_key = sanitize_key($table_key);
         $field = sanitize_key($field);
         $where = is_array($where) ? $where : [];
@@ -2063,6 +2067,7 @@ class DatabaseCrud {
 
             if ($result === false) {
                 $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-pro');
+                /* translators: %s: string */
                 throw new \Exception(sprintf(__('Increment field operation failed: %s', 'ultraguard-pro'), $error_message));
             }
 
@@ -2100,7 +2105,7 @@ class DatabaseCrud {
         $decrement = intval($decrement);
         return self::increment_field($table_key, $field, $where, -$decrement);
     }
-    
+
     /**
      * Get all errors
      *
@@ -2123,7 +2128,7 @@ class DatabaseCrud {
     public static function get_errors() {
         return self::$errors;
     }
-    
+
     /**
      * Clear errors
      *
@@ -2137,7 +2142,7 @@ class DatabaseCrud {
     public static function clear_errors() {
         self::$errors = [];
     }
-    
+
     /**
      * Check if last operation was successful
      *
@@ -2159,7 +2164,7 @@ class DatabaseCrud {
     public static function is_success() {
         return empty(self::$errors);
     }
-    
+
     /**
      * Get grouped count of records by field with caching
      *
@@ -2184,38 +2189,38 @@ class DatabaseCrud {
      */
     public static function get_grouped_count($table_key, $group_field, $where = [], $limit = 10) {
         global $wpdb;
-        
+
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '' || !is_string($group_field) || $group_field === '') {
             return [];
         }
-        
+
         $table_key = sanitize_key($table_key);
         $group_field = sanitize_key($group_field);
         $where = is_array($where) ? $where : [];
         $limit = intval($limit);
-        
+
         $table_name = self::get_validated_table_name($table_key);
         if (!$table_name) {
             return [];
         }
-        
+
         if (!self::column_exists($table_key, $group_field)) {
             return [];
         }
-        
+
         // Cache key generation
         $cache_key = $table_key . '_grouped_count_' . $group_field . '_' . md5(serialize($where)) . '_' . $limit;
         $cache_group = 'ultraguard_crud';
         $cached = CacheManager::get_instance()->get_db($cache_key);
-        
+
         if ($cached !== false) {
             return $cached;
         }
-        
+
         $where_clause = '';
         $where_values = [];
-        
+
         if (!empty($where)) {
             $where_parts = [];
             foreach ($where as $field => $value) {
@@ -2223,39 +2228,39 @@ class DatabaseCrud {
                 if (!self::column_exists($table_key, $field)) {
                     continue;
                 }
-                
+
                 $where_parts[] = "{$field} = %s";
                 $where_values[] = $value;
             }
-            
+
             if (!empty($where_parts)) {
                 $where_clause = 'WHERE ' . implode(' AND ', $where_parts);
             }
         }
-        
-        $query = "SELECT {$group_field}, COUNT(*) as count 
-                 FROM {$table_name} 
-                 {$where_clause} 
-                 GROUP BY {$group_field} 
-                 ORDER BY count DESC 
+
+        $query = "SELECT {$group_field}, COUNT(*) as count
+                 FROM {$table_name}
+                 {$where_clause}
+                 GROUP BY {$group_field}
+                 ORDER BY count DESC
                  LIMIT %d";
-        
+
         array_push($where_values, $limit);
-        
+
         if (!empty($where_values)) {
             $query = $wpdb->prepare($query, $where_values);
         }
-        
+
         $results = $wpdb->get_results($query, OBJECT);
-        
+
         $results = is_array($results) ? $results : [];
-        
+
         // Cache via CacheManager
         CacheManager::get_instance()->set_db($cache_key, $results);
-        
+
         return $results;
     }
-    
+
     /**
      * Get daily count of records for a date field with caching
      *
@@ -2279,37 +2284,37 @@ class DatabaseCrud {
      */
     public static function get_daily_count($table_key, $date_field, $where = []) {
         global $wpdb;
-        
+
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '' || !is_string($date_field) || $date_field === '') {
             return [];
         }
-        
+
         $table_key = sanitize_key($table_key);
         $date_field = sanitize_key($date_field);
         $where = is_array($where) ? $where : [];
-        
+
         $table_name = self::get_validated_table_name($table_key);
         if (!$table_name) {
             return [];
         }
-        
+
         if (!self::column_exists($table_key, $date_field)) {
             return [];
         }
-        
+
         // Cache key generation
         $cache_key = $table_key . '_daily_count_' . $date_field . '_' . md5(serialize($where));
         $cache_group = 'ultraguard_crud';
         $cached = CacheManager::get_instance()->get_db($cache_key);
-        
+
         if ($cached !== false) {
             return $cached;
         }
-        
+
         $where_clause = '';
         $where_values = [];
-        
+
         if (!empty($where)) {
             $where_parts = [];
             foreach ($where as $field => $value) {
@@ -2317,36 +2322,36 @@ class DatabaseCrud {
                 if (!self::column_exists($table_key, $field)) {
                     continue;
                 }
-                
+
                 $where_parts[] = "{$field} = %s";
                 $where_values[] = $value;
             }
-            
+
             if (!empty($where_parts)) {
                 $where_clause = 'WHERE ' . implode(' AND ', $where_parts);
             }
         }
-        
-        $query = "SELECT DATE({$date_field}) as date, COUNT(*) as count 
-                 FROM {$table_name} 
-                 {$where_clause} 
-                 GROUP BY DATE({$date_field}) 
+
+        $query = "SELECT DATE({$date_field}) as date, COUNT(*) as count
+                 FROM {$table_name}
+                 {$where_clause}
+                 GROUP BY DATE({$date_field})
                  ORDER BY date DESC";
-        
+
         if (!empty($where_values)) {
             $query = $wpdb->prepare($query, $where_values);
         }
-        
+
         $results = $wpdb->get_results($query, OBJECT);
-        
+
         $results = is_array($results) ? $results : [];
-        
+
         // Cache via CacheManager
         CacheManager::get_instance()->set_db($cache_key, $results);
-        
+
         return $results;
     }
-    
+
     /**
      * Clear cache for a specific table
      *
@@ -2368,7 +2373,7 @@ class DatabaseCrud {
         // Also clear local schema cache
         self::$schema_cache = [];
     }
-    
+
     /**
      * Clear all CRUD cache
      *

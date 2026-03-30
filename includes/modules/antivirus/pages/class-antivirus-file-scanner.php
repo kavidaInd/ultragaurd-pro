@@ -127,6 +127,7 @@ class AntivirusFileScanner extends BasePage {
             // View modal: full details read-only
             $view_modal = [
                 'id'      => 'fs-view-result-' . $id,
+                /* translators: %s: string */
                 'title'   => sprintf( __( 'Scan Result: %s', 'ultraguard-pro' ), esc_html( basename( $r['file_path'] ?? '' ) ) ),
                 'size'    => 'large',
                 'content' => $this->modal_content( [
@@ -221,6 +222,7 @@ class AntivirusFileScanner extends BasePage {
                 'title'    => __( 'File Scanner', 'ultraguard-pro' ),
                 'subtitle' => __( 'Deep file scanning with heuristic and signature-based detection', 'ultraguard-pro' ),
                 'icon'     => 'dashicons-search',
+                /* translators: %d: integer */
                 'badge'    => [ 'text' => $threats > 0 ? sprintf( __( '%d threats', 'ultraguard-pro' ), $threats ) : __( 'Clean', 'ultraguard-pro' ), 'badge_type' => $threats > 0 ? 'danger' : 'success' ],
                 'actions'  => [
                     $this->create_ajax_button( __( 'Quick Scan', 'ultraguard-pro' ), 'ultraguard_antivirus_start_scan', [ 'scan_type' => 'quick', 'nonce' => $nonce ], 'primary',   'dashicons-search' ),
@@ -296,6 +298,7 @@ class AntivirusFileScanner extends BasePage {
                 'animated'      => $running,
                 'striped'       => $running,
                 'label'         => $running
+                    /* translators: %d: integer */
                     ? sprintf( __( 'Scanning… %d%%', 'ultraguard-pro' ), $progress )
                     : __( 'Scanning… 0%', 'ultraguard-pro' ),
                 'show_value'    => true,

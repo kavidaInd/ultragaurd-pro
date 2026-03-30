@@ -53,7 +53,7 @@ defined( 'ABSPATH' ) || exit;
  * ], $context);
  */
 class LayoutRenderer extends BaseRenderer {
-    
+
     /**
      * Cached instance for static methods
      *
@@ -65,7 +65,7 @@ class LayoutRenderer extends BaseRenderer {
      * @static
      */
     private static $cached_instance = null;
-    
+
     /**
      * Default schemes for each layout type
      *
@@ -103,7 +103,7 @@ class LayoutRenderer extends BaseRenderer {
      * @static
      */
     private static $css_unit_cache = [];
-    
+
     /**
      * Sanitized CSS cache
      *
@@ -115,7 +115,7 @@ class LayoutRenderer extends BaseRenderer {
      * @static
      */
     private static $css_sanitization_cache = [];
-    
+
     /**
      * Get cached instance
      *
@@ -134,7 +134,7 @@ class LayoutRenderer extends BaseRenderer {
         }
         return self::$cached_instance;
     }
-    
+
     /**
      * Initialize default schemes
      *
@@ -170,7 +170,7 @@ class LayoutRenderer extends BaseRenderer {
         if ( ! empty( self::$default_schemes ) ) {
             return;
         }
-        
+
         self::$default_schemes = [
             'container' => [
                 'class' => '',
@@ -346,7 +346,7 @@ class LayoutRenderer extends BaseRenderer {
             ]
         ];
     }
-    
+
     /**
      * Get default scheme for type
      *
@@ -387,7 +387,7 @@ class LayoutRenderer extends BaseRenderer {
 
         return $default;
     }
-    
+
     /**
      * Render container
      *
@@ -414,28 +414,28 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_container( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'container' ) );
-        
+
         if ( has_filter( 'ultraguard_container_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_container_scheme', $scheme, $context );
         }
-        
-        $scheme['class'] = ! empty( $scheme['class'] ) ? 
-            sanitize_html_class( $scheme['class'] ) . ' ultraguard-container' : 
+
+        $scheme['class'] = ! empty( $scheme['class'] ) ?
+            sanitize_html_class( $scheme['class'] ) . ' ultraguard-container' :
             'ultraguard-container';
-            
+
         $scheme['style'] = self::sanitize_css_static( $scheme['style'] );
-        
+
         $content = '';
         if ( ! empty( $scheme['data'] ) ) {
             $content = $instance->render_children( $scheme['data'], $context );
         }
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         return $instance->after_render( $output, $scheme, $context );
     }
-    
+
     /**
      * Render form start
      *
@@ -457,11 +457,11 @@ class LayoutRenderer extends BaseRenderer {
      */
     protected function render_form_start( $form_config ) {
         $form_config = wp_parse_args( $form_config, self::get_default_scheme( 'form_start' ) );
-        
+
         if ( has_filter( 'ultraguard_form_config' ) ) {
             $form_config = apply_filters( 'ultraguard_form_config', $form_config );
         }
-        
+
         // Separate the AJAX action name from the HTML form action URL.
         // When ajax=true the 'action' key in the scheme is the wp_ajax_{action} name,
         // NOT a URL — running it through esc_url() would produce an empty string and
@@ -478,7 +478,7 @@ class LayoutRenderer extends BaseRenderer {
             'class'  => sanitize_html_class( $form_config['class'] ),
             'id'     => sanitize_html_class( $form_config['id'] ),
         ];
-        
+
         if ( ! empty( $form_config['attributes'] ) && is_array( $form_config['attributes'] ) ) {
             foreach ( $form_config['attributes'] as $key => $value ) {
                 if ( ! is_array( $value ) && ! is_object( $value ) ) {
@@ -486,7 +486,7 @@ class LayoutRenderer extends BaseRenderer {
                 }
             }
         }
-        
+
         if ( $form_config['ajax'] ) {
             $attributes['data-ajax'] = 'true';
             // Write the AJAX action name as data-ajax-action so JS reads it directly
@@ -495,12 +495,12 @@ class LayoutRenderer extends BaseRenderer {
                 $attributes['data-ajax-action'] = $ajax_action_name;
             }
         }
-        
+
         $attributes_string = '';
         foreach ( $attributes as $key => $value ) {
             $attributes_string .= sprintf( ' %s="%s"', $key, $value );
         }
-        
+
         $output = sprintf( '<form%s>', $attributes_string );
 
         // Emit a hidden <input name="action"> for the AJAX action — this acts as a
@@ -536,26 +536,26 @@ class LayoutRenderer extends BaseRenderer {
             );
         }
         // false / empty → no nonce field emitted.
-        
+
         if ( ! empty( $form_config['hidden_fields'] ) && is_array( $form_config['hidden_fields'] ) ) {
             foreach ( $form_config['hidden_fields'] as $name => $value ) {
                 if ( ! is_array( $value ) && ! is_object( $value ) ) {
-                    $output .= sprintf( 
-                        '<input type="hidden" name="%s" value="%s">', 
-                        $this->escape( $name, 'attribute' ), 
-                        $this->escape( $value, 'attribute' ) 
+                    $output .= sprintf(
+                        '<input type="hidden" name="%s" value="%s">',
+                        $this->escape( $name, 'attribute' ),
+                        $this->escape( $value, 'attribute' )
                     );
                 }
             }
         }
-        
+
         if ( has_filter( 'ultraguard_form_start' ) ) {
             return apply_filters( 'ultraguard_form_start', $output, $form_config );
         }
-        
+
         return $output;
     }
-    
+
     /**
      * Render large container
      *
@@ -579,28 +579,28 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_large_container( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'large_container' ) );
-        
+
         if ( has_filter( 'ultraguard_large_container_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_large_container_scheme', $scheme, $context );
         }
-        
-        $scheme['class'] = ! empty( $scheme['class'] ) ? 
-            sanitize_html_class( $scheme['class'] ) . ' ultraguard-large-container' : 
+
+        $scheme['class'] = ! empty( $scheme['class'] ) ?
+            sanitize_html_class( $scheme['class'] ) . ' ultraguard-large-container' :
             'ultraguard-large-container';
-            
+
         $scheme['style'] = self::sanitize_css_static( $scheme['style'] );
-        
+
         $content = '';
         if ( ! empty( $scheme['data'] ) ) {
             $content = $instance->render_children( $scheme['data'], $context );
         }
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         return $instance->after_render( $output, $scheme, $context );
     }
-    
+
     /**
      * Render section
      *
@@ -629,33 +629,33 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_section( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'section' ) );
-        
+
         if ( has_filter( 'ultraguard_section_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_section_scheme', $scheme, $context );
         }
-        
-        $scheme['class'] = ! empty( $scheme['class'] ) ? 
-            sanitize_html_class( $scheme['class'] ) . ' ultraguard-section' : 
+
+        $scheme['class'] = ! empty( $scheme['class'] ) ?
+            sanitize_html_class( $scheme['class'] ) . ' ultraguard-section' :
             'ultraguard-section';
-            
+
         $scheme['style'] = self::sanitize_css_static( $scheme['style'] );
-        
+
         $header = '';
         if ( ! empty( $scheme['title'] ) ) {
             $header = $instance->render_section_header( $scheme, $context );
         }
-        
+
         $content = '';
         if ( ! empty( $scheme['data'] ) ) {
             $content = $instance->render_children( $scheme['data'], $context );
         }
-        
+
         $output = $instance->render_wrapper( $header . $content, $scheme, $context );
         return $instance->after_render( $output, $scheme, $context );
     }
-    
+
     /**
      * Render mini-section
      *
@@ -681,19 +681,19 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_mini_section( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'mini_section' ) );
-        
+
         if ( has_filter( 'ultraguard_mini_section_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_mini_section_scheme', $scheme, $context );
         }
-        
-        $scheme['class'] = ! empty( $scheme['class'] ) ? 
-            sanitize_html_class( $scheme['class'] ) . ' ultraguard-mini-section' : 
+
+        $scheme['class'] = ! empty( $scheme['class'] ) ?
+            sanitize_html_class( $scheme['class'] ) . ' ultraguard-mini-section' :
             'ultraguard-mini-section';
-            
+
         $scheme['style'] = self::sanitize_css_static( $scheme['style'] );
-        
+
         $header = '';
         if ( ! empty( $scheme['title'] ) ) {
             $header = sprintf(
@@ -701,16 +701,16 @@ class LayoutRenderer extends BaseRenderer {
                 $instance->escape( $scheme['title'] )
             );
         }
-        
+
         $content = '';
         if ( ! empty( $scheme['data'] ) ) {
             $content = $instance->render_children( $scheme['data'], $context );
         }
-        
+
         $output = $instance->render_wrapper( $header . $content, $scheme, $context );
         return $instance->after_render( $output, $scheme, $context );
     }
-    
+
     /**
      * Render module
      *
@@ -734,28 +734,28 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_module( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'module' ) );
-        
+
         if ( has_filter( 'ultraguard_module_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_module_scheme', $scheme, $context );
         }
-        
-        $scheme['class'] = ! empty( $scheme['class'] ) ? 
-            sanitize_html_class( $scheme['class'] ) . ' module' : 
+
+        $scheme['class'] = ! empty( $scheme['class'] ) ?
+            sanitize_html_class( $scheme['class'] ) . ' module' :
             'module';
-            
+
         $scheme['style'] = self::sanitize_css_static( $scheme['style'] );
-        
+
         $content = '';
         if ( ! empty( $scheme['data'] ) ) {
             $content = $instance->render_children( $scheme['data'], $context );
         }
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         return $instance->after_render( $output, $scheme, $context );
     }
-    
+
     /**
      * Render module set
      *
@@ -781,19 +781,19 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_module_set( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'module_set' ) );
-        
+
         if ( has_filter( 'ultraguard_module_set_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_module_set_scheme', $scheme, $context );
         }
-        
-        $scheme['class'] = ! empty( $scheme['class'] ) ? 
-            sanitize_html_class( $scheme['class'] ) . ' module-set' : 
+
+        $scheme['class'] = ! empty( $scheme['class'] ) ?
+            sanitize_html_class( $scheme['class'] ) . ' module-set' :
             'module-set';
-            
+
         $scheme['style'] = self::sanitize_css_static( $scheme['style'] );
-        
+
         $content = '';
         if ( ! empty( $scheme['modules'] ) && is_array( $scheme['modules'] ) ) {
             foreach ( $scheme['modules'] as $index => $module ) {
@@ -803,11 +803,11 @@ class LayoutRenderer extends BaseRenderer {
                 $content .= $instance->engine->render( $module, $context );
             }
         }
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         return $instance->after_render( $output, $scheme, $context );
     }
-    
+
     /**
      * Render grid
      *
@@ -836,43 +836,43 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_grid( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'grid' ) );
-        
+
         if ( has_filter( 'ultraguard_layout_grid_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_layout_grid_scheme', $scheme, $context );
         }
-        
+
         $columns = max( 1, min( 12, absint( $scheme['columns'] ) ) );
         $gap = self::sanitize_css_unit_static( $scheme['gap'] );
         $responsive = (bool) $scheme['responsive'];
-        
-        $scheme['class'] = ! empty( $scheme['class'] ) ? 
-            sanitize_html_class( $scheme['class'] ) . ' ultraguard-grid' : 
+
+        $scheme['class'] = ! empty( $scheme['class'] ) ?
+            sanitize_html_class( $scheme['class'] ) . ' ultraguard-grid' :
             'ultraguard-grid';
-            
+
         $grid_style = sprintf(
             'display: grid; grid-template-columns: repeat(%d, 1fr); gap: %s;',
             $columns,
             $gap
         );
-        
+
         if ( $responsive ) {
             $grid_style .= ' grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));';
         }
-        
+
         $existing_style = ! empty( $scheme['style'] ) ? self::sanitize_css_static( $scheme['style'] ) . '; ' : '';
         $scheme['style'] = $existing_style . $grid_style;
-        
+
         $content = '';
         if ( ! empty( $scheme['data'] ) ) {
             $content = $instance->render_children( $scheme['data'], $context );
         }
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         return $instance->after_render( $output, $scheme, $context );
     }
-    
+
     /**
      * Render masonry grid
      *
@@ -900,34 +900,34 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_masonry_grid( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'masonry_grid' ) );
-        
+
         if ( has_filter( 'ultraguard_masonry_grid_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_masonry_grid_scheme', $scheme, $context );
         }
-        
-        $scheme['class'] = ! empty( $scheme['class'] ) ? 
-            sanitize_html_class( $scheme['class'] ) . ' ultraguard-masonry-grid' : 
+
+        $scheme['class'] = ! empty( $scheme['class'] ) ?
+            sanitize_html_class( $scheme['class'] ) . ' ultraguard-masonry-grid' :
             'ultraguard-masonry-grid';
-            
+
         $columns = max( 1, min( 6, absint( $scheme['columns'] ) ) );
         $gap = self::sanitize_css_unit_static( $scheme['gap'] );
-        
+
         $style = sprintf(
             'column-count: %d; column-gap: %s;',
             $columns,
             $gap
         );
-        
+
         $existing_style = ! empty( $scheme['style'] ) ? self::sanitize_css_static( $scheme['style'] ) . '; ' : '';
         $scheme['style'] = $existing_style . $style;
-        
+
         $content = '';
         if ( ! empty( $scheme['data'] ) ) {
             $content = $instance->render_children( $scheme['data'], $context );
         }
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         return $instance->after_render( $output, $scheme, $context );
     }
@@ -966,50 +966,50 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_tabs( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'tabs' ) );
-        
+
         if ( has_filter( 'ultraguard_tabs_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_tabs_scheme', $scheme, $context );
         }
-        
+
         if ( empty( $scheme['tabs'] ) || ! is_array( $scheme['tabs'] ) ) {
             return $instance->handle_render_error( __( 'Tabs configuration missing', 'ultraguard-pro' ), $scheme );
         }
-        
+
         $tabs_nav = [];
         $tabs_content = [];
         $first = true;
-        
+
         foreach ( $scheme['tabs'] as $tab_id => $tab_config ) {
             $tab_config = wp_parse_args( $tab_config, self::get_default_scheme( 'tab_config' ) );
-            
+
             if ( has_filter( 'ultraguard_tab_config' ) ) {
                 $tab_config = apply_filters( 'ultraguard_tab_config', $tab_config, $tab_id, $context );
             }
-            
+
             if ( ! $instance->should_render_tab( $tab_config, $context ) ) {
                 continue;
             }
-            
+
             $active_class = $first ? ' ultraguard-tab-active' : '';
             $first = false;
-            
+
             $icon_html = '';
             if ( ! empty( $tab_config['icon'] ) ) {
                 $icon_html = $instance->render_ui_icon( $tab_config['icon'] );
             }
-            
+
             $badge_html = '';
             if ( ! empty( $tab_config['badge'] ) && $tab_config['badge'] > 0 ) {
                 $badge_html = sprintf( '<span class="ultraguard-tab-badge">%d</span>', absint( $tab_config['badge'] ) );
             }
-            
+
             // Resolve tab ID: prefer the 'id' field inside the config (supports indexed arrays
             // like DashboardSettings). Falls back to the array key for associative arrays.
             $resolved_id      = ! empty( $tab_config['id'] ) ? $tab_config['id'] : $tab_id;
             $sanitized_tab_id = sanitize_html_class( (string) $resolved_id );
-            
+
             $tabs_nav[] = sprintf(
                 '<li class="ultraguard-tab-nav-item%s">' .
                 '<a href="#%s" class="ultraguard-tab-nav-link" data-tab="%s">%s%s%s</a>' .
@@ -1021,14 +1021,14 @@ class LayoutRenderer extends BaseRenderer {
                 $instance->escape( $tab_config['title'] ),
                 $badge_html
             );
-            
+
             $tab_content = '';
             if ( ! empty( $tab_config['data'] ) ) {
                 $tab_content = $instance->render_children( $tab_config['data'], $context );
             }
-            
+
             $display_class = $active_class ? 'ultraguard-tab-active' : '';
-            
+
             $tabs_content[] = sprintf(
                 '<div id="%s" class="ultraguard-tab-pane %s">%s</div>',
                 esc_attr( $sanitized_tab_id ),
@@ -1036,11 +1036,11 @@ class LayoutRenderer extends BaseRenderer {
                 $tab_content
             );
         }
-        
+
         if ( empty( $tabs_nav ) ) {
             return '';
         }
-        
+
         $output = sprintf(
             '<div class="ultraguard-tabs">' .
             '<ul class="ultraguard-tab-nav">%s</ul>' .
@@ -1049,17 +1049,17 @@ class LayoutRenderer extends BaseRenderer {
             implode( '', $tabs_nav ),
             implode( '', $tabs_content )
         );
-        
+
         $output = $instance->render_wrapper( $output, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         if ( has_filter( 'ultraguard_tabs_output' ) ) {
             return apply_filters( 'ultraguard_tabs_output', $output, $scheme, $context );
         }
-        
+
         return $output;
     }
-    
+
     /**
      * Render vertical tabs
      *
@@ -1092,50 +1092,50 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_vertical_tabs( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'vertical_tabs' ) );
-        
+
         if ( has_filter( 'ultraguard_vertical_tabs_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_vertical_tabs_scheme', $scheme, $context );
         }
-        
+
         if ( empty( $scheme['tabs'] ) || ! is_array( $scheme['tabs'] ) ) {
             return $instance->handle_render_error( __( 'Vertical tabs configuration missing', 'ultraguard-pro' ), $scheme );
         }
-        
+
         $tabs_nav = [];
         $tabs_content = [];
         $first = true;
-        
+
         foreach ( $scheme['tabs'] as $tab_id => $tab_config ) {
             $tab_config = wp_parse_args( $tab_config, self::get_default_scheme( 'tab_config' ) );
-            
+
             if ( has_filter( 'ultraguard_vertical_tab_config' ) ) {
                 $tab_config = apply_filters( 'ultraguard_vertical_tab_config', $tab_config, $tab_id, $context );
             }
-            
+
             if ( ! $instance->should_render_tab( $tab_config, $context ) ) {
                 continue;
             }
-            
+
             $active_class = $first ? ' ultraguard-tab-active' : '';
             $first = false;
-            
+
             $icon_html = '';
             if ( ! empty( $tab_config['icon'] ) ) {
                 $icon_html = $instance->render_ui_icon( $tab_config['icon'] );
             }
-            
+
             $badge_html = '';
             if ( ! empty( $tab_config['badge'] ) && $tab_config['badge'] > 0 ) {
                 $badge_html = sprintf( '<span class="ultraguard-tab-badge">%d</span>', absint( $tab_config['badge'] ) );
             }
-            
+
             // Resolve tab ID: prefer the 'id' field inside the config (supports indexed arrays
             // like DashboardSettings). Falls back to the array key for associative arrays.
             $resolved_id      = ! empty( $tab_config['id'] ) ? $tab_config['id'] : $tab_id;
             $sanitized_tab_id = sanitize_html_class( (string) $resolved_id );
-            
+
             $tabs_nav[] = sprintf(
                 '<li class="ultraguard-tab-nav-item%s">' .
                 '<a href="#%s" class="ultraguard-tab-nav-link" data-tab="%s">%s%s%s</a>' .
@@ -1147,14 +1147,14 @@ class LayoutRenderer extends BaseRenderer {
                 $instance->escape( $tab_config['title'] ),
                 $badge_html
             );
-            
+
             $tab_content = '';
             if ( ! empty( $tab_config['data'] ) ) {
                 $tab_content = $instance->render_children( $tab_config['data'], $context );
             }
-            
+
             $display_class = $active_class ? 'ultraguard-tab-active' : '';
-            
+
             $tabs_content[] = sprintf(
                 '<div id="%s" class="ultraguard-tab-pane %s">%s</div>',
                 esc_attr( $sanitized_tab_id ),
@@ -1162,11 +1162,11 @@ class LayoutRenderer extends BaseRenderer {
                 $tab_content
             );
         }
-        
+
         if ( empty( $tabs_nav ) ) {
             return '';
         }
-        
+
         $output = sprintf(
             '<div class="ultraguard-tabs ultraguard-tabs-vertical">' .
             '<div class="ultraguard-tabs-sidebar">' .
@@ -1177,17 +1177,17 @@ class LayoutRenderer extends BaseRenderer {
             implode( '', $tabs_nav ),
             implode( '', $tabs_content )
         );
-        
+
         $output = $instance->render_wrapper( $output, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         if ( has_filter( 'ultraguard_vertical_tabs_output' ) ) {
             return apply_filters( 'ultraguard_vertical_tabs_output', $output, $scheme, $context );
         }
-        
+
         return $output;
     }
-    
+
     /**
      * Render accordion
      *
@@ -1221,40 +1221,40 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_accordion( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'accordion' ) );
-        
+
         if ( has_filter( 'ultraguard_accordion_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_accordion_scheme', $scheme, $context );
         }
-        
+
         if ( empty( $scheme['panels'] ) || ! is_array( $scheme['panels'] ) ) {
             return $instance->handle_render_error( __( 'Accordion panels configuration missing', 'ultraguard-pro' ), $scheme );
         }
-        
+
         $panels_html = [];
-        
+
         foreach ( $scheme['panels'] as $panel_id => $panel_config ) {
             $panel_config = wp_parse_args( $panel_config, self::get_default_scheme( 'panel_config' ) );
-            
+
             if ( has_filter( 'ultraguard_accordion_panel_config' ) ) {
                 $panel_config = apply_filters( 'ultraguard_accordion_panel_config', $panel_config, $panel_id, $context );
             }
-            
+
             if ( ! $instance->should_render_panel( $panel_config, $context ) ) {
                 continue;
             }
-            
+
             $panel_content = '';
             if ( ! empty( $panel_config['data'] ) ) {
                 $panel_content = $instance->render_children( $panel_config['data'], $context );
             }
-            
+
             $icon_html = '';
             if ( ! empty( $panel_config['icon'] ) ) {
                 $icon_html = $instance->render_ui_icon( $panel_config['icon'] );
             }
-            
+
             $panels_html[] = sprintf(
                 '<div class="ultraguard-accordion-panel">' .
                 '<div class="ultraguard-accordion-header">' .
@@ -1268,18 +1268,18 @@ class LayoutRenderer extends BaseRenderer {
                 $panel_content
             );
         }
-        
+
         if ( empty( $panels_html ) ) {
             return '';
         }
-        
+
         $output = $instance->render_wrapper( implode( '', $panels_html ), $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         if ( has_filter( 'ultraguard_accordion_output' ) ) {
             return apply_filters( 'ultraguard_accordion_output', $output, $scheme, $context );
         }
-        
+
         return $output;
     }
 
@@ -1310,28 +1310,28 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_wizard( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'wizard' ) );
-        
+
         $steps_count = count( $scheme['steps'] );
         if ( $steps_count === 0 ) {
             return '';
         }
-        
+
         $current_step = absint( $scheme['current_step'] );
-        
+
         $steps_html = '<div class="ultraguard-steps">';
         $content_html = '<div class="ultraguard-wizard-content">';
-        
+
         foreach ( $scheme['steps'] as $index => $step ) {
             $step_number = $index + 1;
             $is_active = ( $step_number === $current_step );
             $is_completed = ( $step_number < $current_step );
-            
+
             $class = 'ultraguard-step-item';
             if ( $is_active ) $class .= ' active';
             if ( $is_completed ) $class .= ' completed';
-            
+
             $steps_html .= sprintf(
                 '<div class="%s">' .
                 '<div class="ultraguard-step-indicator">%s</div>' .
@@ -1341,15 +1341,15 @@ class LayoutRenderer extends BaseRenderer {
                 $is_completed ? $instance->render_ui_icon( 'dashicons-yes' ) : absint( $step_number ),
                 esc_html( is_array( $step['label'] ) ? (string)( $step['label']['text'] ?? $step['label']['content'] ?? wp_json_encode( $step['label'] ) ) : (string)( $step['label'] ) )
             );
-            
+
             if ( $is_active && ! empty( $step['data'] ) ) {
                 $content_html .= $instance->render_children( $step['data'], $context );
             }
         }
-        
+
         $steps_html .= '</div>';
         $content_html .= '</div>';
-        
+
         $nav_html = sprintf(
             '<div class="ultraguard-wizard-actions">' .
             '<button class="button ultraguard-button-secondary" %s>%s</button>' .
@@ -1359,7 +1359,7 @@ class LayoutRenderer extends BaseRenderer {
             esc_html__( 'Previous', 'ultraguard-pro' ),
             ( $current_step === $steps_count ) ? esc_html__( 'Finish', 'ultraguard-pro' ) : esc_html__( 'Next', 'ultraguard-pro' )
         );
-        
+
         $output = $instance->render_wrapper( $steps_html . $content_html . $nav_html, $scheme, $context );
         return $instance->after_render( $output, $scheme, $context );
     }
@@ -1406,16 +1406,16 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_drawer( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'drawer' ) );
-        
+
         $content = '';
         if ( ! empty( $scheme['data'] ) ) {
             $content = $instance->render_children( $scheme['data'], $context );
         }
-        
+
         $position_class = 'ultraguard-drawer-' . sanitize_key( $scheme['position'] );
-        
+
         $output = sprintf(
             '<div class="ultraguard-drawer-overlay" id="%s">' .
             '<div class="ultraguard-drawer %s">' .
@@ -1431,7 +1431,7 @@ class LayoutRenderer extends BaseRenderer {
             esc_html( is_array( $scheme['title'] ) ? (string)( $scheme['title']['text'] ?? $scheme['title']['content'] ?? wp_json_encode( $scheme['title'] ) ) : (string)( $scheme['title'] ) ),
             $content
         );
-        
+
         return $output;
     }
 
@@ -1462,9 +1462,9 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_card_deck( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'card_deck' ) );
-        
+
         $cards_html = '';
         if ( ! empty( $scheme['cards'] ) ) {
             foreach ( $scheme['cards'] as $card ) {
@@ -1472,9 +1472,9 @@ class LayoutRenderer extends BaseRenderer {
                 $cards_html .= $instance->engine->render( $card, $context );
             }
         }
-        
+
         $scheme['class'] = trim( ( $scheme['class'] ?? '' ) . ' ultraguard-card-deck' );
-        
+
         return $instance->render_wrapper( $cards_html, $scheme, $context );
     }
 
@@ -1503,26 +1503,26 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_sticky_container( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'sticky_container' ) );
-        
+
         $content = $instance->render_children( $scheme['data'], $context );
-        
-        $style = sprintf( 
-            'position: sticky; %s: %dpx; z-index: 100;', 
+
+        $style = sprintf(
+            'position: sticky; %s: %dpx; z-index: 100;',
             sanitize_key( $scheme['position'] ),
             intval( $scheme['offset'] )
         );
-        
+
         $existing_style = isset( $scheme['style'] ) ? self::sanitize_css_static( $scheme['style'] ) . '; ' : '';
         $scheme['style'] = $existing_style . $style;
-        
+
         $existing_class = isset( $scheme['class'] ) ? $scheme['class'] . ' ' : '';
         $scheme['class'] = $existing_class . 'ultraguard-sticky-container';
-        
+
         return $instance->render_wrapper( $content, $scheme, $context );
     }
-    
+
     /**
      * Render page - UPDATED METHOD
      *
@@ -1552,23 +1552,23 @@ class LayoutRenderer extends BaseRenderer {
     public static function render_page( $scheme, $context ) {
         $instance = self::get_cached_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'page' ) );
-        
+
         if ( has_filter( 'ultraguard_page_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_page_scheme', $scheme, $context );
         }
-        
+
         $framework_class = 'ultraguard-framework';
         if ( isset( $scheme['layout']['type'] ) && $scheme['layout']['type'] === 'vertical_tabs' ) {
             $framework_class .= ' with-vertical-tabs';
         }
-        
+
         $header = '';
         if ( ! empty( $scheme['header'] ) ) {
             $header = $instance->render_page_header( $scheme['header'], $context );
         }
-        
+
         $main_content = '';
         if ( ! empty( $scheme['data'] ) ) {
             $main_content = $instance->render_children( $scheme['data'], $context );
@@ -1577,12 +1577,12 @@ class LayoutRenderer extends BaseRenderer {
             $tabs_scheme['type'] = 'tabs';
             $main_content = $instance->engine->render( $tabs_scheme, $context );
         }
-        
+
         $sidebar = '';
         if ( ! empty( $scheme['sidebar'] ) ) {
             $sidebar = $instance->render_sidebar( $scheme['sidebar'], $context );
         }
-        
+
         // Build page footer.
         // Priority 1: explicit 'footer' key in the page scheme.
         // Priority 2: auto-generate from form['submit'] so that settings pages
@@ -1617,7 +1617,7 @@ class LayoutRenderer extends BaseRenderer {
             $form_start = $instance->render_form_start( $scheme['form'] );
             $form_end   = '</form>';
         }
-        
+
         // render_page emits ONLY the page's inner content structure.
         // The outer .ultraguard-framework / .ultraguard-app-layout wrapper is
         // provided by Admin::render_app_shell() — do NOT double-wrap here.
@@ -1653,16 +1653,16 @@ class LayoutRenderer extends BaseRenderer {
             $footer_wrapper,
             $form_end
         );
-        
+
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         if ( has_filter( 'ultraguard_page_output' ) ) {
             return apply_filters( 'ultraguard_page_output', $output, $scheme, $context );
         }
-        
+
         return $output;
     }
-    
+
     /**
      * Render page header
      *
@@ -1688,23 +1688,23 @@ class LayoutRenderer extends BaseRenderer {
      */
     protected function render_page_header( $header_config, $context ) {
         $header_config = wp_parse_args( $header_config, self::get_default_scheme( 'page_header' ) );
-        
+
         if ( has_filter( 'ultraguard_page_header_config' ) ) {
             $header_config = apply_filters( 'ultraguard_page_header_config', $header_config, $context );
         }
-        
+
         $title_html = '';
         if ( ! empty( $header_config['title'] ) ) {
             $icon_html = '';
             if ( ! empty( $header_config['icon'] ) ) {
                 $icon_html = $this->render_ui_icon( $header_config['icon'] );
             }
-            
+
             $subtitle_html = '';
             if ( ! empty( $header_config['subtitle'] ) ) {
                 $subtitle_html = sprintf( '<p class="ultraguard-page-subtitle">%s</p>', $this->escape( $header_config['subtitle'] ) );
             }
-            
+
             // Render optional header badge
             $header_badge_html = '';
             if ( ! empty( $header_config['badge'] ) ) {
@@ -1755,7 +1755,7 @@ class LayoutRenderer extends BaseRenderer {
                 $title_text_html
             );
         }
-        
+
         $actions_html = '';
         if ( ! empty( $header_config['actions'] ) && is_array( $header_config['actions'] ) ) {
             $actions_content = '';
@@ -1767,20 +1767,20 @@ class LayoutRenderer extends BaseRenderer {
             }
             $actions_html = sprintf( '<div class="ultraguard-page-actions">%s</div>', $actions_content );
         }
-        
+
         $header_output = sprintf(
             '<div class="ultraguard-page-header">%s%s</div>',
             $title_html,
             $actions_html
         );
-        
+
         if ( has_filter( 'ultraguard_page_header_output' ) ) {
             return apply_filters( 'ultraguard_page_header_output', $header_output, $header_config, $context );
         }
-        
+
         return $header_output;
     }
-    
+
     /**
      * Render sidebar
      *
@@ -1804,11 +1804,11 @@ class LayoutRenderer extends BaseRenderer {
      */
     protected function render_sidebar( $sidebar_config, $context ) {
         $sidebar_config = wp_parse_args( $sidebar_config, self::get_default_scheme( 'sidebar' ) );
-        
+
         if ( has_filter( 'ultraguard_sidebar_config' ) ) {
             $sidebar_config = apply_filters( 'ultraguard_sidebar_config', $sidebar_config, $context );
         }
-        
+
         $widgets_html = '';
         if ( ! empty( $sidebar_config['widgets'] ) && is_array( $sidebar_config['widgets'] ) ) {
             foreach ( $sidebar_config['widgets'] as $index => $widget ) {
@@ -1818,19 +1818,19 @@ class LayoutRenderer extends BaseRenderer {
                 $widgets_html .= $this->engine->render( $widget, $context );
             }
         }
-        
+
         $sidebar_output = sprintf(
             '<div class="ultraguard-sidebar">%s</div>',
             $widgets_html
         );
-        
+
         if ( has_filter( 'ultraguard_sidebar_output' ) ) {
             return apply_filters( 'ultraguard_sidebar_output', $sidebar_output, $sidebar_config, $context );
         }
-        
+
         return $sidebar_output;
     }
-    
+
     /**
      * Render page footer - UPDATED METHOD
      *
@@ -1856,11 +1856,11 @@ class LayoutRenderer extends BaseRenderer {
      */
     protected function render_page_footer( $footer_config, $context ) {
         $footer_config = wp_parse_args( $footer_config, self::get_default_scheme( 'page_footer' ) );
-        
+
         if ( has_filter( 'ultraguard_page_footer_config' ) ) {
             $footer_config = apply_filters( 'ultraguard_page_footer_config', $footer_config, $context );
         }
-        
+
         $actions_html = '';
         if ( ! empty( $footer_config['actions'] ) && is_array( $footer_config['actions'] ) ) {
             $actions_content = '';
@@ -1872,7 +1872,7 @@ class LayoutRenderer extends BaseRenderer {
             }
             $actions_html = sprintf( '<div class="ultraguard-page-footer-actions">%s</div>', $actions_content );
         }
-        
+
         $submit_html = '';
         if ( ! empty( $footer_config['submit_button'] ) ) {
             $submit_html = sprintf(
@@ -1882,24 +1882,24 @@ class LayoutRenderer extends BaseRenderer {
                 $this->escape( $footer_config['submit_text'] )
             );
         }
-        
+
         if ( $actions_html || $submit_html ) {
             $footer_output = sprintf(
                 '<div class="ultraguard-page-footer">%s%s</div>',
                 $actions_html,
                 $submit_html
             );
-            
+
             if ( has_filter( 'ultraguard_page_footer_output' ) ) {
                 return apply_filters( 'ultraguard_page_footer_output', $footer_output, $footer_config, $context );
             }
-            
+
             return $footer_output;
         }
-        
+
         return '';
     }
-    
+
     /**
      * Render section header
      *
@@ -1914,21 +1914,21 @@ class LayoutRenderer extends BaseRenderer {
      */
     protected function render_section_header( $scheme, $context ) {
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'section' ) );
-        
+
         if ( has_filter( 'ultraguard_section_header_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_section_header_scheme', $scheme, $context );
         }
-        
+
         $icon_html = '';
         if ( ! empty( $scheme['icon'] ) ) {
             $icon_html = $this->render_ui_icon( $scheme['icon'] );
         }
-        
+
         $description_html = '';
         if ( ! empty( $scheme['description'] ) ) {
             $description_html = sprintf( '<p class="ultraguard-section-description">%s</p>', $this->escape( $scheme['description'] ) );
         }
-        
+
         $actions_html = '';
         if ( ! empty( $scheme['actions'] ) && is_array( $scheme['actions'] ) ) {
             $actions_content = '';
@@ -1940,7 +1940,7 @@ class LayoutRenderer extends BaseRenderer {
             }
             $actions_html = sprintf( '<div class="ultraguard-section-actions">%s</div>', $actions_content );
         }
-        
+
         $header_output = sprintf(
             '<div class="ultraguard-section-header">' .
             '<div class="ultraguard-section-title">%s<h3>%s</h3>%s</div>' .
@@ -1951,14 +1951,14 @@ class LayoutRenderer extends BaseRenderer {
             $description_html,
             $actions_html
         );
-        
+
         if ( has_filter( 'ultraguard_section_header_output' ) ) {
             return apply_filters( 'ultraguard_section_header_output', $header_output, $scheme, $context );
         }
-        
+
         return $header_output;
     }
-    
+
     /**
      * Check if tab should be rendered
      *
@@ -1979,17 +1979,17 @@ class LayoutRenderer extends BaseRenderer {
                 return false;
             }
         }
-        
+
         if ( isset( $tab_config['condition'] ) ) {
             $conditional_renderer = ConditionalRenderer::get_instance();
             if ( ! $conditional_renderer->evaluate( $tab_config['condition'], $context ) ) {
                 return false;
             }
         }
-        
+
         return true;
     }
-    
+
     /**
      * Check if accordion panel should be rendered
      *
@@ -2010,17 +2010,17 @@ class LayoutRenderer extends BaseRenderer {
                 return false;
             }
         }
-        
+
         if ( isset( $panel_config['condition'] ) ) {
             $conditional_renderer = ConditionalRenderer::get_instance();
             if ( ! $conditional_renderer->evaluate( $panel_config['condition'], $context ) ) {
                 return false;
             }
         }
-        
+
         return true;
     }
-    
+
     /**
      * Sanitize CSS unit values
      *
@@ -2037,7 +2037,7 @@ class LayoutRenderer extends BaseRenderer {
     protected function sanitize_css_unit( $value ) {
         return self::sanitize_css_unit_static( $value );
     }
-    
+
     /**
      * Static version of sanitize_css_unit
      *
@@ -2059,24 +2059,24 @@ class LayoutRenderer extends BaseRenderer {
         if ( empty( $value ) ) {
             return '0';
         }
-        
+
         if ( isset( self::$css_unit_cache[ $value ] ) ) {
             return self::$css_unit_cache[ $value ];
         }
-        
+
         $result = '20px';
-        
+
         if ( preg_match( '/^(\d*\.?\d+)(px|em|rem|%|vh|vw|vmin|vmax|fr|auto)$/', $value, $matches ) ) {
             $result = $matches[1] . $matches[2];
         } elseif ( strpos( $value, 'calc(' ) === 0 && substr( $value, -1 ) === ')' ) {
             $clean_value = preg_replace( '/[^0-9+\-*/().% pxemremvhvwvminvmax]/', '', $value );
             $result = $clean_value;
         }
-        
+
         self::$css_unit_cache[ $value ] = $result;
         return $result;
     }
-    
+
     /**
      * Sanitize CSS style string
      *
@@ -2094,7 +2094,7 @@ class LayoutRenderer extends BaseRenderer {
     protected function sanitize_css( $css ) {
         return self::sanitize_css_static( $css );
     }
-    
+
     /**
      * Static version of sanitize_css
      *
@@ -2115,11 +2115,11 @@ class LayoutRenderer extends BaseRenderer {
         if ( empty( $css ) ) {
             return '';
         }
-        
+
         if ( isset( self::$css_sanitization_cache[ $css ] ) ) {
             return self::$css_sanitization_cache[ $css ];
         }
-        
+
         $dangerous_patterns = [
             '/expression\s*\(/i',
             '/javascript\s*:/i',
@@ -2127,18 +2127,18 @@ class LayoutRenderer extends BaseRenderer {
             '/@import/i',
             '/url\s*\([^)]*\)/i',
         ];
-        
+
         $safe_css = $css;
         foreach ( $dangerous_patterns as $pattern ) {
             $safe_css = preg_replace( $pattern, '', $safe_css );
         }
-        
+
         $result = wp_strip_all_tags( $safe_css );
         self::$css_sanitization_cache[ $css ] = $result;
-        
+
         return $result;
     }
-    
+
     /**
      * Escape output based on context
      *

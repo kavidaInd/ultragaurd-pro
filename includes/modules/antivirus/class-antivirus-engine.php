@@ -586,6 +586,11 @@ class AntivirusEngine {
             return;
         }
 
+        if ( $this->scan_table && $this->scan_table->is_known_false_positive( $path, $hash ) ) {
+            $this->files_skipped++;
+            return;
+        }
+
         // Skip duplicate inodes within a single scan run
         if ( isset( $this->scanned_hashes[ $hash ] ) ) {
             $this->files_skipped++;

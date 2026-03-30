@@ -253,6 +253,7 @@ class FilecheckerDashboard extends BasePage {
                     'animated'      => $is_scanning,
                     'striped'       => $is_scanning,
                     'label'         => $is_scanning
+                        /* translators: %d: integer */
                         ? sprintf( __( 'Scanning… %d%%', 'ultraguard-pro' ), $pct )
                         : __( 'Scanning… 0%', 'ultraguard-pro' ),
                     'show_value'    => true,

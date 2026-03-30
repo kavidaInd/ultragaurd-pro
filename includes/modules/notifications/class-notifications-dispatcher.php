@@ -85,6 +85,7 @@ class NotificationsDispatcher {
             'site_url'   => home_url(),
         ];
 
+        /* translators: %s: string */
         $subject = sprintf( __( '[TEST] UltraGuard Pro — Notification Test from %s', 'ultraguard-pro' ), get_bloginfo( 'name' ) );
         $message = __( "This is a test notification from UltraGuard Pro.\n\nIf you received this, your notification channel is working correctly.\n\nSite: {site_url}\nTime: {time}", 'ultraguard-pro' );
         $message = $this->render( $message, $context );
@@ -111,12 +112,14 @@ class NotificationsDispatcher {
         $count       = count( $queue );
 
         $subject = sprintf(
-            __( '[%s] Security Alert Digest — %d Event(s)', 'ultraguard-pro' ),
+            __( /* translators: %1$s: site name, %2$d: event count */
+                        '[%1$s] Security Alert Digest — %2$d Event(s)', 'ultraguard-pro' ),
             $site_name,
             $count
         );
 
-        $lines = [ sprintf( __( 'UltraGuard Pro digest for %s — %d events since last digest:', 'ultraguard-pro' ), $site_name, $count ), '' ];
+        /* translators: %1$s: string, %2$d: integer */
+        $lines = [ sprintf( __( 'UltraGuard Pro digest for %1$s — %2$d events since last digest:', 'ultraguard-pro' ), $site_name, $count ), '' ];
 
         foreach ( $queue as $i => $item ) {
             $ctx  = $item['context'] ?? [];
@@ -131,6 +134,7 @@ class NotificationsDispatcher {
         }
 
         $lines[] = '';
+        /* translators: %s: string */
         $lines[] = sprintf( __( 'Manage notifications: %s', 'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications' ) );
 
         $this->send_email( $admin_email, $subject, implode( "\n", $lines ), [], [

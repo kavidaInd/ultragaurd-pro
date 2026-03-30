@@ -63,12 +63,12 @@ class FirewallDashboardContributor {
             'icon'     => 'dashicons-shield',
             'text'     => __( 'Firewall', 'ultraguard-pro' ),
             'badge'    => [ 'text' => $enabled ? __( 'Active', 'ultraguard-pro' ) : __( 'Off', 'ultraguard-pro' ), 'badge_type' => $enabled ? 'success' : 'secondary' ],
-            'actions'  => [ [ 
-                'type' => 'button', 
-                'text' => __( 'Manage', 'ultraguard-pro' ), 
-                'button_style' => 'secondary', 
+            'actions'  => [ [
+                'type' => 'button',
+                'text' => __( 'Manage', 'ultraguard-pro' ),
+                'button_style' => 'secondary',
                 'size'=>'small',
-                'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=firewall' ) 
+                'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=firewall' )
                 ] ],
             'priority' => 10,
         ] );

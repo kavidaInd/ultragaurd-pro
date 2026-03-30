@@ -65,7 +65,7 @@ defined( 'ABSPATH' ) || exit;
  * }
  */
 class BaseRenderer {
-    
+
     /**
      * Render engine instance
      *
@@ -94,7 +94,7 @@ class BaseRenderer {
         'style' => '',
         'data' => []
     ];
-    
+
     /**
      * Cached default context array
      *
@@ -109,7 +109,7 @@ class BaseRenderer {
         'render_mode' => 'normal',
         'user_capability' => 'read'
     ];
-    
+
     /**
      * Cached default wrapper scheme array
      *
@@ -128,7 +128,7 @@ class BaseRenderer {
         'wrapper_tag' => 'div',
         'attributes' => []
     ];
-    
+
     /**
      * Cached default capability scheme array
      *
@@ -144,7 +144,7 @@ class BaseRenderer {
         'roles' => [],
         'users' => []
     ];
-    
+
     /**
      * Cached default error scheme array
      *
@@ -159,7 +159,7 @@ class BaseRenderer {
         'type' => 'unknown',
         'id' => 'unknown'
     ];
-    
+
     /**
      * Allowed wrapper HTML tags
      *
@@ -173,7 +173,7 @@ class BaseRenderer {
     private static $allowed_wrapper_tags = [
         'div', 'span', 'section', 'article', 'main', 'header', 'footer', 'aside'
     ];
-    
+
     /**
      * Sanitization cache to avoid repeated processing
      *
@@ -247,7 +247,7 @@ class BaseRenderer {
         'dashicons-yes'              => 'fa-solid fa-circle-check',
         'dashicons-yes-alt'          => 'fa-solid fa-circle-check',
     ];
-    
+
     /**
      * BaseRenderer constructor
      *
@@ -391,7 +391,7 @@ class BaseRenderer {
             $attributes_html
         );
     }
-    
+
     /**
      * Before render hook
      *
@@ -418,31 +418,31 @@ class BaseRenderer {
         if (!is_array($scheme) || !is_array($context)) {
             return self::$default_scheme;
         }
-        
+
         $scheme = wp_parse_args($scheme, self::$default_scheme);
         $context = wp_parse_args($context, self::$default_context);
-        
+
         $scheme = $this->sanitize_scheme($scheme);
         $context = $this->sanitize_context($context);
-        
+
         // Check if filters are hooked before calling them
         if (has_filter('ultraguard_before_render')) {
             $scheme = apply_filters('ultraguard_before_render', $scheme, $context);
         }
-        
+
         $scheme_type = $scheme['type'] ?? '';
         if ($scheme_type && $scheme_type !== 'unknown' && has_filter("ultraguard_before_render_{$scheme_type}")) {
             $scheme = apply_filters("ultraguard_before_render_{$scheme_type}", $scheme, $context);
         }
-        
+
         $scheme_id = $scheme['id'] ?? '';
         if ($scheme_id && has_filter("ultraguard_before_render_{$scheme_id}")) {
             $scheme = apply_filters("ultraguard_before_render_{$scheme_id}", $scheme, $context);
         }
-        
+
         return $scheme;
     }
-    
+
     /**
      * After render hook
      *
@@ -471,30 +471,30 @@ class BaseRenderer {
         if (!is_string($output) || !is_array($scheme) || !is_array($context)) {
             return '';
         }
-        
+
         $scheme = wp_parse_args($scheme, self::$default_scheme);
         $context = wp_parse_args($context, self::$default_context);
-        
+
         $scheme = $this->sanitize_scheme($scheme);
         $context = $this->sanitize_context($context);
-        
+
         if (has_filter('ultraguard_after_render')) {
             $output = apply_filters('ultraguard_after_render', $output, $scheme, $context);
         }
-        
+
         $scheme_type = $scheme['type'] ?? '';
         if ($scheme_type && $scheme_type !== 'unknown' && has_filter("ultraguard_after_render_{$scheme_type}")) {
             $output = apply_filters("ultraguard_after_render_{$scheme_type}", $output, $scheme, $context);
         }
-        
+
         $scheme_id = $scheme['id'] ?? '';
         if ($scheme_id && has_filter("ultraguard_after_render_{$scheme_id}")) {
             $output = apply_filters("ultraguard_after_render_{$scheme_id}", $output, $scheme, $context);
         }
-        
+
         return $output;
     }
-    
+
     /**
      * Render wrapper element
      *
@@ -528,50 +528,50 @@ class BaseRenderer {
         if (!is_string($content) || !is_array($scheme)) {
             return '';
         }
-        
+
         $scheme = wp_parse_args($scheme, self::$default_wrapper_scheme);
         $scheme = $this->sanitize_scheme($scheme);
-        
+
         $id = $this->escape($scheme['id'], 'attribute');
         $class = $this->escape($scheme['class'], 'attribute');
         $style = $this->escape($scheme['style'], 'attribute');
         $wrapper_tag = $this->escape($scheme['wrapper_tag'], 'attribute');
-        
+
         if (!in_array($wrapper_tag, self::$allowed_wrapper_tags, true)) {
             $wrapper_tag = 'div';
         }
-        
+
         $attributes = [];
-        
+
         if ($id) {
             $attributes[] = sprintf('id="%s"', $id);
         }
-        
+
         $classes = ['ultraguard-component'];
         if ($class) {
             $classes[] = $class;
         }
-        
+
         if (has_filter('ultraguard_wrapper_classes')) {
             $classes = apply_filters('ultraguard_wrapper_classes', $classes, $scheme, $context);
         }
-        
+
         if (!empty($classes)) {
             $attributes[] = sprintf('class="%s"', implode(' ', $classes));
         }
-        
+
         if ($style) {
             $attributes[] = sprintf('style="%s"', $style);
         }
-        
+
         if (!empty($scheme['data']) && is_array($scheme['data'])) {
             foreach ($scheme['data'] as $data_key => $data_value) {
                 if (!is_string($data_key) || !$data_key) {
                     continue;
                 }
-                
+
                 $data_key = sanitize_key($data_key);
-                
+
                 if (is_array($data_value) || is_object($data_value)) {
                     $data_value = wp_json_encode($data_value);
                 } elseif (is_bool($data_value)) {
@@ -581,7 +581,7 @@ class BaseRenderer {
                 } elseif (!is_string($data_value)) {
                     continue;
                 }
-                
+
                 $attributes[] = sprintf(
                     'data-%s="%s"',
                     $this->escape($data_key, 'attribute'),
@@ -589,15 +589,15 @@ class BaseRenderer {
                 );
             }
         }
-        
+
         if (!empty($scheme['attributes']) && is_array($scheme['attributes'])) {
             foreach ($scheme['attributes'] as $attr_key => $attr_value) {
                 if (!is_string($attr_key) || !$attr_key) {
                     continue;
                 }
-                
+
                 $attr_key = sanitize_key($attr_key);
-                
+
                 if (is_bool($attr_value)) {
                     if ($attr_value) {
                         $attributes[] = $this->escape($attr_key, 'attribute');
@@ -611,22 +611,22 @@ class BaseRenderer {
                 }
             }
         }
-        
+
         if (has_filter('ultraguard_wrapper_attributes')) {
             $attributes = apply_filters('ultraguard_wrapper_attributes', $attributes, $scheme, $context);
         }
-        
+
         $attributes_string = !empty($attributes) ? ' ' . implode(' ', $attributes) : '';
-        
+
         $output = sprintf('<%s%s>%s</%s>', $wrapper_tag, $attributes_string, $content, $wrapper_tag);
-        
+
         if (has_filter('ultraguard_wrapper_output')) {
             $output = apply_filters('ultraguard_wrapper_output', $output, $scheme, $context);
         }
-        
+
         return $output;
     }
-    
+
     /**
      * Render children components
      *
@@ -653,25 +653,25 @@ class BaseRenderer {
      */
     protected function render_children($children, $context){
         $output = '';
-        
+
         if (!is_array($children) || empty($children)) {
             return $output;
         }
-        
+
         $context = wp_parse_args($context, self::$default_context);
         $context = $this->sanitize_context($context);
-        
+
         if (has_filter('ultraguard_before_render_children')) {
             $children = apply_filters('ultraguard_before_render_children', $children, $context);
         }
-        
+
         foreach ($children as $index => $child_scheme) {
             if (!is_array($child_scheme)) {
                 continue;
             }
-            
+
             $child_scheme = $this->sanitize_scheme($child_scheme);
-            
+
             try {
                 $child_output = $this->engine->render($child_scheme, $context);
                 $output .= $child_output;
@@ -682,7 +682,7 @@ class BaseRenderer {
                         $child_scheme
                     );
                 }
-                
+
                 if (function_exists('error_log')) {
                     \UltraguardPro\core\Logger::error(
                         sprintf(
@@ -694,14 +694,14 @@ class BaseRenderer {
                 }
             }
         }
-        
+
         if (has_filter('ultraguard_after_render_children')) {
             $output = apply_filters('ultraguard_after_render_children', $output, $children, $context);
         }
-        
+
         return $output;
     }
-    
+
     /**
      * Escape output based on context
      *
@@ -726,7 +726,7 @@ class BaseRenderer {
         if (is_null($value)) {
             return '';
         }
-        
+
         // Handle arrays and objects
         if (is_array($value) || is_object($value)) {
             if (defined('WP_DEBUG') && WP_DEBUG) {
@@ -735,22 +735,22 @@ class BaseRenderer {
             }
             return '';
         }
-        
+
         // Handle booleans
         if (is_bool($value)) {
             return $value ? 'true' : 'false';
         }
-        
+
         // Handle numbers
         if (is_numeric($value)) {
             $value = (string) $value;
         }
-        
+
         // Ensure value is string for escaping
         if (!is_string($value)) {
             return '';
         }
-        
+
         switch ($context) {
             case 'attribute':
                 return esc_attr($value);
@@ -765,7 +765,7 @@ class BaseRenderer {
                 return wp_kses_post( is_array( $value ) ? esc_html( wp_json_encode( $value ) ) : (string)( $value ) );
         }
     }
-    
+
     /**
      * Sanitize HTML content (allow some safe HTML)
      *
@@ -789,10 +789,10 @@ class BaseRenderer {
         if (!$content) {
             return '';
         }
-        
+
         if ($allowed_html === null) {
             static $default_allowed_html = null;
-            
+
             if ($default_allowed_html === null) {
                 $default_allowed_html = [
                     'div' => [
@@ -855,13 +855,13 @@ class BaseRenderer {
                     ],
                 ];
             }
-            
+
             $allowed_html = $default_allowed_html;
         }
-        
+
         return wp_kses($content, $allowed_html);
     }
-    
+
     /**
      * Handle render errors
      *
@@ -885,10 +885,10 @@ class BaseRenderer {
         if (!$error_message) {
             $error_message = esc_html__('Unknown rendering error', 'ultraguard-pro');
         }
-        
+
         $scheme = wp_parse_args($scheme, self::$default_error_scheme);
         $scheme = $this->sanitize_scheme($scheme);
-        
+
         if (defined('WP_DEBUG') && WP_DEBUG) {
             return sprintf(
                 '<div class="ultraguard-render-error" style="border: 1px solid #dc3232; padding: 10px; margin: 10px 0; background: #ffeaea;">' .
@@ -901,10 +901,10 @@ class BaseRenderer {
                 esc_html($scheme['type'] . (!empty($scheme['id']) ? ' (' . $scheme['id'] . ')' : ''))
             );
         }
-        
+
         return '';
     }
-    
+
     /**
      * Generate a unique field ID from name
      *
@@ -955,7 +955,7 @@ class BaseRenderer {
         self::$sanitization_cache[$cache_key] = $id;
         return $id;
     }
-    
+
     /**
      * Check if current user has capability to render component
      *
@@ -982,47 +982,47 @@ class BaseRenderer {
         if (!is_array($scheme) || !is_array($context)) {
             return false;
         }
-        
+
         $scheme = wp_parse_args($scheme, self::$default_capability_scheme);
         $context = wp_parse_args($context, self::$default_context);
-        
+
         $scheme = $this->sanitize_scheme($scheme);
         $context = $this->sanitize_context($context);
-        
+
         if (!current_user_can($scheme['capability'])) {
             return false;
         }
-        
+
         if (!empty($scheme['roles']) && is_array($scheme['roles'])) {
             $user = wp_get_current_user();
             $has_role = false;
-            
+
             foreach ($scheme['roles'] as $role) {
                 if (in_array($role, (array) $user->roles, true)) {
                     $has_role = true;
                     break;
                 }
             }
-            
+
             if (!$has_role) {
                 return false;
             }
         }
-        
+
         if (!empty($scheme['users']) && is_array($scheme['users'])) {
             $current_user_id = get_current_user_id();
             if (!in_array($current_user_id, $scheme['users'], true)) {
                 return false;
             }
         }
-        
+
         if (has_filter('ultraguard_user_can_render')) {
             return (bool) apply_filters('ultraguard_user_can_render', true, $scheme, $context);
         }
-        
+
         return true;
     }
-    
+
     /**
      * Sanitize scheme data
      *
@@ -1049,17 +1049,17 @@ class BaseRenderer {
         if (empty($scheme)) {
             return [];
         }
-        
+
         $cache_key = 'scheme_' . md5(serialize($scheme));
         if (isset(self::$sanitization_cache[$cache_key])) {
             return self::$sanitization_cache[$cache_key];
         }
-        
+
         $sanitized = [];
-        
+
         foreach ($scheme as $key => $value) {
             $sanitized_key = sanitize_key($key);
-            
+
             // Keys that hold safe HTML — use wp_kses_post instead of stripping tags
             static $html_keys = [ 'html', 'content', 'message', 'description', 'footer' ];
 
@@ -1073,11 +1073,11 @@ class BaseRenderer {
                 $sanitized[$sanitized_key] = $value;
             }
         }
-        
+
         self::$sanitization_cache[$cache_key] = $sanitized;
         return $sanitized;
     }
-    
+
     /**
      * Sanitize context data
      *
@@ -1103,17 +1103,17 @@ class BaseRenderer {
         if (empty($context)) {
             return [];
         }
-        
+
         $cache_key = 'context_' . md5(serialize($context));
         if (isset(self::$sanitization_cache[$cache_key])) {
             return self::$sanitization_cache[$cache_key];
         }
-        
+
         $sanitized = [];
-        
+
         foreach ($context as $key => $value) {
             $sanitized_key = sanitize_key($key);
-            
+
             if (is_array($value)) {
                 $sanitized[$sanitized_key] = $this->sanitize_context($value);
             } elseif (is_string($value)) {
@@ -1122,7 +1122,7 @@ class BaseRenderer {
                 $sanitized[$sanitized_key] = $value;
             }
         }
-        
+
         self::$sanitization_cache[$cache_key] = $sanitized;
         return $sanitized;
     }

@@ -1587,6 +1587,42 @@ body.ultraguard-modal-open { overflow: hidden; }
 #dashboard-module-tiles-card .ultraguard-card-body td:last-child   { width: 90px; text-align: right; padding-right: 0; }
 #dashboard-module-tiles-card .ultraguard-card-body hr { border: none; border-top: 1px solid var(--ug-border); margin: 0; }
 
+/* Protection Coverage card (dashboard) */
+#dashboard-protection-coverage-card .ultraguard-card-body {
+  padding: 12px !important;
+}
+
+#dashboard-protection-coverage-card .ultraguard-component {
+  margin-bottom: 10px !important;
+}
+
+#dashboard-protection-coverage-card .ultraguard-component:last-child {
+  margin-bottom: 0 !important;
+}
+
+#dashboard-protection-coverage-card .ultraguard-progress-header {
+  margin-bottom: 6px !important;
+}
+
+#dashboard-protection-coverage-card .ultraguard-progress-title {
+  margin: 0 !important;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+#dashboard-protection-coverage-card .ultraguard-progress-container {
+  padding: 8px 10px !important;
+  margin-bottom: 10px !important;
+}
+
+#dashboard-protection-coverage-card .ultraguard-progress-label {
+  margin-bottom: 4px !important;
+}
+
+#dashboard-protection-coverage-card .ultraguard-progress-container:last-child {
+  margin-bottom: 0 !important;
+}
+
 /* ==========================================================================
    TWO-COLUMN FORM FIELD LAYOUT
    Used by FormRenderer::render_field_wrapper() — every settings field row

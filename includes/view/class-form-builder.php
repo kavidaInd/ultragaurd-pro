@@ -51,7 +51,7 @@ use UltraguardPro\core\ValidationEngine;
  * echo $builder->build();
  */
 class FormBuilder {
-    
+
     /**
      * Form scheme
      *
@@ -63,7 +63,7 @@ class FormBuilder {
      * @access private
      */
     private $scheme;
-    
+
     /**
      * Form context
      *
@@ -75,7 +75,7 @@ class FormBuilder {
      * @access private
      */
     private $context;
-    
+
     /**
      * Render engine instance
      *
@@ -86,7 +86,7 @@ class FormBuilder {
      * @access private
      */
     private $render_engine;
-    
+
     /**
      * Validation engine instance
      *
@@ -97,7 +97,7 @@ class FormBuilder {
      * @access private
      */
     private $validation_engine;
-    
+
     /**
      * Conditional renderer instance
      *
@@ -108,7 +108,7 @@ class FormBuilder {
      * @access private
      */
     private $conditional_renderer;
-    
+
     /**
      * Cached validation rules
      *
@@ -119,7 +119,7 @@ class FormBuilder {
      * @access private
      */
     private $cached_validation_rules;
-    
+
     /**
      * Default scheme structure
      *
@@ -138,7 +138,7 @@ class FormBuilder {
         'tabs'   => array(),
         'footer' => array(),
     );
-    
+
     /**
      * Cache for tab visibility checks
      *
@@ -149,7 +149,7 @@ class FormBuilder {
      * @access private
      */
     private $tab_visibility_cache = array();
-    
+
     /**
      * FormBuilder constructor
      *
@@ -165,16 +165,16 @@ class FormBuilder {
     public function __construct( $scheme, $context = array() ) {
         // Secure scheme with defaults using cached defaults
         $this->scheme = wp_parse_args( $scheme, self::$default_scheme );
-        
+
         $this->context = wp_parse_args( $context, array() );
-        
+
         // Lazy load engines only when needed
         $this->render_engine = null;
         $this->validation_engine = null;
         $this->conditional_renderer = null;
         $this->cached_validation_rules = null;
     }
-    
+
     /**
      * Build complete form from scheme
      *
@@ -191,26 +191,26 @@ class FormBuilder {
      */
     public function build() {
         $hooks_enabled = ! defined( 'ULTRA_GUARD_DISABLE_HOOKS' ) || ! ULTRA_GUARD_DISABLE_HOOKS;
-        
+
         if ( $hooks_enabled ) {
             do_action( 'ultraguard_before_form_build', $this->scheme, $this->context );
         }
-        
+
         $form_wrapper = $this->render_form_wrapper();
         $form_header = $this->render_form_header();
         $form_body = $this->render_form_body();
         $form_footer = $this->render_form_footer();
-        
-        
+
+
         $output = $form_wrapper . $form_header . $form_body . $form_footer . '</form>';
-        
+
         if ( $hooks_enabled ) {
             do_action( 'ultraguard_after_form_build', $this->scheme, $this->context, $output );
         }
-        
+
         return $output;
     }
-    
+
     /**
      * Render form wrapper
      *
@@ -345,7 +345,7 @@ class FormBuilder {
      */
     protected function render_form_header() {
         static $default_header_config = null;
-        
+
         if ( $default_header_config === null ) {
             $default_header_config = array(
                 'title'    => '',
@@ -354,38 +354,38 @@ class FormBuilder {
                 'actions'  => array(),
             );
         }
-        
+
         $header_config = wp_parse_args( $this->scheme['header'], $default_header_config );
-        
-        if ( empty( $header_config['title'] ) && 
-             empty( $header_config['subtitle'] ) && 
+
+        if ( empty( $header_config['title'] ) &&
+             empty( $header_config['subtitle'] ) &&
              empty( $header_config['actions'] ) ) {
             return '';
         }
-        
+
         $title    = $header_config['title'];
         $subtitle = $header_config['subtitle'];
         $icon     = $header_config['icon'];
         $actions  = $header_config['actions'];
-        
+
         $output = '<div class="ultraguard-form-header">';
-        
+
         if ( ! empty( $icon ) ) {
             $output .= sprintf( '<span class="ultraguard-form-icon dashicons %s"></span>', esc_attr( $icon ) );
         }
-        
+
         $output .= '<div class="ultraguard-form-title">';
-        
+
         if ( ! empty( $title ) ) {
             $output .= sprintf( '<h2>%s</h2>', esc_html( $title ) );
         }
-        
+
         if ( ! empty( $subtitle ) ) {
             $output .= sprintf( '<p class="description">%s</p>', esc_html( $subtitle ) );
         }
-        
+
         $output .= '</div>';
-        
+
         // Header actions
         if ( ! empty( $actions ) ) {
             $output .= '<div class="ultraguard-form-actions">';
@@ -394,12 +394,12 @@ class FormBuilder {
             }
             $output .= '</div>';
         }
-        
+
         $output .= '</div>';
-        
+
         return $output;
     }
-    
+
     /**
      * Render form body
      *
@@ -411,21 +411,21 @@ class FormBuilder {
      */
     protected function render_form_body() {
         static $default_layout = null;
-        
+
         if ( $default_layout === null ) {
             $default_layout = array( 'type' => 'standard' );
         }
-        
+
         $layout = wp_parse_args( $this->scheme['layout'], $default_layout );
         $data = isset( $this->scheme['data'] ) ? $this->scheme['data'] : array();
         $tabs = isset( $this->scheme['tabs'] ) ? $this->scheme['tabs'] : array();
-        
+
         $output = '<div class="ultraguard-form-body">';
-        
+
         // Handle tabbed layout
         if ( ! empty( $tabs ) ) {
             $output .= $this->render_tabbed_layout( $tabs );
-        } 
+        }
         // Handle standard layout
         else if ( ! empty( $data ) ) {
             $output .= $this->render_field_groups( $data );
@@ -433,12 +433,12 @@ class FormBuilder {
             // Empty form body fallback
             $output .= '<div class="ultraguard-form-empty">' . esc_html__( 'No form fields configured.', 'ultraguard-pro') . '</div>';
         }
-        
+
         $output .= '</div>';
-        
+
         return $output;
     }
-    
+
     /**
      * Render tabbed layout
      *
@@ -451,14 +451,14 @@ class FormBuilder {
      */
     protected function render_tabbed_layout( $tabs ) {
         $layout_type = isset( $this->scheme['layout']['type'] ) ? $this->scheme['layout']['type'] : 'tabs';
-        
+
         if ( $layout_type === 'vertical_tabs' ) {
             return $this->render_vertical_tabs( $tabs );
         } else {
             return $this->render_horizontal_tabs( $tabs );
         }
     }
-    
+
     /**
      * Render horizontal tabs
      *
@@ -471,7 +471,7 @@ class FormBuilder {
      */
     protected function render_horizontal_tabs( $tabs ) {
         static $default_tab_config = null;
-        
+
         if ( $default_tab_config === null ) {
             $default_tab_config = array(
                 'title'       => '',
@@ -481,31 +481,31 @@ class FormBuilder {
                 'condition'   => array(),
             );
         }
-        
+
         $tabs_nav = '';
         $tabs_content = '';
         $first = true;
         $has_visible_tabs = false;
-        
+
         foreach ( $tabs as $tab_id => $tab_config ) {
             $tab_config = wp_parse_args( $tab_config, $default_tab_config );
-            
+
             if ( ! $this->should_render_tab( $tab_id, $tab_config ) ) {
                 continue;
             }
-            
+
             $has_visible_tabs = true;
             $active_class = $first ? ' ultraguard-tab-active' : '';
             $first = false;
-            
+
             // Tab navigation
             $icon_html = '';
             if ( ! empty( $tab_config['icon'] ) ) {
                 $icon_html = sprintf( '<span class="dashicons %s"></span>', esc_attr( $tab_config['icon'] ) );
             }
-            
+
             $tab_title = ! empty( $tab_config['title'] ) ? $tab_config['title'] : __( 'Untitled Tab', 'ultraguard-pro');
-            
+
             $tabs_nav .= sprintf(
                 '<li class="ultraguard-tab-nav-item%s">' .
                 '<a href="#%s" class="ultraguard-tab-nav-link" data-tab="%s">%s%s</a>' .
@@ -516,15 +516,15 @@ class FormBuilder {
                 $icon_html,
                 esc_html( $tab_title )
             );
-            
+
             // Tab content
             $tab_content = '';
             if ( ! empty( $tab_config['data'] ) ) {
                 $tab_content = $this->render_field_groups( $tab_config['data'] );
             }
-            
+
             $display_class = $active_class ? 'ultraguard-tab-active' : '';
-            
+
             $tabs_content .= sprintf(
                 '<div id="%s" class="ultraguard-tab-pane %s">%s</div>',
                 esc_attr( sanitize_html_class( $tab_id ) ),
@@ -532,11 +532,11 @@ class FormBuilder {
                 $tab_content
             );
         }
-        
+
         if ( ! $has_visible_tabs ) {
             return '<div class="ultraguard-no-tabs">' . esc_html__( 'No tabs available.', 'ultraguard-pro') . '</div>';
         }
-        
+
         return sprintf(
             '<div class="ultraguard-tabs">' .
             '<ul class="ultraguard-tab-nav">%s</ul>' .
@@ -546,7 +546,7 @@ class FormBuilder {
             $tabs_content
         );
     }
-    
+
     /**
      * Render vertical tabs
      *
@@ -559,7 +559,7 @@ class FormBuilder {
      */
     protected function render_vertical_tabs( $tabs ) {
         static $default_tab_config = null;
-        
+
         if ( $default_tab_config === null ) {
             $default_tab_config = array(
                 'title'       => '',
@@ -569,31 +569,31 @@ class FormBuilder {
                 'condition'   => array(),
             );
         }
-        
+
         $tabs_nav = '';
         $tabs_content = '';
         $first = true;
         $has_visible_tabs = false;
-        
+
         foreach ( $tabs as $tab_id => $tab_config ) {
             $tab_config = wp_parse_args( $tab_config, $default_tab_config );
-            
+
             if ( ! $this->should_render_tab( $tab_id, $tab_config ) ) {
                 continue;
             }
-            
+
             $has_visible_tabs = true;
             $active_class = $first ? ' ultraguard-tab-active' : '';
             $first = false;
-            
+
             // Tab navigation
             $icon_html = '';
             if ( ! empty( $tab_config['icon'] ) ) {
                 $icon_html = sprintf( '<span class="dashicons %s"></span>', esc_attr( $tab_config['icon'] ) );
             }
-            
+
             $tab_title = ! empty( $tab_config['title'] ) ? $tab_config['title'] : __( 'Untitled Tab', 'ultraguard-pro');
-            
+
             $tabs_nav .= sprintf(
                 '<li class="ultraguard-tab-nav-item%s">' .
                 '<a href="#%s" class="ultraguard-tab-nav-link" data-tab="%s">%s%s</a>' .
@@ -604,15 +604,15 @@ class FormBuilder {
                 $icon_html,
                 esc_html( $tab_title )
             );
-            
+
             // Tab content
             $tab_content = '';
             if ( ! empty( $tab_config['data'] ) ) {
                 $tab_content = $this->render_field_groups( $tab_config['data'] );
             }
-            
+
             $display_class = $active_class ? 'ultraguard-tab-active' : '';
-            
+
             $tabs_content .= sprintf(
                 '<div id="%s" class="ultraguard-tab-pane %s">%s</div>',
                 esc_attr( sanitize_html_class( $tab_id ) ),
@@ -620,11 +620,11 @@ class FormBuilder {
                 $tab_content
             );
         }
-        
+
         if ( ! $has_visible_tabs ) {
             return '<div class="ultraguard-no-tabs">' . esc_html__( 'No tabs available.', 'ultraguard-pro') . '</div>';
         }
-        
+
         return sprintf(
             '<div class="ultraguard-tabs ultraguard-tabs-vertical">' .
             '<div class="ultraguard-tabs-sidebar">' .
@@ -636,7 +636,7 @@ class FormBuilder {
             $tabs_content
         );
     }
-    
+
     /**
      * Render field groups
      *
@@ -649,7 +649,7 @@ class FormBuilder {
      */
     protected function render_field_groups( $data ) {
         static $default_item_config = null;
-        
+
         if ( $default_item_config === null ) {
             $default_item_config = array(
                 'type'        => '',
@@ -661,20 +661,20 @@ class FormBuilder {
                 'actions'     => array(),
             );
         }
-        
+
         if ( empty( $data ) || ! is_array( $data ) ) {
             return '';
         }
-        
+
         $output = '';
-        
+
         foreach ( $data as $item ) {
             if ( ! is_array( $item ) ) {
                 continue;
             }
-            
+
             $item = wp_parse_args( $item, $default_item_config );
-            
+
             if ( $item['type'] === 'section' ) {
                 $output .= $this->render_section( $item );
             } else if ( $item['type'] === 'field-group' ) {
@@ -683,10 +683,10 @@ class FormBuilder {
                 $output .= $this->get_render_engine()->render( $item, $this->context );
             }
         }
-        
+
         return $output;
     }
-    
+
     /**
      * Render section
      *
@@ -699,7 +699,7 @@ class FormBuilder {
      */
     protected function render_section( $section ) {
         static $default_section_config = null;
-        
+
         if ( $default_section_config === null ) {
             $default_section_config = array(
                 'title'       => '',
@@ -709,23 +709,23 @@ class FormBuilder {
                 'class'       => '',
             );
         }
-        
+
         $section = wp_parse_args( $section, $default_section_config );
-        
+
         $output = '<div class="ultraguard-form-section">';
-        
+
         // Section header
         if ( ! empty( $section['title'] ) || ! empty( $section['description'] ) || ! empty( $section['actions'] ) ) {
             $output .= '<div class="ultraguard-section-header">';
-            
+
             if ( ! empty( $section['title'] ) ) {
                 $output .= sprintf( '<h3>%s</h3>', esc_html( is_array( $section['title'] ) ? (string)( $section['title']['text'] ?? $section['title']['content'] ?? wp_json_encode( $section['title'] ) ) : (string)( $section['title'] ) ) );
             }
-            
+
             if ( ! empty( $section['description'] ) ) {
                 $output .= sprintf( '<p class="description">%s</p>', esc_html( is_array( $section['description'] ) ? (string)( $section['description']['text'] ?? $section['description']['content'] ?? wp_json_encode( $section['description'] ) ) : (string)( $section['description'] ) ) );
             }
-            
+
             // Section actions
             if ( ! empty( $section['actions'] ) && is_array( $section['actions'] ) ) {
                 $output .= '<div class="ultraguard-section-actions">';
@@ -734,22 +734,22 @@ class FormBuilder {
                 }
                 $output .= '</div>';
             }
-            
+
             $output .= '</div>';
         }
-        
+
         // Section content
         if ( ! empty( $section['data'] ) ) {
             $output .= '<div class="ultraguard-section-content">';
             $output .= $this->render_field_groups( $section['data'] );
             $output .= '</div>';
         }
-        
+
         $output .= '</div>';
-        
+
         return $output;
     }
-    
+
     /**
      * Render field group
      *
@@ -762,7 +762,7 @@ class FormBuilder {
      */
     protected function render_field_group( $group ) {
         static $default_group_config = null;
-        
+
         if ( $default_group_config === null ) {
             $default_group_config = array(
                 'columns' => 1,
@@ -770,29 +770,29 @@ class FormBuilder {
                 'class'   => '',
             );
         }
-        
+
         $group = wp_parse_args( $group, $default_group_config );
-        
+
         $columns = max( 1, min( 6, absint( $group['columns'] ) ) ); // Limit columns between 1-6
         $fields = $group['fields'];
-        
+
         if ( empty( $fields ) ) {
             return '';
         }
-        
+
         $output = sprintf( '<div class="ultraguard-field-group ultraguard-field-group-columns-%d">', $columns );
-        
+
         foreach ( $fields as $field ) {
             if ( is_array( $field ) ) {
                 $output .= $this->get_render_engine()->render( $field, $this->context );
             }
         }
-        
+
         $output .= '</div>';
-        
+
         return $output;
     }
-    
+
     /**
      * Render form footer
      *
@@ -804,7 +804,7 @@ class FormBuilder {
      */
     protected function render_form_footer() {
         static $default_footer_config = null;
-        
+
         if ( $default_footer_config === null ) {
             $default_footer_config = array(
                 'submit_button' => true,
@@ -814,19 +814,19 @@ class FormBuilder {
                 'actions'       => array(),
             );
         }
-        
+
         $footer_config = wp_parse_args( $this->scheme['footer'], $default_footer_config );
-        
+
         $has_submit = $footer_config['submit_button'];
         $has_reset = $footer_config['reset_button'];
         $has_actions = ! empty( $footer_config['actions'] );
-        
+
         if ( ! $has_submit && ! $has_reset && ! $has_actions ) {
             return '';
         }
-        
+
         $output = '<div class="ultraguard-form-footer">';
-        
+
         // Submit button
         if ( $has_submit ) {
             $output .= sprintf(
@@ -834,7 +834,7 @@ class FormBuilder {
                 esc_html( $footer_config['submit_text'] )
             );
         }
-        
+
         // Reset button
         if ( $has_reset ) {
             $output .= sprintf(
@@ -842,23 +842,23 @@ class FormBuilder {
                 esc_html( $footer_config['reset_text'] )
             );
         }
-        
+
         // Additional actions
         if ( $has_actions ) {
             $footer_actions = apply_filters( 'ultraguard_form_footer_actions', $footer_config['actions'], $this->scheme, $this->context );
-            
+
             foreach ( $footer_actions as $action ) {
                 if ( is_array( $action ) ) {
                     $output .= $this->get_render_engine()->render( $action, $this->context );
                 }
             }
         }
-        
+
         $output .= '</div>';
-        
+
         return $output;
     }
-    
+
     /**
      * Check if tab should be rendered
      *
@@ -876,14 +876,14 @@ class FormBuilder {
         if ( isset( $this->tab_visibility_cache[ $tab_id ] ) ) {
             return $this->tab_visibility_cache[ $tab_id ];
         }
-        
+
         $visible = true;
-        
+
         // Check capability
         if ( ! empty( $tab_config['capability'] ) && ! current_user_can( $tab_config['capability'] ) ) {
             $visible = false;
         }
-        
+
         // Check custom conditions
         if ( $visible && ! empty( $tab_config['condition'] ) ) {
             $conditional_renderer = $this->get_conditional_renderer();
@@ -891,18 +891,18 @@ class FormBuilder {
                 $visible = false;
             }
         }
-        
+
         // Allow custom tab visibility logic
         if ( $visible ) {
             $visible = apply_filters( 'ultraguard_form_tab_visibility', true, $tab_config, $this->context );
         }
-        
+
         // Cache result
         $this->tab_visibility_cache[ $tab_id ] = $visible;
-        
+
         return $visible;
     }
-    
+
     /**
      * Validate form data
      *
@@ -921,21 +921,21 @@ class FormBuilder {
      */
     public function validate( $data ) {
         $hooks_enabled = ! defined( 'ULTRA_GUARD_DISABLE_HOOKS' ) || ! ULTRA_GUARD_DISABLE_HOOKS;
-        
+
         if ( $hooks_enabled ) {
             do_action( 'ultraguard_before_form_validation', $data, $this->scheme, $this->context );
         }
-        
+
         $validation_rules = $this->extract_validation_rules();
         $result = $this->get_validation_engine()->validate( $data, $validation_rules, $this->context );
-        
+
         if ( $hooks_enabled ) {
             do_action( 'ultraguard_after_form_validation', $data, $this->scheme, $this->context, $result );
         }
-        
+
         return $result;
     }
-    
+
     /**
      * Extract validation rules from form scheme
      *
@@ -950,26 +950,26 @@ class FormBuilder {
         if ( $this->cached_validation_rules !== null ) {
             return $this->cached_validation_rules;
         }
-        
+
         $rules = array();
-        
+
         $this->extract_rules_from_data( isset( $this->scheme['data'] ) ? $this->scheme['data'] : array(), $rules );
-        
+
         if ( isset( $this->scheme['tabs'] ) ) {
             foreach ( $this->scheme['tabs'] as $tab ) {
                 $tab = wp_parse_args( $tab, array( 'data' => array() ) );
                 $this->extract_rules_from_data( $tab['data'], $rules );
             }
         }
-        
+
         $rules = apply_filters( 'ultraguard_form_validation_rules', $rules, $this->scheme, $this->context );
-        
+
         // Cache the result
         $this->cached_validation_rules = $rules;
-        
+
         return $rules;
     }
-    
+
     /**
      * Extract rules from data recursively
      *
@@ -985,9 +985,9 @@ class FormBuilder {
         if ( empty( $data ) || ! is_array( $data ) ) {
             return;
         }
-        
+
         static $default_item_config = null;
-        
+
         if ( $default_item_config === null ) {
             $default_item_config = array(
                 'type'       => '',
@@ -995,28 +995,28 @@ class FormBuilder {
                 'validation' => array(),
             );
         }
-        
+
         foreach ( $data as $item ) {
             if ( ! is_array( $item ) ) {
                 continue;
             }
-            
+
             $item = wp_parse_args( $item, $default_item_config );
-            
+
             if ( ! empty( $item['name'] ) && ! empty( $item['validation'] ) ) {
                 $rules[ sanitize_key( $item['name'] ) ] = $item['validation'];
             }
-            
+
             if ( ! empty( $item['data'] ) && is_array( $item['data'] ) ) {
                 $this->extract_rules_from_data( $item['data'], $rules );
             }
-            
+
             if ( ! empty( $item['fields'] ) && is_array( $item['fields'] ) ) {
                 $this->extract_rules_from_data( $item['fields'], $rules );
             }
         }
     }
-    
+
     /**
      * Get validation errors
      *
@@ -1029,7 +1029,7 @@ class FormBuilder {
     public function get_validation_errors() {
         return $this->get_validation_engine()->get_errors();
     }
-    
+
     /**
      * Get render engine instance (lazy loading)
      *
@@ -1045,7 +1045,7 @@ class FormBuilder {
         }
         return $this->render_engine;
     }
-    
+
     /**
      * Get validation engine instance (lazy loading)
      *
@@ -1061,7 +1061,7 @@ class FormBuilder {
         }
         return $this->validation_engine;
     }
-    
+
     /**
      * Get conditional renderer instance (lazy loading)
      *
@@ -1077,7 +1077,7 @@ class FormBuilder {
         }
         return $this->conditional_renderer;
     }
-    
+
     /**
      * Clear internal caches
      *

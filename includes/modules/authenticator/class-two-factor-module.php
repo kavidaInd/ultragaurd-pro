@@ -118,7 +118,7 @@ class TwoFactorModule extends AbstractModule {
     }
 
     public function inject_login_form_notice(): void {
-        if ( 'ultraguard_2fa_verify' !== ( $_GET['action'] ?? '' ) ) {
+        if ( 'ultraguard_2fa_verify' !== sanitize_key( wp_unslash( $_GET['action'] ?? '' ) ) ) {
             return;
         }
 
@@ -185,7 +185,7 @@ class TwoFactorModule extends AbstractModule {
             return;
         }
 
-        $enabled = ! empty( $_POST['ultraguard_two_factor_enabled'] ) ? 1 : 0;
+        $enabled = ! empty( $_POST['ultraguard_two_factor_enabled'] ) ? 1 : 0; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Boolean check only
         $table->set_enabled_flag( $user_id, $enabled );
     }
 
@@ -209,7 +209,7 @@ class TwoFactorModule extends AbstractModule {
     }
 
     public function enqueue_assets(): void {
-        $ug_page      = sanitize_key( $_GET['ug_page'] ?? '' );
+        $ug_page      = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
         $module_pages = [ 'authenticator', 'two-factor', 'two-factor-settings' ];
 
         if ( ! in_array( $ug_page, $module_pages, true ) ) {

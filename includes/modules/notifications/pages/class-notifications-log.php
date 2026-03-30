@@ -113,6 +113,7 @@ class NotificationsLog extends BasePage {
 
             $view_modal = [
                 'id'      => 'notif-log-view-' . $id,
+                /* translators: %d: integer */
                 'title'   => sprintf( __( 'Log Entry #%d', 'ultraguard-pro' ), $id ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [

@@ -46,6 +46,7 @@ class ReputationMonitorDashboard extends BasePage {
             $stats    = $engine->get_stats();
         }
         $overall  = (string) $summary['overall_status'];
+        /* translators: %d: integer */
         $banner   = 'clean' === $overall ? __( 'Your site is CLEAN', 'ultraguard-pro' ) : sprintf( __( 'Blacklist attention needed on %d source(s)', 'ultraguard-pro' ), (int) $summary['currently_blacklisted'] );
 
         $data = [
@@ -234,7 +235,9 @@ class ReputationMonitorDashboard extends BasePage {
                         'badge_type' => $badge_type,
                     ],
                     'data'  => [
+                        /* translators: %s: string */
                         [ 'type' => 'paragraph', 'content' => sprintf( __( 'Last checked: %s', 'ultraguard-pro' ), ! empty( $row['last_checked_at'] ) ? $this->format_date_time( (string) $row['last_checked_at'] ) : __( 'Never', 'ultraguard-pro' ) ) ],
+                        /* translators: %s: string */
                         [ 'type' => 'paragraph', 'content' => sprintf( __( 'Target: %s', 'ultraguard-pro' ), (string) ( $row['target'] ?? '' ) ) ],
                         [ 'type' => 'paragraph', 'content' => (string) ( $row['details'] ?? '' ) ],
                         [

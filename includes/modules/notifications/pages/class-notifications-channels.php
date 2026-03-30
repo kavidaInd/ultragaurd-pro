@@ -45,6 +45,7 @@ class NotificationsChannels extends BasePage {
                 'title'    => __( 'Delivery Channels', 'ultraguard-pro' ),
                 'subtitle' => __( 'Create and manage reusable named delivery destinations for alert rules.', 'ultraguard-pro' ),
                 'badge'    => [
+                    /* translators: %d: integer */
                     'text'       => sprintf( __( '%d Active Channel(s)', 'ultraguard-pro' ), $active ),
                     'badge_type' => $active > 0 ? 'success' : 'secondary',
                 ],
@@ -171,6 +172,7 @@ class NotificationsChannels extends BasePage {
 
             $view_modal = [
                 'id'      => 'notif-ch-view-' . $id,
+                /* translators: %s: string */
                 'title'   => sprintf( __( 'Channel: %s', 'ultraguard-pro' ), esc_html( $r['name'] ?? '' ) ),
                 'size'    => 'small',
                 'content' => $this->modal_content( [
@@ -185,6 +187,7 @@ class NotificationsChannels extends BasePage {
 
             $edit_modal = [
                 'id'      => 'notif-ch-edit-' . $id,
+                /* translators: %s: string */
                 'title'   => sprintf( __( 'Edit Channel: %s', 'ultraguard-pro' ), esc_html( $r['name'] ?? '' ) ),
                 'size'    => 'small',
                 'content' => $this->modal_content( [
@@ -227,6 +230,7 @@ class NotificationsChannels extends BasePage {
                     [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-email-alt',  'button_style' => 'secondary', 'title' => __( 'Send test',      'ultraguard-pro' ),
                       'ajax' => [ 'action' => 'ultraguard_notif_test_channel', 'nonce' => $nonce, 'data' => [ 'channel_id' => $id ] ] ],
                     [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-trash',      'button_style' => 'danger',    'title' => __( 'Delete channel', 'ultraguard-pro' ),
+                      /* translators: %s: string */
                       'ajax' => [ 'action' => 'ultraguard_notif_delete_channel', 'nonce' => $nonce, 'data' => [ 'channel_id' => $id ], 'confirm' => sprintf( __( 'Delete channel "%s"?', 'ultraguard-pro' ), esc_js( $r['name'] ?? '' ) ) ] ],
                 ] ),
             ];

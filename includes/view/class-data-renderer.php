@@ -46,7 +46,7 @@ defined( 'ABSPATH' ) || exit;
  * @see        \UltraguardPro\view\DataLoader
  */
 class DataRenderer extends BaseRenderer {
-    
+
     /**
      * Cache for rendered outputs
      *
@@ -59,7 +59,7 @@ class DataRenderer extends BaseRenderer {
      * @static
      */
     private static $rendered_cache = array();
-    
+
     /**
      * Singleton instance for internal use
      *
@@ -71,7 +71,7 @@ class DataRenderer extends BaseRenderer {
      * @static
      */
     private static $instance = null;
-    
+
     /**
      * Cache key salt for uniqueness
      *
@@ -83,7 +83,7 @@ class DataRenderer extends BaseRenderer {
      * @static
      */
     private static $cache_salt = '';
-    
+
     /**
      * Default scheme values for each render type
      *
@@ -135,7 +135,7 @@ class DataRenderer extends BaseRenderer {
             'default_content' => '',
         ),
     );
-    
+
     /**
      * Template render types and their corresponding methods
      *
@@ -154,7 +154,7 @@ class DataRenderer extends BaseRenderer {
         'raw'     => 'render_raw_template',
         'default' => 'render_default_template',
     );
-    
+
     /**
      * Get singleton instance
      *
@@ -171,7 +171,7 @@ class DataRenderer extends BaseRenderer {
         }
         return self::$instance;
     }
-    
+
     /**
      * Get cache key for scheme and context
      *
@@ -189,10 +189,10 @@ class DataRenderer extends BaseRenderer {
         if ( ! self::$cache_salt ) {
             self::$cache_salt = wp_hash( __CLASS__ );
         }
-        
+
         return $type . '_' . md5( self::$cache_salt . wp_json_encode( array( $scheme, $context ) ) );
     }
-    
+
     /**
      * Render dynamic content
      *
@@ -214,22 +214,22 @@ class DataRenderer extends BaseRenderer {
      */
     public static function render_dynamic( $scheme, $context ) {
         $cache_key = self::get_cache_key( $scheme, $context, 'dynamic' );
-        
+
         if ( isset( self::$rendered_cache[ $cache_key ] ) ) {
             return self::$rendered_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
         $scheme   = wp_parse_args( $scheme, self::DEFAULT_SCHEMES['dynamic'] );
-        
+
         $source   = $scheme['source'];
         $template = $scheme['template'];
-        
+
         $data = DataLoader::get_instance()->load( $source, $context );
-        
+
         $data_is_empty = ( null === $data || ( is_array( $data ) && empty( $data ) ) );
-        
+
         if ( $data_is_empty && ! empty( $scheme['default_content'] ) ) {
             $content = $scheme['default_content'];
         } elseif ( $template && is_callable( $template ) ) {
@@ -238,23 +238,24 @@ class DataRenderer extends BaseRenderer {
                 $content = call_user_func( $template, $data, $context );
                 $instance->dispatch_hook( 'ultraguard_after_template_callback', array( $template, $data, $context, $content ) );
             } catch ( \Exception $e ) {
-                $content = $instance->handle_render_error( 
-                    sprintf( __( 'Template callback error: %s', 'ultraguard-pro'), $e->getMessage() ), 
-                    $scheme 
+                $content = $instance->handle_render_error(
+                    /* translators: %s: string */
+                    sprintf( __( 'Template callback error: %s', 'ultraguard-pro'), $e->getMessage() ),
+                    $scheme
                 );
             }
         } else {
             $content = $instance->render_data_template( $data, $template, $context );
         }
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$rendered_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render AJAX content
      *
@@ -275,11 +276,11 @@ class DataRenderer extends BaseRenderer {
      */
     public static function render_ajax_content( $scheme, $context ) {
         $cache_key = self::get_cache_key( $scheme, $context, 'ajax' );
-        
+
         if ( isset( self::$rendered_cache[ $cache_key ] ) ) {
             return self::$rendered_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
         $scheme   = wp_parse_args( $scheme, self::DEFAULT_SCHEMES['ajax'] );
@@ -290,11 +291,11 @@ class DataRenderer extends BaseRenderer {
                 $scheme
             );
         }
-        
+
         if ( empty( $scheme['nonce'] ) ) {
             $scheme['nonce'] = wp_create_nonce( 'ultraguard_admin_nonce' );
         }
-        
+
         $content = sprintf(
             '<div class="%s" data-ajax-action="%s" data-nonce="%s" data-error-text="%s">' .
             '<div class="ultraguard-ajax-loading">' .
@@ -312,15 +313,15 @@ class DataRenderer extends BaseRenderer {
             esc_html( $scheme['loading_text'] ),
             esc_html( $scheme['error_text'] )
         );
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$rendered_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render template file
      *
@@ -341,49 +342,50 @@ class DataRenderer extends BaseRenderer {
      */
     public static function render_template( $scheme, $context ) {
         $cache_key = self::get_cache_key( $scheme, $context, 'template' );
-        
+
         if ( isset( self::$rendered_cache[ $cache_key ] ) ) {
             return self::$rendered_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
         $scheme   = wp_parse_args( $scheme, self::DEFAULT_SCHEMES['template'] );
-        
+
         $template_path = $scheme['template_path'];
         $template_data = $scheme['template_data'];
         $safe_mode     = (bool) $scheme['safe_mode'];
-        
+
         if ( empty( $template_path ) ) {
-            return $instance->handle_render_error( 
-                __( 'Template path is required', 'ultraguard-pro'), 
-                $scheme 
+            return $instance->handle_render_error(
+                __( 'Template path is required', 'ultraguard-pro'),
+                $scheme
             );
         }
-        
+
         $real_path = realpath( $template_path );
         if ( false === $real_path ) {
-            return $instance->handle_render_error( 
-                __( 'Invalid template path', 'ultraguard-pro'), 
-                $scheme 
+            return $instance->handle_render_error(
+                __( 'Invalid template path', 'ultraguard-pro'),
+                $scheme
             );
         }
-        
+
         if ( ! is_readable( $real_path ) ) {
-            return $instance->handle_render_error( 
-                sprintf( __( 'Template file not readable: %s', 'ultraguard-pro'), esc_html( $template_path ) ), 
-                $scheme 
+            return $instance->handle_render_error(
+                /* translators: %s: string */
+                sprintf( __( 'Template file not readable: %s', 'ultraguard-pro'), esc_html( $template_path ) ),
+                $scheme
             );
         }
-        
+
         $canonical_path = realpath( readlink( $real_path ) ?: $real_path );
-        
+
         $allowed_paths = apply_filters( 'ultraguard_allowed_template_paths', array(
             get_template_directory(),
             get_stylesheet_directory(),
             WP_CONTENT_DIR,
         ) );
-        
+
         $is_allowed = false;
         foreach ( $allowed_paths as $allowed_path ) {
             $allowed_real = realpath( $allowed_path );
@@ -392,14 +394,14 @@ class DataRenderer extends BaseRenderer {
                 break;
             }
         }
-        
+
         if ( ! $is_allowed ) {
-            return $instance->handle_render_error( 
-                __( 'Template path is not allowed', 'ultraguard-pro'), 
-                $scheme 
+            return $instance->handle_render_error(
+                __( 'Template path is not allowed', 'ultraguard-pro'),
+                $scheme
             );
         }
-        
+
         try {
             $safe_data = array();
             foreach ( $template_data as $key => $value ) {
@@ -407,9 +409,9 @@ class DataRenderer extends BaseRenderer {
                     $safe_data[ $key ] = $value;
                 }
             }
-            
+
             $instance->dispatch_hook( 'ultraguard_before_template_include', array( $template_path, $safe_data, $scheme ) );
-            
+
             ob_start();
             if ( $safe_mode ) {
                 extract( $safe_data, EXTR_SKIP );
@@ -419,28 +421,29 @@ class DataRenderer extends BaseRenderer {
                 include $real_path;
             }
             $content = ob_get_clean();
-            
+
             $instance->dispatch_hook( 'ultraguard_after_template_include', array( $template_path, $safe_data, $scheme, $content ) );
-            
+
         } catch ( \Exception $e ) {
-            $content = $instance->handle_render_error( 
-                sprintf( __( 'Template rendering error: %s', 'ultraguard-pro'), $e->getMessage() ), 
-                $scheme 
+            $content = $instance->handle_render_error(
+                /* translators: %s: string */
+                sprintf( __( 'Template rendering error: %s', 'ultraguard-pro'), $e->getMessage() ),
+                $scheme
             );
         }
-        
+
         if ( empty( trim( $content ) ) && ! empty( $scheme['default_content'] ) ) {
             $content = $scheme['default_content'];
         }
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$rendered_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render shortcode
      *
@@ -461,36 +464,36 @@ class DataRenderer extends BaseRenderer {
      */
     public static function render_shortcode( $scheme, $context ) {
         $cache_key = self::get_cache_key( $scheme, $context, 'shortcode' );
-        
+
         if ( isset( self::$rendered_cache[ $cache_key ] ) ) {
             return self::$rendered_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
         $scheme   = wp_parse_args( $scheme, self::DEFAULT_SCHEMES['shortcode'] );
-        
+
         $shortcode        = $scheme['shortcode'];
         $attributes       = $scheme['attributes'];
         $shortcode_content = $scheme['content'];
-        
+
         if ( empty( $shortcode ) ) {
-            return $instance->handle_render_error( 
-                __( 'Shortcode name is required', 'ultraguard-pro'), 
-                $scheme 
+            return $instance->handle_render_error(
+                __( 'Shortcode name is required', 'ultraguard-pro'),
+                $scheme
             );
         }
-        
+
         $shortcode_string = '[' . sanitize_text_field( $shortcode );
-        
+
         if ( ! empty( $attributes ) && is_array( $attributes ) ) {
             foreach ( $attributes as $key => $value ) {
                 if ( ! is_string( $key ) || '' === $key ) {
                     continue;
                 }
-                
+
                 $safe_key = sanitize_key( $key );
-                
+
                 if ( is_array( $value ) || is_object( $value ) ) {
                     $json_value = wp_json_encode( $value );
                     if ( false !== $json_value ) {
@@ -505,29 +508,29 @@ class DataRenderer extends BaseRenderer {
                 }
             }
         }
-        
+
         $shortcode_string .= ']';
-        
+
         if ( ! empty( $shortcode_content ) ) {
             $shortcode_string = substr( $shortcode_string, 0, -1 ) . sprintf( ']%s[/%s]', $shortcode_content, $shortcode );
         }
-        
+
         $instance->dispatch_hook( 'ultraguard_before_shortcode_render', array( $shortcode_string, $scheme ) );
         $content = do_shortcode( $shortcode_string );
         $instance->dispatch_hook( 'ultraguard_after_shortcode_render', array( $shortcode_string, $scheme, $content ) );
-        
+
         if ( empty( trim( $content ) ) && ! empty( $scheme['default_content'] ) ) {
             $content = $scheme['default_content'];
         }
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$rendered_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render widget area
      *
@@ -548,31 +551,32 @@ class DataRenderer extends BaseRenderer {
      */
     public static function render_widget_area( $scheme, $context ) {
         $cache_key = self::get_cache_key( $scheme, $context, 'widget_area' );
-        
+
         if ( isset( self::$rendered_cache[ $cache_key ] ) ) {
             return self::$rendered_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
         $scheme   = wp_parse_args( $scheme, self::DEFAULT_SCHEMES['widget_area'] );
-        
+
         $sidebar_id = $scheme['sidebar_id'];
-        
+
         if ( empty( $sidebar_id ) ) {
-            return $instance->handle_render_error( 
-                __( 'Sidebar ID is required', 'ultraguard-pro'), 
-                $scheme 
+            return $instance->handle_render_error(
+                __( 'Sidebar ID is required', 'ultraguard-pro'),
+                $scheme
             );
         }
-        
+
         if ( ! is_active_sidebar( $sidebar_id ) ) {
             if ( ! empty( $scheme['default_content'] ) ) {
                 $content = $scheme['default_content'];
             } else {
-                return $instance->handle_render_error( 
-                    sprintf( __( 'Widget area not active: %s', 'ultraguard-pro'), esc_html( $sidebar_id ) ), 
-                    $scheme 
+                return $instance->handle_render_error(
+                    /* translators: %s: string */
+                    sprintf( __( 'Widget area not active: %s', 'ultraguard-pro'), esc_html( $sidebar_id ) ),
+                    $scheme
                 );
             }
         } else {
@@ -580,15 +584,15 @@ class DataRenderer extends BaseRenderer {
             dynamic_sidebar( $sidebar_id );
             $content = ob_get_clean();
         }
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$rendered_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render menu
      *
@@ -610,26 +614,26 @@ class DataRenderer extends BaseRenderer {
      */
     public static function render_menu( $scheme, $context ) {
         $cache_key = self::get_cache_key( $scheme, $context, 'menu' );
-        
+
         if ( isset( self::$rendered_cache[ $cache_key ] ) ) {
             return self::$rendered_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
         $scheme   = wp_parse_args( $scheme, self::DEFAULT_SCHEMES['menu'] );
-        
+
         $menu_id    = $scheme['menu_id'];
         $menu_class = $scheme['menu_class'];
         $depth      = absint( $scheme['depth'] );
-        
+
         if ( empty( $menu_id ) ) {
-            return $instance->handle_render_error( 
-                __( 'Menu ID is required', 'ultraguard-pro'), 
-                $scheme 
+            return $instance->handle_render_error(
+                __( 'Menu ID is required', 'ultraguard-pro'),
+                $scheme
             );
         }
-        
+
         $args = array(
             'menu'            => $menu_id,
             'container'       => $scheme['container'],
@@ -638,30 +642,31 @@ class DataRenderer extends BaseRenderer {
             'echo'            => false,
             'fallback_cb'     => $scheme['fallback_cb'],
         );
-        
+
         $instance->dispatch_hook( 'ultraguard_before_menu_render', array( $menu_id, $args ) );
         $content = wp_nav_menu( $args );
         $instance->dispatch_hook( 'ultraguard_after_menu_render', array( $menu_id, $args, $content ) );
-        
+
         if ( ! $content ) {
             if ( ! empty( $scheme['default_content'] ) ) {
                 $content = $scheme['default_content'];
             } else {
-                return $instance->handle_render_error( 
-                    sprintf( __( 'Menu not found: %s', 'ultraguard-pro'), esc_html( $menu_id ) ), 
-                    $scheme 
+                return $instance->handle_render_error(
+                    /* translators: %s: string */
+                    sprintf( __( 'Menu not found: %s', 'ultraguard-pro'), esc_html( $menu_id ) ),
+                    $scheme
                 );
             }
         }
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$rendered_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Dispatch hook with optimized parameters
      *
@@ -678,7 +683,7 @@ class DataRenderer extends BaseRenderer {
             do_action_ref_array( $hook_name, $args );
         }
     }
-    
+
     /**
      * Render data template
      *
@@ -696,21 +701,21 @@ class DataRenderer extends BaseRenderer {
      */
     protected function render_data_template( $data, $template, $context ) {
         $template = $template ?: 'default';
-        
+
         $custom_template = apply_filters( "ultraguard_data_template_{$template}", null, $data, $context );
         if ( null !== $custom_template ) {
             return $custom_template;
         }
-        
+
         $method_name = self::TEMPLATE_TYPES[ $template ] ?? self::TEMPLATE_TYPES['default'];
-        
+
         if ( method_exists( $this, $method_name ) ) {
             return $this->$method_name( $data, $context );
         }
-        
+
         return $this->render_default_template( $data, $context );
     }
-    
+
     /**
      * Render list template
      *
@@ -726,7 +731,7 @@ class DataRenderer extends BaseRenderer {
         if ( ! is_array( $data ) || empty( $data ) ) {
             return $this->render_empty_data( $data, $context );
         }
-        
+
         $items_html = '';
         $index = 0;
         foreach ( $data as $item ) {
@@ -739,10 +744,10 @@ class DataRenderer extends BaseRenderer {
                 esc_html( (string) $item )
             );
         }
-        
+
         return sprintf( '<ul class="ultraguard-data-list">%s</ul>', $items_html );
     }
-    
+
     /**
      * Render table template
      *
@@ -758,10 +763,10 @@ class DataRenderer extends BaseRenderer {
         if ( ! is_array( $data ) || empty( $data ) ) {
             return $this->render_empty_data( $data, $context );
         }
-        
+
         $first_row = reset( $data );
         $headers_html = '';
-        
+
         if ( is_array( $first_row ) ) {
             foreach ( array_keys( $first_row ) as $header ) {
                 $headers_html .= sprintf( '<th scope="col">%s</th>', esc_html( $header ) );
@@ -769,12 +774,12 @@ class DataRenderer extends BaseRenderer {
         } else {
             $headers_html = '<th scope="col">' . esc_html__( 'Value', 'ultraguard-pro') . '</th>';
         }
-        
+
         $rows_html = '';
         $index = 0;
         foreach ( $data as $row ) {
             $row_html = '';
-            
+
             if ( is_array( $row ) ) {
                 foreach ( $row as $cell ) {
                     $row_html .= sprintf( '<td>%s</td>', esc_html( (string) $cell ) );
@@ -782,14 +787,14 @@ class DataRenderer extends BaseRenderer {
             } else {
                 $row_html = sprintf( '<td>%s</td>', esc_html( (string) $row ) );
             }
-            
-            $rows_html .= sprintf( 
-                '<tr class="ultraguard-table-row ultraguard-table-row-%d">%s</tr>', 
-                $index++, 
-                $row_html 
+
+            $rows_html .= sprintf(
+                '<tr class="ultraguard-table-row ultraguard-table-row-%d">%s</tr>',
+                $index++,
+                $row_html
             );
         }
-        
+
         return sprintf(
             '<table class="ultraguard-data-table">' .
             '<thead><tr>%s</tr></thead>' .
@@ -799,7 +804,7 @@ class DataRenderer extends BaseRenderer {
             $rows_html
         );
     }
-    
+
     /**
      * Render cards template
      *
@@ -815,17 +820,18 @@ class DataRenderer extends BaseRenderer {
         if ( ! is_array( $data ) || empty( $data ) ) {
             return $this->render_empty_data( $data, $context );
         }
-        
+
         $cards_html = '';
         $index = 0;
         foreach ( $data as $card_data ) {
             $card_data = wp_parse_args( $card_data, array(
+                /* translators: %d: integer */
                 'title'   => sprintf( __( 'Item %d', 'ultraguard-pro'), ++$index ),
                 'content' => '',
                 'footer'  => '',
                 'class'   => 'ultraguard-data-card',
             ) );
-            
+
             $cards_html .= sprintf(
                 '<div class="%s">' .
                 '<div class="ultraguard-data-card-body">' .
@@ -840,10 +846,10 @@ class DataRenderer extends BaseRenderer {
                 $card_data['footer'] ? sprintf( '<div class="ultraguard-data-card-footer">%s</div>', wp_kses_post( is_array( $card_data['footer'] ) ? esc_html( wp_json_encode( $card_data['footer'] ) ) : (string)( $card_data['footer'] ) ) ) : ''
             );
         }
-        
+
         return sprintf( '<div class="ultraguard-data-cards">%s</div>', $cards_html );
     }
-    
+
     /**
      * Render JSON template
      *
@@ -857,17 +863,17 @@ class DataRenderer extends BaseRenderer {
      */
     protected function render_json_template( $data, $context ) {
         $json_string = wp_json_encode( $data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE );
-        
+
         if ( false === $json_string ) {
             $json_string = __( 'Unable to encode data as JSON', 'ultraguard-pro');
         }
-        
+
         return sprintf(
             '<pre class="ultraguard-data-json"><code>%s</code></pre>',
             esc_html( $json_string )
         );
     }
-    
+
     /**
      * Render raw template
      *
@@ -883,10 +889,10 @@ class DataRenderer extends BaseRenderer {
         if ( is_array( $data ) || is_object( $data ) ) {
             return $this->render_default_template( $data, $context );
         }
-        
+
         return wp_kses_post( is_array( $data ) ? esc_html( wp_json_encode( $data ) ) : (string)( $data ) );
     }
-    
+
     /**
      * Render default template
      *
@@ -905,10 +911,10 @@ class DataRenderer extends BaseRenderer {
                 esc_html( print_r( $data, true ) )
             );
         }
-        
+
         return sprintf( '<div class="ultraguard-data-scalar">%s</div>', esc_html( (string) $data ) );
     }
-    
+
     /**
      * Render empty data state
      *
@@ -939,15 +945,15 @@ class DataRenderer extends BaseRenderer {
         if ( is_scalar( $data ) ) {
             return (string) $data;
         }
-        
+
         if ( is_array( $data ) || is_object( $data ) ) {
             $json = wp_json_encode( $data );
             return $json ?: '<code class="ultraguard-cell-json">' . esc_html( print_r( $data, true ) ) . '</code>';
         }
-        
+
         return __( '[Unknown Data Type]', 'ultraguard-pro');
     }
-    
+
     /**
      * Clear cache
      *

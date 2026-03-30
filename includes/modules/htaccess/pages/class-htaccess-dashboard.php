@@ -71,6 +71,7 @@ class HtaccessDashboard extends BasePage {
                 'title'    => __( '.htaccess Manager', 'ultraguard-pro' ),
                 'subtitle' => __( 'Manage your .htaccess file, security rules and access protection', 'ultraguard-pro' ),
                 'badge'    => [
+                    /* translators: %d: integer */
                     'text'       => sprintf( __( 'Security Score: %d%%', 'ultraguard-pro' ), $score ),
                     'badge_type' => $score >= 75 ? 'success' : ( $score >= 50 ? 'warning' : 'danger' ),
                 ],

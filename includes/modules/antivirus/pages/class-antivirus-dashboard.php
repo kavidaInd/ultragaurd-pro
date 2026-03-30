@@ -69,7 +69,7 @@ class AntivirusDashboard extends BasePage {
         $threat_badge_text = $threats > 0
             ? sprintf( _n( '%d threat', '%d threats', $threats, 'ultraguard-pro' ), $threats )
             : __( 'Clean', 'ultraguard-pro' );
-        
+
         $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
 
         // For free users, calculate scan cooldown status
@@ -89,7 +89,9 @@ class AntivirusDashboard extends BasePage {
                     'title'      => sprintf(
                         __( '⏱ Free Plan: Next scan available in %s', 'ultraguard-pro' ),
                         $hours > 0
-                            ? sprintf( __( '%dh %dm', 'ultraguard-pro' ), $hours, $minutes )
+                            /* translators: %1$d: integer, %2$d: integer */
+                            ? sprintf( __( '%1$dh %2$dm', 'ultraguard-pro' ), $hours, $minutes )
+                            /* translators: %d: integer */
                             : sprintf( __( '%dm', 'ultraguard-pro' ), $minutes )
                     ),
                     'message'    => __( 'Free plan scans are limited to once every 48 hours. Upgrade to Pro for unlimited scheduled scans.', 'ultraguard-pro' ),
@@ -131,6 +133,7 @@ class AntivirusDashboard extends BasePage {
                     'type'       => 'alert-box',
                     'alert_type' => 'info',
                     'title'      => __( 'Scan in Progress', 'ultraguard-pro' ),
+                    /* translators: %s: string */
                     'message'    => sprintf( __( 'Scan ID: %s — The scan is running in the background. This page will update automatically.', 'ultraguard-pro' ), $active_scan['scan_id'] ?? '' ),
                 ] : [],
 
@@ -316,6 +319,7 @@ class AntivirusDashboard extends BasePage {
                 'animated'      => $running,
                 'striped'       => $running,
                 'label'         => $running
+                    /* translators: %d: integer */
                     ? sprintf( __( 'Scanning… %d%%', 'ultraguard-pro' ), $progress )
                     : __( 'Scanning… 0%', 'ultraguard-pro' ),
                 'show_value'    => true,
@@ -394,7 +398,8 @@ class AntivirusDashboard extends BasePage {
             ],
             'attributes' => [ 'data-scan-id' => $scan_id, 'data-nonce' => $nonce, 'data-running' => $running ? '1' : '0' ],
             'data'       => $data,
-            'footer'     => sprintf( '%s %s', __( 'Last scan:', 'ultraguard-pro' ), $last_scan_at ),
+            'footer'     => /* translators: %1$s: label, %2$s: date/time value */
+            esc_html( sprintf( '%1$s %2$s', __( 'Last scan:', 'ultraguard-pro' ), $last_scan_at ) ),
         ];
     }
 

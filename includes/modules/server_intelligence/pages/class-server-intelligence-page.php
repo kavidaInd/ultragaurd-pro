@@ -48,10 +48,12 @@ abstract class ServerIntelligencePage extends BasePage {
             } elseif ( $diff < 60 ) {
                 $next_str = __( '< 1 min', 'ultraguard-pro' );
             } elseif ( $diff < 3600 ) {
+                /* translators: %d: integer */
                 $next_str = sprintf( __( '%d min', 'ultraguard-pro' ), floor( $diff / 60 ) );
             } elseif ( $diff < DAY_IN_SECONDS ) {
                 $next_str = sprintf(
-                    __( '%dh %dm', 'ultraguard-pro' ),
+                    __( '/* translators: %1$d: hours, %2$d: minutes */
+                        %1$dh %2$dm', 'ultraguard-pro' ),
                     floor( $diff / HOUR_IN_SECONDS ),
                     floor( ( $diff % HOUR_IN_SECONDS ) / MINUTE_IN_SECONDS )
                 );
@@ -110,6 +112,7 @@ abstract class ServerIntelligencePage extends BasePage {
             $fields[] = [
                 'type'  => 'toggle',
                 'name'  => 'ultraguard_si_' . $key . '_enabled',
+                /* translators: %s: string */
                 'label' => sprintf( __( 'Auto-fetch %s', 'ultraguard-pro' ), $label ),
                 'value' => ! empty( $config['enabled'] ),
             ];
@@ -117,6 +120,7 @@ abstract class ServerIntelligencePage extends BasePage {
             $fields[] = [
                 'type'      => 'select',
                 'name'      => 'ultraguard_si_' . $key . '_interval',
+                /* translators: %s: string */
                 'label'     => sprintf( __( '%s fetch interval', 'ultraguard-pro' ), $label ),
                 'value'     => (string) ( $config['interval'] ?? 'daily' ),
                 'options'   => $interval_options,
@@ -167,6 +171,7 @@ abstract class ServerIntelligencePage extends BasePage {
                 'type'       => 'alert-box',
                 'alert_type' => $age_sec > HOUR_IN_SECONDS ? 'warning' : 'info',
                 'title'      => sprintf( _n( '%d event pending', '%d events pending', $count, 'ultraguard-pro' ), $count ),
+                /* translators: %s: string */
                 'message'    => sprintf( __( 'Oldest: %s ago. Events flush automatically on shutdown.', 'ultraguard-pro' ), human_time_diff( $oldest ) ),
             ],
             [
@@ -220,6 +225,7 @@ abstract class ServerIntelligencePage extends BasePage {
     }
 
     protected function build_tier_card( bool $is_pro, int $last_pull ): array {
+        /* translators: %s: string */
         $last_str = $last_pull ? sprintf( __( 'Last pull: %s ago', 'ultraguard-pro' ), human_time_diff( $last_pull ) ) : __( 'Never synced', 'ultraguard-pro' );
 
         if ( $is_pro ) {

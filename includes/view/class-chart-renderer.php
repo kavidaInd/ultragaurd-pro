@@ -74,7 +74,7 @@ defined( 'ABSPATH' ) || exit;
  * ], []);
  */
 class ChartRenderer extends BaseRenderer {
-    
+
     /**
      * Singleton instance
      *
@@ -86,7 +86,7 @@ class ChartRenderer extends BaseRenderer {
      * @static
      */
     private static $instance = null;
-    
+
     /**
      * Cached allowed chart types
      *
@@ -98,7 +98,7 @@ class ChartRenderer extends BaseRenderer {
      * @static
      */
     private static $allowed_chart_types = array( 'line', 'bar', 'pie', 'doughnut', 'radar', 'polarArea', 'bubble', 'scatter', 'treemap' );
-    
+
     /**
      * Cached allowed layouts
      *
@@ -110,7 +110,7 @@ class ChartRenderer extends BaseRenderer {
      * @static
      */
     private static $allowed_layouts = array( 'grid', 'flex' );
-    
+
     /**
      * Cached security color schemes
      *
@@ -122,7 +122,7 @@ class ChartRenderer extends BaseRenderer {
      * @static
      */
     private static $security_color_schemes = array();
-    
+
     /**
      * Static cache for sanitized configurations
      *
@@ -134,7 +134,7 @@ class ChartRenderer extends BaseRenderer {
      * @static
      */
     private static $config_cache = array();
-    
+
     /**
      * Whether Chart.js assets have been enqueued
      *
@@ -146,7 +146,7 @@ class ChartRenderer extends BaseRenderer {
      * @static
      */
     private static $chart_assets_enqueued = false;
-    
+
     /**
      * Whether real-time assets have been enqueued
      *
@@ -158,7 +158,7 @@ class ChartRenderer extends BaseRenderer {
      * @static
      */
     private static $realtime_assets_enqueued = false;
-    
+
     /**
      * Default chart scheme with secure defaults
      *
@@ -184,7 +184,7 @@ class ChartRenderer extends BaseRenderer {
         'step_size'           => null,
         'logarithmic_y_axis'  => false,
     );
-    
+
     /**
      * Default dashboard scheme
      *
@@ -201,7 +201,7 @@ class ChartRenderer extends BaseRenderer {
         'title'      => '',
         'description' => '',
     );
-    
+
     /**
      * Default monitor scheme
      *
@@ -217,7 +217,7 @@ class ChartRenderer extends BaseRenderer {
         'ajax_endpoint'   => '',
         'nonce'           => '',
     );
-    
+
     /**
      * Get singleton instance
      *
@@ -235,7 +235,7 @@ class ChartRenderer extends BaseRenderer {
         }
         return self::$instance;
     }
-    
+
     /**
      * Render chart with optimized performance
      *
@@ -268,18 +268,18 @@ class ChartRenderer extends BaseRenderer {
     public static function render_chart( $scheme, $context ) {
         // Generate cache key for this chart configuration
         $cache_key = 'chart_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         // Check static cache first
         if ( isset( self::$config_cache[ $cache_key ] ) ) {
             return self::$config_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
 
         // Merge with defaults once
         $scheme = wp_parse_args( $scheme, self::DEFAULT_CHART_SCHEME );
-        
+
         // Ensure ID is set
         if ( empty( $scheme['id'] ) ) {
             $scheme['id'] = 'chart-' . uniqid();
@@ -373,7 +373,7 @@ class ChartRenderer extends BaseRenderer {
 
         return $output;
     }
-    
+
     /**
      * Render Treemap Chart (for hierarchical data visualization)
      *
@@ -426,11 +426,11 @@ class ChartRenderer extends BaseRenderer {
      */
     protected function build_chart_config( $scheme, $context ) {
         $config_key = 'config_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$config_cache[ $config_key ] ) ) {
             return self::$config_cache[ $config_key ];
         }
-        
+
         // Build base configuration
         if ( 'treemap' === $scheme['chart_type'] ) {
             $default_config = $this->build_treemap_config( $scheme );
@@ -443,34 +443,34 @@ class ChartRenderer extends BaseRenderer {
                 ),
                 'options' => $this->get_default_options( $scheme['chart_type'], $scheme ),
             );
-            
+
             // Handle root-level data if no datasets provided
             if ( ! empty( $scheme['data'] ) && is_array( $scheme['data'] ) && empty( $scheme['datasets'] ) ) {
-                $default_config['data'] = array_merge( 
-                    $default_config['data'], 
-                    $this->sanitize_chart_data( $scheme['data'] ) 
+                $default_config['data'] = array_merge(
+                    $default_config['data'],
+                    $this->sanitize_chart_data( $scheme['data'] )
                 );
             }
         }
-        
+
         // Merge custom options if provided
         if ( ! empty( $scheme['options'] ) && is_array( $scheme['options'] ) ) {
-            $default_config['options'] = $this->deep_merge_chart_options( 
-                $default_config['options'], 
-                $this->sanitize_chart_options( $scheme['options'] ) 
+            $default_config['options'] = $this->deep_merge_chart_options(
+                $default_config['options'],
+                $this->sanitize_chart_options( $scheme['options'] )
             );
         }
-        
+
         // Apply security analytics configurations
 //        $default_config = $this->apply_security_analytics_config( $default_config, $scheme );
-        
+
         // Apply filters and cache result
         $final_config = apply_filters( 'ultraguard_chart_config', $default_config, $scheme, $context );
         self::$config_cache[ $config_key ] = $final_config;
-        
+
         return $final_config;
     }
-    
+
     /**
      * Build treemap-specific configuration
      *
@@ -493,7 +493,7 @@ class ChartRenderer extends BaseRenderer {
             'options' => $this->get_default_options( 'treemap', $scheme ),
         );
     }
-    
+
     /**
      * Sanitize treemap datasets
      *
@@ -511,13 +511,13 @@ class ChartRenderer extends BaseRenderer {
         if ( ! is_array( $datasets ) ) {
             return array();
         }
-        
+
         $sanitized = array();
         foreach ( $datasets as $dataset ) {
             if ( ! is_array( $dataset ) ) {
                 continue;
             }
-            
+
             $sanitized_dataset = array();
             foreach ( $dataset as $key => $value ) {
                 if ( 'tree' === $key && is_array( $value ) ) {
@@ -532,10 +532,10 @@ class ChartRenderer extends BaseRenderer {
             }
             $sanitized[] = $sanitized_dataset;
         }
-        
+
         return $sanitized;
     }
-    
+
     /**
      * Sanitize treemap tree structure
      *
@@ -551,23 +551,23 @@ class ChartRenderer extends BaseRenderer {
         if ( ! is_array( $tree ) ) {
             return array();
         }
-        
+
         $sanitized = array();
         foreach ( $tree as $item ) {
             if ( ! is_array( $item ) ) {
                 continue;
             }
-            
+
             $sanitized_item = array();
             foreach ( $item as $key => $value ) {
                 $sanitized_item[ $key ] = is_string( $value ) ? esc_html( $value ) : $value;
             }
             $sanitized[] = $sanitized_item;
         }
-        
+
         return $sanitized;
     }
-    
+
     /**
      * Get default options for each chart type with caching
      *
@@ -587,16 +587,16 @@ class ChartRenderer extends BaseRenderer {
      */
     protected function get_default_options( $chart_type, $scheme ) {
         static $options_cache = array();
-        
+
         $cache_key = $chart_type . '_' . md5( wp_json_encode( $scheme ) );
-        
+
         if ( isset( $options_cache[ $cache_key ] ) ) {
             return $options_cache[ $cache_key ];
         }
-        
+
         $use_log_scale         = ! empty( $scheme['logarithmic_y_axis'] );
         $y_axis_type           = $use_log_scale ? 'logarithmic' : 'linear';
-        
+
         $common_options = array(
             'responsive' => true,
             'maintainAspectRatio' => false,
@@ -619,9 +619,9 @@ class ChartRenderer extends BaseRenderer {
                 'intersect' => false,
             ),
         );
-        
+
         $type_specific_options = array();
-        
+
         switch ( $chart_type ) {
             case 'line':
             case 'bar':
@@ -649,14 +649,14 @@ class ChartRenderer extends BaseRenderer {
                     ),
                 );
                 break;
-                
+
             case 'pie':
             case 'doughnut':
                 $type_specific_options = array(
                     'cutout' => 'doughnut' === $chart_type ? '50%' : 0,
                 );
                 break;
-                
+
             case 'radar':
                 $type_specific_options = array(
                     'scales' => array(
@@ -669,7 +669,7 @@ class ChartRenderer extends BaseRenderer {
                     ),
                 );
                 break;
-                
+
             case 'polarArea':
                 $type_specific_options = array(
                     'scales' => array(
@@ -679,7 +679,7 @@ class ChartRenderer extends BaseRenderer {
                     ),
                 );
                 break;
-                
+
             case 'bubble':
                 $type_specific_options = array(
                     'scales' => array(
@@ -702,7 +702,7 @@ class ChartRenderer extends BaseRenderer {
                     ),
                 );
                 break;
-                
+
             case 'scatter':
                 $type_specific_options = array(
                     'scales' => array(
@@ -737,7 +737,7 @@ class ChartRenderer extends BaseRenderer {
                     )
                 );
                 break;
-                
+
             default:
                 $type_specific_options = array(
                     'scales' => array(
@@ -759,17 +759,17 @@ class ChartRenderer extends BaseRenderer {
                     ),
                 );
         }
-        
+
         // Efficient array merging
         $options = $this->array_merge_recursive_distinct( $common_options, $type_specific_options );
-        
+
         // Apply filters and cache
         $final_options = apply_filters( 'ultraguard_chart_options', $options, $chart_type, $scheme );
         $options_cache[ $cache_key ] = $final_options;
-        
+
         return $final_options;
     }
-   
+
     /**
      * Enqueue chart assets with lazy loading
      *
@@ -806,40 +806,40 @@ class ChartRenderer extends BaseRenderer {
         if ( self::$chart_assets_enqueued ) {
             return;
         }
-        
+
         // Register Chart.js only once
         if ( ! wp_script_is( 'chart-js', 'registered' ) ) {
-            wp_register_script( 
-                'chart-js', 
-                'https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js', 
-                array(), 
-                '3.9.1', 
-                true 
+            wp_register_script(
+                'chart-js',
+                'https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js',
+                array(),
+                '3.9.1',
+                true
             );
         }
-        
+
         wp_enqueue_script( 'chart-js' );
-        
+
         // Load specialized plugins based on chart type
         if ( 'treemap' === $chart_type && ! wp_script_is( 'chart-js-treemap', 'registered' ) ) {
-            wp_register_script( 
-                'chart-js-treemap', 
-                'https://cdn.jsdelivr.net/npm/chartjs-chart-treemap@2.0.0/dist/chartjs-chart-treemap.min.js', 
-                array( 'chart-js' ), 
-                '2.0.0', 
-                true 
+            wp_register_script(
+                'chart-js-treemap',
+                'https://cdn.jsdelivr.net/npm/chartjs-chart-treemap@2.0.0/dist/chartjs-chart-treemap.min.js',
+                array( 'chart-js' ),
+                '2.0.0',
+                true
             );
             wp_enqueue_script( 'chart-js-treemap' );
         }
-        
+
         // Add inline script only once
         if ( ! has_action( 'wp_footer', array( $this, 'output_chart_init_script' ) ) ) {
             add_action( 'wp_footer', array( $this, 'output_chart_init_script' ), 99 );
         }
-        
+
         // Mark as enqueued
         self::$chart_assets_enqueued = true;
-        
+
         // Defer action hook
         if ( has_action( 'ultraguard_chart_assets_enqueued' ) ) {
             add_action( 'shutdown', function() {
@@ -847,7 +847,7 @@ class ChartRenderer extends BaseRenderer {
             }, 20 );
         }
     }
-    
+
     /**
      * Output chart initialization script in footer
      *
@@ -867,40 +867,40 @@ class ChartRenderer extends BaseRenderer {
         <script>
         (function($) {
             'use strict';
-            
+
             var ultraguardChartInitialized = false;
-            
+
             function initializeCharts() {
                 if (ultraguardChartInitialized || typeof Chart === 'undefined') {
                     return;
                 }
-                
+
                 $('.ultraguard-chart-container canvas').each(function() {
                     var canvas = this;
                     var configData = $(canvas).data('config');
-                    
+
                     if (!canvas || !configData) {
                         return;
                     }
-                    
-                    var config = typeof configData === 'string' ? 
+
+                    var config = typeof configData === 'string' ?
                         JSON.parse(configData) : configData;
-                    
+
                     var existingChart = Chart.getChart(canvas);
                     if (existingChart) {
                         existingChart.destroy();
                     }
-                    
+
                     try {
                         new Chart(canvas, config);
                     } catch (error) {
                         console.error('Chart initialization error:', error);
                     }
                 });
-                
+
                 ultraguardChartInitialized = true;
             }
-            
+
             // Initialize on DOM ready
             $(function() {
                 if (typeof Chart !== 'undefined') {
@@ -909,17 +909,17 @@ class ChartRenderer extends BaseRenderer {
                     $(document).on('chartjs:loaded', initializeCharts);
                 }
             });
-            
+
             // Reinitialize on dynamic content changes
             $(document).on('ultraguard:dynamic:content:loaded', function() {
                 setTimeout(initializeCharts, 100);
             });
-            
+
         })(jQuery);
         </script>
         <?php
     }
-    
+
     /**
      * Enqueue real-time monitoring assets
      *
@@ -937,26 +937,26 @@ class ChartRenderer extends BaseRenderer {
         if ( self::$realtime_assets_enqueued ) {
             return;
         }
-        
+
         // Ensure Chart.js is loaded
         $this->enqueue_chart_assets( 'line' );
-        
+
         // Register streaming plugin only once
         if ( ! wp_script_is( 'chart-js-plugin-streaming', 'registered' ) ) {
-            wp_register_script( 
-                'chart-js-plugin-streaming', 
-                'https://cdn.jsdelivr.net/npm/chartjs-plugin-streaming@2.0.0/dist/chartjs-plugin-streaming.min.js', 
-                array( 'chart-js' ), 
-                '2.0.0', 
-                true 
+            wp_register_script(
+                'chart-js-plugin-streaming',
+                'https://cdn.jsdelivr.net/npm/chartjs-plugin-streaming@2.0.0/dist/chartjs-plugin-streaming.min.js',
+                array( 'chart-js' ),
+                '2.0.0',
+                true
             );
         }
-        
+
         wp_enqueue_script( 'chart-js-plugin-streaming' );
-        
+
         // Mark as enqueued
         self::$realtime_assets_enqueued = true;
-        
+
         // Defer action hook
         if ( has_action( 'ultraguard_realtime_assets_enqueued' ) ) {
             add_action( 'shutdown', function() {
@@ -964,7 +964,7 @@ class ChartRenderer extends BaseRenderer {
             }, 20 );
         }
     }
-    
+
     /**
      * Sanitize array values for chart labels
      *
@@ -980,10 +980,10 @@ class ChartRenderer extends BaseRenderer {
         if ( ! is_array( $values ) ) {
             return array();
         }
-        
+
         return array_map( 'esc_html', $values );
     }
-    
+
     /**
      * Sanitize chart datasets
      *
@@ -1001,13 +1001,13 @@ class ChartRenderer extends BaseRenderer {
         if ( ! is_array( $datasets ) ) {
             return array();
         }
-        
+
         $sanitized = array();
         foreach ( $datasets as $dataset ) {
             if ( ! is_array( $dataset ) ) {
                 continue;
             }
-            
+
             $sanitized_dataset = array();
             foreach ( $dataset as $key => $value ) {
                 if ( is_string( $value ) ) {
@@ -1022,10 +1022,10 @@ class ChartRenderer extends BaseRenderer {
             }
             $sanitized[] = $sanitized_dataset;
         }
-        
+
         return $sanitized;
     }
-    
+
     /**
      * Sanitize nested chart data
      *
@@ -1066,7 +1066,7 @@ class ChartRenderer extends BaseRenderer {
         if ( ! is_array( $data ) ) {
             return array();
         }
-        
+
         $sanitized = array();
         if ( isset( $data['labels'] ) ) {
             $sanitized['labels'] = $this->sanitize_array_values( $data['labels'] );
@@ -1077,7 +1077,7 @@ class ChartRenderer extends BaseRenderer {
 
         return $sanitized;
     }
-    
+
     /**
      * Sanitize chart options
      *
@@ -1093,7 +1093,7 @@ class ChartRenderer extends BaseRenderer {
         if ( ! is_array( $options ) ) {
             return array();
         }
-        
+
         $sanitized = array();
         foreach ( $options as $key => $value ) {
             if ( is_string( $value ) ) {
@@ -1104,10 +1104,10 @@ class ChartRenderer extends BaseRenderer {
                 $sanitized[ $key ] = $value;
             }
         }
-        
+
         return $sanitized;
     }
-    
+
     /**
      * Render chart with error handling
      *
@@ -1136,20 +1136,20 @@ class ChartRenderer extends BaseRenderer {
             if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
                 \UltraguardPro\core\Logger::error( 'Ultraguard Chart Render Error: ' . $e->getMessage() );
             }
-            
+
             // Defer error action
             if ( has_action( 'ultraguard_chart_render_error' ) ) {
                 add_action( 'shutdown', function() use ( $e, $scheme ) {
                     do_action( 'ultraguard_chart_render_error', $e->getMessage(), $scheme );
                 }, 20 );
             }
-            
-            return '<div class="ultraguard-chart-error"><p>' . 
-                   esc_html__( 'Chart could not be loaded. Please try again later.', 'ultraguard-pro' ) . 
+
+            return '<div class="ultraguard-chart-error"><p>' .
+                   esc_html__( 'Chart could not be loaded. Please try again later.', 'ultraguard-pro' ) .
                    '</p></div>';
         }
     }
-    
+
     /**
      * Efficient array merging that handles numeric keys correctly
      *
@@ -1164,7 +1164,7 @@ class ChartRenderer extends BaseRenderer {
      */
     protected function array_merge_recursive_distinct( $array1, $array2 ) {
         $merged = $array1;
-        
+
         foreach ( $array2 as $key => $value ) {
             if ( is_array( $value ) && isset( $merged[ $key ] ) && is_array( $merged[ $key ] ) ) {
                 $merged[ $key ] = $this->array_merge_recursive_distinct( $merged[ $key ], $value );
@@ -1176,10 +1176,10 @@ class ChartRenderer extends BaseRenderer {
                 $merged[ $key ] = $value;
             }
         }
-        
+
         return $merged;
     }
-    
+
     /**
      * Alias for backward compatibility
      *
@@ -1196,7 +1196,7 @@ class ChartRenderer extends BaseRenderer {
     protected function deep_merge_chart_options( $array1, $array2 ) {
         return $this->array_merge_recursive_distinct( $array1, $array2 );
     }
-    
+
     /**
      * Clear static caches (useful for testing or memory management)
      *

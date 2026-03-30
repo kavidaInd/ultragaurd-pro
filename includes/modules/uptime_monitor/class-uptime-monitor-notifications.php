@@ -35,6 +35,7 @@ class UptimeMonitorNotifications {
             return;
         }
 
+        /* translators: %s: string */
         $subject = sprintf( __( 'UltraGuard Uptime Monitor: site status changed to %s', 'ultraguard-pro' ), strtoupper( $new_status ) );
         MailManager::notification( [
             'to'        => $email,
@@ -73,6 +74,7 @@ class UptimeMonitorNotifications {
             return;
         }
 
+        /* translators: %d: integer */
         $subject = sprintf( __( 'UltraGuard SSL Alert: certificate expires in %d day(s)', 'ultraguard-pro' ), $days );
         MailManager::notification( [
             'to'        => $email,

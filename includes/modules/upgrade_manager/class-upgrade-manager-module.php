@@ -63,7 +63,7 @@ class UpgradeManagerModule extends AbstractModule {
             'priority'         => 101,
             'group'            => 'System',
             'icon'             => 'dashicons-unlock',
-            
+
             'show_free_footer' => false,
         ] );
 

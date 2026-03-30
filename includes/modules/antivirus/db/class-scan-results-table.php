@@ -164,6 +164,44 @@ class ScanResultsTable extends BaseTable {
     }
 
     /**
+     * Check whether a file was previously marked as a false positive.
+     *
+     * The match is intentionally scoped to the same path and content hash so a
+     * changed file is scanned again even if an older version was allowlisted.
+     *
+     * @param string      $file_path Absolute file path.
+     * @param string|null $file_hash Current file hash.
+     * @return bool
+     */
+    public function is_known_false_positive( string $file_path, ?string $file_hash = null ): bool {
+        $matches = $this->get_by(
+            [
+                'file_path'         => $file_path,
+                'is_false_positive' => 1,
+            ],
+            25,
+            'updated_at',
+            'DESC'
+        );
+
+        if ( empty( $matches ) ) {
+            return false;
+        }
+
+        if ( null === $file_hash || '' === $file_hash ) {
+            return true;
+        }
+
+        foreach ( $matches as $row ) {
+            if ( (string) ( $row['file_hash'] ?? '' ) === $file_hash ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * @return string[]
      */
     protected function get_searchable_fields(): array {

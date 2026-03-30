@@ -1,7 +1,7 @@
 <?php
 /**
  * Action Renderer - CORRECTED & ENHANCED VERSION
- * 
+ *
  * This file contains the ActionRenderer class which provides optimized
  * rendering methods for various action UI components including buttons,
  * button groups, AJAX actions, bulk actions, and action bars. The class
@@ -57,7 +57,7 @@ defined( 'ABSPATH' ) || exit;
  *     'url' => 'https://example.com',
  *     'target' => '_blank'
  * ], []);
- * 
+ *
  * // Render a connected button group
  * $group_html = ActionRenderer::render_button_group([
  *     'buttons' => [
@@ -68,7 +68,7 @@ defined( 'ABSPATH' ) || exit;
  *     'alignment' => 'center',
  *     'size' => 'small'
  * ], []);
- * 
+ *
  * // Render an AJAX action
  * $ajax_html = ActionRenderer::render_ajax_action([
  *     'ajax_action' => 'process_data',
@@ -78,7 +78,7 @@ defined( 'ABSPATH' ) || exit;
  * ], []);
  */
 class ActionRenderer extends BaseRenderer {
-    
+
     /**
      * Static instance cache
      *
@@ -90,7 +90,7 @@ class ActionRenderer extends BaseRenderer {
      * @static
      */
     private static $instance = null;
-    
+
     /**
      * Cached validation arrays
      *
@@ -109,7 +109,7 @@ class ActionRenderer extends BaseRenderer {
         'sizes' => [ 'mini', 'small', 'medium', 'large', 'xlarge' ],
         'group_styles' => [ 'default', 'connected', 'segmented', 'primary', 'secondary', 'success', 'error', 'danger', 'warning', 'info' ],
     ];
-    
+
     /**
      * Default scheme cache
      *
@@ -121,7 +121,7 @@ class ActionRenderer extends BaseRenderer {
      * @static
      */
     private static $default_schemes = [];
-    
+
     /**
      * Get static instance
      *
@@ -139,7 +139,7 @@ class ActionRenderer extends BaseRenderer {
         }
         return self::$instance;
     }
-    
+
     /**
      * Get cached default scheme
      *
@@ -155,7 +155,7 @@ class ActionRenderer extends BaseRenderer {
      */
     private static function get_default_scheme( $method, $custom = [] ) {
         $cache_key = $method . '_' . md5( wp_json_encode( $custom ) );
-        
+
         if ( ! isset( self::$default_schemes[ $cache_key ] ) ) {
             switch ( $method ) {
                 case 'render_button':
@@ -183,7 +183,7 @@ class ActionRenderer extends BaseRenderer {
                         'modal_id'        => '',          // NEW: Reference to existing modal
                     ] );
                     break;
-                    
+
                 case 'render_button_group':
                     self::$default_schemes[ $cache_key ] = wp_parse_args( $custom, [
                         'buttons'   => [],
@@ -195,7 +195,7 @@ class ActionRenderer extends BaseRenderer {
                         'connected' => false, // Backward compatibility
                     ] );
                     break;
-                    
+
                 case 'render_ajax_action':
                     self::$default_schemes[ $cache_key ] = wp_parse_args( $custom, [
                         'ajax_action'      => '',
@@ -211,7 +211,7 @@ class ActionRenderer extends BaseRenderer {
                         'ajax_data'        => [],
                     ] );
                     break;
-                    
+
                 case 'render_bulk_action':
                     self::$default_schemes[ $cache_key ] = wp_parse_args( $custom, [
                         'actions'    => [],
@@ -223,7 +223,7 @@ class ActionRenderer extends BaseRenderer {
                         'empty_text' => __( 'Bulk Actions', 'ultraguard-pro' ),
                     ] );
                     break;
-                    
+
                 case 'render_action_bar':
                     self::$default_schemes[ $cache_key ] = wp_parse_args( $custom, [
                         'actions'   => [],
@@ -233,7 +233,7 @@ class ActionRenderer extends BaseRenderer {
                         'spacing'   => 'normal',
                     ] );
                     break;
-                    
+
                 case 'render_link_button':
                     self::$default_schemes[ $cache_key ] = wp_parse_args( $custom, [
                         'url'          => '',
@@ -243,7 +243,7 @@ class ActionRenderer extends BaseRenderer {
                         'size'         => 'medium',
                     ] );
                     break;
-                    
+
                 case 'render_icon_button':
                     self::$default_schemes[ $cache_key ] = wp_parse_args( $custom, [
                         'icon'         => '',
@@ -256,7 +256,7 @@ class ActionRenderer extends BaseRenderer {
                         'class'        => 'ultraguard-button-icon-only',
                     ] );
                     break;
-                    
+
                 case 'render_submit':
                     self::$default_schemes[ $cache_key ] = wp_parse_args( $custom, [
                         'button_style' => 'primary',
@@ -268,7 +268,7 @@ class ActionRenderer extends BaseRenderer {
                         'value'        => '1',
                     ] );
                     break;
-                    
+
                 case 'render_reset':
                     self::$default_schemes[ $cache_key ] = wp_parse_args( $custom, [
                         'button_style' => 'secondary',
@@ -280,15 +280,15 @@ class ActionRenderer extends BaseRenderer {
                         'value'        => '1',
                     ] );
                     break;
-                    
+
                 default:
                     self::$default_schemes[ $cache_key ] = $custom;
             }
         }
-        
+
         return self::$default_schemes[ $cache_key ];
     }
-    
+
     /**
      * Fast sanitize key with cache
      *
@@ -302,21 +302,21 @@ class ActionRenderer extends BaseRenderer {
      */
     private static function fast_sanitize_key( $key ) {
         static $cache = [];
-        
+
         if ( ! is_string( $key ) ) {
             return '';
         }
-        
+
         if ( isset( $cache[ $key ] ) ) {
             return $cache[ $key ];
         }
-        
+
         $sanitized = sanitize_key( $key );
         $cache[ $key ] = $sanitized;
-        
+
         return $sanitized;
     }
-    
+
     /**
      * Fast sanitize HTML class with cache
      *
@@ -330,21 +330,21 @@ class ActionRenderer extends BaseRenderer {
      */
     private static function fast_sanitize_html_class( $class ) {
         static $cache = [];
-        
+
         if ( ! is_string( $class ) ) {
             return '';
         }
-        
+
         if ( isset( $cache[ $class ] ) ) {
             return $cache[ $class ];
         }
-        
+
         $sanitized = sanitize_html_class( $class );
         $cache[ $class ] = $sanitized;
-        
+
         return $sanitized;
     }
-    
+
     /**
      * Render button - CORRECTED & ENHANCED VERSION
      *
@@ -380,20 +380,20 @@ class ActionRenderer extends BaseRenderer {
     public static function render_button( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Use cached defaults
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'render_button' ) );
-        
+
         // Fast validation
         if ( ! in_array( $scheme['button_type'], self::$validation_cache['button_types'], true ) ) {
             $scheme['button_type'] = 'button';
         }
-        
+
         // Validate size
         if ( ! in_array( $scheme['size'], self::$validation_cache['sizes'], true ) ) {
             $scheme['size'] = 'medium';
         }
-        
+
         // Build classes array efficiently
         $classes = [
             'ultraguard-button',
@@ -401,12 +401,12 @@ class ActionRenderer extends BaseRenderer {
             'ultraguard-button-' . self::fast_sanitize_key( $scheme['button_style'] ),
             'ultraguard-button-' . self::fast_sanitize_key( $scheme['size'] ),
         ];
-        
+
         // Add icon-only class if applicable
         if ( $scheme['icon_only'] && ! empty( $scheme['icon'] ) ) {
             $classes[] = 'ultraguard-button-icon-only';
         }
-        
+
         if ( ! empty( $scheme['class'] ) ) {
             $custom_classes = explode( ' ', $scheme['class'] );
             foreach ( $custom_classes as $custom_class ) {
@@ -416,20 +416,20 @@ class ActionRenderer extends BaseRenderer {
                 }
             }
         }
-        
+
         $attributes = [
             'type' => $scheme['button_type'],
         ];
-        
+
         // Set ID and name with fast sanitization
         if ( ! empty( $scheme['id'] ) ) {
             $attributes['id'] = self::fast_sanitize_key( $scheme['id'] );
         }
-        
+
         if ( ! empty( $scheme['name'] ) ) {
             $attributes['name'] = self::fast_sanitize_key( $scheme['name'] );
         }
-        
+
         if ( ! empty( $scheme['value'] ) ) {
             $attributes['value'] = sanitize_text_field( is_array( $scheme['value'] ) ? (string)( $scheme['value']['value'] ?? $scheme['value']['content'] ?? '' ) : (string)$scheme['value'] );
         }
@@ -441,29 +441,29 @@ class ActionRenderer extends BaseRenderer {
         if ( ! empty( $scheme['aria_label'] ) ) {
             $attributes['aria-label'] = sanitize_text_field( is_array( $scheme['aria_label'] ) ? (string) ( $scheme['aria_label']['text'] ?? $scheme['aria_label']['content'] ?? '' ) : (string) $scheme['aria_label'] );
         }
-        
+
         if ( $scheme['disabled'] ) {
             $attributes['disabled'] = 'disabled';
             $classes[] = 'ultraguard-button-disabled';
         }
-        
+
         // Determine tag and handle URL
         $tag = 'button';
         if ( ! empty( $scheme['url'] ) ) {
             unset( $attributes['type'] );
             $attributes['href'] = esc_url( $scheme['url'] );
             $tag = 'a';
-            
+
             // Validate target
             if ( in_array( $scheme['target'], self::$validation_cache['targets'], true ) ) {
                 $attributes['target'] = $scheme['target'];
-                
+
                 if ( '_blank' === $scheme['target'] ) {
                     $attributes['rel'] = 'noopener noreferrer';
                 }
             }
         }
-        
+
         // Handle AJAX with optimized nonce generation
         if ( ! empty( $scheme['ajax'] ) && is_array( $scheme['ajax'] ) && ! empty( $scheme['ajax']['action'] ) ) {
             $ajax_config = wp_parse_args( $scheme['ajax'], [
@@ -473,41 +473,41 @@ class ActionRenderer extends BaseRenderer {
                 'method'  => 'POST',
                 'data'    => [], // Backward compatible: data within ajax array
             ] );
-            
+
             // Nonce: default to the shared admin nonce so it matches what the PHP
             // AjaxManager verifies (register_action defaults to 'ultraguard_admin_nonce').
             // Per-action nonces ('ultraguard_ajax_{action}') will never verify correctly.
             if ( empty( $ajax_config['nonce'] ) ) {
                 $ajax_config['nonce'] = wp_create_nonce( 'ultraguard_admin_nonce' );
             }
-            
+
             $classes[] = 'ultraguard-ajax-action';
             $attributes['data-ajax-action'] = self::fast_sanitize_key( $ajax_config['action'] );
             $attributes['data-nonce'] = sanitize_text_field( $ajax_config['nonce'] );
-            
+
             // Validate method
             $method_upper = strtoupper( $ajax_config['method'] );
             if ( in_array( $method_upper, self::$validation_cache['methods'], true ) ) {
                 $attributes['data-ajax-method'] = $method_upper;
             }
-            
+
             if ( ! empty( $ajax_config['confirm'] ) ) {
                 $attributes['data-confirm'] = sanitize_text_field( $ajax_config['confirm'] );
             }
-            
+
             // Handle AJAX data - merge from both sources (backward compatible)
             $ajax_data = [];
-            
+
             // 1. Get data from ajax['data'] (backward compatible)
             if ( ! empty( $ajax_config['data'] ) && is_array( $ajax_config['data'] ) ) {
                 $ajax_data = array_merge( $ajax_data, $ajax_config['data'] );
             }
-            
+
             // 2. Get data from top-level ajax_data (new parameter)
             if ( ! empty( $scheme['ajax_data'] ) && is_array( $scheme['ajax_data'] ) ) {
                 $ajax_data = array_merge( $ajax_data, $scheme['ajax_data'] );
             }
-            
+
             // Encode AJAX data if we have any
             if ( ! empty( $ajax_data ) ) {
                 $json_value = wp_json_encode( $ajax_data );
@@ -533,14 +533,14 @@ class ActionRenderer extends BaseRenderer {
             $classes[] = 'ultraguard-modal-trigger';
         }
 
-        if ( ! empty( $scheme['data']['modal-trigger'] ) || 
+        if ( ! empty( $scheme['data']['modal-trigger'] ) ||
              ! empty( $scheme['data']['modal_trigger'] ) ||
              ! empty( $scheme['data']['modal-id'] ) ||
              ! empty( $scheme['data']['modal_id'] ) ) {
 
             $classes[] = 'ultraguard-modal-trigger';
         }
-        
+
         // Handle data attributes efficiently (for non-AJAX data attributes)
         if ( ! empty( $scheme['data'] ) && is_array( $scheme['data'] ) ) {
             foreach ( $scheme['data'] as $data_key => $data_value ) {
@@ -548,10 +548,10 @@ class ActionRenderer extends BaseRenderer {
                 if ( 'ajax-data' === $data_key || 'ajax_data' === $data_key ) {
                     continue;
                 }
-                
+
                 $safe_key = self::fast_sanitize_key( $data_key );
                 $attr_key = 'data-' . $safe_key;
-                
+
                 if ( is_array( $data_value ) || is_object( $data_value ) ) {
                     $json_value = wp_json_encode( $data_value );
                     if ( false !== $json_value ) {
@@ -566,24 +566,24 @@ class ActionRenderer extends BaseRenderer {
                 }
             }
         }
-        
+
         // Finalize classes
         $attributes['class'] = implode( ' ', array_filter( $classes ) );
-        
+
         // Apply filters only if there are filters hooked
         if ( has_filter( 'ultraguard_button_attributes' ) ) {
             $attributes = apply_filters( 'ultraguard_button_attributes', $attributes, $scheme, $context );
         }
-        
+
         // Build icon and content
         $content = '';
         if ( ! $scheme['icon_only'] || empty( $scheme['icon'] ) ) {
             $content = is_array( $scheme['text'] ) ? esc_html( (string) ( $scheme['text']['text'] ?? $scheme['text']['content'] ?? '' ) ) : esc_html( (string) $scheme['text'] );
         }
-        
+
         if ( ! empty( $scheme['icon'] ) ) {
             $icon_html = $instance->render_ui_icon( $scheme['icon'] );
-            
+
             if ( $scheme['icon_only'] ) {
                 $content = $icon_html;
                 // Add aria-label for accessibility
@@ -600,20 +600,20 @@ class ActionRenderer extends BaseRenderer {
                 }
             }
         }
-        
+
         if ( has_filter( 'ultraguard_button_content' ) ) {
             $content = apply_filters( 'ultraguard_button_content', $content, $scheme, $context );
         }
-        
+
         // Build attributes string efficiently
         $attributes_string = self::build_attributes_string( $attributes );
-        
+
         $output = sprintf( '<%s%s>%s</%s>', $tag, $attributes_string, $content, $tag );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Build attributes string efficiently
      *
@@ -629,7 +629,7 @@ class ActionRenderer extends BaseRenderer {
         if ( empty( $attributes ) ) {
             return '';
         }
-        
+
         $parts = [];
         foreach ( $attributes as $key => $value ) {
             if ( is_bool( $value ) ) {
@@ -640,10 +640,10 @@ class ActionRenderer extends BaseRenderer {
                 $parts[] = sprintf( '%s="%s"', esc_attr( $key ), esc_attr( $value ) );
             }
         }
-        
+
         return $parts ? ' ' . implode( ' ', $parts ) : '';
     }
-    
+
     /**
      * Render button group - CORRECTED & ENHANCED VERSION
      *
@@ -677,45 +677,45 @@ class ActionRenderer extends BaseRenderer {
     public static function render_button_group( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Use cached defaults
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'render_button_group' ) );
-        
+
         // Fast validation
         if ( empty( $scheme['buttons'] ) || ! is_array( $scheme['buttons'] ) ) {
             return '';
         }
-        
+
         // Backward compatibility: convert 'connected' boolean to style
         if ( ! empty( $scheme['connected'] ) && 'default' === $scheme['style'] ) {
             $scheme['style'] = 'connected';
         }
-        
+
         // Validate alignment
         if ( ! in_array( $scheme['alignment'], self::$validation_cache['alignments'], true ) ) {
             $scheme['alignment'] = 'left';
         }
-        
+
         // Validate style
         if ( ! in_array( $scheme['style'], self::$validation_cache['group_styles'], true ) ) {
             $scheme['style'] = 'default';
         }
-        
+
         // Validate size
         if ( ! in_array( $scheme['size'], self::$validation_cache['sizes'], true ) ) {
             $scheme['size'] = 'medium';
         }
-        
+
         $classes = [
             'ultraguard-button-group',
             'ultraguard-button-group-' . self::fast_sanitize_key( $scheme['alignment'] ),
             'ultraguard-button-group-' . self::fast_sanitize_key( $scheme['size'] ),
         ];
-        
+
         if ( 'default' !== $scheme['style'] ) {
             $classes[] = 'ultraguard-button-group-' . self::fast_sanitize_key( $scheme['style'] );
         }
-        
+
         if ( ! empty( $scheme['class'] ) ) {
             $custom_classes = explode( ' ', $scheme['class'] );
             foreach ( $custom_classes as $custom_class ) {
@@ -725,11 +725,11 @@ class ActionRenderer extends BaseRenderer {
                 }
             }
         }
-        
+
         if ( has_filter( 'ultraguard_button_group_classes' ) ) {
             $classes = apply_filters( 'ultraguard_button_group_classes', $classes, $scheme, $context );
         }
-        
+
         // Render buttons with early exit and size propagation
         $buttons_html = '';
         foreach ( $scheme['buttons'] as $button_scheme ) {
@@ -738,35 +738,35 @@ class ActionRenderer extends BaseRenderer {
                 if ( ! isset( $button_scheme['size'] ) && 'medium' !== $scheme['size'] ) {
                     $button_scheme['size'] = $scheme['size'];
                 }
-                
+
                 $rendered_button = $instance->engine->render( $button_scheme, $context );
                 if ( $rendered_button ) {
                     $buttons_html .= $rendered_button;
                 }
             }
         }
-        
+
         if ( empty( $buttons_html ) ) {
             return '';
         }
-        
+
         $wrapper_attrs = [
             'class' => implode( ' ', array_filter( $classes ) ),
             'role'  => 'group',
         ];
-        
+
         if ( ! empty( $scheme['id'] ) ) {
             $wrapper_attrs['id'] = self::fast_sanitize_key( $scheme['id'] );
         }
-        
+
         $attributes_string = self::build_attributes_string( $wrapper_attrs );
-        
+
         $content = sprintf( '<div%s>%s</div>', $attributes_string, $buttons_html );
         $output = $instance->after_render( $content, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render submit button - ENHANCED VERSION
      *
@@ -791,10 +791,10 @@ class ActionRenderer extends BaseRenderer {
         // Use cached defaults
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'render_submit' ) );
         $scheme['button_type'] = 'submit';
-        
+
         return self::render_button( $scheme, $context );
     }
-    
+
     /**
      * Render reset button - ENHANCED VERSION
      *
@@ -818,10 +818,10 @@ class ActionRenderer extends BaseRenderer {
         // Use cached defaults
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'render_reset' ) );
         $scheme['button_type'] = 'reset';
-        
+
         return self::render_button( $scheme, $context );
     }
-    
+
     /**
      * Render AJAX action - ENHANCED VERSION
      *
@@ -851,44 +851,44 @@ class ActionRenderer extends BaseRenderer {
     public static function render_ajax_action( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Use cached defaults
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'render_ajax_action' ) );
-        
+
         // Fast validation
         if ( empty( $scheme['ajax_action'] ) ) {
             return '';
         }
-        
+
         // Nonce: use the shared admin nonce so PHP AjaxManager::verify_nonce() matches.
         // Per-action nonces ('ultraguard_ajax_{action}') are never verified server-side.
         if ( empty( $scheme['nonce'] ) ) {
             $scheme['nonce'] = wp_create_nonce( 'ultraguard_admin_nonce' );
         }
-        
+
         // Build AJAX config efficiently
         $ajax_config = [
             'action' => $scheme['ajax_action'],
             'nonce'  => $scheme['nonce'],
             'method' => $scheme['method'],
         ];
-        
+
         if ( ! empty( $scheme['confirm_message'] ) ) {
             $ajax_config['confirm'] = $scheme['confirm_message'];
         }
-        
+
         // Handle backward compatibility: if old format has data in ajax array, preserve it
         if ( isset( $scheme['ajax'] ) && is_array( $scheme['ajax'] ) && isset( $scheme['ajax']['data'] ) ) {
             $ajax_config['data'] = $scheme['ajax']['data'];
         }
-        
+
         $scheme['ajax'] = $ajax_config;
-        
+
         // Add classes efficiently
-        $scheme['class'] = $scheme['class'] 
-            ? $scheme['class'] . ' ultraguard-ajax-action' 
+        $scheme['class'] = $scheme['class']
+            ? $scheme['class'] . ' ultraguard-ajax-action'
             : 'ultraguard-ajax-action';
-        
+
         // Add loading text
         if ( ! empty( $scheme['loading_text'] ) ) {
             if ( ! isset( $scheme['data'] ) ) {
@@ -896,10 +896,10 @@ class ActionRenderer extends BaseRenderer {
             }
             $scheme['data']['loading-text'] = $scheme['loading_text'];
         }
-        
+
         return self::render_button( $scheme, $context );
     }
-    
+
     /**
      * Render bulk action - ENHANCED VERSION
      *
@@ -927,35 +927,35 @@ class ActionRenderer extends BaseRenderer {
     public static function render_bulk_action( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Use cached defaults
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'render_bulk_action' ) );
-        
+
         // Fast validation
         if ( empty( $scheme['actions'] ) || ! is_array( $scheme['actions'] ) ) {
             return '';
         }
-        
+
         // Validate button size
         if ( ! in_array( $scheme['button_size'], self::$validation_cache['sizes'], true ) ) {
             $scheme['button_size'] = 'medium';
         }
-        
+
         // Build options HTML efficiently
         $options = [ sprintf( '<option value="">%s</option>', esc_html( $scheme['empty_text'] ) ) ];
-        
+
         // Apply filters only if needed
         $actions = $scheme['actions'];
         if ( has_filter( 'ultraguard_bulk_action_options' ) ) {
             $actions = apply_filters( 'ultraguard_bulk_action_options', $actions, $scheme, $context );
         }
-        
+
         foreach ( $actions as $action_value => $action_label ) {
             $safe_value = self::fast_sanitize_key( $action_value );
             $safe_label = sanitize_text_field( $action_label );
             $options[] = sprintf( '<option value="%s">%s</option>', esc_attr( $safe_value ), esc_html( $safe_label ) );
         }
-        
+
         // Build classes
         $classes = [ 'ultraguard-bulk-actions' ];
         if ( ! empty( $scheme['class'] ) ) {
@@ -967,16 +967,16 @@ class ActionRenderer extends BaseRenderer {
                 }
             }
         }
-        
+
         $select_id = ! empty( $scheme['id'] ) ? self::fast_sanitize_key( $scheme['id'] ) : '';
         $select_id_attr = $select_id ? sprintf( ' id="%s"', esc_attr( $select_id ) ) : '';
-        
+
         $select_name = self::fast_sanitize_key( $scheme['name'] );
-        
+
         // Build button classes with size
-        $button_classes = 'button ultraguard-button ultraguard-button-secondary ultraguard-button-' . 
+        $button_classes = 'button ultraguard-button ultraguard-button-secondary ultraguard-button-' .
                          self::fast_sanitize_key( $scheme['button_size'] ) . ' ultraguard-bulk-action-apply';
-        
+
         $content = sprintf(
             '<div class="%s">' .
             '<select name="%s"%s class="ultraguard-bulk-action-select">%s</select>' .
@@ -989,13 +989,13 @@ class ActionRenderer extends BaseRenderer {
             esc_attr( $button_classes ),
             esc_html( $scheme['button_text'] )
         );
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render action bar - ENHANCED VERSION
      *
@@ -1022,19 +1022,19 @@ class ActionRenderer extends BaseRenderer {
     public static function render_action_bar( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Use cached defaults
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'render_action_bar' ) );
-        
+
         // Fast validation
         if ( empty( $scheme['actions'] ) || ! is_array( $scheme['actions'] ) ) {
             return '';
         }
-        
+
         if ( ! in_array( $scheme['alignment'], self::$validation_cache['alignments'], true ) ) {
             $scheme['alignment'] = 'right';
         }
-        
+
         // Render actions with early exit
         $actions_html = '';
         foreach ( $scheme['actions'] as $action_scheme ) {
@@ -1045,17 +1045,17 @@ class ActionRenderer extends BaseRenderer {
                 }
             }
         }
-        
+
         if ( empty( $actions_html ) ) {
             return '';
         }
-        
+
         $classes = [
             'ultraguard-action-bar',
             'ultraguard-action-bar-' . self::fast_sanitize_key( $scheme['alignment'] ),
             'ultraguard-action-bar-spacing-' . self::fast_sanitize_key( $scheme['spacing'] ),
         ];
-        
+
         if ( ! empty( $scheme['class'] ) ) {
             $custom_classes = explode( ' ', $scheme['class'] );
             foreach ( $custom_classes as $custom_class ) {
@@ -1065,29 +1065,29 @@ class ActionRenderer extends BaseRenderer {
                 }
             }
         }
-        
+
         if ( has_filter( 'ultraguard_action_bar_classes' ) ) {
             $classes = apply_filters( 'ultraguard_action_bar_classes', $classes, $scheme, $context );
         }
-        
+
         $wrapper_attrs = [
             'class'      => implode( ' ', array_filter( $classes ) ),
             'role'       => 'group',
             'aria-label' => __( 'Action buttons', 'ultraguard-pro' ),
         ];
-        
+
         if ( ! empty( $scheme['id'] ) ) {
             $wrapper_attrs['id'] = self::fast_sanitize_key( $scheme['id'] );
         }
-        
+
         $attributes_string = self::build_attributes_string( $wrapper_attrs );
-        
+
         $content = sprintf( '<div%s>%s</div>', $attributes_string, $actions_html );
         $output = $instance->after_render( $content, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render link button - ENHANCED VERSION
      *
@@ -1112,15 +1112,15 @@ class ActionRenderer extends BaseRenderer {
     public static function render_link_button( $scheme, $context ) {
         // Use cached defaults
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'render_link_button' ) );
-        
+
         // Fast validation
         if ( empty( $scheme['url'] ) ) {
             return '';
         }
-        
+
         return self::render_button( $scheme, $context );
     }
-    
+
     /**
      * Render icon button - ENHANCED VERSION
      *
@@ -1150,24 +1150,24 @@ class ActionRenderer extends BaseRenderer {
     public static function render_icon_button( $scheme, $context ) {
         // Use cached defaults
         $scheme = wp_parse_args( $scheme, self::get_default_scheme( 'render_icon_button' ) );
-        
+
         // Fast validation
         if ( empty( $scheme['icon'] ) ) {
             return '';
         }
-        
+
         // Add accessibility attributes
         if ( empty( $scheme['text'] ) && ! empty( $scheme['aria_label'] ) ) {
             $scheme['aria_label'] = $scheme['aria_label'];
         }
-        
+
         if ( ! empty( $scheme['title'] ) ) {
             $scheme['title'] = $scheme['title'];
         }
-        
+
         return self::render_button( $scheme, $context );
     }
-    
+
     /**
      * Clear static caches (for testing)
      *

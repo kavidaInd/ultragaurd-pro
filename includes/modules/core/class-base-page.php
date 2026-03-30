@@ -347,7 +347,8 @@ abstract class BasePage {
 
         return [
             'type'  => 'card',
-            'title' => sprintf( '🔒 %s — %s', $feature['label'], __( 'Pro Feature', 'ultraguard-pro' ) ),
+            'title' => /* translators: %1$s: feature name, %2$s: 'Pro Feature' label */
+            sprintf( '🔒 %1$s — %2$s', esc_html( $feature['label'] ), esc_html( __( 'Pro Feature', 'ultraguard-pro' ) ) ),
             'icon'  => $feature['icon'] ?? 'dashicons-lock',
             'class' => 'ultraguard-pro-upsell-card',
             'data'  => array_filter( [

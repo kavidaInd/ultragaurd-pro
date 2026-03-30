@@ -174,12 +174,12 @@ class ComplianceReportsModule extends AbstractModule {
         header( 'Content-Type: text/html; charset=utf-8' );
         header( 'X-Frame-Options: SAMEORIGIN' );
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-        echo $html_content;
+        echo $html_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML report content escaped during generation  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer output, escaped internally via esc_* functions
         exit;
     }
 
     public function enqueue_assets(): void {
-        $ug_page = sanitize_key( $_GET['ug_page'] ?? '' );
+        $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
         if ( ! in_array( $ug_page, [ 'compliance-reports', 'compliance-reports-settings' ], true ) ) {
             return;
         }
@@ -294,6 +294,7 @@ class ComplianceReportsModule extends AbstractModule {
 
         MailManager::report( [
             'to'          => $email,
+            /* translators: %s: string */
             'subject'     => sprintf( __( 'UltraGuard Monthly Compliance Report: %s', 'ultraguard-pro' ), gmdate( 'F Y', strtotime( $to ) ) ),
             'title'       => __( 'Monthly Compliance Report Ready', 'ultraguard-pro' ),
             'message'     => __( 'UltraGuard generated your scheduled monthly security audit report and attached it to this email.', 'ultraguard-pro' ),

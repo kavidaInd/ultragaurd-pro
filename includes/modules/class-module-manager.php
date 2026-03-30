@@ -82,6 +82,7 @@ class ModuleManager {
 
     public function activate( string $id ): array {
         if ( ! $this->module_exists( $id ) ) {
+            /* translators: %s: string */
             return [ 'success' => false, 'message' => sprintf( __( 'Module "%s" not found.', 'ultraguard-pro' ), $id ) ];
         }
 
@@ -111,6 +112,7 @@ class ModuleManager {
 
         return [
             'success'   => true,
+            /* translators: %s: string */
             'message'   => sprintf( __( 'Module "%s" activated. The page will reload to apply changes.', 'ultraguard-pro' ), $this->get_module_name( $id ) ),
             'module_id' => $id,
             'reload'    => true,
@@ -119,6 +121,7 @@ class ModuleManager {
 
     public function deactivate( string $id ): array {
         if ( ! $this->module_exists( $id ) ) {
+            /* translators: %s: string */
             return [ 'success' => false, 'message' => sprintf( __( 'Module "%s" not found.', 'ultraguard-pro' ), $id ) ];
         }
 
@@ -138,6 +141,7 @@ class ModuleManager {
 
         return [
             'success'   => true,
+            /* translators: %s: string */
             'message'   => sprintf( __( 'Module "%s" deactivated. The page will reload to apply changes.', 'ultraguard-pro' ), $this->get_module_name( $id ) ),
             'module_id' => $id,
             'reload'    => true,
@@ -150,7 +154,7 @@ class ModuleManager {
         }
 
         if ( ! LicenseInfo::instance()->isPro() ) {
-            @unlink( $zip_path );
+            wp_delete_file( $zip_path );
             return [
                 'success'      => false,
                 'message'      => __( 'Uploading third-party modules requires UltraGuard Pro.', 'ultraguard-pro' ),
@@ -163,7 +167,7 @@ class ModuleManager {
         $tmp = $this->modules_dir . 'tmp_' . time() . '/';
         wp_mkdir_p( $tmp );
         $unzipped = unzip_file( $zip_path, $tmp );
-        @unlink( $zip_path );
+        wp_delete_file( $zip_path );
 
         if ( is_wp_error( $unzipped ) ) {
             $this->rmdir_recursive( $tmp );
@@ -194,11 +198,13 @@ class ModuleManager {
 
         if ( $this->is_builtin( $id ) ) {
             $this->rmdir_recursive( $tmp );
+            /* translators: %s: string */
             return [ 'success' => false, 'message' => sprintf( __( 'Cannot overwrite built-in module "%s".', 'ultraguard-pro' ), $id ) ];
         }
 
         if ( ! empty( $manifest['requires'] ) && version_compare( ULTRAGUARD_PRO_VERSION, $manifest['requires'], '<' ) ) {
             $this->rmdir_recursive( $tmp );
+            /* translators: %s: string */
             return [ 'success' => false, 'message' => sprintf( __( 'Module requires UltraGuard Pro %s or newer.', 'ultraguard-pro' ), $manifest['requires'] ) ];
         }
 
@@ -223,6 +229,7 @@ class ModuleManager {
 
         return [
             'success'   => true,
+            /* translators: %s: string */
             'message'   => sprintf( __( 'Module "%s" installed and activated successfully.', 'ultraguard-pro' ), $manifest['name'] ?? $id ),
             'module_id' => $id,
             'reload'    => true,
@@ -259,6 +266,7 @@ class ModuleManager {
 
         return [
             'success' => true,
+            /* translators: %s: string */
             'message' => sprintf( __( 'Module "%s" uninstalled successfully.', 'ultraguard-pro' ), $name ),
             'reload'  => true,
         ];
@@ -439,7 +447,7 @@ class ModuleManager {
         foreach ( scandir( $dir ) ?: [] as $item ) {
             if ( $item === '.' || $item === '..' ) { continue; }
             $path = $dir . $item;
-            is_dir( $path ) ? $this->rmdir_recursive( trailingslashit( $path ) ) : @unlink( $path );
+            is_dir( $path ) ? $this->rmdir_recursive( trailingslashit( $path ) ) : wp_delete_file( $path );
         }
         @rmdir( $dir );
     }

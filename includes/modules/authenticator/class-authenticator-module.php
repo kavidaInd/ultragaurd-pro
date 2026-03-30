@@ -126,7 +126,7 @@ class AuthenticatorModule extends AbstractModule {
             'id'              => 'passkeys',
             'page_title'      => __( 'Passkeys', 'ultraguard-pro' ),
             'menu_title'      => __( 'Passkeys', 'ultraguard-pro' ),
-            'capability'      => 'manage_options',
+            'capability'      => 'read',
             'scheme_callback' => [ new pages\PasskeysDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'       => 'authenticator',
             'priority'        => 58,

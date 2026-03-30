@@ -18,6 +18,7 @@ class FirewallLogs extends BasePage {
         $id = (int) ( $r['id'] ?? 0 );
         return [
             'id'      => 'fw-view-log-' . $id,
+            /* translators: %d: integer */
             'title'   => sprintf( __( 'Log Entry #%d', 'ultraguard-pro' ), $id ),
             'size'    => 'medium',
             'content' => $this->modal_content( [
@@ -56,6 +57,7 @@ class FirewallLogs extends BasePage {
                 'ajax'         => [
                     'action'  => 'ultraguard_block_ip_from_log',
                     'data'    => [ 'log_id' => $id ],
+                    /* translators: %s: string */
                     'confirm' => sprintf( __( 'Block IP %s?', 'ultraguard-pro' ), $ip ),
                 ],
             ],

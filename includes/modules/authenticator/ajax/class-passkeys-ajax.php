@@ -43,12 +43,30 @@ class PasskeysAjax extends AbstractAjaxHandler {
 
     public function register(): void {
         $this->register_actions( [
-            'ultraguard_passkeys_save_settings'           => [ $this, 'handle_save_settings' ],
-            'ultraguard_passkeys_registration_options'    => [ $this, 'handle_registration_options' ],
-            'ultraguard_passkeys_complete_registration'   => [ $this, 'handle_complete_registration' ],
-            'ultraguard_passkeys_delete_credential'       => [ $this, 'handle_delete_credential' ],
-            'ultraguard_passkeys_generate_recovery_codes' => [ $this, 'handle_generate_recovery_codes' ],
-            'ultraguard_passkeys_list_credentials'        => [ $this, 'handle_list_credentials' ],
+            'ultraguard_passkeys_save_settings'           => [
+                'handler' => [ $this, 'handle_save_settings' ],
+                'cap'     => 'manage_options',
+            ],
+            'ultraguard_passkeys_registration_options'    => [
+                'handler' => [ $this, 'handle_registration_options' ],
+                'cap'     => 'read',
+            ],
+            'ultraguard_passkeys_complete_registration'   => [
+                'handler' => [ $this, 'handle_complete_registration' ],
+                'cap'     => 'read',
+            ],
+            'ultraguard_passkeys_delete_credential'       => [
+                'handler' => [ $this, 'handle_delete_credential' ],
+                'cap'     => 'read',
+            ],
+            'ultraguard_passkeys_generate_recovery_codes' => [
+                'handler' => [ $this, 'handle_generate_recovery_codes' ],
+                'cap'     => 'read',
+            ],
+            'ultraguard_passkeys_list_credentials'        => [
+                'handler' => [ $this, 'handle_list_credentials' ],
+                'cap'     => 'read',
+            ],
         ] );
 
         $this->add_public_action( 'ultraguard_passkeys_authentication_options', [ $this, 'handle_authentication_options' ] );
@@ -380,7 +398,7 @@ class PasskeysAjax extends AbstractAjaxHandler {
             ],
         ];
     }
-    
+
     /**
      * Lazily construct PasskeyManager on first use.
      *

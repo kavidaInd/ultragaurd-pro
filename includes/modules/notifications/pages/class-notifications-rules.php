@@ -44,6 +44,7 @@ class NotificationsRules extends BasePage {
                 'title'    => __( 'Alert Rules', 'ultraguard-pro' ),
                 'subtitle' => __( 'Configure which security events trigger notifications and how they are delivered.', 'ultraguard-pro' ),
                 'badge'    => [
+                    /* translators: %d: integer */
                     'text'       => sprintf( __( '%d Active Rule(s)', 'ultraguard-pro' ), $active ),
                     'badge_type' => $active > 0 ? 'success' : 'secondary',
                 ],
@@ -197,6 +198,7 @@ class NotificationsRules extends BasePage {
             // ── View modal ─────────────────────────────────────────────────────
             $view_modal = [
                 'id'      => 'notif-rule-view-' . $id,
+                /* translators: %s: string */
                 'title'   => sprintf( __( 'Rule: %s', 'ultraguard-pro' ), esc_html( $r['name'] ?? '' ) ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [
@@ -216,6 +218,7 @@ class NotificationsRules extends BasePage {
             // ── Edit modal ─────────────────────────────────────────────────────
             $edit_modal = [
                 'id'      => 'notif-rule-edit-' . $id,
+                /* translators: %s: string */
                 'title'   => sprintf( __( 'Edit Rule: %s', 'ultraguard-pro' ), esc_html( $r['name'] ?? '' ) ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [
@@ -260,6 +263,7 @@ class NotificationsRules extends BasePage {
                       'title' => $active ? __( 'Pause rule', 'ultraguard-pro' ) : __( 'Enable rule', 'ultraguard-pro' ),
                       'ajax' => [ 'action' => 'ultraguard_notif_toggle_rule', 'nonce' => $nonce, 'data' => [ 'rule_id' => $id ] ] ],
                     [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-trash', 'button_style' => 'danger', 'title' => __( 'Delete rule', 'ultraguard-pro' ),
+                      /* translators: %s: string */
                       'ajax' => [ 'action' => 'ultraguard_notif_delete_rule', 'nonce' => $nonce, 'data' => [ 'rule_id' => $id ], 'confirm' => sprintf( __( 'Delete rule "%s"?', 'ultraguard-pro' ), esc_js( $r['name'] ?? '' ) ) ] ],
                 ] ),
             ];

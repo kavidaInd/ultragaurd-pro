@@ -141,7 +141,7 @@ class ModuleManagerAjax {
             return;
         }
 
-        $file = $_FILES['module_zip'];
+        $file = isset($_FILES['module_zip'] ) ? $_FILES['module_zip'] : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- FILE upload array, tmp_name sanitized below
 
         $type_check = wp_check_filetype( $file['name'], [ 'zip' => 'application/zip' ] );
         if ( $type_check['ext'] !== 'zip' ) {

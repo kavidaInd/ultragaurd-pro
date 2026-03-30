@@ -121,37 +121,37 @@ class CronManager {
 
     /** @var string Run every minute */
     public const EVERY_MINUTE    = 'every_minute';
-    
+
     /** @var string Run every 5 minutes */
     public const EVERY_5_MINUTES = 'every_5_minutes';
-    
+
     /** @var string Run every 15 minutes */
     public const EVERY_15_MINUTES = 'every_15_minutes';
-    
+
     /** @var string Run every 30 minutes */
     public const EVERY_30_MINUTES = 'every_30_minutes';
-    
+
     /** @var string Run hourly */
     public const HOURLY          = 'hourly';
-    
+
     /** @var string Run every 2 hours */
     public const EVERY_2_HOURS   = 'every_2_hours';
-    
+
     /** @var string Run every 3 hours */
     public const EVERY_3_HOURS   = 'every_3_hours';
-    
+
     /** @var string Run every 6 hours */
     public const EVERY_6_HOURS   = 'every_6_hours';
-    
+
     /** @var string Run twice daily */
     public const TWICEDAILY      = 'twicedaily';
-    
+
     /** @var string Run daily */
     public const DAILY           = 'daily';
-    
+
     /** @var string Run weekly */
     public const WEEKLY          = 'weekly';
-    
+
     /** @var string Run monthly */
     public const MONTHLY         = 'monthly';
 
@@ -276,7 +276,7 @@ class CronManager {
         if ( ! self::$initialized ) {
             self::init();
         }
-        
+
         return new static();
     }
 
@@ -311,11 +311,11 @@ class CronManager {
      */
     public function hook( string $hook ) {
         $hook = sanitize_key( $hook );
-        
+
         if ( empty( $hook ) ) {
             throw new \InvalidArgumentException( 'Hook name cannot be empty after sanitization.' );
         }
-        
+
         $this->hook = $hook;
         return $this;
     }
@@ -359,7 +359,7 @@ class CronManager {
         if ( ! is_callable( $callback ) ) {
             throw new \InvalidArgumentException( 'Invalid callback provided.' );
         }
-        
+
         $this->callback = $callback;
         return $this;
     }
@@ -386,11 +386,11 @@ class CronManager {
         if ( $seconds < 0 ) {
             throw new \InvalidArgumentException( 'Timeout must be non-negative.' );
         }
-        
+
         if ( $seconds > self::MAX_TIMEOUT ) {
             $seconds = self::MAX_TIMEOUT;
         }
-        
+
         $this->timeout = $seconds;
         return $this;
     }
@@ -428,7 +428,7 @@ class CronManager {
         if ( $timestamp < 0 ) {
             throw new \InvalidArgumentException( 'Start timestamp must be positive.' );
         }
-        
+
         $this->start_at = $timestamp;
         return $this;
     }
@@ -444,7 +444,7 @@ class CronManager {
         if ( $seconds_from_now < 0 ) {
             throw new \InvalidArgumentException( 'Delay must be non-negative.' );
         }
-        
+
         $this->start_at = time() + $seconds_from_now;
         return $this;
     }
@@ -614,17 +614,17 @@ class CronManager {
      * @param string $hook
      * @return void
      */
-    private function execute_job( 
-        callable $callback, 
-        array $args, 
-        int $timeout, 
-        $handler, 
-        string $label, 
-        bool $log_exec, 
-        ?string $lock_key, 
-        int $lock_exp, 
-        array $metadata, 
-        string $hook 
+    private function execute_job(
+        callable $callback,
+        array $args,
+        int $timeout,
+        $handler,
+        string $label,
+        bool $log_exec,
+        ?string $lock_key,
+        int $lock_exp,
+        array $metadata,
+        string $hook
     ): void {
         // Check if job is locked
         if ( $lock_key && ! $this->acquire_lock( $lock_key, $lock_exp ) ) {
@@ -647,10 +647,10 @@ class CronManager {
             // Log success
             if ( $log_exec ) {
                 $execution_time = microtime( true ) - $start_time;
-                $this->log( sprintf( 
-                    'Job "%s" completed successfully in %.2f seconds', 
-                    $label, 
-                    $execution_time 
+                $this->log( sprintf(
+                    'Job "%s" completed successfully in %.2f seconds',
+                    $label,
+                    $execution_time
                 ), 'info' );
             }
 
@@ -684,12 +684,12 @@ class CronManager {
      */
     private function handle_job_error( \Throwable $e, $handler, string $label, array $metadata, string $hook ): void {
         // Log error
-        $this->log( sprintf( 
-            'Cron job "%s" failed: %s in %s on line %d', 
-            $label, 
-            $e->getMessage(), 
-            $e->getFile(), 
-            $e->getLine() 
+        $this->log( sprintf(
+            'Cron job "%s" failed: %s in %s on line %d',
+            $label,
+            $e->getMessage(),
+            $e->getFile(),
+            $e->getLine()
         ), 'error' );
 
         // Trigger error action
@@ -700,9 +700,9 @@ class CronManager {
             try {
                 call_user_func( $handler, $e, $metadata );
             } catch ( \Throwable $handler_error ) {
-                $this->log( 
-                    sprintf( 'Error handler for job "%s" threw an exception: %s', $label, $handler_error->getMessage() ), 
-                    'error' 
+                $this->log(
+                    sprintf( 'Error handler for job "%s" threw an exception: %s', $label, $handler_error->getMessage() ),
+                    'error'
                 );
             }
         }
@@ -717,14 +717,14 @@ class CronManager {
      */
     private function acquire_lock( string $key, int $expiration ): bool {
         $lock_key = 'cron_lock_' . md5( $key );
-        
+
         // Use CacheManager (single control point) for cron locks
         $cm = CacheManager::get_instance();
         if ( $cm->get( $lock_key, 'short' ) ) {
             return false;
         }
         $cm->set( $lock_key, time(), 'short', $expiration );
-        
+
         return true;
     }
 
@@ -799,12 +799,12 @@ class CronManager {
      */
     private function clear_scheduled_hook(): void {
         $timestamp = wp_next_scheduled( $this->hook, $this->args );
-        
+
         while ( $timestamp ) {
             wp_unschedule_event( $timestamp, $this->hook, $this->args );
             $timestamp = wp_next_scheduled( $this->hook, $this->args );
         }
-        
+
         // Also clear any pending events without specific args
         wp_clear_scheduled_hook( $this->hook );
     }
@@ -819,7 +819,7 @@ class CronManager {
             self::$registered_hooks,
             fn( $h ) => $h !== $this->hook
         ) );
-        
+
         $this->persist_registered_hooks();
     }
 
@@ -846,7 +846,7 @@ class CronManager {
         $this->lock_key         = null;
         $this->lock_expiration  = 300;
         $this->metadata         = [];
-        
+
         return $this;
     }
 
@@ -873,18 +873,18 @@ class CronManager {
      */
     public function nextRunFormatted(): string {
         $ts = $this->nextRun();
-        
+
         if ( ! $ts ) {
             return __( 'Not scheduled', 'ultraguard-pro' );
         }
-        
+
         if ( $ts < time() ) {
             return sprintf(
                 __( '%s ago (overdue)', 'ultraguard-pro' ),
                 human_time_diff( $ts, time() )
             );
         }
-        
+
         return sprintf(
             __( 'In %s', 'ultraguard-pro' ),
             human_time_diff( time(), $ts )
@@ -956,15 +956,15 @@ class CronManager {
      */
     public static function clear_all(): void {
         self::init();
-        
+
         foreach ( self::$registered_hooks as $hook ) {
             wp_clear_scheduled_hook( $hook );
             delete_option( self::LAST_RUN_OPTION_PREFIX . $hook );
         }
-        
+
         self::$registered_hooks = [];
         delete_option( self::REGISTERED_HOOKS_OPTION );
-        
+
         self::log( 'All cron jobs cleared.', 'info' );
     }
 
@@ -991,12 +991,12 @@ class CronManager {
         if ( $interval < 60 ) {
             throw new \InvalidArgumentException( 'Interval must be at least 60 seconds.' );
         }
-        
+
         $key = sanitize_key( $key );
         if ( empty( $key ) ) {
             throw new \InvalidArgumentException( 'Schedule key cannot be empty after sanitization.' );
         }
-        
+
         self::$custom_schedules[ $key ] = [
             'interval' => $interval,
             'display'  => sanitize_text_field( $display ),
@@ -1071,7 +1071,7 @@ class CronManager {
      */
     public static function status_report(): array {
         self::init();
-        
+
         $report = [];
         $crons = _get_cron_array() ?: [];
 
@@ -1079,7 +1079,7 @@ class CronManager {
             $next = wp_next_scheduled( $hook );
             $schedule_info = self::get_schedule_info_for_hook( $hook, $crons );
             $last_run = get_option( self::LAST_RUN_OPTION_PREFIX . $hook, false );
-            
+
             $report[ $hook ] = [
                 'hook'               => $hook,
                 'args'               => $schedule_info['args'] ?? [],
@@ -1115,7 +1115,7 @@ class CronManager {
                 }
             }
         }
-        
+
         return [];
     }
 
@@ -1129,14 +1129,14 @@ class CronManager {
         if ( ! $next ) {
             return __( 'Not scheduled', 'ultraguard-pro' );
         }
-        
+
         if ( $next < time() ) {
             return sprintf(
                 __( '%s ago (overdue)', 'ultraguard-pro' ),
                 human_time_diff( $next, time() )
             );
         }
-        
+
         return sprintf(
             __( 'In %s', 'ultraguard-pro' ),
             human_time_diff( time(), $next )
@@ -1150,9 +1150,9 @@ class CronManager {
      */
     public static function handle_shutdown(): void {
         $error = error_get_last();
-        
+
         if ( $error && in_array( $error['type'], [ E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR ] ) ) {
-            self::log( 
+            self::log(
                 sprintf( 'Fatal error during cron execution: %s in %s on line %d',
                     $error['message'],
                     $error['file'],
@@ -1205,7 +1205,7 @@ class CronManager {
      */
     private static function load_registered_hooks(): void {
         $hooks = get_option( self::REGISTERED_HOOKS_OPTION, [] );
-        
+
         if ( is_array( $hooks ) ) {
             self::$registered_hooks = $hooks;
         }

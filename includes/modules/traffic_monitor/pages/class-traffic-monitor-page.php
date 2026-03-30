@@ -14,7 +14,7 @@ class TrafficMonitorPage extends BasePage {
     }
 
     public function get_scheme( $context ): array {
-        $view = sanitize_key( $_GET['view'] ?? 'dashboard' );
+        $view = sanitize_key( wp_unslash( $_GET['view'] ?? 'dashboard'  ) );
 
         if ( 'settings' === $view ) {
             return ( new TrafficMonitorSettings( $this->plugin ) )->get_scheme( $context );

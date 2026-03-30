@@ -51,7 +51,7 @@ defined( 'ABSPATH' ) || exit;
  * ], $context);
  */
 class GridRenderer extends BaseRenderer {
-    
+
     /**
      * Singleton instance
      *
@@ -63,7 +63,7 @@ class GridRenderer extends BaseRenderer {
      * @static
      */
     private static $instance = null;
-    
+
     /**
      * CSS unit patterns cache
      *
@@ -76,7 +76,7 @@ class GridRenderer extends BaseRenderer {
      * @static
      */
     private static $css_patterns = array();
-    
+
     /**
      * Grid calculation cache
      *
@@ -88,7 +88,7 @@ class GridRenderer extends BaseRenderer {
      * @static
      */
     private static $grid_cache = array();
-    
+
     /**
      * CSS sanitization cache
      *
@@ -100,7 +100,7 @@ class GridRenderer extends BaseRenderer {
      * @static
      */
     private static $css_cache = array();
-    
+
     /**
      * Default grid scheme
      *
@@ -131,7 +131,7 @@ class GridRenderer extends BaseRenderer {
         'id'             => '',
         'wrapper_class'  => '',
     );
-    
+
     /**
      * Default grid item scheme
      *
@@ -162,7 +162,7 @@ class GridRenderer extends BaseRenderer {
         'component'   => array(),
         'data'        => array(),
     );
-    
+
     /**
      * Get singleton instance
      *
@@ -182,7 +182,7 @@ class GridRenderer extends BaseRenderer {
         }
         return self::$instance;
     }
-    
+
     /**
      * Initialize regex patterns
      *
@@ -212,7 +212,7 @@ class GridRenderer extends BaseRenderer {
             );
         }
     }
-    
+
     /**
      * Render grid container
      *
@@ -241,66 +241,66 @@ class GridRenderer extends BaseRenderer {
     public static function render_grid( $scheme, $context ): string {
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Secure with wp_parse_args
         $scheme = wp_parse_args( $scheme, self::DEFAULT_GRID_SCHEME );
-        
+
         // Apply filters for extendability
         $scheme = apply_filters( 'ultraguard_grid_scheme', $scheme, $context );
-        
+
         // Cache key for grid calculations
         $cache_key = 'grid_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$grid_cache[ $cache_key ] ) ) {
             return self::$grid_cache[ $cache_key ];
         }
-        
+
         // Validate and sanitize inputs
         $columns    = max( 1, min( 24, absint( $scheme['columns'] ) ) );
         $gap        = $instance->sanitize_css_unit( $scheme['gap'] );
         $responsive = (bool) $scheme['responsive'];
-        
+
         // Build CSS classes
         $css_classes = array( 'ultraguard-grid', 'ultraguard-grid-' . $columns );
-        
+
         if ( $responsive ) {
             $css_classes[] = 'ultraguard-grid-responsive';
         }
-        
+
         if ( ! empty( $scheme['class'] ) ) {
             $css_classes[] = sanitize_html_class( $scheme['class'] );
         }
-        
+
         // Build grid styles
         $grid_style = sprintf(
             'display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); gap: %s;',
             $columns,
             $gap
         );
-        
+
         $full_style = $grid_style;
         if ( ! empty( $scheme['style'] ) ) {
             $full_style = $instance->sanitize_css( $scheme['style'] ) . '; ' . $grid_style;
         }
-        
+
         // Render content
         $content = '';
         if ( ! empty( $scheme['items'] ) && is_array( $scheme['items'] ) ) {
             $content = $instance->render_grid_items( $scheme['items'], $context, $columns );
         }
-        
+
         $output = $instance->render_wrapper( $content, array(
             'class' => implode( ' ', $css_classes ),
             'style' => $full_style,
             'id'    => ! empty( $scheme['id'] ) ? sanitize_html_class( $scheme['id'] ) : '',
         ), $context );
-        
+
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$grid_cache[ $cache_key ] = $output;
         return $output;
     }
-    
+
     /**
      * Render grid items
      *
@@ -321,10 +321,10 @@ class GridRenderer extends BaseRenderer {
         if ( empty( $items ) || ! is_array( $items ) ) {
             return '';
         }
-        
+
         // Allow filtering of grid items
         $items = apply_filters( 'ultraguard_grid_items', $items, $context, $total_columns );
-        
+
         $output = array();
         foreach ( $items as $index => $item ) {
             if ( is_array( $item ) ) {
@@ -332,10 +332,10 @@ class GridRenderer extends BaseRenderer {
                 $output[] = $this->render_single_grid_item( $item, $context, $total_columns );
             }
         }
-        
+
         return implode( '', $output );
     }
-    
+
     /**
      * Render single grid item
      *
@@ -357,23 +357,23 @@ class GridRenderer extends BaseRenderer {
     protected function render_single_grid_item( $item, $context, int $total_columns = 12 ): string {
         // Secure item with defaults
         $item = wp_parse_args( $item, self::DEFAULT_ITEM_SCHEME );
-        
+
         // Allow filtering of individual grid item
         $item = apply_filters( 'ultraguard_grid_item_scheme', $item, $context, $total_columns );
-        
+
         // Cache key for item
         $cache_key = 'item_' . md5( wp_json_encode( array( $item, $context, $total_columns ) ) );
-        
+
         if ( isset( self::$grid_cache[ $cache_key ] ) ) {
             return self::$grid_cache[ $cache_key ];
         }
-        
+
         // Calculate column span
         $col_span = $this->calculate_column_span( $item, $total_columns );
-        
+
         // Build item classes
         $item_classes = array( 'ultraguard-grid-item', 'ultraguard-col-' . $col_span );
-        
+
         // Responsive classes
         if ( ! empty( $item['responsive'] ) && is_array( $item['responsive'] ) ) {
             foreach ( $item['responsive'] as $breakpoint => $span ) {
@@ -383,18 +383,18 @@ class GridRenderer extends BaseRenderer {
                 }
             }
         }
-        
+
         // Add custom classes
         if ( ! empty( $item['class'] ) ) {
             $item_classes[] = sanitize_html_class( $item['class'] );
         }
-        
+
         // Render item content
         $content = $this->get_item_content( $item, $context );
-        
+
         // Allow content filtering
         $content = apply_filters( 'ultraguard_grid_item_content', $content, $item, $context );
-        
+
         // Build item HTML
         $item_html = sprintf(
             '<div class="%s"%s>%s</div>',
@@ -402,13 +402,13 @@ class GridRenderer extends BaseRenderer {
             $this->build_data_attributes( $item['data'] ),
             $content
         );
-        
+
         $item_html = apply_filters( 'ultraguard_grid_item_html', $item_html, $item, $context );
-        
+
         self::$grid_cache[ $cache_key ] = $item_html;
         return $item_html;
     }
-    
+
     /**
      * Get item content
      *
@@ -431,14 +431,14 @@ class GridRenderer extends BaseRenderer {
             }
             return $this->escape( $item['content'] );
         }
-        
+
         if ( ! empty( $item['component'] ) && is_array( $item['component'] ) ) {
             return $this->engine->render( $item['component'], $context );
         }
-        
+
         return '';
     }
-    
+
     /**
      * Build data attributes
      *
@@ -461,7 +461,7 @@ class GridRenderer extends BaseRenderer {
         if ( empty( $data ) ) {
             return '';
         }
-        
+
         $attributes = array();
         foreach ( $data as $key => $value ) {
             if ( ! is_array( $value ) && ! is_object( $value ) && ! empty( $key ) ) {
@@ -473,10 +473,10 @@ class GridRenderer extends BaseRenderer {
                 );
             }
         }
-        
+
         return $attributes ? ' ' . implode( ' ', $attributes ) : '';
     }
-    
+
     /**
      * Calculate column span from various input formats
      *
@@ -498,23 +498,23 @@ class GridRenderer extends BaseRenderer {
         if ( isset( $item['span'] ) && is_numeric( $item['span'] ) ) {
             return min( max( 1, absint( $item['span'] ) ), $total_columns );
         }
-        
+
         // Fraction format
         if ( ! empty( $item['fraction'] ) && is_string( $item['fraction'] ) ) {
             $span = $this->parse_fraction( $item['fraction'], $total_columns );
             return min( max( 1, $span ), $total_columns );
         }
-        
+
         // Of format
         if ( ! empty( $item['of'] ) && is_string( $item['of'] ) ) {
             $span = $this->parse_of_format( $item['of'], $total_columns );
             return min( max( 1, $span ), $total_columns );
         }
-        
+
         // Default to full width
         return $total_columns;
     }
-    
+
     /**
      * Parse fraction format
      *
@@ -535,20 +535,20 @@ class GridRenderer extends BaseRenderer {
         if ( empty( $fraction ) ) {
             return $total_columns;
         }
-        
+
         if ( preg_match( self::$css_patterns['fraction'], $fraction, $matches ) ) {
             $numerator   = absint( $matches[1] );
             $denominator = absint( $matches[2] );
-            
+
             if ( $numerator > 0 && $denominator > 0 && $numerator <= $denominator ) {
                 $calculated = round( ( $numerator / $denominator ) * $total_columns );
                 return max( 1, min( $calculated, $total_columns ) );
             }
         }
-        
+
         return $total_columns;
     }
-    
+
     /**
      * Parse "of" format
      *
@@ -568,20 +568,20 @@ class GridRenderer extends BaseRenderer {
         if ( empty( $of_format ) ) {
             return $total_columns;
         }
-        
+
         if ( preg_match( self::$css_patterns['of_format'], $of_format, $matches ) ) {
             $span      = absint( $matches[1] );
             $of_total  = absint( $matches[2] );
-            
+
             if ( $span > 0 && $of_total > 0 ) {
                 $calculated = round( ( $span / $of_total ) * $total_columns );
                 return max( 1, min( $calculated, $total_columns ) );
             }
         }
-        
+
         return $total_columns;
     }
-    
+
     /**
      * Calculate responsive span
      *
@@ -602,20 +602,20 @@ class GridRenderer extends BaseRenderer {
         if ( is_numeric( $span ) ) {
             return min( max( 1, absint( $span ) ), $total_columns );
         }
-        
+
         if ( is_string( $span ) ) {
             if ( strpos( $span, '/' ) !== false ) {
                 return $this->parse_fraction( $span, $total_columns );
             }
-            
+
             if ( strpos( $span, 'of' ) !== false ) {
                 return $this->parse_of_format( $span, $total_columns );
             }
         }
-        
+
         return $total_columns;
     }
-    
+
     /**
      * Render auto grid
      *
@@ -644,7 +644,7 @@ class GridRenderer extends BaseRenderer {
     public static function render_auto_grid( $scheme, $context ): string {
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Secure with wp_parse_args
         $scheme = wp_parse_args( $scheme, array(
             'min_width'      => '250px',
@@ -655,36 +655,36 @@ class GridRenderer extends BaseRenderer {
             'id'             => '',
             'wrapper_class'  => '',
         ) );
-        
+
         // Apply filters
         $scheme = apply_filters( 'ultraguard_auto_grid_scheme', $scheme, $context );
-        
+
         // Cache key
         $cache_key = 'auto_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$grid_cache[ $cache_key ] ) ) {
             return self::$grid_cache[ $cache_key ];
         }
-        
+
         $min_width = $instance->sanitize_css_unit( $scheme['min_width'] );
         $gap       = $instance->sanitize_css_unit( $scheme['gap'] );
-        
+
         $css_classes = array( 'ultraguard-auto-grid' );
         if ( ! empty( $scheme['class'] ) ) {
             $css_classes[] = sanitize_html_class( $scheme['class'] );
         }
-        
+
         $grid_style = sprintf(
             'display: grid; grid-template-columns: repeat(auto-fit, minmax(%s, 1fr)); gap: %s;',
             $min_width,
             $gap
         );
-        
+
         $full_style = $grid_style;
         if ( ! empty( $scheme['style'] ) ) {
             $full_style = $instance->sanitize_css( $scheme['style'] ) . '; ' . $grid_style;
         }
-        
+
         $content = '';
         if ( ! empty( $scheme['items'] ) && is_array( $scheme['items'] ) ) {
             $items = array();
@@ -696,19 +696,19 @@ class GridRenderer extends BaseRenderer {
             }
             $content = implode( '', $items );
         }
-        
+
         $output = $instance->render_wrapper( $content, array(
             'class' => implode( ' ', $css_classes ),
             'style' => $full_style,
             'id'    => ! empty( $scheme['id'] ) ? sanitize_html_class( $scheme['id'] ) : '',
         ), $context );
-        
+
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$grid_cache[ $cache_key ] = $output;
         return $output;
     }
-    
+
     /**
      * Render masonry grid
      *
@@ -737,7 +737,7 @@ class GridRenderer extends BaseRenderer {
     public static function render_masonry_grid( $scheme, $context ): string {
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Secure with wp_parse_args
         $scheme = wp_parse_args( $scheme, array(
             'columns'        => 3,
@@ -748,36 +748,36 @@ class GridRenderer extends BaseRenderer {
             'id'             => '',
             'wrapper_class'  => '',
         ) );
-        
+
         // Apply filters
         $scheme = apply_filters( 'ultraguard_masonry_grid_scheme', $scheme, $context );
-        
+
         // Cache key
         $cache_key = 'masonry_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$grid_cache[ $cache_key ] ) ) {
             return self::$grid_cache[ $cache_key ];
         }
-        
+
         $columns = max( 1, min( 12, absint( $scheme['columns'] ) ) );
         $gap     = $instance->sanitize_css_unit( $scheme['gap'] );
-        
+
         $css_classes = array( 'ultraguard-masonry-grid' );
         if ( ! empty( $scheme['class'] ) ) {
             $css_classes[] = sanitize_html_class( $scheme['class'] );
         }
-        
+
         $grid_style = sprintf(
             'display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); gap: %s; grid-auto-rows: 0;',
             $columns,
             $gap
         );
-        
+
         $full_style = $grid_style;
         if ( ! empty( $scheme['style'] ) ) {
             $full_style = $instance->sanitize_css( $scheme['style'] ) . '; ' . $grid_style;
         }
-        
+
         $content = '';
         if ( ! empty( $scheme['items'] ) && is_array( $scheme['items'] ) ) {
             $items = array();
@@ -787,17 +787,17 @@ class GridRenderer extends BaseRenderer {
                         'span_rows' => 1,
                         'class'     => '',
                     ) );
-                    
+
                     $item_classes = array( 'ultraguard-masonry-item' );
                     $item_classes[] = 'ultraguard-masonry-span-' . absint( $item['span_rows'] );
-                    
+
                     if ( ! empty( $item['class'] ) ) {
                         $item_classes[] = sanitize_html_class( $item['class'] );
                     }
-                    
+
                     $item_content = $instance->get_item_content( $item, $context );
                     $item_content = apply_filters( 'ultraguard_masonry_item_content', $item_content, $item, $context );
-                    
+
                     $items[] = sprintf(
                         '<div class="%s">%s</div>',
                         esc_attr( implode( ' ', $item_classes ) ),
@@ -807,19 +807,19 @@ class GridRenderer extends BaseRenderer {
             }
             $content = implode( '', $items );
         }
-        
+
         $output = $instance->render_wrapper( $content, array(
             'class' => implode( ' ', $css_classes ),
             'style' => $full_style,
             'id'    => ! empty( $scheme['id'] ) ? sanitize_html_class( $scheme['id'] ) : '',
         ), $context );
-        
+
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$grid_cache[ $cache_key ] = $output;
         return $output;
     }
-    
+
     /**
      * Render grid with custom areas
      *
@@ -850,7 +850,7 @@ class GridRenderer extends BaseRenderer {
     public static function render_grid_areas( $scheme, $context ): string {
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Secure with wp_parse_args
         $scheme = wp_parse_args( $scheme, array(
             'template_areas'   => array(),
@@ -863,26 +863,26 @@ class GridRenderer extends BaseRenderer {
             'id'               => '',
             'wrapper_class'    => '',
         ) );
-        
+
         // Apply filters
         $scheme = apply_filters( 'ultraguard_grid_areas_scheme', $scheme, $context );
-        
+
         // Cache key
         $cache_key = 'areas_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$grid_cache[ $cache_key ] ) ) {
             return self::$grid_cache[ $cache_key ];
         }
-        
+
         $template_columns = $instance->sanitize_css_grid_template( $scheme['template_columns'] );
         $template_rows    = $instance->sanitize_css_grid_template( $scheme['template_rows'] );
         $gap              = $instance->sanitize_css_unit( $scheme['gap'] );
-        
+
         $css_classes = array( 'ultraguard-grid-areas' );
         if ( ! empty( $scheme['class'] ) ) {
             $css_classes[] = sanitize_html_class( $scheme['class'] );
         }
-        
+
         // Build grid template
         $grid_style = sprintf(
             'display: grid; grid-template-columns: %s; grid-template-rows: %s; gap: %s;',
@@ -890,7 +890,7 @@ class GridRenderer extends BaseRenderer {
             $template_rows,
             $gap
         );
-        
+
         // Add template areas if provided
         if ( ! empty( $scheme['template_areas'] ) && is_array( $scheme['template_areas'] ) ) {
             $area_strings = array();
@@ -899,17 +899,17 @@ class GridRenderer extends BaseRenderer {
                     $area_strings[] = '"' . implode( ' ', array_map( 'sanitize_html_class', $area ) ) . '"';
                 }
             }
-            
+
             if ( ! empty( $area_strings ) ) {
                 $grid_style .= ' grid-template-areas: ' . implode( ' ', $area_strings ) . ';';
             }
         }
-        
+
         $full_style = $grid_style;
         if ( ! empty( $scheme['style'] ) ) {
             $full_style = $instance->sanitize_css( $scheme['style'] ) . '; ' . $grid_style;
         }
-        
+
         $content = '';
         if ( ! empty( $scheme['areas'] ) && is_array( $scheme['areas'] ) ) {
             $areas = array();
@@ -920,18 +920,18 @@ class GridRenderer extends BaseRenderer {
                     'content'   => '',
                     'component' => array(),
                 ) );
-                
+
                 if ( ! empty( $area['name'] ) ) {
                     $area_classes = array( 'ultraguard-grid-area' );
                     $area_classes[] = 'ultraguard-area-' . sanitize_html_class( $area['name'] );
-                    
+
                     if ( ! empty( $area['class'] ) ) {
                         $area_classes[] = sanitize_html_class( $area['class'] );
                     }
-                    
+
                     $area_content = $instance->get_item_content( $area, $context );
                     $area_content = apply_filters( 'ultraguard_grid_area_content', $area_content, $area, $context );
-                    
+
                     $areas[] = sprintf(
                         '<div class="%s" style="grid-area: %s;">%s</div>',
                         esc_attr( implode( ' ', $area_classes ) ),
@@ -942,19 +942,19 @@ class GridRenderer extends BaseRenderer {
             }
             $content = implode( '', $areas );
         }
-        
+
         $output = $instance->render_wrapper( $content, array(
             'class' => implode( ' ', $css_classes ),
             'style' => $full_style,
             'id'    => ! empty( $scheme['id'] ) ? sanitize_html_class( $scheme['id'] ) : '',
         ), $context );
-        
+
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$grid_cache[ $cache_key ] = $output;
         return $output;
     }
-    
+
     /**
      * Sanitize CSS unit values
      *
@@ -974,31 +974,31 @@ class GridRenderer extends BaseRenderer {
         if ( empty( $value ) ) {
             return '0';
         }
-        
+
         // Check cache
         $cache_key = 'unit_' . $value;
         if ( isset( self::$css_cache[ $cache_key ] ) ) {
             return self::$css_cache[ $cache_key ];
         }
-        
+
         // Allow common CSS units
         if ( preg_match( self::$css_patterns['unit'], $value, $matches ) ) {
             self::$css_cache[ $cache_key ] = $matches[1] . $matches[2];
             return self::$css_cache[ $cache_key ];
         }
-        
+
         // Allow calc() functions
         if ( strpos( $value, 'calc(' ) === 0 && substr( $value, -1 ) === ')' ) {
             $clean_value = preg_replace( '/[^0-9+\-*/().% pxemremvhvwvminvmax]/', '', $value );
             self::$css_cache[ $cache_key ] = $clean_value ?: '20px';
             return self::$css_cache[ $cache_key ];
         }
-        
+
         // Default fallback
         self::$css_cache[ $cache_key ] = '20px';
         return self::$css_cache[ $cache_key ];
     }
-    
+
     /**
      * Sanitize CSS grid template values
      *
@@ -1018,12 +1018,12 @@ class GridRenderer extends BaseRenderer {
         if ( empty( $value ) ) {
             return '1fr';
         }
-        
+
         $cache_key = 'template_' . $value;
         if ( isset( self::$css_cache[ $cache_key ] ) ) {
             return self::$css_cache[ $cache_key ];
         }
-        
+
         // Check allowed patterns
         foreach ( self::$css_patterns['grid_template'] as $pattern ) {
             if ( preg_match( $pattern, $value ) ) {
@@ -1031,11 +1031,11 @@ class GridRenderer extends BaseRenderer {
                 return $value;
             }
         }
-        
+
         // For complex templates
         $values = explode( ' ', $value );
         $sanitized_values = array();
-        
+
         foreach ( $values as $val ) {
             foreach ( self::$css_patterns['grid_template'] as $pattern ) {
                 if ( preg_match( $pattern, $val ) ) {
@@ -1044,13 +1044,13 @@ class GridRenderer extends BaseRenderer {
                 }
             }
         }
-        
+
         $result = ! empty( $sanitized_values ) ? implode( ' ', $sanitized_values ) : '1fr';
         self::$css_cache[ $cache_key ] = $result;
-        
+
         return $result;
     }
-    
+
     /**
      * Sanitize CSS style string
      *
@@ -1071,12 +1071,12 @@ class GridRenderer extends BaseRenderer {
         if ( empty( $css ) ) {
             return '';
         }
-        
+
         $cache_key = 'css_' . md5( $css );
         if ( isset( self::$css_cache[ $cache_key ] ) ) {
             return self::$css_cache[ $cache_key ];
         }
-        
+
         // Remove dangerous patterns
         $dangerous_patterns = array(
             '/expression\s*\(/i',
@@ -1085,18 +1085,18 @@ class GridRenderer extends BaseRenderer {
             '/@import/i',
             '/url\s*\([^)]*\)/i',
         );
-        
+
         $safe_css = $css;
         foreach ( $dangerous_patterns as $pattern ) {
             $safe_css = preg_replace( $pattern, '', $safe_css );
         }
-        
+
         $result = wp_strip_all_tags( $safe_css );
         self::$css_cache[ $cache_key ] = $result;
-        
+
         return $result;
     }
-    
+
     /**
      * Escape output based on context
      *
@@ -1128,7 +1128,7 @@ class GridRenderer extends BaseRenderer {
                 return esc_html( $value );
         }
     }
-    
+
     /**
      * Clear cache (for testing/debugging)
      *

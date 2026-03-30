@@ -1,11 +1,11 @@
 <?php
 /**
  * UltraGuard Pro - Enhanced AJAX Response Builder
- * 
+ *
  * A comprehensive, production-ready response builder for handling all AJAX interactions
  * with robust error handling, flexible action system, extensive validation, and advanced
  * DOM manipulation capabilities.
- * 
+ *
  * @package    UltraguardPro
  * @subpackage Core
  * @version    3.0.0
@@ -22,11 +22,11 @@ if (!defined('ABSPATH')) {
 
 /**
  * Enhanced AJAX Response Builder Class
- * 
+ *
  * Provides a fluent interface for building standardized AJAX responses
  * with support for multiple actions, error handling, various response types,
  * and advanced DOM manipulation features.
- * 
+ *
  * NEW IN 3.0.0:
  * - Additional DOM manipulation methods (show, hide, toggle, slide, fade)
  * - Conditional actions based on client-side conditions
@@ -36,7 +36,7 @@ if (!defined('ABSPATH')) {
  * - CSS manipulation helpers
  * - Advanced form handling
  * - Event delegation support
- * 
+ *
  * @since 3.0.0
  */
 class AjaxResponseBuilder {
@@ -47,10 +47,10 @@ class AjaxResponseBuilder {
      * @var array
      */
     private $dom_signature = [];
-    
+
     /**
      * Response structure
-     * 
+     *
      * @var array
      */
     private $response = [
@@ -61,10 +61,10 @@ class AjaxResponseBuilder {
         'code'    => null,
         'debug'   => []
     ];
-    
+
     /**
      * Valid action types
-     * 
+     *
      * @var array
      */
     private static $valid_action_types = [
@@ -72,7 +72,7 @@ class AjaxResponseBuilder {
         'notification',
         'reload',
         'redirect',
-        
+
         // Content manipulation
         'update',
         'remove',
@@ -83,17 +83,17 @@ class AjaxResponseBuilder {
         'clone',
         'insertBefore',
         'insertAfter',
-        
+
         // Class manipulation
         'addClass',
         'removeClass',
         'toggleClass',
-        
+
         // Attribute manipulation
         'updateAttribute',
         'removeAttribute',
         'updateData',
-        
+
         // Visibility manipulation
         'show',
         'hide',
@@ -104,22 +104,22 @@ class AjaxResponseBuilder {
         'slideUp',
         'slideDown',
         'slideToggle',
-        
+
         // CSS manipulation
         'css',
         'animate',
-        
+
         // Events
         'trigger',
         'on',
         'off',
-        
+
         // Component actions
         'modal',
         'widget',
         'form',
         'datatable',
-        
+
         // Advanced actions
         'script',
         'style',
@@ -127,16 +127,16 @@ class AjaxResponseBuilder {
         'focus',
         'download',
         'showMessage',
-        
+
         // Batch actions
         'batch',
         'conditional',
         'delay'
     ];
-    
+
     /**
      * Valid notification/message statuses
-     * 
+     *
      * @var array
      */
     private static $valid_statuses = [
@@ -145,10 +145,10 @@ class AjaxResponseBuilder {
         'warning',
         'info'
     ];
-    
+
     /**
      * Action priority levels
-     * 
+     *
      * @var array
      */
     private static $priority_levels = [
@@ -157,14 +157,14 @@ class AjaxResponseBuilder {
         'normal'   => 50,
         'low'      => 100
     ];
-    
+
     /**
      * Debug mode flag
-     * 
+     *
      * @var bool
      */
     private $debug_mode = false;
-    
+
     /**
      * Constructor
      */
@@ -172,20 +172,20 @@ class AjaxResponseBuilder {
         $this->debug_mode = defined('WP_DEBUG') && WP_DEBUG;
         $this->reset();
     }
-    
+
     /**
      * Create a new response instance
-     * 
+     *
      * @return self
      */
     public function create() {
         $this->reset();
         return $this;
     }
-    
+
     /**
      * Reset response to default state
-     * 
+     *
      * @return self
      */
     public function reset() {
@@ -199,12 +199,12 @@ class AjaxResponseBuilder {
         ];
         return $this;
     }
-    
+
     // ==================== Core Response Methods ====================
-    
+
     /**
      * Set success status
-     * 
+     *
      * @param bool $success Success status
      * @return self
      */
@@ -212,20 +212,20 @@ class AjaxResponseBuilder {
         $this->response['success'] = (bool) $success;
         return $this;
     }
-    
+
     /**
      * Set error status (convenience method)
-     * 
+     *
      * @return self
      */
     public function setError() {
         $this->response['success'] = false;
         return $this;
     }
-    
+
     /**
      * Set response message
-     * 
+     *
      * @param string $message Message to display
      * @return self
      */
@@ -233,10 +233,10 @@ class AjaxResponseBuilder {
         $this->response['message'] = sanitize_text_field($message);
         return $this;
     }
-    
+
     /**
      * Set error message and code
-     * 
+     *
      * @param string $message Error message
      * @param string $code    Error code (default: 'error')
      * @return self
@@ -247,10 +247,10 @@ class AjaxResponseBuilder {
         $this->response['code'] = $code;
         return $this;
     }
-    
+
     /**
      * Set success message
-     * 
+     *
      * @param string $message Success message
      * @return self
      */
@@ -259,10 +259,10 @@ class AjaxResponseBuilder {
         $this->response['message'] = sanitize_text_field($message);
         return $this;
     }
-    
+
     /**
      * Set response code
-     * 
+     *
      * @param string $code Response code
      * @return self
      */
@@ -270,10 +270,10 @@ class AjaxResponseBuilder {
         $this->response['code'] = sanitize_key($code);
         return $this;
     }
-    
+
     /**
      * Set entire data array
-     * 
+     *
      * @param array|object $data Data to set
      * @return self
      */
@@ -281,10 +281,10 @@ class AjaxResponseBuilder {
         $this->response['data'] = (array) $data;
         return $this;
     }
-    
+
     /**
      * Add a single data item
-     * 
+     *
      * @param string $key   Data key
      * @param mixed  $value Data value
      * @return self
@@ -293,10 +293,10 @@ class AjaxResponseBuilder {
         $this->response['data'][$key] = $value;
         return $this;
     }
-    
+
     /**
      * Merge data array
-     * 
+     *
      * @param array|mixed $data Data to merge
      * @return self
      */
@@ -306,10 +306,10 @@ class AjaxResponseBuilder {
         }
         return $this;
     }
-    
+
     /**
      * Remove data by key
-     * 
+     *
      * @param string $key Data key to remove
      * @return self
      */
@@ -331,12 +331,12 @@ class AjaxResponseBuilder {
         );
         return $this;
     }
-    
+
     // ==================== Action Management ====================
-    
+
     /**
      * Add an action to the response
-     * 
+     *
      * @param array|string $action   Action configuration or action type
      * @param array        $params   Optional parameters if first arg is string
      * @param string       $priority Action priority (critical, high, normal, low)
@@ -348,35 +348,35 @@ class AjaxResponseBuilder {
         if (is_string($action)) {
             $action = array_merge(['type' => $action], $params);
         }
-        
+
         if (!is_array($action)) {
             $this->addDebug('Invalid action format', $action);
             throw new \InvalidArgumentException('Action must be an array or string');
         }
-        
+
         if (!isset($action['type'])) {
             $this->addDebug('Action missing type', $action);
             throw new \InvalidArgumentException('Action must have a type');
         }
-        
+
         if (!in_array($action['type'], self::$valid_action_types)) {
             $this->addDebug('Invalid action type: ' . $action['type'], $action);
         }
-        
+
         // Add priority if not already set
         if (!isset($action['priority'])) {
-            $action['priority'] = isset(self::$priority_levels[$priority]) 
-                ? self::$priority_levels[$priority] 
+            $action['priority'] = isset(self::$priority_levels[$priority])
+                ? self::$priority_levels[$priority]
                 : self::$priority_levels['normal'];
         }
-        
+
         $this->response['actions'][] = $action;
         return $this;
     }
-    
+
     /**
      * Add multiple actions
-     * 
+     *
      * @param array $actions Array of action configurations
      * @return self
      */
@@ -385,7 +385,7 @@ class AjaxResponseBuilder {
             $this->addDebug('addActions expects array', gettype($actions));
             return $this;
         }
-        
+
         foreach ($actions as $action) {
             if (is_array($action) || is_string($action)) {
                 try {
@@ -397,10 +397,10 @@ class AjaxResponseBuilder {
         }
         return $this;
     }
-    
+
     /**
      * Add a batch of actions to execute together
-     * 
+     *
      * @param array $actions Array of actions to batch
      * @param array $options Batch options (parallel, rollback, etc.)
      * @return self
@@ -412,10 +412,10 @@ class AjaxResponseBuilder {
             'options' => $options
         ], [], 'high');
     }
-    
+
     /**
      * Add a conditional action
-     * 
+     *
      * @param string $condition JavaScript condition to evaluate
      * @param array  $ifTrue    Actions to execute if condition is true
      * @param array  $ifFalse   Actions to execute if condition is false
@@ -429,10 +429,10 @@ class AjaxResponseBuilder {
             'ifFalse'   => $ifFalse
         ], [], 'high');
     }
-    
+
     /**
      * Add a delayed action
-     * 
+     *
      * @param array $action Action to delay
      * @param int   $delay  Delay in milliseconds
      * @return self
@@ -444,20 +444,20 @@ class AjaxResponseBuilder {
             'delay'  => absint($delay)
         ]);
     }
-    
+
     /**
      * Clear all actions
-     * 
+     *
      * @return self
      */
     public function clearActions() {
         $this->response['actions'] = [];
         return $this;
     }
-    
+
     /**
      * Sort actions by priority
-     * 
+     *
      * @return self
      */
     public function sortActionsByPriority() {
@@ -468,12 +468,12 @@ class AjaxResponseBuilder {
         });
         return $this;
     }
-    
+
     // ==================== Content Manipulation Actions ====================
-    
+
     /**
      * Add notification action
-     * 
+     *
      * @param string $message  Notification message
      * @param string $status   Status type (success, error, warning, info)
      * @param int    $duration Duration in milliseconds (0 = no auto-hide)
@@ -481,7 +481,7 @@ class AjaxResponseBuilder {
      */
     public function addNotification($message, $status = 'info', $duration = 5000) {
         $status = in_array($status, self::$valid_statuses) ? $status : 'info';
-        
+
         return $this->addAction([
             'type'     => 'notification',
             'message'  => sanitize_text_field($message),
@@ -489,10 +489,10 @@ class AjaxResponseBuilder {
             'duration' => absint($duration)
         ], [], 'high');
     }
-    
+
     /**
      * Add reload action
-     * 
+     *
      * @param int $delay Delay in milliseconds before reload
      * @return self
      */
@@ -502,10 +502,10 @@ class AjaxResponseBuilder {
             'delay' => absint($delay)
         ], [], 'low');
     }
-    
+
     /**
      * Add redirect action
-     * 
+     *
      * @param string $url   URL to redirect to
      * @param int    $delay Delay in milliseconds before redirect
      * @return self
@@ -527,11 +527,11 @@ class AjaxResponseBuilder {
     }
     /**
      * Add update element action
-     * 
+     *
      * Accepts two call styles:
      *   addUpdate($selector, $content, $method = 'html')   — positional (external callers)
      *   addUpdate([ 'type' => 'update', ... ])             — pre-built array (used by updateText internally)
-     * 
+     *
      * @param string|array $selector  Element selector, or a pre-built action array
      * @param string       $content   New content (ignored when $selector is an array)
      * @param string       $method    Method: html | text | val  (ignored when $selector is an array)
@@ -549,10 +549,10 @@ class AjaxResponseBuilder {
             'method'   => in_array($method, ['html', 'text', 'val']) ? $method : 'html'
         ]);
     }
-    
+
     /**
      * Add remove element action
-     * 
+     *
      * @param string $selector Element selector
      * @param bool   $animate  Whether to animate removal
      * @param int    $duration Animation duration
@@ -566,10 +566,10 @@ class AjaxResponseBuilder {
             'duration' => absint($duration)
         ]);
     }
-    
+
     /**
      * Add append content action
-     * 
+     *
      * @param string $selector Element selector
      * @param string $content  Content to append
      * @param bool   $animate  Whether to animate
@@ -583,10 +583,10 @@ class AjaxResponseBuilder {
             'animate'  => (bool) $animate
         ]);
     }
-    
+
     /**
      * Add prepend content action
-     * 
+     *
      * @param string $selector Element selector
      * @param string $content  Content to prepend
      * @param bool   $animate  Whether to animate
@@ -600,10 +600,10 @@ class AjaxResponseBuilder {
             'animate'  => (bool) $animate
         ]);
     }
-    
+
     /**
      * Add replace element action
-     * 
+     *
      * @param string $selector Element selector
      * @param string $content  Replacement content
      * @param bool   $animate  Whether to animate
@@ -617,10 +617,10 @@ class AjaxResponseBuilder {
             'animate'  => (bool) $animate
         ]);
     }
-    
+
     /**
      * Empty element content
-     * 
+     *
      * @param string $selector Element selector
      * @param bool   $animate  Whether to animate
      * @return self
@@ -632,10 +632,10 @@ class AjaxResponseBuilder {
             'animate'  => (bool) $animate
         ]);
     }
-    
+
     /**
      * Clone element
-     * 
+     *
      * @param string $selector Element selector
      * @param string $target   Where to insert clone (appendTo, prependTo, insertAfter, insertBefore)
      * @param string $targetSelector Target selector for insertion
@@ -649,10 +649,10 @@ class AjaxResponseBuilder {
             'targetSelector' => $targetSelector
         ]);
     }
-    
+
     /**
      * Insert content before element
-     * 
+     *
      * @param string $selector Element selector
      * @param string $content  Content to insert
      * @return self
@@ -664,10 +664,10 @@ class AjaxResponseBuilder {
             'content'  => $content
         ]);
     }
-    
+
     /**
      * Insert content after element
-     * 
+     *
      * @param string $selector Element selector
      * @param string $content  Content to insert
      * @return self
@@ -679,12 +679,12 @@ class AjaxResponseBuilder {
             'content'  => $content
         ]);
     }
-    
+
     // ==================== Class Manipulation Actions ====================
-    
+
     /**
      * Add CSS class to element
-     * 
+     *
      * @param string $selector  Element selector
      * @param string $className Class name to add
      * @return self
@@ -698,7 +698,7 @@ class AjaxResponseBuilder {
     }
         /**
      * Add CSS class to element
-     * 
+     *
      * @param string $selector  Element selector
      * @param string $className Class name to add
      * @return self
@@ -712,7 +712,7 @@ class AjaxResponseBuilder {
     }
     /**
      * Remove CSS class from element
-     * 
+     *
      * @param string $selector  Element selector
      * @param string $className Class name to remove
      * @return self
@@ -724,10 +724,10 @@ class AjaxResponseBuilder {
             'className' => $className
         ]);
     }
-    
+
     /**
      * Toggle CSS class on element
-     * 
+     *
      * @param string $selector  Element selector
      * @param string $className Class name to toggle
      * @return self
@@ -739,12 +739,12 @@ class AjaxResponseBuilder {
             'className' => $className
         ]);
     }
-    
+
     // ==================== Attribute Manipulation Actions ====================
-    
+
     /**
      * Update element attribute
-     * 
+     *
      * @param string $selector  Element selector
      * @param string $attribute Attribute name
      * @param mixed  $value     Attribute value (null to remove)
@@ -758,10 +758,10 @@ class AjaxResponseBuilder {
             'value'     => $value
         ]);
     }
-    
+
     /**
      * Remove element attribute
-     * 
+     *
      * @param string $selector  Element selector
      * @param string $attribute Attribute name
      * @return self
@@ -773,10 +773,10 @@ class AjaxResponseBuilder {
             'attribute' => $attribute
         ]);
     }
-    
+
     /**
      * Update data attribute
-     * 
+     *
      * @param string $selector Element selector
      * @param string $key      Data key
      * @param mixed  $value    Data value
@@ -790,12 +790,12 @@ class AjaxResponseBuilder {
             'value'    => $value
         ]);
     }
-    
+
     // ==================== Visibility Manipulation Actions ====================
-    
+
     /**
      * Show element
-     * 
+     *
      * @param string $selector Element selector
      * @param int    $duration Animation duration
      * @return self
@@ -807,10 +807,10 @@ class AjaxResponseBuilder {
             'duration' => absint($duration)
         ]);
     }
-    
+
     /**
      * Hide element
-     * 
+     *
      * @param string $selector Element selector
      * @param int    $duration Animation duration
      * @return self
@@ -822,10 +822,10 @@ class AjaxResponseBuilder {
             'duration' => absint($duration)
         ]);
     }
-    
+
     /**
      * Toggle element visibility
-     * 
+     *
      * @param string $selector Element selector
      * @param int    $duration Animation duration
      * @return self
@@ -837,10 +837,10 @@ class AjaxResponseBuilder {
             'duration' => absint($duration)
         ]);
     }
-    
+
     /**
      * Fade in element
-     * 
+     *
      * @param string $selector Element selector
      * @param int    $duration Animation duration
      * @param string $easing   Easing function
@@ -854,10 +854,10 @@ class AjaxResponseBuilder {
             'easing'   => $easing
         ]);
     }
-    
+
     /**
      * Fade out element
-     * 
+     *
      * @param string $selector Element selector
      * @param int    $duration Animation duration
      * @param string $easing   Easing function
@@ -871,10 +871,10 @@ class AjaxResponseBuilder {
             'easing'   => $easing
         ]);
     }
-    
+
     /**
      * Toggle fade element
-     * 
+     *
      * @param string $selector Element selector
      * @param int    $duration Animation duration
      * @return self
@@ -886,10 +886,10 @@ class AjaxResponseBuilder {
             'duration' => absint($duration)
         ]);
     }
-    
+
     /**
      * Slide up element
-     * 
+     *
      * @param string $selector Element selector
      * @param int    $duration Animation duration
      * @return self
@@ -901,10 +901,10 @@ class AjaxResponseBuilder {
             'duration' => absint($duration)
         ]);
     }
-    
+
     /**
      * Slide down element
-     * 
+     *
      * @param string $selector Element selector
      * @param int    $duration Animation duration
      * @return self
@@ -916,10 +916,10 @@ class AjaxResponseBuilder {
             'duration' => absint($duration)
         ]);
     }
-    
+
     /**
      * Toggle slide element
-     * 
+     *
      * @param string $selector Element selector
      * @param int    $duration Animation duration
      * @return self
@@ -931,12 +931,12 @@ class AjaxResponseBuilder {
             'duration' => absint($duration)
         ]);
     }
-    
+
     // ==================== CSS Manipulation Actions ====================
-    
+
     /**
      * Update CSS properties
-     * 
+     *
      * @param string $selector   Element selector
      * @param array  $properties CSS properties as key-value pairs
      * @return self
@@ -948,10 +948,10 @@ class AjaxResponseBuilder {
             'properties' => $properties
         ]);
     }
-    
+
     /**
      * Animate element
-     * 
+     *
      * @param string $selector   Element selector
      * @param array  $properties Animation properties
      * @param int    $duration   Duration in milliseconds
@@ -967,12 +967,12 @@ class AjaxResponseBuilder {
             'easing'     => $easing
         ]);
     }
-    
+
     // ==================== Event Actions ====================
-    
+
     /**
      * Trigger jQuery event
-     * 
+     *
      * @param string $event    Event name
      * @param string $selector Element selector (optional)
      * @param mixed  $data     Event data (optional)
@@ -983,21 +983,21 @@ class AjaxResponseBuilder {
             'type'  => 'trigger',
             'event' => $event
         ];
-        
+
         if ($selector) {
             $action['selector'] = $selector;
         }
-        
+
         if ($data !== null) {
             $action['data'] = $data;
         }
-        
+
         return $this->addAction($action);
     }
-    
+
     /**
      * Attach event handler
-     * 
+     *
      * @param string $selector Element selector
      * @param string $event    Event name
      * @param string $handler  Handler function name or code
@@ -1011,10 +1011,10 @@ class AjaxResponseBuilder {
             'handler'  => $handler
         ]);
     }
-    
+
     /**
      * Detach event handler
-     * 
+     *
      * @param string $selector Element selector
      * @param string $event    Event name
      * @return self
@@ -1024,19 +1024,19 @@ class AjaxResponseBuilder {
             'type'     => 'off',
             'selector' => $selector
         ];
-        
+
         if ($event) {
             $action['event'] = $event;
         }
-        
+
         return $this->addAction($action);
     }
-    
+
     // ==================== Component Actions ====================
-    
+
     /**
      * Add modal operation action
-     * 
+     *
      * @param string $operation Operation (open, close, toggle)
      * @param string $modalId   Modal ID
      * @param array  $options   Additional options
@@ -1050,10 +1050,10 @@ class AjaxResponseBuilder {
             'options'   => $options
         ]);
     }
-    
+
     /**
      * Open modal
-     * 
+     *
      * @param string $modalId Modal ID
      * @param array  $options Additional options
      * @return self
@@ -1061,10 +1061,10 @@ class AjaxResponseBuilder {
     public function openModal($modalId = 'file-details-modal', $options = []) {
         return $this->modalAction('open', $modalId, $options);
     }
-    
+
     /**
      * Close modal
-     * 
+     *
      * @param string $modalId Modal ID
      * @return self
      */
@@ -1073,23 +1073,23 @@ class AjaxResponseBuilder {
     }
     /**
     * Open modal with content
-    * 
+    *
     * This is a convenience method that sets modal content and opens it in one call.
     * It handles the common pattern of: set content → open modal
-    * 
+    *
     * @param string $modalId Modal ID
     * @param string $content HTML content to display
     * @param string $target  Target section (body, header, footer, title) - default: 'body'
     * @param array  $options Additional options for the modal
     * @return self
-    * 
+    *
     * @example
     * // Basic usage - set content in body and open modal
     * $response->openModalWithContent('file-details-modal', $html_content);
-    * 
+    *
     * // Set content in header
     * $response->openModalWithContent('file-details-modal', '<h2>My Title</h2>', 'header');
-    * 
+    *
     * // With additional options
     * $response->openModalWithContent('file-details-modal', $html, 'body', ['data' => ['fileId' => 123]]);
     */
@@ -1109,19 +1109,19 @@ class AjaxResponseBuilder {
 
    /**
     * Set modal content without opening (add this to AjaxResponseBuilder class)
-    * 
+    *
     * Use this when you want to update modal content without opening it,
     * or when you want more control over the opening timing.
-    * 
+    *
     * @param string $modalId Modal ID
     * @param string $content HTML content to display
     * @param string $target  Target section (body, header, footer, title) - default: 'body'
     * @return self
-    * 
+    *
     * @example
     * // Just update the body content
     * $response->setModalContent('file-details-modal', $html_content);
-    * 
+    *
     * // Update the title
     * $response->setModalContent('file-details-modal', 'New Title', 'title');
     */
@@ -1134,7 +1134,7 @@ class AjaxResponseBuilder {
            'target' => $target
        ]);
    }
-   
+
     public function setModalTitle($modalId, $content, $target = 'title') {
        return $this->addAction([
            'type' => 'modal',
@@ -1146,7 +1146,7 @@ class AjaxResponseBuilder {
    }
     /**
      * Add widget operation action
-     * 
+     *
      * @param string $operation Operation (refresh, update, remove)
      * @param string $widgetId  Widget ID
      * @param string $content   Content for update operation
@@ -1158,27 +1158,27 @@ class AjaxResponseBuilder {
             'operation' => $operation,
             'widgetId'  => $widgetId
         ];
-        
+
         if ($content !== null) {
             $action['content'] = $content;
         }
-        
+
         return $this->addAction($action);
     }
-    
+
     /**
      * Refresh widget
-     * 
+     *
      * @param string $widgetId Widget ID
      * @return self
      */
     public function refreshWidget($widgetId) {
         return $this->widgetAction('refresh', $widgetId);
     }
-    
+
     /**
      * Update widget content
-     * 
+     *
      * @param string $widgetId Widget ID
      * @param string $content  New content
      * @return self
@@ -1186,10 +1186,10 @@ class AjaxResponseBuilder {
     public function updateWidget($widgetId, $content) {
         return $this->widgetAction('update', $widgetId, $content);
     }
-    
+
     /**
      * Add form operation action
-     * 
+     *
      * @param string       $operation Operation (reset, populate, submit, validate, enable, disable)
      * @param string       $formId    Form ID
      * @param array|string $data      Data for populate operation
@@ -1201,27 +1201,27 @@ class AjaxResponseBuilder {
             'operation' => $operation,
             'formId'    => $formId
         ];
-        
+
         if (!empty($data) && is_array($data)) {
             $action['data'] = $data;
         }
-        
+
         return $this->addAction($action);
     }
-    
+
     /**
      * Reset form
-     * 
+     *
      * @param string $formId Form ID
      * @return self
      */
     public function resetForm($formId) {
         return $this->formAction('reset', $formId);
     }
-    
+
     /**
      * Populate form with data
-     * 
+     *
      * @param string       $formId Form ID
      * @param array|string $data   Form data
      * @return self
@@ -1232,40 +1232,40 @@ class AjaxResponseBuilder {
         }
         return $this->formAction('populate', $formId, []);
     }
-    
+
     /**
      * Enable form
-     * 
+     *
      * @param string $formId Form ID
      * @return self
      */
     public function enableForm($formId) {
         return $this->formAction('enable', $formId);
     }
-    
+
     /**
      * Disable form
-     * 
+     *
      * @param string $formId Form ID
      * @return self
      */
     public function disableForm($formId) {
         return $this->formAction('disable', $formId);
     }
-    
+
     /**
      * Validate form
-     * 
+     *
      * @param string $formId Form ID
      * @return self
      */
     public function validateForm($formId) {
         return $this->formAction('validate', $formId);
     }
-    
+
     /**
      * Add DataTable operation action
-     * 
+     *
      * @param string $operation    Operation (reload, refresh, draw, clear)
      * @param string $tableId      Table ID
      * @param bool   $resetPaging  Whether to reset paging
@@ -1279,10 +1279,10 @@ class AjaxResponseBuilder {
             'resetPaging' => (bool) $resetPaging
         ]);
     }
-    
+
     /**
      * Reload DataTable
-     * 
+     *
      * @param string $tableId     Table ID
      * @param bool   $resetPaging Whether to reset paging
      * @return self
@@ -1290,12 +1290,12 @@ class AjaxResponseBuilder {
     public function reloadDataTable($tableId, $resetPaging = true) {
         return $this->dataTableAction('reload', $tableId, $resetPaging);
     }
-    
+
     // ==================== Advanced Actions ====================
-    
+
     /**
      * Execute JavaScript code
-     * 
+     *
      * @param string $code JavaScript code to execute
      * @return self
      */
@@ -1305,10 +1305,10 @@ class AjaxResponseBuilder {
             'code' => $code
         ]);
     }
-    
+
     /**
      * Add dynamic CSS styles
-     * 
+     *
      * @param string $css CSS code
      * @param string $id  Style element ID
      * @return self
@@ -1318,17 +1318,17 @@ class AjaxResponseBuilder {
             'type' => 'style',
             'css'  => $css
         ];
-        
+
         if ($id) {
             $action['id'] = $id;
         }
-        
+
         return $this->addAction($action);
     }
-    
+
     /**
      * Scroll to element or position
-     * 
+     *
      * @param string|int $target   Element selector or scroll position
      * @param int        $offset   Offset from target (for element)
      * @param int        $duration Scroll duration
@@ -1339,20 +1339,20 @@ class AjaxResponseBuilder {
             'type'     => 'scroll',
             'duration' => absint($duration)
         ];
-        
+
         if (is_numeric($target)) {
             $action['position'] = absint($target);
         } else {
             $action['selector'] = $target;
             $action['offset'] = intval($offset);
         }
-        
+
         return $this->addAction($action);
     }
-    
+
     /**
      * Focus on element
-     * 
+     *
      * @param string $selector Element selector
      * @param bool   $select   Whether to select text (for inputs)
      * @param int    $delay    Delay before focusing
@@ -1366,10 +1366,10 @@ class AjaxResponseBuilder {
             'delay'    => absint($delay)
         ]);
     }
-    
+
     /**
      * Trigger file download
-     * 
+     *
      * @param string $url      Download URL
      * @param string $filename Filename (optional)
      * @return self
@@ -1381,40 +1381,40 @@ class AjaxResponseBuilder {
             'type' => 'download',
             'url'  => $safe_url,
         ];
-        
+
         if ($filename) {
             $action['filename'] = sanitize_file_name($filename);
         }
-        
+
         return $this->addAction($action);
     }
-    
+
     // ==================== Shorthand Methods ====================
-    
+
     /**
      * Create success response with message and data
-     * 
+     *
      * @param string $message Success message
      * @param array  $data    Additional data
      * @return self
      */
     public function success($message = '', $data = []) {
         $this->response['success'] = true;
-        
+
         if (!empty($message)) {
             $this->response['message'] = sanitize_text_field($message);
         }
-        
+
         if (!empty($data) && is_array($data)) {
             $this->response['data'] = array_merge($this->response['data'], $data);
         }
-        
+
         return $this;
     }
-    
+
     /**
      * Create error response
-     * 
+     *
      * @param string       $message Error message
      * @param string       $code    Error code
      * @param array|string $data    Additional data
@@ -1424,43 +1424,43 @@ class AjaxResponseBuilder {
         $this->response['success'] = false;
         $this->response['message'] = sanitize_text_field($message);
         $this->response['code'] = sanitize_key($code);
-        
+
         if (!empty($data)) {
             if (is_array($data)) {
                 $this->response['data'] = array_merge($this->response['data'], $data);
             }
         }
-        
+
         return $this;
     }
-    
+
     // ==================== Common Error Responses ====================
-    
+
     /**
      * Validation error response
-     * 
+     *
      * @param string|array $errors Validation errors
      * @return self
      */
     public function validationError($errors) {
-        $message = is_array($errors) 
+        $message = is_array($errors)
             ? __('Validation failed. Please check your input.', 'ultraguard-pro')
             : $errors;
-        
+
         $this->response['success'] = false;
         $this->response['message'] = sanitize_text_field($message);
         $this->response['code'] = 'validation_error';
-        
+
         if (is_array($errors)) {
             $this->response['data']['errors'] = $errors;
         }
-        
+
         return $this;
     }
-    
+
     /**
      * Permission error response
-     * 
+     *
      * @param string $message Optional custom message
      * @return self
      */
@@ -1468,13 +1468,13 @@ class AjaxResponseBuilder {
         if (empty($message)) {
             $message = __('You do not have permission to perform this action.', 'ultraguard-pro');
         }
-        
+
         return $this->error($message, 'permission_denied');
     }
-    
+
     /**
      * Nonce error response
-     * 
+     *
      * @param string $message Optional custom message
      * @return self
      */
@@ -1482,13 +1482,13 @@ class AjaxResponseBuilder {
         if (empty($message)) {
             $message = __('Security verification failed. Please refresh and try again.', 'ultraguard-pro');
         }
-        
+
         return $this->error($message, 'nonce_invalid');
     }
-    
+
     /**
      * Not found error response
-     * 
+     *
      * @param string $message Optional custom message
      * @return self
      */
@@ -1496,13 +1496,13 @@ class AjaxResponseBuilder {
         if (empty($message)) {
             $message = __('The requested resource was not found.', 'ultraguard-pro');
         }
-        
+
         return $this->error($message, 'not_found');
     }
-    
+
     /**
      * Database error response
-     * 
+     *
      * @param string $message Optional custom message
      * @return self
      */
@@ -1510,19 +1510,19 @@ class AjaxResponseBuilder {
         if (empty($message)) {
             $message = __('A database error occurred. Please try again.', 'ultraguard-pro');
         }
-        
+
         return $this->error($message, 'database_error');
     }
-    
+
     /**
      * Rate limit error
-     * 
+     *
      * @param int $retryAfter Seconds until retry allowed
      * @return self
      */
     public function rateLimitError($retryAfter = 60) {
         $this->response['data']['retry_after'] = absint($retryAfter);
-        
+
         return $this->error(
             sprintf(
                 __('Too many requests. Please try again in %d seconds.', 'ultraguard-pro'),
@@ -1531,12 +1531,12 @@ class AjaxResponseBuilder {
             'rate_limit_exceeded'
         );
     }
-    
+
     // ==================== Debug Methods ====================
-    
+
     /**
      * Add debug information
-     * 
+     *
      * @param string $message Debug message
      * @param mixed  $data    Debug data
      * @return self
@@ -1547,42 +1547,42 @@ class AjaxResponseBuilder {
                 'message'   => $message,
                 'timestamp' => current_time('mysql')
             ];
-            
+
             if ($data !== null) {
                 $debug_entry['data'] = $data;
             }
-            
+
             $this->response['debug'][] = $debug_entry;
         }
-        
+
         return $this;
     }
-    
+
     /**
      * Add backtrace to debug
-     * 
+     *
      * @return self
      */
     public function addBacktrace() {
         if ($this->debug_mode) {
             $this->response['debug']['backtrace'] = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 5);
         }
-        
+
         return $this;
     }
-    
+
     // ==================== Output Methods ====================
-    
+
     /**
      * Get response as array
-     * 
+     *
      * @param bool $include_debug Whether to include debug data
      * @return array
      */
     public function toArray($include_debug = null) {
         $response = $this->response;
         $response = $this->injectDomSignature($response);
-        
+
         // Sort actions by priority if any have priorities set
         $has_priorities = false;
         foreach ($response['actions'] as $action) {
@@ -1591,49 +1591,49 @@ class AjaxResponseBuilder {
                 break;
             }
         }
-        
+
         if ($has_priorities) {
             usort($response['actions'], function($a, $b) {
                 $priorityA = isset($a['priority']) ? $a['priority'] : 50;
                 $priorityB = isset($b['priority']) ? $b['priority'] : 50;
                 return $priorityA - $priorityB;
             });
-            
+
             // Remove priority from output (internal use only)
             foreach ($response['actions'] as &$action) {
                 unset($action['priority']);
             }
         }
-        
+
         // Remove debug in production unless explicitly requested
         if ($include_debug === false || (!$this->debug_mode && $include_debug !== true)) {
             unset($response['debug']);
         }
-        
+
         // Clean empty arrays
         if (empty($response['actions'])) {
             unset($response['actions']);
         }
-        
+
         if (empty($response['data'])) {
             unset($response['data']);
         }
-        
+
         if (empty($response['debug'])) {
             unset($response['debug']);
         }
-        
+
         // Remove null code
         if ($response['code'] === null) {
             unset($response['code']);
         }
-        
+
         return $response;
     }
-    
+
     /**
      * Send JSON response and exit
-     * 
+     *
      * @param int  $status_code HTTP status code
      * @param bool $include_debug Whether to include debug data
      * @return void
@@ -1643,26 +1643,26 @@ class AjaxResponseBuilder {
         if ($status_code === null) {
             $status_code = $this->response['success'] ? 200 : 400;
         }
-        
+
         status_header($status_code);
-        
+
         // Use WordPress JSON response function
         wp_send_json($this->toArray($include_debug), $status_code);
     }
-    
+
     /**
      * Send success response and exit
-     * 
+     *
      * @return void
      */
     public function sendSuccess() {
         $this->response['success'] = true;
         $this->send(200);
     }
-    
+
     /**
      * Send error response and exit
-     * 
+     *
      * @param int $status_code HTTP status code
      * @return void
      */
@@ -1670,22 +1670,22 @@ class AjaxResponseBuilder {
         $this->response['success'] = false;
         $this->send($status_code);
     }
-    
+
     /**
      * Get JSON string
-     * 
+     *
      * @param bool $include_debug Whether to include debug data
      * @return string
      */
     public function toJson($include_debug = null) {
         return wp_json_encode($this->toArray($include_debug));
     }
-    
+
     // ==================== Validation Methods ====================
-    
+
     /**
      * Validate nonce
-     * 
+     *
      * @param string $nonce  Nonce value
      * @param string $action Nonce action
      * @return bool
@@ -1697,10 +1697,10 @@ class AjaxResponseBuilder {
         }
         return true;
     }
-    
+
     /**
      * Validate capability
-     * 
+     *
      * @param string $capability Required capability
      * @return bool
      */
@@ -1715,10 +1715,10 @@ class AjaxResponseBuilder {
         }
         return true;
     }
-    
+
     /**
      * Validate and sanitize data
-     * 
+     *
      * @param array|mixed $data  Data to validate
      * @param array       $rules Validation rules
      * @return bool
@@ -1728,78 +1728,90 @@ class AjaxResponseBuilder {
             $this->validationError('Invalid data format');
             return false;
         }
-        
+
         if (!is_array($rules)) {
             return true;
         }
-        
+
         $errors = [];
-        
+
         foreach ($rules as $field => $field_rules) {
             $value = isset($data[$field]) ? $data[$field] : null;
-            
+
             if (is_string($field_rules)) {
                 $field_rules = explode('|', $field_rules);
             }
-            
+
             foreach ($field_rules as $rule) {
                 $rule_parts = explode(':', $rule);
                 $rule_name = $rule_parts[0];
                 $rule_param = isset($rule_parts[1]) ? $rule_parts[1] : null;
-                
+
                 switch ($rule_name) {
                     case 'required':
                         if (empty($value)) {
-                            $errors[$field][] = sprintf(__('%s is required.', 'ultraguard-pro'), $field);
+                            /* translators: %1$s: field name */
+                            $errors[$field][] = 
+                            sprintf( __( '%1$s is required.', 'ultraguard-pro' ), $field );
                         }
                         break;
-                        
+
                     case 'email':
                         if (!empty($value) && !is_email($value)) {
-                            $errors[$field][] = sprintf(__('%s must be a valid email.', 'ultraguard-pro'), $field);
+                            /* translators: %1$s: field name */
+                            $errors[$field][] = 
+                            sprintf( __( '%1$s must be a valid email.', 'ultraguard-pro' ), $field );
                         }
                         break;
-                        
+
                     case 'url':
                         if (!empty($value) && !filter_var($value, FILTER_VALIDATE_URL)) {
-                            $errors[$field][] = sprintf(__('%s must be a valid URL.', 'ultraguard-pro'), $field);
+                            /* translators: %1$s: field name */
+                            $errors[$field][] = 
+                            sprintf( __( '%1$s must be a valid URL.', 'ultraguard-pro' ), $field );
                         }
                         break;
-                        
+
                     case 'numeric':
                         if (!empty($value) && !is_numeric($value)) {
-                            $errors[$field][] = sprintf(__('%s must be numeric.', 'ultraguard-pro'), $field);
+                            /* translators: %1$s: field name */
+                            $errors[$field][] = 
+                            sprintf( __( '%1$s must be numeric.', 'ultraguard-pro' ), $field );
                         }
                         break;
-                        
+
                     case 'min':
                         if (!empty($value) && is_numeric($value) && $value < $rule_param) {
-                            $errors[$field][] = sprintf(__('%s must be at least %s.', 'ultraguard-pro'), $field, $rule_param);
+                            /* translators: %1$s: field name, %2$s: minimum value */
+                            $errors[$field][] = 
+                            sprintf( __( '%1$s must be at least %2$s.', 'ultraguard-pro' ), $field, $rule_param );
                         }
                         break;
-                        
+
                     case 'max':
                         if (!empty($value) && is_numeric($value) && $value > $rule_param) {
-                            $errors[$field][] = sprintf(__('%s must be at most %s.', 'ultraguard-pro'), $field, $rule_param);
+                            /* translators: %1$s: field name, %2$s: maximum value */
+                            $errors[$field][] = 
+                            sprintf( __( '%1$s must be at most %2$s.', 'ultraguard-pro' ), $field, $rule_param );
                         }
                         break;
                 }
             }
         }
-        
+
         if (!empty($errors)) {
             $this->validationError($errors);
             return false;
         }
-        
+
         return true;
     }
-    
+
     // ==================== Static Factory Methods ====================
-    
+
     /**
      * Create a new instance
-     * 
+     *
      * @return self
      */
     public static function make() {
@@ -1835,7 +1847,7 @@ class AjaxResponseBuilder {
      */
     private function buildDomSignature() {
         $signature = $this->sanitizeDomSignature($this->dom_signature);
-        $action    = sanitize_key((string) ($_REQUEST['action'] ?? ''));
+        $action    = sanitize_key( wp_unslash( (string) ( $_REQUEST['action'] ?? '' ) ) );
 
         if (!empty($action) && empty($signature['action'])) {
             $signature['action'] = $action;
@@ -1862,7 +1874,7 @@ class AjaxResponseBuilder {
             $signature['ids'] = $ids;
         }
 
-        $modalId = sanitize_key((string) ($_REQUEST['modal_id'] ?? ''));
+        $modalId = sanitize_key( wp_unslash( (string) ( $_REQUEST['modal_id'] ?? '' ) ) );
         if (!empty($modalId)) {
             $signature['modal_id'] = $modalId;
         }
@@ -2091,10 +2103,10 @@ class AjaxResponseBuilder {
 
         return $ids;
     }
-    
+
     /**
      * Create success response
-     * 
+     *
      * @param string       $message Success message
      * @param array|string $data    Additional data
      * @return self
@@ -2102,10 +2114,10 @@ class AjaxResponseBuilder {
     public static function createSuccess($message = '', $data = []) {
         return self::make()->success($message, $data);
     }
-    
+
     /**
      * Create error response
-     * 
+     *
      * @param string       $message Error message
      * @param string       $code    Error code
      * @param array|string $data    Additional data

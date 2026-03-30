@@ -104,7 +104,7 @@ class LoginProtectModule extends AbstractModule {
     }
 
     public function enqueue_assets(): void {
-        $ug_page = sanitize_key( $_GET['ug_page'] ?? '' );
+        $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
         if ( ! in_array( $ug_page, [ 'login-protect', 'login-protect-settings' ], true ) ) {
             return;
         }

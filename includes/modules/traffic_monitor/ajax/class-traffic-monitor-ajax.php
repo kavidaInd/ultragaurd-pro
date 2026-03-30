@@ -30,12 +30,12 @@ class TrafficMonitorAjax extends AbstractAjaxHandler {
         $filters = [
             'page'         => absint( $_POST['page'] ?? 1 ),
             'ip'           => sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) ),
-            'threat'       => sanitize_key( $_POST['threat'] ?? '' ),
+            'threat'       => sanitize_key( wp_unslash( $_POST['threat'] ?? ''  ) ),
             'date_from'    => sanitize_text_field( wp_unslash( $_POST['date_from'] ?? '' ) ),
             'date_to'      => sanitize_text_field( wp_unslash( $_POST['date_to'] ?? '' ) ),
-            'blocked_only' => ! empty( $_POST['blocked_only'] ),
-            'orderby'      => sanitize_key( $_POST['orderby'] ?? 'created_at' ),
-            'order'        => sanitize_key( $_POST['order'] ?? 'DESC' ),
+            'blocked_only' => ! empty( $_POST['blocked_only'] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Boolean check only
+            'orderby'      => sanitize_key( wp_unslash( $_POST['orderby'] ?? 'created_at'  ) ),
+            'order'        => sanitize_key( wp_unslash( $_POST['order'] ?? 'DESC'  ) ),
         ];
 
         $this->send_success( $this->engine()->get_live_traffic( $filters, absint( $_POST['limit'] ?? 50 ) ) );
@@ -72,10 +72,10 @@ class TrafficMonitorAjax extends AbstractAjaxHandler {
         $data = $this->engine()->get_live_traffic( [
             'page'         => 1,
             'ip'           => sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) ),
-            'threat'       => sanitize_key( $_POST['threat'] ?? '' ),
+            'threat'       => sanitize_key( wp_unslash( $_POST['threat'] ?? ''  ) ),
             'date_from'    => sanitize_text_field( wp_unslash( $_POST['date_from'] ?? '' ) ),
             'date_to'      => sanitize_text_field( wp_unslash( $_POST['date_to'] ?? '' ) ),
-            'blocked_only' => ! empty( $_POST['blocked_only'] ),
+            'blocked_only' => ! empty( $_POST['blocked_only'] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Boolean check only
         ], 5000 );
 
         $csv = "time,ip,country,method,uri,threat,response_code,blocked\n";

@@ -75,7 +75,7 @@ class PasskeysModule extends AbstractModule {
             'id'              => 'passkeys',
             'page_title'      => __( 'Passkeys', 'ultraguard-pro' ),
             'menu_title'      => __( 'Passkeys', 'ultraguard-pro' ),
-            'capability'      => 'manage_options',           // any logged-in user can see their own passkeys
+            'capability'      => 'read',
             'scheme_callback' => [pages\PasskeysDashboard::class, $this->plugin ],
             'is_parent'       => false,
             'parent_id'       => 'two-factor',
@@ -83,7 +83,7 @@ class PasskeysModule extends AbstractModule {
             'group'           => 'Access Control',
             'icon'            => 'dashicons-fingerprint',
         ] );
-        
+
          $admin->register_page( [
             'id'              => 'passkey-setting',
             'page_title'      => __( 'Passkeys Settings', 'ultraguard-pro' ),
@@ -225,7 +225,7 @@ class PasskeysModule extends AbstractModule {
             return;
         }
 
-        wp_safe_redirect( admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=passkeys&notice=enroll_required' ) );
+        wp_safe_redirect( self_admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=passkeys&notice=enroll_required' ) );
         exit;
     }
 

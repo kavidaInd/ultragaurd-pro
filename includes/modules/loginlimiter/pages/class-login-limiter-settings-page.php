@@ -341,8 +341,8 @@ class LoginLimiterSettingsPage extends BasePage {
      * Load CAPTCHA test assets only on the Login Limiter settings screen.
      */
     public function enqueue_captcha_test_assets(): void {
-        $page    = sanitize_key( $_GET['page'] ?? '' );
-        $ug_page = sanitize_key( $_GET['ug_page'] ?? '' );
+        $page    = sanitize_key( wp_unslash( $_GET['page'] ?? ''  ) );
+        $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
 
         if ( 'ultraguard-pro-dashboard' !== $page || 'login-limiter-settings' !== $ug_page ) {
             return;

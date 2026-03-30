@@ -97,7 +97,7 @@ class NotificationsAjax {
         $t       = $this->t( 'notification_rules' );
         $rule_id = absint( $_POST['rule_id'] ?? 0 );
 
-        $channel = sanitize_key( $_POST['channel'] ?? 'email' );
+        $channel = sanitize_key( wp_unslash( $_POST['channel'] ?? 'email'  ) );
 
         // Free plan: only email channel is allowed
         if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() && $channel !== 'email' ) {
@@ -107,8 +107,8 @@ class NotificationsAjax {
 
         $data = [
             'name'               => sanitize_text_field( wp_unslash( $_POST['name']               ?? '' ) ),
-            'event_type'         => sanitize_key( $_POST['event_type']                ?? '' ),
-            'severity_threshold' => sanitize_key( $_POST['severity_threshold']        ?? 'medium' ),
+            'event_type'         => sanitize_key( wp_unslash( $_POST['event_type']                ?? ''  ) ),
+            'severity_threshold' => sanitize_key( wp_unslash( $_POST['severity_threshold']        ?? 'medium'  ) ),
             'channel'            => $channel,
             'recipient'          => sanitize_text_field( wp_unslash( $_POST['recipient']          ?? get_option( 'admin_email' ) ) ),
             'subject_template'   => sanitize_text_field( wp_unslash( $_POST['subject_template']   ?? '' ) ),
@@ -216,7 +216,9 @@ class NotificationsAjax {
 
         if ( $sent ) {
             AjaxResponseBuilder::make()
+                /* translators: %s: string */
                 ->success( sprintf( __( 'Test notification sent to %s.', 'ultraguard-pro' ), esc_html( $rule['recipient'] ) ) )
+                /* translators: %s: string */
                 ->addNotification( sprintf( __( 'Test sent to %s.', 'ultraguard-pro' ), esc_html( $rule['recipient'] ) ), 'success' )
                 ->send();
         } else {
@@ -229,7 +231,7 @@ class NotificationsAjax {
 
     public function handle_bulk_toggle_rules(): void {
         $this->verify();
-        $ids   = array_map( 'absint', (array) ( $_POST['rule_ids'] ?? [] ) );
+        $ids   = array_map( 'absint', (array) wp_unslash( $_POST['rule_ids'] ?? [] ) );
         $t     = $this->t( 'notification_rules' );
         $count = 0;
         if ( $t ) {
@@ -249,7 +251,7 @@ class NotificationsAjax {
 
     public function handle_bulk_delete_rules(): void {
         $this->verify();
-        $ids   = array_map( 'absint', (array) ( $_POST['rule_ids'] ?? [] ) );
+        $ids   = array_map( 'absint', (array) wp_unslash( $_POST['rule_ids'] ?? [] ) );
         $t     = $this->t( 'notification_rules' );
         $count = 0;
         if ( $t ) { foreach ( $ids as $id ) { if ( $t->delete( $id ) ) { $count++; } } }
@@ -278,7 +280,7 @@ class NotificationsAjax {
 
         $data = [
             'name'           => sanitize_text_field( wp_unslash( $_POST['name']           ?? '' ) ),
-            'channel_type'   => sanitize_key( $_POST['channel_type']          ?? 'email' ),
+            'channel_type'   => sanitize_key( wp_unslash( $_POST['channel_type']          ?? 'email'  ) ),
             'address'        => sanitize_text_field( wp_unslash( $_POST['address']        ?? '' ) ),
             'webhook_secret' => sanitize_text_field( wp_unslash( $_POST['webhook_secret'] ?? '' ) ) ?: null,
             'is_active'      => filter_var( $_POST['is_active'] ?? true, FILTER_VALIDATE_BOOLEAN ) ? 1 : 0,
@@ -345,7 +347,9 @@ class NotificationsAjax {
 
         if ( $sent ) {
             AjaxResponseBuilder::make()
+                /* translators: %s: string */
                 ->success( sprintf( __( 'Test sent to %s.', 'ultraguard-pro' ), esc_html( $channel['address'] ) ) )
+                /* translators: %s: string */
                 ->addNotification( sprintf( __( 'Test sent to %s.', 'ultraguard-pro' ), esc_html( $channel['address'] ) ), 'success' )
                 ->send();
         } else {
@@ -362,8 +366,8 @@ class NotificationsAjax {
         $this->verify();
         $t       = $this->t( 'notification_log' );
         $page    = max( 1, absint( $_POST['page'] ?? 1 ) );
-        $status  = sanitize_key( $_POST['filter_status']  ?? '' );
-        $channel = sanitize_key( $_POST['filter_channel'] ?? '' );
+        $status  = sanitize_key( wp_unslash( $_POST['filter_status']  ?? ''  ) );
+        $channel = sanitize_key( wp_unslash( $_POST['filter_channel'] ?? ''  ) );
         $conds   = [];
         if ( $status  ) { $conds['status']  = $status; }
         if ( $channel ) { $conds['channel'] = $channel; }
@@ -532,15 +536,17 @@ class NotificationsAjax {
 
     public function handle_send_test(): void {
         $this->verify();
-        $channel   = sanitize_key( $_POST['channel']   ?? 'email' );
+        $channel   = sanitize_key( wp_unslash( $_POST['channel']   ?? 'email'  ) );
         $recipient = sanitize_text_field( wp_unslash( $_POST['recipient'] ?? get_option( 'admin_email' ) ) );
 
         $sent = $this->dispatcher()->send_test( $channel, $recipient );
 
         if ( $sent ) {
             AjaxResponseBuilder::make()
-                ->success( sprintf( __( 'Test %s notification sent to %s.', 'ultraguard-pro' ), $channel, esc_html( $recipient ) ) )
-                ->addNotification( sprintf( __( 'Test %s sent to %s.', 'ultraguard-pro' ), $channel, esc_html( $recipient ) ), 'success' )
+                /* translators: %1$s: string, %2$s: string */
+                ->success( sprintf( __( 'Test %1$s notification sent to %2$s.', 'ultraguard-pro' ), $channel, esc_html( $recipient ) ) )
+                /* translators: %1$s: string, %2$s: string */
+                ->addNotification( sprintf( __( 'Test %1$s sent to %2$s.', 'ultraguard-pro' ), $channel, esc_html( $recipient ) ), 'success' )
                 ->send();
         } else {
             AjaxResponseBuilder::make()

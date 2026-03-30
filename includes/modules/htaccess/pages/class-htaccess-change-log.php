@@ -35,6 +35,7 @@ class HtaccessChangeLog extends BasePage {
 
 			$view_modal = [
 				'id'      => 'htcl-view-' . $id,
+				/* translators: %d: integer */
 				'title'   => sprintf( __( 'Change Log Entry #%d', 'ultraguard-pro' ), $id ),
 				'size'    => 'medium',
 				'content' => $this->modal_content( [

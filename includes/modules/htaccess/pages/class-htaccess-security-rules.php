@@ -92,7 +92,8 @@ class HtaccessSecurityRules extends BasePage {
                 'title'    => __( 'Security Rules', 'ultraguard-pro' ),
                 'subtitle' => __( 'Toggle built-in .htaccess security rules and apply them to your file', 'ultraguard-pro' ),
                 'badge'    => [
-                    'text'       => sprintf( __( '%d / %d Enabled', 'ultraguard-pro' ), $enabled_count, count( $features ) ),
+                    /* translators: %1$d: integer, %2$d: integer */
+                    'text'       => sprintf( __( '%1$d / %2$d Enabled', 'ultraguard-pro' ), $enabled_count, count( $features ) ),
                     'badge_type' => $enabled_count === count( $features ) ? 'success' : ( $enabled_count > 0 ? 'warning' : 'secondary' ),
                 ],
                 'actions' => [

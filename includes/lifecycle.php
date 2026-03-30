@@ -386,7 +386,7 @@ function ultraguard_pro_remove_upload_directories(): array {
             );
 
             foreach ( $files as $fi ) {
-                $fi->isDir() ? @rmdir( $fi->getRealPath() ) : @unlink( $fi->getRealPath() );
+                $fi->isDir() ? @rmdir( $fi->getRealPath() ) : wp_delete_file( $fi->getRealPath() );
             }
 
             @rmdir( $dir );
@@ -472,6 +472,7 @@ function ultraguard_pro_activate( bool $network_wide = false ): void {
     } catch ( \Exception $e ) {
         error_log( 'Ultraguard Pro activation failed: ' . $e->getMessage() );
         wp_die(
+            /* translators: %1$s: error message */
             sprintf( esc_html__( 'Ultraguard Pro activation failed: %s', 'ultraguard-pro' ), esc_html( $e->getMessage() ) ),
             esc_html__( 'Plugin Activation Error', 'ultraguard-pro' ),
             [ 'back_link' => true ]
@@ -634,7 +635,7 @@ function ultraguard_pro_deactivate( bool $network_wide = false ): void {
                 if ( is_dir( $temp_dir ) ) {
                     foreach ( glob( trailingslashit( $temp_dir ) . '*' ) ?: [] as $file ) {
                         if ( is_file( $file ) && filemtime( $file ) < strtotime( '-1 hour' ) ) {
-                            @unlink( $file );
+                            wp_delete_file( $file );
                         }
                     }
                 }

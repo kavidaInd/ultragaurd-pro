@@ -49,7 +49,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @example
  * $renderer = ConditionalRenderer::get_instance();
- * 
+ *
  * // Dependent field example
  * $field_config = [
  *     'id' => 'advanced_setting',
@@ -62,7 +62,7 @@ defined( 'ABSPATH' ) || exit;
  *     ]
  * ];
  * $should_show = $renderer->should_show_field($field_config, $context);
- * 
+ *
  * // Permission-based field example
  * $field_config = [
  *     'id' => 'pro_feature',
@@ -76,7 +76,7 @@ defined( 'ABSPATH' ) || exit;
  * $field_attrs = $renderer->get_field_attributes($field_config, $context);
  */
 class ConditionalRenderer {
-    
+
     /**
      * Singleton instance of ConditionalRenderer
      *
@@ -88,7 +88,7 @@ class ConditionalRenderer {
      * @static
      */
     private static $instance = null;
-    
+
     /**
      * Track resolved dependencies to prevent infinite loops
      *
@@ -96,7 +96,7 @@ class ConditionalRenderer {
      * @access private
      */
     private $dependency_chain = [];
-    
+
     /**
      * Get singleton instance
      *
@@ -117,7 +117,7 @@ class ConditionalRenderer {
         }
         return self::$instance;
     }
-    
+
     /**
      * Evaluate condition
      *
@@ -147,32 +147,32 @@ class ConditionalRenderer {
             'is_admin'  => (bool) is_admin(),
             'is_ajax'   => (bool) wp_doing_ajax()
         ] );
-        
+
         // Allow complete evaluation override
         $result = apply_filters( 'ultraguard_condition_evaluate', null, $condition, $context );
         if ( null !== $result ) {
             return (bool) $result;
         }
-        
+
         if ( empty( $condition ) ) {
             return true;
         }
-        
+
         if ( is_bool( $condition ) ) {
             return $condition;
         }
-        
+
         if ( is_callable( $condition ) ) {
             return $this->evaluate_callback( $condition, $context );
         }
-        
+
         if ( is_array( $condition ) ) {
             return $this->evaluate_array_condition( $condition, $context );
         }
-        
+
         return (bool) $condition;
     }
-    
+
     /**
      * Evaluate array-based condition
      *
@@ -236,7 +236,7 @@ class ConditionalRenderer {
         }
         return false;
     }
-    
+
     /**
      * Evaluate single condition
      *
@@ -263,23 +263,23 @@ class ConditionalRenderer {
             'value'     => null,
             'callback'  => null
         ] );
-        
+
         $field          = sanitize_text_field( (string) $condition['field'] );
         $operator       = sanitize_text_field( (string) $condition['operator'] );
         $expected_value = $condition['value'];
-        
+
         // Get actual value from context
         $actual_value = $this->get_field_value( $field, $context );
-        
+
         // Special field types
         if ( $field === 'user_role' ) {
             return $this->evaluate_role( $expected_value );
         }
-        
+
         if ( $field === 'user_capability' ) {
             return $this->evaluate_capability( $expected_value );
         }
-        
+
         if ( $field === 'is_admin' ) {
             $actual_value = is_admin();
             return $this->compare( $actual_value, $expected_value, $operator );
@@ -294,18 +294,18 @@ class ConditionalRenderer {
             $actual_value = is_user_logged_in();
             return $this->compare( $actual_value, $expected_value, $operator );
         }
-        
+
         // Custom callback
         if ( ! empty( $condition['callback'] ) ) {
-            $callback_args = isset( $condition['callback_args'] ) ? 
-                $condition['callback_args'] : 
+            $callback_args = isset( $condition['callback_args'] ) ?
+                $condition['callback_args'] :
                 [ $actual_value, $expected_value, $context ];
             return $this->evaluate_callback( $condition['callback'], $callback_args );
         }
-        
+
         return $this->compare( $actual_value, $expected_value, $operator );
     }
-    
+
     /**
      * Comparison operators
      *
@@ -328,81 +328,81 @@ class ConditionalRenderer {
     protected function compare( $value1, $value2, $operator ) {
         // Secure operator with default
         $operator = strtolower( sanitize_text_field( $operator ) );
-        
+
         switch ( $operator ) {
             case '=':
                 return $value1 == $value2;
-                
+
             case '==':
                 return $value1 === $value2;
-             
+
             case '!=':
             case '<>':
                 return $value1 != $value2;
-                
+
             case '>':
                 return $this->safe_greater_than( $value1, $value2 );
-                
+
             case '>=':
                 return $this->safe_greater_than_equal( $value1, $value2 );
-                
+
             case '<':
                 return $this->safe_less_than( $value1, $value2 );
-                
+
             case '<=':
                 return $this->safe_less_than_equal( $value1, $value2 );
-                
+
             case 'in':
                 if ( ! is_array( $value2 ) ) {
                     $value2 = [ $value2 ];
                 }
                 return $this->safe_in_array( $value1, $value2 );
-                
+
             case 'not_in':
                 if ( ! is_array( $value2 ) ) {
                     $value2 = [ $value2 ];
                 }
                 return ! $this->safe_in_array( $value1, $value2 );
-                
+
             case 'contains':
                 return $this->safe_contains( $value1, $value2 );
-                
+
             case 'not_contains':
                 return ! $this->safe_contains( $value1, $value2 );
-                
+
             case 'starts_with':
                 return $this->safe_starts_with( $value1, $value2 );
-                
+
             case 'ends_with':
                 return $this->safe_ends_with( $value1, $value2 );
-                
+
             case 'regex':
                 return $this->safe_regex_match( $value1, $value2 );
-                
+
             case 'empty':
                 return empty( $value1 );
-                
+
             case 'not_empty':
                 return ! empty( $value1 );
-                
+
             case 'null':
                 return $value1 === null;
-                
+
             case 'not_null':
                 return $value1 !== null;
-                
+
             case 'isset':
                 return isset( $value1 );
-                
+
             case 'not_isset':
                 return ! isset( $value1 );
-                
+
             default:
                 // Allow custom operators via filter
                 return apply_filters( "ultraguard_condition_operator_{$operator}", false, $value1, $value2 );
         }
     }
-    
+
     /**
      * Safe greater than comparison
      *
@@ -421,7 +421,7 @@ class ConditionalRenderer {
         }
         return floatval( $value1 ) > floatval( $value2 );
     }
-    
+
     /**
      * Safe greater than or equal comparison
      *
@@ -439,7 +439,7 @@ class ConditionalRenderer {
         }
         return floatval( $value1 ) >= floatval( $value2 );
     }
-    
+
     /**
      * Safe less than comparison
      *
@@ -457,7 +457,7 @@ class ConditionalRenderer {
         }
         return floatval( $value1 ) < floatval( $value2 );
     }
-    
+
     /**
      * Safe less than or equal comparison
      *
@@ -475,7 +475,7 @@ class ConditionalRenderer {
         }
         return floatval( $value1 ) <= floatval( $value2 );
     }
-    
+
     /**
      * Safe in_array check
      *
@@ -493,7 +493,7 @@ class ConditionalRenderer {
         }
         return in_array( $needle, $haystack, true );
     }
-    
+
     /**
      * Safe contains check
      *
@@ -515,7 +515,7 @@ class ConditionalRenderer {
         }
         return strpos( $value1, $value2 ) !== false;
     }
-    
+
     /**
      * Safe starts with check
      *
@@ -533,7 +533,7 @@ class ConditionalRenderer {
         }
         return strpos( $value1, $value2 ) === 0;
     }
-    
+
     /**
      * Safe ends with check
      *
@@ -556,7 +556,7 @@ class ConditionalRenderer {
         }
         return substr( $value1, -$value2_length ) === $value2;
     }
-    
+
     /**
      * Safe regex match
      *
@@ -590,7 +590,7 @@ class ConditionalRenderer {
 
         return preg_match( $value2, $value1 ) === 1;
     }
-    
+
     /**
      * Logical operators (AND/OR)
      *
@@ -610,10 +610,10 @@ class ConditionalRenderer {
         if ( ! is_array( $conditions ) || empty( $conditions ) ) {
             return true;
         }
-        
+
         $relation = strtoupper( sanitize_text_field( $relation ) );
         $results  = [];
-        
+
         foreach ( $conditions as $condition ) {
             if ( ! is_array( $condition ) ) {
                 $results[] = false;
@@ -621,7 +621,7 @@ class ConditionalRenderer {
             }
             $results[] = $this->evaluate( $condition, $context );
         }
-        
+
         if ( 'AND' === $relation ) {
             foreach ( $results as $result ) {
                 if ( ! $result ) {
@@ -637,10 +637,10 @@ class ConditionalRenderer {
             }
             return false;
         }
-        
+
         return false;
     }
-    
+
     /**
      * Role-based conditions
      *
@@ -654,33 +654,33 @@ class ConditionalRenderer {
      */
     protected function evaluate_role( $roles ) {
         $user = wp_get_current_user();
-        
+
         if ( ! $user->exists() ) {
             return false;
         }
-        
+
         if ( empty( $roles ) ) {
             return false;
         }
-        
+
         if ( ! is_array( $roles ) ) {
             $roles = [ $roles ];
         }
-        
+
         // Sanitize role names
         $roles = array_map( 'sanitize_text_field', array_filter( $roles, 'is_string' ) );
-        
+
         $user_roles = (array) $user->roles;
-        
+
         foreach ( $roles as $role ) {
             if ( in_array( $role, $user_roles, true ) ) {
                 return true;
             }
         }
-        
+
         return false;
     }
-    
+
     /**
      * Capability-based conditions
      *
@@ -696,13 +696,13 @@ class ConditionalRenderer {
         if ( empty( $capability ) || ! is_string( $capability ) ) {
             return false;
         }
-        
+
         $capability = sanitize_text_field( $capability );
         return 'manage_options' === $capability
             ? \UltraguardPro\ultraguard_current_user_can_manage()
             : current_user_can( $capability );
     }
-    
+
     /**
      * Custom condition callbacks
      *
@@ -721,7 +721,7 @@ class ConditionalRenderer {
         if ( ! is_callable( $callback ) ) {
             return false;
         }
-        
+
         try {
             do_action( 'ultraguard_before_condition_callback', $callback, $args );
             $result = (bool) call_user_func_array( $callback, $args );
@@ -730,16 +730,16 @@ class ConditionalRenderer {
         } catch ( \Exception $e ) {
             if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
                 \UltraguardPro\core\Logger::error(
-                    sprintf( 
+                    sprintf(
                         __( 'ConditionalRenderer callback error: %s', 'ultraguard-pro'),
-                        $e->getMessage() 
+                        $e->getMessage()
                     )
                 );
             }
             return false;
         }
     }
-    
+
     /**
      * Get field value from context
      *
@@ -758,19 +758,19 @@ class ConditionalRenderer {
         if ( empty( $field ) || ! is_string( $field ) ) {
             return null;
         }
-        
+
         $field = sanitize_text_field( $field );
-        
+
         // Direct context value
         if ( isset( $context[ $field ] ) ) {
             return $context[ $field ];
         }
-        
+
         // Nested field (dot notation)
         if ( strpos( $field, '.' ) !== false ) {
             return $this->get_nested_field_value( $field, $context );
         }
-        
+
         // WordPress conditionals
         if ( strpos( $field, 'is_' ) === 0 ) {
             $allowed_conditionals = [
@@ -786,31 +786,31 @@ class ConditionalRenderer {
                 return call_user_func( $field );
             }
         }
-        
+
         // Option value
         if ( strpos( $field, 'option:' ) === 0 ) {
             $option_name = substr( $field, 7 );
             return $option_name ? get_option( sanitize_text_field( $option_name ) ) : null;
         }
-        
+
         // User meta
         if ( strpos( $field, 'user_meta:' ) === 0 ) {
             $meta_key = substr( $field, 10 );
             $user_id = get_current_user_id();
             return $meta_key && $user_id ? get_user_meta( $user_id, sanitize_text_field( $meta_key ), true ) : null;
         }
-        
+
         // Post meta
         if ( strpos( $field, 'post_meta:' ) === 0 ) {
             $meta_key = substr( $field, 10 );
             $post_id = get_the_ID();
             return $meta_key && $post_id ? get_post_meta( $post_id, sanitize_text_field( $meta_key ), true ) : null;
         }
-        
+
         // Custom field via filter
         return apply_filters( "ultraguard_condition_field_{$field}", null, $context );
     }
-    
+
     /**
      * Get nested field value using dot notation
      *
@@ -826,7 +826,7 @@ class ConditionalRenderer {
     protected function get_nested_field_value( $field, $context ) {
         $keys  = explode( '.', $field );
         $value = $context;
-        
+
         foreach ( $keys as $key ) {
             $key = sanitize_text_field( $key );
             if ( ! is_array( $value ) || ! isset( $value[ $key ] ) ) {
@@ -834,10 +834,10 @@ class ConditionalRenderer {
             }
             $value = $value[ $key ];
         }
-        
+
         return $value;
     }
-    
+
     /**
      * Validate condition structure
      *
@@ -863,27 +863,27 @@ class ConditionalRenderer {
         if ( null !== $valid ) {
             return $valid;
         }
-        
+
         if ( empty( $condition ) ) {
             return true;
         }
-        
+
         if ( is_bool( $condition ) || is_callable( $condition ) ) {
             return true;
         }
         if ( is_string( $condition ) ) {
             // Validate string conditions (could be "true", "false", or field path)
             $valid_strings = [ 'true', 'false', '1', '0', 'yes', 'no' ];
-            return in_array( strtolower( $condition ), $valid_strings, true ) || 
+            return in_array( strtolower( $condition ), $valid_strings, true ) ||
                    preg_match( '/^[a-zA-Z0-9_.:]+$/', $condition );
         }
-        
+
         if ( is_array( $condition ) ) {
             // Check for single condition
             if ( isset( $condition['field'] ) ) {
                 return ! empty( $condition['field'] );
             }
-            
+
             // Check for logical condition
             if ( isset( $condition['relation'] ) ) {
                 if ( ! in_array( strtoupper( $condition['relation'] ), [ 'AND', 'OR' ] ) ) {
@@ -892,7 +892,7 @@ class ConditionalRenderer {
                 if ( empty( $condition['conditions'] ) || ! is_array( $condition['conditions'] ) ) {
                     return false;
                 }
-                
+
                 // Validate nested conditions
                 foreach ( $condition['conditions'] as $nested_condition ) {
                     if ( ! $this->validate_condition( $nested_condition ) ) {
@@ -901,7 +901,7 @@ class ConditionalRenderer {
                 }
                 return true;
             }
-            
+
             // Array of conditions
             foreach ( $condition as $nested_condition ) {
                 if ( ! $this->validate_condition( $nested_condition ) ) {
@@ -910,10 +910,10 @@ class ConditionalRenderer {
             }
             return true;
         }
-        
+
         return false;
     }
-    
+
     /**
      * Determine if a field should be shown based on dependencies
      *
@@ -942,28 +942,28 @@ class ConditionalRenderer {
     public function should_show_field( $field_config, $context ) {
         // Apply before visibility check hook
         do_action( 'ultraguard_before_field_visibility_check', $field_config, $context );
-        
+
         // Check for custom visibility override
         $visibility = apply_filters( 'ultraguard_field_visibility', null, $field_config, $context );
         if ( null !== $visibility ) {
             return (bool) $visibility;
         }
-        
+
         // Secure field config
         $field_config = wp_parse_args( $field_config, [
             'id'         => '',
             'depends_on' => null,
             'conditions' => null // Backward compatibility
         ] );
-        
+
         $field_id = sanitize_text_field( $field_config['id'] );
-        
+
         // Check for dependency loops
         if ( in_array( $field_id, $this->dependency_chain, true ) ) {
             if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
                 \UltraguardPro\core\Logger::error(
-                    sprintf( 
-                        __( 'Ultraguard: Dependency loop detected for field "%s". Chain: %s', 'ultraguard-pro'),
+                    sprintf(
+                        __( 'Ultraguard: Dependency loop detected for field "%1$s". Chain: %2$s', 'ultraguard-pro'),
                         $field_id,
                         implode( ' -> ', $this->dependency_chain )
                     )
@@ -971,38 +971,38 @@ class ConditionalRenderer {
             }
             return false;
         }
-        
+
         // Add current field to dependency chain
         $this->dependency_chain[] = $field_id;
-        
+
         $should_show = true;
-        
+
         // Check dependencies (depends_on takes precedence over conditions for backward compatibility)
         $dependency = ! empty( $field_config['depends_on'] ) ? $field_config['depends_on'] : $field_config['conditions'];
-        
+
         if ( ! empty( $dependency ) ) {
             if ( is_array( $dependency ) && isset( $dependency['conditions'] ) ) {
                 // Complex dependency with relation
-                $should_show = $this->evaluate_logical( 
-                    $dependency['conditions'], 
-                    $dependency['relation'] ?? 'AND', 
-                    $context 
+                $should_show = $this->evaluate_logical(
+                    $dependency['conditions'],
+                    $dependency['relation'] ?? 'AND',
+                    $context
                 );
             } else {
                 // Simple condition or array of conditions
                 $should_show = $this->evaluate( $dependency, $context );
             }
         }
-        
+
         // Remove current field from dependency chain
         array_pop( $this->dependency_chain );
-        
+
         // Apply after visibility check hook
         do_action( 'ultraguard_after_field_visibility_check', $field_config, $context, $should_show );
-        
+
         return $should_show;
     }
-    
+
     /**
      * Get field state based on permissions
      *
@@ -1036,43 +1036,43 @@ class ConditionalRenderer {
             'disabled_message'     => '',
             'disabled_reason'      => 'insufficient_permission'
         ] );
-        
+
         $default_state = [
             'enabled' => true,
             'message' => '',
             'reason'  => '',
             'class'   => ''
         ];
-        
+
         // Apply filter for custom state logic
         $state = apply_filters( 'ultraguard_field_state', null, $field_config, $context, $default_state );
         if ( null !== $state && is_array( $state ) ) {
             return wp_parse_args( $state, $default_state );
         }
-        
+
         $state = $default_state;
-        
+
         // Check permission condition
         if ( ! empty( $field_config['permission_condition'] ) ) {
             $has_permission = $this->evaluate( $field_config['permission_condition'], $context );
-            
+
             if ( ! $has_permission ) {
                 $state['enabled'] = false;
                 $state['reason']  = sanitize_text_field( $field_config['disabled_reason'] );
-                
+
                 // Add custom message if provided
                 if ( ! empty( $field_config['disabled_message'] ) ) {
                     $state['message'] = wp_kses_post( is_array( $field_config['disabled_message'] ) ? esc_html( wp_json_encode( $field_config['disabled_message'] ) ) : (string)( $field_config['disabled_message'] ) );
                 }
-                
+
                 // Add CSS class for styling
                 $state['class'] = 'ultraguard-disabled-field';
             }
         }
-        
+
         return $state;
     }
-    
+
     /**
      * Get HTML attributes for a field based on its state
      *
@@ -1091,41 +1091,41 @@ class ConditionalRenderer {
      */
     public function get_field_attributes( $field_config, $context ) {
         $state = $this->get_field_state( $field_config, $context );
-        
+
         $attributes = [];
-        
+
         if ( ! $state['enabled'] ) {
             $attributes['disabled'] = 'disabled';
-            
+
             if ( ! empty( $state['class'] ) ) {
                 $attributes['class'] = $state['class'];
             }
-            
+
             if ( ! empty( $state['message'] ) ) {
                 $attributes['data-message'] = esc_attr( $state['message'] );
             }
-            
+
             if ( ! empty( $state['reason'] ) ) {
                 $attributes['data-reason'] = esc_attr( $state['reason'] );
             }
-            
+
             $attributes['data-field-id'] = esc_attr( $field_config['id'] ?? '' );
             $attributes['aria-disabled'] = 'true';
-            
+
             if ( ! empty( $state['message'] ) ) {
                 $attributes['aria-describedby'] = 'ultraguard-message-' . sanitize_html_class( $field_config['id'] ?? '' );
             }
         }
-        
+
         // Build attributes string
         $attr_string = '';
         foreach ( $attributes as $key => $value ) {
             $attr_string .= ' ' . esc_attr( $key ) . '="' . esc_attr( $value ) . '"';
         }
-        
+
         return trim( $attr_string );
     }
-    
+
     /**
      * Render field with conditional logic applied
      *
@@ -1152,14 +1152,14 @@ class ConditionalRenderer {
         if ( ! $this->should_show_field( $field_config, $context ) ) {
             return '';
         }
-        
+
         // Get field state and attributes
         $state = $this->get_field_state( $field_config, $context );
         $attributes = $this->get_field_attributes( $field_config, $context );
-        
+
         // Apply attributes to field HTML
         $rendered_html = $field_html;
-        
+
         if ( ! empty( $attributes ) ) {
             // Simple attribute injection for common input types
             if ( preg_match( '/<(input|select|textarea|button)/i', $field_html ) ) {
@@ -1172,7 +1172,7 @@ class ConditionalRenderer {
                 );
             }
         }
-        
+
         // Add message container if needed
         if ( ! $state['enabled'] && ! empty( $state['message'] ) ) {
             $message_id = 'ultraguard-message-' . sanitize_html_class( $field_config['id'] ?? '' );
@@ -1183,7 +1183,7 @@ class ConditionalRenderer {
                 wp_kses_post( is_array( $state['message'] ) ? esc_html( wp_json_encode( $state['message'] ) ) : (string)( $state['message'] ) )
             );
         }
-        
+
         // Wrap field if disabled for additional styling
         if ( ! $state['enabled'] ) {
             $rendered_html = sprintf(
@@ -1192,10 +1192,10 @@ class ConditionalRenderer {
                 $rendered_html
             );
         }
-        
+
         return $rendered_html;
     }
-    
+
     /**
      * Validate field configuration
      *
@@ -1221,19 +1221,19 @@ class ConditionalRenderer {
             'errors'   => [],
             'warnings' => []
         ];
-        
+
         if ( ! is_array( $field_config ) ) {
             $result['valid'] = false;
             $result['errors'][] = __( 'Field configuration must be an array', 'ultraguard-pro');
             return $result;
         }
-        
+
         // Check for field ID
         if ( empty( $field_config['id'] ) || ! is_string( $field_config['id'] ) ) {
             $result['valid'] = false;
             $result['errors'][] = __( 'Field configuration must have a valid "id" string', 'ultraguard-pro');
         }
-        
+
         // Validate depends_on if present
         if ( isset( $field_config['depends_on'] ) && ! empty( $field_config['depends_on'] ) ) {
             if ( ! $this->validate_condition( $field_config['depends_on'] ) ) {
@@ -1244,7 +1244,7 @@ class ConditionalRenderer {
                 );
             }
         }
-        
+
         // Validate permission_condition if present
         if ( isset( $field_config['permission_condition'] ) && ! empty( $field_config['permission_condition'] ) ) {
             if ( ! $this->validate_condition( $field_config['permission_condition'] ) ) {
@@ -1255,7 +1255,7 @@ class ConditionalRenderer {
                 );
             }
         }
-        
+
         // Check for potential dependency loops
         if ( isset( $field_config['depends_on'] ) && is_array( $field_config['depends_on'] ) ) {
             if ( $this->has_dependency_loop( $field_config['id'], $field_config['depends_on'] ) ) {
@@ -1265,10 +1265,10 @@ class ConditionalRenderer {
                 );
             }
         }
-        
+
         return $result;
     }
-    
+
     /**
      * Check for dependency loops in condition
      *
@@ -1283,7 +1283,7 @@ class ConditionalRenderer {
      */
     protected function has_dependency_loop( $field_id, $condition, $checked_ids = [] ) {
         $checked_ids[] = $field_id;
-        
+
         if ( is_array( $condition ) ) {
             // Check single condition field
             if ( isset( $condition['field'] ) ) {
@@ -1291,14 +1291,14 @@ class ConditionalRenderer {
                 if ( $dep_field === $field_id ) {
                     return true;
                 }
-                
+
                 // Check nested dependencies
                 if ( ! in_array( $dep_field, $checked_ids ) ) {
                     // This would require checking other field configs
                     // In a complete implementation, you'd look up the referenced field's config
                 }
             }
-            
+
             // Check conditions array
             if ( isset( $condition['conditions'] ) && is_array( $condition['conditions'] ) ) {
                 foreach ( $condition['conditions'] as $sub_condition ) {
@@ -1307,7 +1307,7 @@ class ConditionalRenderer {
                     }
                 }
             }
-            
+
             // Check array of conditions
             foreach ( $condition as $value ) {
                 if ( is_array( $value ) && $this->has_dependency_loop( $field_id, $value, $checked_ids ) ) {
@@ -1315,10 +1315,10 @@ class ConditionalRenderer {
                 }
             }
         }
-        
+
         return false;
     }
-    
+
     /**
      * Get all dependent fields for a given field
      *
@@ -1335,24 +1335,24 @@ class ConditionalRenderer {
      */
     public function get_dependent_fields( $field_id, $all_fields ) {
         $dependent_fields = [];
-        
+
         foreach ( $all_fields as $config ) {
             if ( empty( $config['id'] ) || ! is_string( $config['id'] ) ) {
                 continue;
             }
-            
+
             if ( $this->field_depends_on( $config, $field_id ) ) {
                 $dependent_fields[] = $config['id'];
-                
+
                 // Recursively get dependencies of dependencies
                 $nested_dependents = $this->get_dependent_fields( $config['id'], $all_fields );
                 $dependent_fields = array_merge( $dependent_fields, $nested_dependents );
             }
         }
-        
+
         return array_unique( $dependent_fields );
     }
-    
+
     /**
      * Check if a field depends on another field
      *
@@ -1366,16 +1366,16 @@ class ConditionalRenderer {
      */
     protected function field_depends_on( $field_config, $target_field ) {
         $dependencies = [];
-        
+
         // Extract dependencies from depends_on
         if ( isset( $field_config['depends_on'] ) ) {
             $dependencies = $this->extract_field_dependencies( $field_config['depends_on'] );
         }
-        
+
         // Check for target field in dependencies
         return in_array( $target_field, $dependencies, true );
     }
-    
+
     /**
      * Extract field dependencies from a condition
      *
@@ -1391,20 +1391,20 @@ class ConditionalRenderer {
             // Single condition with field
             if ( isset( $condition['field'] ) && is_string( $condition['field'] ) ) {
                 $field = $condition['field'];
-                
+
                 // Check if it's a direct field reference (not a WordPress conditional or meta field)
                 if ( ! preg_match( '/^(is_|option:|user_meta:|post_meta:)/', $field ) ) {
                     $dependencies[] = $field;
                 }
             }
-            
+
             // Conditions array
             if ( isset( $condition['conditions'] ) && is_array( $condition['conditions'] ) ) {
                 foreach ( $condition['conditions'] as $sub_condition ) {
                     $dependencies = $this->extract_field_dependencies( $sub_condition, $dependencies );
                 }
             }
-            
+
             // Array of conditions
             foreach ( $condition as $value ) {
                 if ( is_array( $value ) ) {
@@ -1412,10 +1412,10 @@ class ConditionalRenderer {
                 }
             }
         }
-        
+
         return array_unique( $dependencies );
     }
-    
+
     /**
      * Clear dependency chain (useful for testing)
      *

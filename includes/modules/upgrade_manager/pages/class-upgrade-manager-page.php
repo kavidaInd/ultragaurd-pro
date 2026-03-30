@@ -159,6 +159,7 @@ abstract class UpgradeManagerPage extends BasePage {
     protected function status_badge( array $status ): array {
         if ( $status['is_pro'] && $status['is_valid'] ) {
             return [
+                /* translators: %s: string */
                 'text'       => sprintf( __( '%s Active', 'ultraguard-pro' ), $status['plan_label'] ),
                 'badge_type' => 'success',
             ];

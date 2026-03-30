@@ -59,6 +59,7 @@ class AutoUpdaterNotifications {
             return;
         }
 
+        /* translators: %s: string */
         $subject = sprintf( __( 'UltraGuard update failed: %s', 'ultraguard-pro' ), (string) ( $entry['component_name'] ?? $entry['component_slug'] ?? '' ) );
         MailManager::notification( [
             'to'        => $email,

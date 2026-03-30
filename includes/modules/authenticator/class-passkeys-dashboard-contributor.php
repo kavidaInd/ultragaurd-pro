@@ -53,7 +53,7 @@ class PasskeysDashboardContributor {
             'link'            => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=passkeys' ),
             'tooltip'         => sprintf(
                 /* translators: %d enrolled users, %d percent */
-                __( '%d of %d users enrolled (%d%%)', 'ultraguard-pro' ),
+                __( '%1$d of %2$d users enrolled (%3$d%%)', 'ultraguard-pro' ),
                 $enrolled_users, $total_users, $pct
             ),
         ] );
@@ -66,6 +66,7 @@ class PasskeysDashboardContributor {
             'status'   => $enrolled_users > 0 ? 'active' : 'warning',
             'detail'   => empty( $enforced_roles )
                 ? __( 'Optional - not enforced for any role', 'ultraguard-pro' )
+                /* translators: %s: string */
                 : sprintf( __( 'Required for: %s', 'ultraguard-pro' ), implode( ', ', $enforced_roles ) ),
             'icon'     => 'dashicons-fingerprint',
             'priority' => 35,

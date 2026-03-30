@@ -81,9 +81,10 @@ class FirewallModule extends AbstractModule {
         add_action( 'wp_loaded',                      [ $this, 'maybe_schedule_crons' ] );
 
         // 9. Seed attack patterns + default firewall rules on first boot.
-        //    Uses the same synchronous strategy as AntivirusModule — no cron
-        //    dependency, so seeding works on WAMP/local installs immediately.
+        //    Activation already performs the initial seed, so runtime requests
+        //    should only queue recovery or scheduled background refreshes.
         add_action( 'ultraguard_firewall_seed_patterns', [ $this, 'seed_firewall_data' ] );
+        add_action( 'ultraguard_firewall_sync_seed_data', [ $this, 'seed_firewall_data' ] );
         add_action( 'init', [ $this, 'maybe_seed_firewall_data' ], 6 );
         add_action( 'ultraguard_pro/firewall/block_ip', [ $this, 'handle_external_block_ip' ], 10, 3 );
         add_action( 'ultraguard_pro/firewall/whitelist_ip', [ $this, 'handle_external_whitelist_ip' ], 10, 3 );
@@ -266,6 +267,7 @@ class FirewallModule extends AbstractModule {
     public function run_firewall(): void {
         if ( ! $this->is_enabled() ) { return; }
         if ( $this->is_internal_cron() )       { return; }
+        if ( $this->is_signed_internal_request() ) { return; }
         if ( $this->is_safe_admin_request() )  { return; }
         if ( $this->is_rest_api_request() )    { return; }
 
@@ -901,25 +903,17 @@ class FirewallModule extends AbstractModule {
     // ── Firewall data seeding ─────────────────────────────────────────────────
 
     /**
-     * Lightweight init hook: seed attack patterns + firewall rules when needed.
-     * Runs at priority 6 — after DB tables are guaranteed to exist.
+     * Lightweight init hook: if the firewall datasets are missing their initial
+     * seed markers, queue a one-time recovery seed instead of checking remote
+     * updates inline on the current request.
      */
     public function maybe_seed_firewall_data(): void {
-        $seeder = $this->get_seeder();
-        if ( $seeder->needs_seeding() ) {
-            $results = $seeder->seed();
-            if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                foreach ( $results as $type => $r ) {
-                    if ( $r['inserted'] > 0 ) {
-                        \UltraguardPro\core\Logger::error(
-                            sprintf(
-                            '[UltraGuard] Firewall %s seeded: %d inserted, %d skipped (v%s, source: %s)',
-                            $type, $r['inserted'], $r['skipped'], $r['version'], $r['source']
-                        )
-                        );
-                    }
-                }
-            }
+        if ( get_option( FirewallSeeder::PATTERNS_SEEDED_OPTION ) && get_option( FirewallSeeder::RULES_SEEDED_OPTION ) ) {
+            return;
+        }
+
+        if ( ! wp_next_scheduled( 'ultraguard_firewall_seed_patterns' ) ) {
+            wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'ultraguard_firewall_seed_patterns' );
         }
     }
 
@@ -991,6 +985,9 @@ class FirewallModule extends AbstractModule {
         }
         if ( ! wp_next_scheduled( 'ultraguard_firewall_reputation' ) ) {
             wp_schedule_event( time() + HOUR_IN_SECONDS, 'twicedaily', 'ultraguard_firewall_reputation' );
+        }
+        if ( ! wp_next_scheduled( 'ultraguard_firewall_sync_seed_data' ) ) {
+            wp_schedule_event( time() + ( 2 * HOUR_IN_SECONDS ), 'twicedaily', 'ultraguard_firewall_sync_seed_data' );
         }
     }
 
@@ -1143,6 +1140,44 @@ class FirewallModule extends AbstractModule {
      */
     private function is_internal_cron(): bool {
         return defined( 'DOING_CRON' ) && DOING_CRON;
+    }
+
+    /**
+     * Allow UltraGuard's own signed uptime self-check requests to bypass the WAF.
+     *
+     * The request must carry both the expected internal action marker and a
+     * host-bound token derived from WordPress salts, so external traffic cannot
+     * spoof this bypass just by sending a custom header.
+     *
+     * @return bool
+     */
+    private function is_signed_internal_request(): bool {
+        $action = sanitize_text_field( $_SERVER['HTTP_X_ULTRAGUARD_INTERNAL'] ?? '' );
+        $allowed_actions = apply_filters( 'ultraguard_firewall_signed_internal_actions', [
+            'uptime-monitor',
+            'security-headers-test',
+        ] );
+
+        if ( ! in_array( $action, $allowed_actions, true ) ) {
+            return false;
+        }
+
+        $token          = sanitize_text_field( $_SERVER['HTTP_X_ULTRAGUARD_INTERNAL_TOKEN'] ?? '' );
+        $expected_token = wp_hash( $action . '|' . untrailingslashit( home_url() ), 'auth' );
+
+        if ( '' === $token || ! hash_equals( $expected_token, $token ) ) {
+            return false;
+        }
+
+        $method = strtoupper( sanitize_text_field( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) );
+        if ( ! in_array( $method, [ 'GET', 'HEAD' ], true ) ) {
+            return false;
+        }
+
+        $request_host = wp_parse_url( ( is_ssl() ? 'https://' : 'http://' ) . ( $_SERVER['HTTP_HOST'] ?? '' ), PHP_URL_HOST );
+        $site_host    = wp_parse_url( home_url(), PHP_URL_HOST );
+
+        return ! empty( $request_host ) && ! empty( $site_host ) && strtolower( (string) $request_host ) === strtolower( (string) $site_host );
     }
 
     /**

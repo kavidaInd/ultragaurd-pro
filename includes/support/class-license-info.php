@@ -7,19 +7,19 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * ============================================================================
  * DEMO & REFERENCE EXAMPLES
  * ============================================================================
- * 
+ *
  * This section provides practical examples of how to use the LicenseInfo class.
  * These examples demonstrate the fluent, chainable interface in action.
- * 
+ *
  * @category Examples
  * @package  UltraguardPro\core
  * @author   UltraGuard Pro Team
  * @version  5.2.0
- * 
+ *
  * ============================================================================
  * BASIC USAGE EXAMPLES
  * ============================================================================
- * 
+ *
  * // 1. SIMPLE LICENSE VALIDATION
  * // -------------------------------------------------------------------------
  * $isValid = LicenseInfo::make()
@@ -27,15 +27,15 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *     ->withEmail('user@example.com')
  *     ->validate()
  *     ->succeeded();
- * 
- * 
+ *
+ *
  * // 2. CHECK IF PRO IS ACTIVE
  * // -------------------------------------------------------------------------
  * if (LicenseInfo::instance()->isPro()) {
  *     // Pro features available
  * }
- * 
- * 
+ *
+ *
  * // 3. ACTIVATE LICENSE WITH CHAINING
  * // -------------------------------------------------------------------------
  * LicenseInfo::make()
@@ -50,24 +50,24 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *     })
  *     ->activate()
  *     ->send();
- * 
- * 
+ *
+ *
  * ============================================================================
  * IP REPUTATION EXAMPLES
  * ============================================================================
- * 
+ *
  * // 4. CHECK SINGLE IP
  * // -------------------------------------------------------------------------
  * $result = LicenseInfo::make()
  *     ->withKey('LICENSE-12345')
  *     ->checkIp('192.168.1.100')
  *     ->getResult();
- * 
+ *
  * if ($result['is_blacklisted']) {
  *     // Block this IP
  * }
- * 
- * 
+ *
+ *
  * // 5. BULK IP CHECK WITH CUSTOM TIMEOUT
  * // -------------------------------------------------------------------------
  * LicenseInfo::make()
@@ -82,8 +82,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *         }
  *     })
  *     ->send();
- * 
- * 
+ *
+ *
  * // 6. REPORT HACK ATTEMPT WITH METADATA
  * // -------------------------------------------------------------------------
  * LicenseInfo::make()
@@ -94,12 +94,12 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *         'uri' => '/wp-admin/admin-ajax.php',
  *         'payload' => base64_encode($malicious_input)
  *     ]);
- * 
- * 
+ *
+ *
  * ============================================================================
  * SIGNATURE & FIREWALL EXAMPLES
  * ============================================================================
- * 
+ *
  * // 7. SYNC SIGNATURES ASYNC WITH PROGRESS
  * // -------------------------------------------------------------------------
  * LicenseInfo::make()
@@ -112,15 +112,15 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *     })
  *     ->syncSignatures()
  *     ->send();
- * 
- * 
+ *
+ *
  * // 8. GET FIREWALL RULES WITH CACHE CONTROL
  * // -------------------------------------------------------------------------
  * $rules = LicenseInfo::make()
  *     ->noCache() // Force fresh data
  *     ->getFirewallRules();
- * 
- * 
+ *
+ *
  * // 9. CONDITIONAL SYNC BASED ON PLAN
  * // -------------------------------------------------------------------------
  * LicenseInfo::make()
@@ -130,12 +130,12 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *     ->otherwise(function($license) {
  *         $license->syncSignatures(); // Free only gets signatures after delay
  *     });
- * 
- * 
+ *
+ *
  * ============================================================================
  * BATCH OPERATIONS EXAMPLES
  * ============================================================================
- * 
+ *
  * // 10. BATCH MULTIPLE OPERATIONS
  * // -------------------------------------------------------------------------
  * $batch = LicenseInfo::make()
@@ -143,10 +143,10 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *     ->batch(true)
  *     ->syncAll() // Queue multiple operations
  *     ->executeBatch();
- * 
+ *
  * $results = $batch->getBatchResults();
- * 
- * 
+ *
+ *
  * // 11. CHAINED CALLBACKS AND MAPPING
  * // -------------------------------------------------------------------------
  * $blacklistedCount = LicenseInfo::make()
@@ -157,12 +157,12 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *             array_column($result['results'], 'is_blacklisted')
  *         )[true] ?? 0;
  *     });
- * 
- * 
+ *
+ *
  * ============================================================================
  * ADVANCED PATTERNS
  * ============================================================================
- * 
+ *
  * // 12. PROMISE-STYLE CHAINING
  * // -------------------------------------------------------------------------
  * LicenseInfo::make()
@@ -178,8 +178,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *     })
  *     ->activate()
  *     ->send();
- * 
- * 
+ *
+ *
  * // 13. TAPPING FOR DEBUGGING
  * // -------------------------------------------------------------------------
  * LicenseInfo::make()
@@ -191,8 +191,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *     ->tap(function($license) {
  *         error_log('After validation: ' . print_r($license->getResult(), true));
  *     });
- * 
- * 
+ *
+ *
  * // 14. STORING TEMPORARY DATA IN CHAIN
  * // -------------------------------------------------------------------------
  * $result = LicenseInfo::make()
@@ -206,8 +206,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *             'duration' => $duration
  *         ];
  *     });
- * 
- * 
+ *
+ *
  * // 15. QUEUE OPERATIONS FOR LATER PROCESSING
  * // -------------------------------------------------------------------------
  * // Add to queue
@@ -215,29 +215,29 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *     ->withKey('LICENSE-12345')
  *     ->async(true)
  *     ->reportHack($hack_data);
- * 
+ *
  * // Process queue later (typically via cron)
  * add_action('init', ['UltraguardPro\core\LicenseInfo', 'processSyncQueue']);
- * 
- * 
+ *
+ *
  * ============================================================================
  * STATIC HELPER METHODS
  * ============================================================================
- * 
+ *
  * // 16. GET LICENSE STATUS
  * // -------------------------------------------------------------------------
  * $status = LicenseInfo::instance()->getStatus();
  * echo "Plan: {$status['plan']}, Valid: " . ($status['is_valid'] ? 'Yes' : 'No');
- * 
- * 
+ *
+ *
  * // 17. GET UPDATE DELAY FOR FREE USERS
  * // -------------------------------------------------------------------------
  * $delay = LicenseInfo::instance()->getUpdateDelay();
  * if ($delay > 0) {
  *     echo "Free users get updates after $delay days";
  * }
- * 
- * 
+ *
+ *
  * // 18. INITIALIZE WITH CUSTOM LOGGING
  * // -------------------------------------------------------------------------
  * LicenseInfo::init(
@@ -251,18 +251,18 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *         $monitoring->alert($message, $context);
  *     }
  * );
- * 
- * 
+ *
+ *
  * ============================================================================
  * ERROR HANDLING EXAMPLES
  * ============================================================================
- * 
+ *
  * // 19. GRACEFUL ERROR HANDLING
  * // -------------------------------------------------------------------------
  * $license = LicenseInfo::make()
  *     ->withKey('INVALID-KEY')
  *     ->validate();
- * 
+ *
  * if ($license->failed()) {
  *     $error = $license->getError();
  *     // Handle specific error codes
@@ -275,8 +275,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *             break;
  *     }
  * }
- * 
- * 
+ *
+ *
  * // 20. RETRY LOGIC WITH TIMEOUT
  * // -------------------------------------------------------------------------
  * $result = LicenseInfo::make()
@@ -296,7 +296,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *     })
  *     ->validate()
  *     ->getResult();
- * 
+ *
  * ============================================================================
  * END OF EXAMPLES
  * ============================================================================
@@ -324,7 +324,7 @@ final class LicenseInfo {
     const API_URL_V2 = 'https://ultraguard.net/wp-json/ultraguard/v2';
     const SERVER_BASE_URL = 'https://ultraguard.net';
     const SERVER_API_NAMESPACE = 'ultraguard/v2';
-    
+
     /** License endpoints */
     const ENDPOINT_VALIDATE = '/license/validate';
     const ENDPOINT_ACTIVATE = '/license/activate';
@@ -389,6 +389,8 @@ final class LicenseInfo {
     const TRANSIENT_BLACKLIST = 'ultraguard_blacklist_cache';
     const TRANSIENT_FIREWALL = 'ultraguard_firewall_cache';
     const TRANSIENT_REGISTER_RETRY = 'ultraguard_remote_register_retry';
+    const HOOK_REGISTER_INSTALLATION = 'ultraguard_register_installation';
+    const HOOK_REGISTER_INSTALLATION_RETRY = 'ultraguard_register_installation_retry';
 
     /** Cache durations */
     const CACHE_LICENSE = 14400;        // 4 hours
@@ -543,7 +545,7 @@ final class LicenseInfo {
         if (self::$initializing) {
             return;
         }
-        
+
         self::$initializing = true;
 
         if (self::$initialized) {
@@ -567,11 +569,16 @@ final class LicenseInfo {
             if (!wp_next_scheduled('ultraguard_sync_blacklist')) {
                 wp_schedule_event(time(), 'hourly', 'ultraguard_sync_blacklist');
             }
+
+            if ( ! wp_next_scheduled( self::HOOK_REGISTER_INSTALLATION_RETRY ) ) {
+                wp_schedule_event( time() + ( 15 * MINUTE_IN_SECONDS ), 'hourly', self::HOOK_REGISTER_INSTALLATION_RETRY );
+            }
         }
 
         // Use static methods for scheduled events
         add_action('ultraguard_heartbeat', [__CLASS__, 'heartbeat_static']);
-        add_action('ultraguard_register_installation', [__CLASS__, 'registerInstallation_static']);
+        add_action( self::HOOK_REGISTER_INSTALLATION, [__CLASS__, 'registerInstallation_static'] );
+        add_action( self::HOOK_REGISTER_INSTALLATION_RETRY, [__CLASS__, 'registerInstallationRetry_static'] );
         add_action('ultraguard_refresh_license_status', [__CLASS__, 'refreshStatus_static']);
         add_action('ultraguard_sync_signatures', [__CLASS__, 'syncSignatures_static']);
         add_action('ultraguard_sync_blacklist', [__CLASS__, 'syncBlacklist_static']);
@@ -642,6 +649,19 @@ final class LicenseInfo {
     }
 
     /**
+     * Static recurring install-registration retry handler.
+     *
+     * @return void
+     */
+    public static function registerInstallationRetry_static(): void {
+        if ( ! self::shouldAttemptInstallationRegistration( true ) ) {
+            return;
+        }
+
+        self::registerInstallation_static();
+    }
+
+    /**
      * Static sync signatures handler for scheduled events
      *
      * @return void
@@ -680,26 +700,14 @@ final class LicenseInfo {
             return;
         }
 
-        if ( ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'DOING_CRON' ) && DOING_CRON ) ) {
+        self::ensureRegistrationRetryScheduled();
+
+        if ( ! self::shouldAttemptInstallationRegistration() ) {
             return;
         }
 
-        if ( get_transient( self::TRANSIENT_REGISTER_RETRY ) ) {
-            return;
-        }
-
-        $subscriber = get_option( self::OPTION_SUBSCRIBER, [] );
-        $last_seen  = strtotime( (string) ( $subscriber['last_seen_at'] ?? '' ) );
-        $stale      = ! $last_seen || ( time() - $last_seen ) >= ( 12 * HOUR_IN_SECONDS );
-
-        if ( empty( $subscriber ) || $stale ) {
-            $instance = self::make()->registerInstallation();
-
-            if ( $instance->succeeded() ) {
-                delete_transient( self::TRANSIENT_REGISTER_RETRY );
-            } else {
-                set_transient( self::TRANSIENT_REGISTER_RETRY, 1, HOUR_IN_SECONDS );
-            }
+        if ( ! wp_next_scheduled( self::HOOK_REGISTER_INSTALLATION ) ) {
+            wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::HOOK_REGISTER_INSTALLATION );
         }
     }
 
@@ -713,7 +721,7 @@ final class LicenseInfo {
             return;
         }
 
-        $message_key = sanitize_key( (string) ( $_GET['ultraguard_ack_message'] ?? '' ) );
+        $message_key = sanitize_key( wp_unslash( (string) ( $_GET['ultraguard_ack_message'] ?? '' ) ) );
         if ( '' === $message_key ) {
             return;
         }
@@ -1099,7 +1107,7 @@ final class LicenseInfo {
             $this->license_key = '';
             $this->license_email = '';
         }
-        
+
         $this->data = [];
         $this->meta = [];
         $this->stats = [];
@@ -1119,7 +1127,7 @@ final class LicenseInfo {
         $this->use_cache = true;
         $this->current_operation = '';
         $this->temp_storage = [];
-        
+
         return $this;
     }
 
@@ -1179,7 +1187,7 @@ final class LicenseInfo {
      */
     public function validate(): self {
         $this->current_operation = 'validate';
-        
+
         if ($this->async) {
             return $this->queueAsync('validate', []);
         }
@@ -1249,9 +1257,9 @@ final class LicenseInfo {
             update_option(self::OPTION_DATA, array_merge( is_array( $stored ) ? $stored : [], is_array( $result['data'] ?? null ) ? $result['data'] : [] ) );
             CacheManager::get_instance()->set('ug_license_status', 'valid', 'asset');
             $this->invalidateCachedStatus();
-            
+
             $this->handleSuccess($result);
-            
+
             // Trigger post-activation sync
             if (!$this->batch_mode) {
                 delete_transient( self::TRANSIENT_REGISTER_RETRY );
@@ -1327,7 +1335,7 @@ final class LicenseInfo {
         $this->ensureCredentialsLoaded();
         $forced = $this->force;
         $this->force = false;
-        
+
         if ( ! $forced && isset(self::$cache[$cache_key]) ) {
             return self::$cache[$cache_key];
         }
@@ -1409,7 +1417,7 @@ final class LicenseInfo {
         }
 
         $current_version = get_option(self::OPTION_SIGNATURE_VERSION, '0');
-        
+
         $result = $this->callApi(self::ENDPOINT_SIGNATURES, [
             'license_key' => $this->license_key,
             'current_version' => $current_version,
@@ -1421,7 +1429,7 @@ final class LicenseInfo {
                 update_option(self::OPTION_SIGNATURES, $result['signatures']);
                 update_option(self::OPTION_SIGNATURE_VERSION, $result['version']);
                 CacheManager::get_instance()->set('ug_license_signatures', $result['signatures'], 'asset');
-                
+
                 $this->last_result = [
                     'success' => true,
                     'version' => $result['version'],
@@ -1431,7 +1439,7 @@ final class LicenseInfo {
             } else {
                 $this->last_result = ['success' => true, 'updated' => false];
             }
-            
+
             $this->handleSuccess($this->last_result);
         } else {
             $this->handleError(new \WP_Error('signature_sync_failed', $result['message']));
@@ -1455,7 +1463,7 @@ final class LicenseInfo {
 
         $signatures = get_option(self::OPTION_SIGNATURES, []);
         CacheManager::get_instance()->set('ug_license_signatures', $signatures, 'asset');
-        
+
         return $signatures;
     }
 
@@ -1537,12 +1545,12 @@ final class LicenseInfo {
                 'categories' => $result['categories'] ?? [],
                 'source' => 'api',
             ];
-            
+
             // Update local cache
             if ($this->last_result['is_blacklisted']) {
                 $this->addToBlacklist($ip);
             }
-            
+
             $this->handleSuccess($this->last_result);
         } else {
             $this->handleError(new \WP_Error('ip_check_failed', $result['message']));
@@ -1571,7 +1579,7 @@ final class LicenseInfo {
         // Check local cache first
         $blacklist = $this->getBlacklist();
         $whitelist = $this->getWhitelist();
-        
+
         $results = [];
         $api_ips = [];
 
@@ -1588,7 +1596,7 @@ final class LicenseInfo {
         // Check remaining IPs with server
         if (!empty($api_ips)) {
             $chunks = array_chunk($api_ips, self::BATCH_SIZE);
-            
+
             foreach ($chunks as $chunk) {
                 $result = $this->callApi(self::ENDPOINT_IP_CHECK_BULK, [
                     'license_key' => $this->license_key,
@@ -1598,7 +1606,7 @@ final class LicenseInfo {
                 if ($result['success'] && isset($result['results'])) {
                     foreach ($result['results'] as $ip => $data) {
                         $results[$ip] = array_merge($data, ['source' => 'api']);
-                        
+
                         // Update local cache
                         if ($data['is_blacklisted'] ?? false) {
                             $this->addToBlacklist($ip);
@@ -1647,7 +1655,7 @@ final class LicenseInfo {
             if ($result['add_to_blacklist'] ?? false) {
                 $this->addToBlacklist($data['ip'] ?? $report_data['ip']);
             }
-            
+
             $this->last_result = ['success' => true, 'report_id' => $result['report_id'] ?? ''];
             $this->handleSuccess($this->last_result);
         } else {
@@ -1670,7 +1678,7 @@ final class LicenseInfo {
         }
 
         $current_hash = get_option(self::OPTION_BLACKLIST_HASH, '');
-        
+
         $result = $this->callApi(self::ENDPOINT_BLACKLIST_SYNC, [
             'license_key' => $this->license_key,
             'current_hash' => $current_hash,
@@ -1681,7 +1689,7 @@ final class LicenseInfo {
                 update_option(self::OPTION_BLACKLIST, $result['blacklist']);
                 update_option(self::OPTION_BLACKLIST_HASH, $result['hash']);
                 CacheManager::get_instance()->set('ug_license_blacklist', $result['blacklist'], 'asset');
-                
+
                 $this->last_result = [
                     'success' => true,
                     'count' => count($result['blacklist']),
@@ -1690,7 +1698,7 @@ final class LicenseInfo {
             } else {
                 $this->last_result = ['success' => true, 'updated' => false];
             }
-            
+
             $this->handleSuccess($this->last_result);
         } else {
             $this->handleError(new \WP_Error('blacklist_sync_failed', $result['message']));
@@ -1714,7 +1722,7 @@ final class LicenseInfo {
 
         $blacklist = get_option(self::OPTION_BLACKLIST, []);
         CacheManager::get_instance()->set('ug_license_blacklist', $blacklist, 'asset');
-        
+
         return $blacklist;
     }
 
@@ -1803,7 +1811,7 @@ final class LicenseInfo {
         }
 
         $current_hash = get_option(self::OPTION_FIREWALL_HASH, '');
-        
+
         $result = $this->callApi(self::ENDPOINT_FIREWALL_SYNC, [
             'license_key' => $this->license_key,
             'current_hash' => $current_hash,
@@ -1815,7 +1823,7 @@ final class LicenseInfo {
                 update_option(self::OPTION_FIREWALL_RULES, $result['rules']);
                 update_option(self::OPTION_FIREWALL_HASH, $result['hash']);
                 CacheManager::get_instance()->set('ug_license_firewall', $result['rules'], 'asset');
-                
+
                 $this->last_result = [
                     'success' => true,
                     'count' => count($result['rules']),
@@ -1824,7 +1832,7 @@ final class LicenseInfo {
             } else {
                 $this->last_result = ['success' => true, 'updated' => false];
             }
-            
+
             $this->handleSuccess($this->last_result);
         } else {
             $this->handleError(new \WP_Error('firewall_sync_failed', $result['message']));
@@ -1848,7 +1856,7 @@ final class LicenseInfo {
 
         $rules = get_option(self::OPTION_FIREWALL_RULES, []);
         CacheManager::get_instance()->set('ug_license_firewall', $rules, 'asset');
-        
+
         return $rules;
     }
 
@@ -1937,7 +1945,7 @@ final class LicenseInfo {
         }
 
         $this->callApi(self::ENDPOINT_REPORT_STATS, $stats);
-        
+
         return $this;
     }
 
@@ -1987,7 +1995,7 @@ final class LicenseInfo {
      */
     private function queueAsync(string $operation, array $args): self {
         $queue = get_option(self::OPTION_SYNC_QUEUE, []);
-        
+
         $queue[] = [
             'operation' => $operation,
             'args' => $args,
@@ -2007,7 +2015,7 @@ final class LicenseInfo {
      */
     public static function processSyncQueue(): void {
         $queue = get_option(self::OPTION_SYNC_QUEUE, []);
-        
+
         if (empty($queue)) {
             return;
         }
@@ -2133,13 +2141,13 @@ final class LicenseInfo {
      */
     private function updateStats(string $type, bool $success): void {
         $stats = $this->getCommunicationStats();
-        
+
         $stats['last_sync'] = time();
         $stats['total_requests']++;
-        
+
         if ($success) {
             $stats['successful_requests']++;
-            
+
             switch ($type) {
                 case 'sync_signatures':
                     $stats['signature_updates']++;
@@ -2690,6 +2698,47 @@ final class LicenseInfo {
     }
 
     /**
+     * Decide whether the installation should attempt a background registration.
+     *
+     * @param bool $allow_cron_context Whether cron requests are allowed to trigger checks.
+     * @return bool
+     */
+    private static function shouldAttemptInstallationRegistration( bool $allow_cron_context = false ): bool {
+        if ( ! function_exists( 'get_option' ) || ! function_exists( 'get_transient' ) ) {
+            return false;
+        }
+
+        if ( ! $allow_cron_context && ( ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'DOING_CRON' ) && DOING_CRON ) ) ) {
+            return false;
+        }
+
+        if ( get_transient( self::TRANSIENT_REGISTER_RETRY ) ) {
+            return false;
+        }
+
+        $subscriber = get_option( self::OPTION_SUBSCRIBER, [] );
+        $last_seen  = strtotime( (string) ( $subscriber['last_seen_at'] ?? '' ) );
+        $stale      = ! $last_seen || ( time() - $last_seen ) >= ( 12 * HOUR_IN_SECONDS );
+
+        return empty( $subscriber ) || $stale;
+    }
+
+    /**
+     * Ensure the recurring background registration retry cron exists.
+     *
+     * @return void
+     */
+    private static function ensureRegistrationRetryScheduled(): void {
+        if ( ! function_exists( 'wp_next_scheduled' ) || ! function_exists( 'wp_schedule_event' ) ) {
+            return;
+        }
+
+        if ( ! wp_next_scheduled( self::HOOK_REGISTER_INSTALLATION_RETRY ) ) {
+            wp_schedule_event( time() + ( 15 * MINUTE_IN_SECONDS ), 'hourly', self::HOOK_REGISTER_INSTALLATION_RETRY );
+        }
+    }
+
+    /**
      * Sanitize server-provided messages before storing them.
      *
      * @param array $messages
@@ -2929,7 +2978,7 @@ final class LicenseInfo {
      */
     private static function logError(string $message, $error = null): void {
         $context = [];
-        
+
         if ($error instanceof \WP_Error) {
             $context['code'] = $error->get_error_code();
             $context['message'] = $error->get_error_message();

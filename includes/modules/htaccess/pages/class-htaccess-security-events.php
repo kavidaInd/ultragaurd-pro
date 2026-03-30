@@ -37,6 +37,7 @@ class HtaccessSecurityEvents extends BasePage {
 
             $view_modal = [
                 'id'      => 'htse-view-' . $id,
+                /* translators: %d: integer */
                 'title'   => sprintf( __( 'Security Event #%d', 'ultraguard-pro' ), $id ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [
@@ -85,6 +86,7 @@ class HtaccessSecurityEvents extends BasePage {
                     'ajax'         => [
                         'action'  => 'ultraguard_whitelist_ip_from_event',
                         'data'    => [ 'ip_address' => $ip ],
+                        /* translators: %s: string */
                         'confirm' => sprintf( __( 'Add %s to the firewall whitelist?', 'ultraguard-pro' ), $ip ),
                     ],
                 ];

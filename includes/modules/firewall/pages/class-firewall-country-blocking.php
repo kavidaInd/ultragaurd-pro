@@ -321,6 +321,7 @@ class FirewallCountryBlocking extends BasePage {
             [ 'country_code' => $code ],
             'danger',
             'dashicons-trash',
+            /* translators: %s: string */
             sprintf( __( 'Permanently remove %s from the list?', 'ultraguard-pro' ), $code )
         );
 

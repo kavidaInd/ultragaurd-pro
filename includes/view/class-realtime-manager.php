@@ -62,7 +62,7 @@ defined( 'ABSPATH' ) || exit;
  * ]);
  */
 class RealtimeManager {
-    
+
     /**
      * Singleton instance
      *
@@ -82,7 +82,7 @@ class RealtimeManager {
 
         return current_user_can( 'manage_options' ) || ( is_multisite() && current_user_can( 'manage_network_options' ) );
     }
-    
+
     /**
      * Registered real-time updates
      *
@@ -94,7 +94,7 @@ class RealtimeManager {
      * @static
      */
     private static $updates = array();
-    
+
     /**
      * WebSocket connections
      *
@@ -112,7 +112,7 @@ class RealtimeManager {
      * @static
      */
     private static $connections = array();
-    
+
     /**
      * Connection timeouts by channel
      *
@@ -124,7 +124,7 @@ class RealtimeManager {
      * @static
      */
     private static $timeouts = array();
-    
+
     /**
      * Cache for polling configurations
      *
@@ -136,7 +136,7 @@ class RealtimeManager {
      * @static
      */
     private static $config_cache = array();
-    
+
     /**
      * Broadcast message cache
      *
@@ -154,7 +154,7 @@ class RealtimeManager {
      * @static
      */
     private static $broadcast_cache = array();
-    
+
     /**
      * Active AJAX handlers
      *
@@ -166,7 +166,7 @@ class RealtimeManager {
      * @static
      */
     private static $ajax_handlers = array();
-    
+
     /**
      * Connection cleanup threshold
      *
@@ -179,7 +179,7 @@ class RealtimeManager {
      * @const
      */
     private const CLEANUP_THRESHOLD = 1000;
-    
+
     /**
      * Default update configuration
      *
@@ -207,7 +207,7 @@ class RealtimeManager {
         'retry_limit' => 3,
         'rate_limit'  => 60,      // requests per minute
     );
-    
+
     /**
      * Default broadcast options
      *
@@ -227,7 +227,7 @@ class RealtimeManager {
         'persistent' => false,
         'priority'   => 'normal',
     );
-    
+
     /**
      * Get singleton instance
      *
@@ -249,7 +249,7 @@ class RealtimeManager {
         }
         return self::$instance;
     }
-    
+
     /**
      * Private constructor
      *
@@ -267,7 +267,7 @@ class RealtimeManager {
         self::$config_cache = array();
         self::$broadcast_cache = array();
     }
-    
+
     /**
      * Initialize WordPress hooks
      *
@@ -283,14 +283,14 @@ class RealtimeManager {
         if ( wp_doing_ajax() ) {
             $this->register_ajax_handlers();
         }
-        
+
         // Register cleanup on shutdown
         add_action( 'shutdown', array( $this, 'auto_cleanup' ), 9999 );
-        
+
         // Heartbeat API integration for connection health checks
         add_filter( 'heartbeat_received', array( $this, 'handle_heartbeat' ), 10, 2 );
     }
-    
+
     /**
      * Register AJAX handlers
      *
@@ -310,14 +310,14 @@ class RealtimeManager {
             'ultraguard_realtime_unsubscribe' => array( $this, 'handle_unsubscription' ),
             'ultraguard_realtime_cleanup'    => array( $this, 'handle_cleanup' ),
         );
-        
+
         foreach ( $handlers as $action => $callback ) {
             add_action( "wp_ajax_{$action}", $callback );
             add_action( "wp_ajax_nopriv_{$action}", $callback );
             self::$ajax_handlers[ $action ] = $callback;
         }
     }
-    
+
     /**
      * Register real-time update
      *
@@ -340,16 +340,16 @@ class RealtimeManager {
         if ( empty( $channel ) ) {
             return false;
         }
-        
+
         $channel = sanitize_key( $channel );
-        
+
         // Check if already registered
         if ( isset( self::$updates[ $channel ] ) ) {
             return false;
         }
-        
+
         $parsed_config = wp_parse_args( $config, self::DEFAULT_UPDATE_CONFIG );
-        
+
         // Apply filters with caching
         $filter_key = 'update_config_' . $channel;
         if ( ! isset( self::$config_cache[ $filter_key ] ) ) {
@@ -360,18 +360,18 @@ class RealtimeManager {
                 $callback
             );
         }
-        
+
         self::$updates[ $channel ] = array(
             'callback' => $callback,
             'config'   => self::$config_cache[ $filter_key ],
         );
-        
+
         // Cache timeout for quick access
         self::$timeouts[ $channel ] = self::$config_cache[ $filter_key ]['timeout'];
-        
+
         return true;
     }
-    
+
     /**
      * Handle real-time updates (AJAX endpoint)
      *
@@ -394,27 +394,27 @@ class RealtimeManager {
         if ( ! $this->is_valid_request() ) {
             $this->send_error( __( 'Invalid request', 'ultraguard-pro' ), 400 );
         }
-        
+
         // Get and validate parameters
         $channel = $this->get_sanitized_post_param( 'channel' );
         $last_update = absint( $this->get_sanitized_post_param( 'last_update', 0 ) );
         $client_id = $this->get_sanitized_post_param( 'client_id' );
         $nonce = $this->get_sanitized_post_param( 'nonce' );
-        
+
         $this->verify_nonce( $nonce, 'ultraguard_admin_nonce' );
-        
+
         // Check channel registration
         if ( ! $channel || ! isset( self::$updates[ $channel ] ) ) {
             $this->send_error( __( 'Invalid channel', 'ultraguard-pro' ), 404 );
         }
-        
+
         $update_config = self::$updates[ $channel ];
-        
+
         // Check rate limiting
         if ( ! $this->check_rate_limit( $channel, $client_id ) ) {
             $this->send_error( __( 'Rate limit exceeded', 'ultraguard-pro' ), 429 );
         }
-        
+
         // Check capability
         $capability = $update_config['config']['capability'] ?? 'manage_options';
         $can_manage = 'manage_options' === $capability
@@ -424,12 +424,12 @@ class RealtimeManager {
         if ( ! $can_manage ) {
             $this->send_error( __( 'Insufficient permissions', 'ultraguard-pro' ), 403 );
         }
-        
+
         // Update client activity
         if ( $client_id && isset( self::$connections[ $channel ][ $client_id ] ) ) {
             self::$connections[ $channel ][ $client_id ]['last_activity'] = time();
         }
-        
+
         // Execute callback — do NOT cache across channels/clients to ensure fresh data per-request
         try {
             $data = call_user_func( $update_config['callback'], $last_update );
@@ -449,7 +449,7 @@ class RealtimeManager {
             $this->log_error( 'update', $e );
             $this->send_error( __( 'Error processing update', 'ultraguard-pro' ), 500 );
         }
-        
+
         $this->send_success( array(
             'channel'    => $channel,
             'data'       => $data,
@@ -458,7 +458,7 @@ class RealtimeManager {
             'client_id'  => $client_id,
         ) );
     }
-    
+
     /**
      * Handle channel subscription
      *
@@ -476,32 +476,32 @@ class RealtimeManager {
         if ( ! $this->is_valid_request() ) {
             $this->send_error( __( 'Invalid request', 'ultraguard-pro' ), 400 );
         }
-        
+
         $channel = $this->get_sanitized_post_param( 'channel' );
         $client_id = $this->get_sanitized_post_param( 'client_id' );
         $nonce = $this->get_sanitized_post_param( 'nonce' );
-        
+
         $this->verify_nonce( $nonce, 'ultraguard_admin_nonce' );
-        
+
         if ( ! $channel || ! $client_id ) {
             $this->send_error( __( 'Invalid subscription request', 'ultraguard-pro' ), 400 );
         }
-        
+
         if ( ! isset( self::$updates[ $channel ] ) ) {
             $this->send_error( __( 'Channel not registered', 'ultraguard-pro' ), 404 );
         }
-        
+
         // Initialize connections array if needed
         if ( ! isset( self::$connections[ $channel ] ) ) {
             self::$connections[ $channel ] = array();
         }
-        
+
         // Check max clients
         $max_clients = self::$updates[ $channel ]['config']['max_clients'] ?? 100;
         if ( count( self::$connections[ $channel ] ) >= $max_clients ) {
             $this->send_error( __( 'Maximum clients reached', 'ultraguard-pro' ), 429 );
         }
-        
+
         $current_time = time();
         self::$connections[ $channel ][ $client_id ] = array(
             'connected_at'  => $current_time,
@@ -510,10 +510,10 @@ class RealtimeManager {
             'rate_count'    => 1,
             'rate_time'     => $current_time,
         );
-        
+
         // Fire subscription event
         do_action( 'ultraguard_realtime_client_subscribed', $channel, $client_id, self::$connections[ $channel ][ $client_id ] );
-        
+
         $this->send_success( array(
             'message'   => __( 'Subscribed successfully', 'ultraguard-pro' ),
             'channel'   => $channel,
@@ -521,7 +521,7 @@ class RealtimeManager {
             'config'    => $this->get_polling_config( $channel ),
         ) );
     }
-    
+
     /**
      * Handle channel unsubscription
      *
@@ -539,31 +539,31 @@ class RealtimeManager {
         if ( ! $this->is_valid_request() ) {
             $this->send_error( __( 'Invalid request', 'ultraguard-pro' ), 400 );
         }
-        
+
         $channel = $this->get_sanitized_post_param( 'channel' );
         $client_id = $this->get_sanitized_post_param( 'client_id' );
         $nonce = $this->get_sanitized_post_param( 'nonce' );
-        
+
         $this->verify_nonce( $nonce, 'ultraguard_admin_nonce' );
-        
+
         $unsubscribed = false;
         $connection_data = array();
-        
+
         if ( $channel && $client_id && isset( self::$connections[ $channel ][ $client_id ] ) ) {
             $connection_data = self::$connections[ $channel ][ $client_id ];
             unset( self::$connections[ $channel ][ $client_id ] );
             $unsubscribed = true;
-            
+
             // Clean up empty channels
             if ( empty( self::$connections[ $channel ] ) ) {
                 unset( self::$connections[ $channel ] );
                 unset( self::$timeouts[ $channel ] );
             }
-            
+
             // Fire unsubscription event
             do_action( 'ultraguard_realtime_client_unsubscribed', $channel, $client_id, $connection_data );
         }
-        
+
         $this->send_success( array(
             'message'      => __( 'Unsubscribed successfully', 'ultraguard-pro' ),
             'channel'      => $channel,
@@ -571,7 +571,7 @@ class RealtimeManager {
             'unsubscribed' => $unsubscribed,
         ) );
     }
-    
+
     /**
      * Handle connection cleanup via AJAX
      *
@@ -589,25 +589,25 @@ class RealtimeManager {
         if ( ! $this->is_valid_request() ) {
             $this->send_error( __( 'Invalid request', 'ultraguard-pro' ), 400 );
         }
-        
+
         $nonce = $this->get_sanitized_post_param( 'nonce' );
         $force = wp_validate_boolean( $this->get_sanitized_post_param( 'force', false ) );
-        
+
         $this->verify_nonce( $nonce, 'ultraguard_admin_nonce' );
-        
+
         if ( ! $this->current_user_can_manage() ) {
             $this->send_error( __( 'Insufficient permissions for cleanup', 'ultraguard-pro' ), 403 );
         }
-        
+
         $cleaned_count = $this->cleanup_connections( $force );
-        
+
         $this->send_success( array(
             'message'               => __( 'Cleanup completed', 'ultraguard-pro' ),
             'cleaned_count'         => $cleaned_count,
             'remaining_connections' => $this->get_connection_stats(),
         ) );
     }
-    
+
     /**
      * Broadcast message to channel
      *
@@ -631,13 +631,13 @@ class RealtimeManager {
         if ( ! $channel || ! isset( self::$updates[ $channel ] ) ) {
             return false;
         }
-        
+
         $channel = sanitize_key( $channel );
         $parsed_options = wp_parse_args( $options, self::DEFAULT_BROADCAST_OPTIONS );
-        
+
         // Generate message ID
         $message_id = 'ultraguard_broadcast_' . $channel . '_' . time() . '_' . wp_rand( 1000, 9999 );
-        
+
         $broadcast_data = array(
             'channel'   => $channel,
             'data'      => $data,
@@ -645,25 +645,25 @@ class RealtimeManager {
             'options'   => $parsed_options,
             'message_id' => $message_id,
         );
-        
+
         // Cache broadcast message
         $cache_key = 'broadcast_' . $channel . '_' . time();
         self::$broadcast_cache[ $cache_key ] = $broadcast_data;
-        
+
         // Store via CacheManager (realtime group — short TTL, cross-process)
         $result = CacheManager::get_instance()->set_realtime( $message_id, $broadcast_data );
-        
+
         // Store persistent broadcasts if enabled
         if ( $result && $parsed_options['persistent'] ) {
             $this->store_persistent_broadcast( $channel, $broadcast_data );
         }
-        
+
         // Fire broadcast event
         do_action( 'ultraguard_realtime_broadcast_sent', $channel, $data, $parsed_options, $result );
-        
+
         return $result;
     }
-    
+
     /**
      * Get polling configuration for client
      *
@@ -685,14 +685,14 @@ class RealtimeManager {
                 'available' => false,
             );
         }
-        
+
         $cache_key = 'polling_config_' . $channel;
         if ( isset( self::$config_cache[ $cache_key ] ) ) {
             return self::$config_cache[ $cache_key ];
         }
-        
+
         $update_config = self::$updates[ $channel ];
-        
+
         $config = array(
             'interval'    => $update_config['config']['interval'] ?? 5000,
             'endpoint'    => self_admin_url( 'admin-ajax.php' ),
@@ -701,7 +701,7 @@ class RealtimeManager {
             'retry_limit' => $update_config['config']['retry_limit'] ?? 3,
             'available'   => true,
         );
-        
+
         // Cache the configuration
         self::$config_cache[ $cache_key ] = apply_filters(
             'ultraguard_realtime_polling_config',
@@ -709,10 +709,10 @@ class RealtimeManager {
             $channel,
             $update_config
         );
-        
+
         return self::$config_cache[ $cache_key ];
     }
-    
+
     /**
      * Clean up inactive connections
      *
@@ -731,19 +731,19 @@ class RealtimeManager {
         if ( empty( self::$connections ) ) {
             return 0;
         }
-        
+
         $now = time();
         $cleaned_count = 0;
-        
+
         foreach ( self::$connections as $channel => &$clients ) {
             $channel_timeout = self::$timeouts[ $channel ] ?? 300;
-            
+
             foreach ( $clients as $client_id => $client_data ) {
                 if ( $force || ( $now - $client_data['last_activity'] ) > $channel_timeout ) {
                     $connection_data = $clients[ $client_id ];
                     unset( $clients[ $client_id ] );
                     $cleaned_count++;
-                    
+
                     // Fire cleanup event
                     do_action(
                         'ultraguard_realtime_connection_cleaned',
@@ -754,17 +754,17 @@ class RealtimeManager {
                     );
                 }
             }
-            
+
             // Clean up empty channels
             if ( empty( $clients ) ) {
                 unset( self::$connections[ $channel ] );
                 unset( self::$timeouts[ $channel ] );
             }
         }
-        
+
         return $cleaned_count;
     }
-    
+
     /**
      * Automatic cleanup based on threshold
      *
@@ -780,15 +780,15 @@ class RealtimeManager {
      */
     public function auto_cleanup(): void {
         static $last_cleanup = 0;
-        
+
         // Only run cleanup every minute or when threshold is reached
         if ( time() - $last_cleanup < 60 && count( self::$connections, COUNT_RECURSIVE ) < self::CLEANUP_THRESHOLD ) {
             return;
         }
-        
+
         $cleaned = $this->cleanup_connections( false );
         $last_cleanup = time();
-        
+
         if ( $cleaned > 0 && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
             \UltraguardPro\core\Logger::error(
                 sprintf(
@@ -798,7 +798,7 @@ class RealtimeManager {
             );
         }
     }
-    
+
     /**
      * Get connection statistics
      *
@@ -819,18 +819,18 @@ class RealtimeManager {
             'channels'          => array(),
             'total_channels'    => 0,
         );
-        
+
         foreach ( self::$connections as $channel => $clients ) {
             $client_count = count( $clients );
             $stats['channels'][ $channel ] = $client_count;
             $stats['total_connections'] += $client_count;
         }
-        
+
         $stats['total_channels'] = count( $stats['channels'] );
-        
+
         return $stats;
     }
-    
+
     /**
      * Get registered channels
      *
@@ -843,7 +843,7 @@ class RealtimeManager {
     public function get_registered_channels(): array {
         return array_keys( self::$updates );
     }
-    
+
     /**
      * Handle WordPress heartbeat for connection health
      *
@@ -866,10 +866,10 @@ class RealtimeManager {
                 'timestamp'   => time(),
             );
         }
-        
+
         return $response;
     }
-    
+
     /**
      * Store persistent broadcast message
      *
@@ -888,21 +888,21 @@ class RealtimeManager {
     private function store_persistent_broadcast( string $channel, array $broadcast_data ): void {
         $persistent_key = 'ultraguard_persistent_broadcasts';
         $persistent_broadcasts = get_option( $persistent_key, array() );
-        
+
         if ( ! isset( $persistent_broadcasts[ $channel ] ) ) {
             $persistent_broadcasts[ $channel ] = array();
         }
-        
+
         $persistent_broadcasts[ $channel ] = $broadcast_data;
-        
+
         // Keep only last 10 persistent broadcasts per channel
         if ( count( $persistent_broadcasts[ $channel ] ) > 10 ) {
             $persistent_broadcasts[ $channel ] = array_slice( $persistent_broadcasts[ $channel ], -10 );
         }
-        
+
         update_option( $persistent_key, $persistent_broadcasts, false );
     }
-    
+
     /**
      * Get broadcast messages for channel
      *
@@ -918,24 +918,24 @@ class RealtimeManager {
     private function get_broadcasts( string $channel, int $last_update ): array {
         $broadcasts = array();
         $now = time();
-        
+
         // Check memory cache first
         foreach ( self::$broadcast_cache as $cache_key => $broadcast ) {
             if ( strpos( $cache_key, 'broadcast_' . $channel . '_' ) === 0 ) {
                 if ( $broadcast['timestamp'] > $last_update ) {
                     $broadcasts[] = $broadcast;
                 }
-                
+
                 // Clean old cache entries (older than 5 minutes)
                 if ( $now - $broadcast['timestamp'] > 300 ) {
                     unset( self::$broadcast_cache[ $cache_key ] );
                 }
             }
         }
-        
+
         return $broadcasts;
     }
-    
+
     /**
      * Check rate limiting for client
      *
@@ -952,27 +952,27 @@ class RealtimeManager {
         if ( ! $client_id || ! isset( self::$connections[ $channel ][ $client_id ] ) ) {
             return true;
         }
-        
+
         $client_data = &self::$connections[ $channel ][ $client_id ];
         $rate_limit = self::$updates[ $channel ]['config']['rate_limit'] ?? 60;
         $now = time();
-        
+
         // Reset rate count if minute has passed
         if ( $now - $client_data['rate_time'] >= 60 ) {
             $client_data['rate_count'] = 1;
             $client_data['rate_time'] = $now;
             return true;
         }
-        
+
         // Check if rate limit exceeded
         if ( $client_data['rate_count'] >= $rate_limit ) {
             return false;
         }
-        
+
         $client_data['rate_count']++;
         return true;
     }
-    
+
     /**
      * Get sanitized POST parameter
      *
@@ -989,15 +989,15 @@ class RealtimeManager {
      * @see    wp_unslash()
      */
     private function get_sanitized_post_param( string $key, $default = '' ) {
-        if ( ! isset( $_POST[ $key ] ) ) {
+        if ( ! isset( $_POST[ $key ] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
             return $default;
         }
-        
-        return is_string( $_POST[ $key ] ) 
+
+        return is_string( $_POST[ $key ] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Type check only // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Type-check only, value retrieved via sanitized helper
             ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) )
             : $default;
     }
-    
+
     /**
      * Check if request is valid
      *
@@ -1009,10 +1009,10 @@ class RealtimeManager {
      * @since  1.0.0
      */
     private function is_valid_request(): bool {
-        return wp_doing_ajax() && isset( $_SERVER['REQUEST_METHOD'] ) && 
+        return wp_doing_ajax() && isset( $_SERVER['REQUEST_METHOD'] ) &&
                'POST' === $_SERVER['REQUEST_METHOD'] && ! empty( $_POST );
     }
-    
+
     /**
      * Verify nonce
      *
@@ -1033,7 +1033,7 @@ class RealtimeManager {
             $this->send_error( __( 'Security verification failed', 'ultraguard-pro' ), 403 );
         }
     }
-    
+
     /**
      * Send JSON success response
      *
@@ -1057,7 +1057,7 @@ class RealtimeManager {
             ->mergeData( $response_data )
             ->send( 200 );
     }
-    
+
     /**
      * Send JSON error response
      *
@@ -1084,7 +1084,7 @@ class RealtimeManager {
 
         $builder->send( $code );
     }
-    
+
     /**
      * Log error securely
      *
@@ -1110,7 +1110,7 @@ class RealtimeManager {
             );
         }
     }
-    
+
     /**
      * Get all updates (for debugging/admin)
      *
@@ -1124,7 +1124,7 @@ class RealtimeManager {
     public function get_updates() {
         return self::$updates;
     }
-    
+
     /**
      * Get all connections (for debugging/admin)
      *
@@ -1138,7 +1138,7 @@ class RealtimeManager {
     public function get_connections(): array {
         return self::$connections;
     }
-    
+
     /**
      * Clear all caches (for testing/debugging)
      *
@@ -1156,7 +1156,7 @@ class RealtimeManager {
         self::$connections = array();
         self::$timeouts = array();
     }
-    
+
     /**
      * Prevent cloning
      *
@@ -1166,7 +1166,7 @@ class RealtimeManager {
      * @access private
      */
     private function __clone() {}
-    
+
     /**
      * Prevent unserialization
      *

@@ -45,7 +45,7 @@ defined( 'ABSPATH' ) || exit;
  * @see        \UltraguardPro\view\ConditionalRenderer
  */
 class DisplayRenderer extends BaseRenderer {
-    
+
     /**
      * Static cache for rendered content
      *
@@ -58,7 +58,7 @@ class DisplayRenderer extends BaseRenderer {
      * @static
      */
     private static $render_cache = array();
-    
+
     /**
      * Default schemes for each render method
      *
@@ -202,7 +202,7 @@ class DisplayRenderer extends BaseRenderer {
             'color'           => '', // Custom color
         ),
     );
-    
+
     /**
      * Security badge configurations cache
      *
@@ -214,7 +214,7 @@ class DisplayRenderer extends BaseRenderer {
      * @static
      */
     private static $security_badge_configs = null;
-    
+
     /**
      * Valid dashicon classes cache
      *
@@ -226,7 +226,7 @@ class DisplayRenderer extends BaseRenderer {
      * @static
      */
     private static $valid_dashicons = null;
-    
+
     /**
      * Toast notification icons cache
      *
@@ -238,7 +238,7 @@ class DisplayRenderer extends BaseRenderer {
      * @static
      */
     private static $toast_icons = null;
-    
+
     /**
      * Singleton instance for internal use
      *
@@ -250,7 +250,7 @@ class DisplayRenderer extends BaseRenderer {
      * @static
      */
     private static $instance = null;
-    
+
     /**
      * Get singleton instance
      *
@@ -267,7 +267,7 @@ class DisplayRenderer extends BaseRenderer {
         }
         return self::$instance;
     }
-    
+
     /**
      * Render HTML content
      *
@@ -290,32 +290,32 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_html( $scheme, $context ) {
         $cache_key = 'html_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['html'] );
-        
+
         // Support both 'content' and 'html' keys for the HTML content
         $content = $scheme['content'];
         if ( empty( $content ) && ! empty( $scheme['html'] ) ) {
             $content = $scheme['html'];
         }
-        
+
         // Allow callable content
         if ( is_callable( $content ) ) {
             try {
                 if ( has_action( 'ultraguard_before_html_callback' ) ) {
                     do_action( 'ultraguard_before_html_callback', $content, $context );
                 }
-                
+
                 $content = call_user_func( $content, $context );
-                
+
                 if ( has_action( 'ultraguard_after_html_callback' ) ) {
                     do_action( 'ultraguard_after_html_callback', $content, $context );
                 }
@@ -323,31 +323,32 @@ class DisplayRenderer extends BaseRenderer {
                 if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
                     \UltraguardPro\core\Logger::error(
                         sprintf(
- 
+
                             __( 'DisplayRenderer HTML callback error: %s', 'ultraguard-pro'),
-                            $e->getMessage() 
+                            $e->getMessage()
                         )
                     );
                 }
-                $content = $instance->handle_render_error( 
-                    sprintf( __( 'HTML callback error: %s', 'ultraguard-pro'), $e->getMessage() ), 
-                    $scheme 
+                $content = $instance->handle_render_error(
+                    /* translators: %s: string */
+                    sprintf( __( 'HTML callback error: %s', 'ultraguard-pro'), $e->getMessage() ),
+                    $scheme
                 );
             }
         }
-        
+
         // Sanitize content based on context
         $content = $instance->sanitize_html_content( $content, $scheme );
-        
+
         // Use render_wrapper to get proper wrapper HTML
         $output = $instance->render_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Sanitize HTML content based on scheme configuration
      *
@@ -365,11 +366,11 @@ class DisplayRenderer extends BaseRenderer {
         if ( ! isset( $scheme['allow_unsafe_html'] ) || ! $scheme['allow_unsafe_html'] ) {
             return wp_kses_post( is_array( $content ) ? esc_html( wp_json_encode( $content ) ) : (string)( $content ) );
         }
-        
+
         // Allow custom sanitization via filter
         return apply_filters( 'ultraguard_html_content_sanitize', $content, $scheme );
     }
-    
+
     /**
      * Render message box
      *
@@ -393,20 +394,20 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_message( $scheme, $context ) {
         $cache_key = 'message_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['message'] );
-        
+
         $type        = sanitize_html_class( $scheme['message_type'] );
         $dismissible = (bool) $scheme['dismissible'];
-        
+
         $icon_html = '';
         if ( ! empty( $scheme['icon'] ) ) {
             $icon = sanitize_text_field( $scheme['icon'] );
@@ -416,13 +417,13 @@ class DisplayRenderer extends BaseRenderer {
                 $icon_html = $instance->render_ui_icon( 'dashicons-info' );
             }
         }
-        
+
         $dismiss_html = '';
         if ( $dismissible ) {
-            $dismiss_html = '<button type="button" class="ultraguard-message-dismiss" aria-label="' . 
+            $dismiss_html = '<button type="button" class="ultraguard-message-dismiss" aria-label="' .
                 esc_attr__( 'Dismiss', 'ultraguard-pro') . '">&times;</button>';
         }
-        
+
         $content = sprintf(
 
             '<div class="ultraguard-message ultraguard-message-%s">' .
@@ -435,15 +436,15 @@ class DisplayRenderer extends BaseRenderer {
             wp_kses_post( is_array( $scheme['content'] ) ? esc_html( wp_json_encode( $scheme['content'] ) ) : (string)( $scheme['content'] ) ),
             $dismiss_html
         );
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render badge
      *
@@ -466,45 +467,45 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_badge( $scheme, $context ) {
         $cache_key = 'badge_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['badge'] );
-        
+
         $type       = sanitize_html_class( $scheme['badge_type'] );
         $content    = $scheme['content'];
         $aria_label = ! empty( $scheme['aria_label'] ) ? esc_attr( $scheme['aria_label'] ) : '';
-        
+
         $attributes = array(
             'class' => 'ultraguard-badge ultraguard-badge-' . esc_attr( $type ),
         );
-        
+
         if ( ! empty( $scheme['class'] ) ) {
             $attributes['class'] .= ' ' . sanitize_html_class( $scheme['class'] );
         }
-        
+
         if ( ! empty( $scheme['id'] ) ) {
             $attributes['id'] = sanitize_html_class( $scheme['id'] );
         }
-        
+
         if ( $aria_label ) {
             $attributes['aria-label'] = $aria_label;
         } else {
             $attributes['aria-label'] = esc_attr( strip_tags( $content ) );
         }
-        
+
         // Build attributes string
         $attributes_string = '';
         foreach ( $attributes as $key => $value ) {
             $attributes_string .= sprintf( ' %s="%s"', esc_attr( $key ), esc_attr( $value ) );
         }
-        
+
         $output = sprintf(
 
             '<%s%s>%s</%s>',
@@ -513,14 +514,14 @@ class DisplayRenderer extends BaseRenderer {
             esc_html( $content ),
             esc_attr( $scheme['wrapper_tag'] )
         );
-        
+
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render divider
      *
@@ -541,36 +542,36 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_divider( $scheme, $context ) {
         $cache_key = 'divider_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['divider'] );
-        
+
         $type  = sanitize_html_class( $scheme['divider_type'] );
         $color = sanitize_hex_color( $scheme['color'] );
-        
+
         $style = sprintf( 'border-color: %s;', $color );
-        
+
         $output = sprintf(
 
             '<hr class="ultraguard-divider ultraguard-divider-%s" style="%s">',
             esc_attr( $type ),
             esc_attr( $style )
         );
-        
+
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render spacer
      *
@@ -591,32 +592,32 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_spacer( $scheme, $context ) {
         $cache_key = 'spacer_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['spacer'] );
-        
+
         $height = esc_attr( $scheme['height'] );
-        
+
         $output = sprintf(
 
             '<div class="ultraguard-spacer" style="height: %s;"></div>',
             $height
         );
-        
+
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render icon
      *
@@ -638,39 +639,39 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_icon( $scheme, $context ) {
         $cache_key = 'icon_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['icon'] );
-        
+
         $icon  = sanitize_text_field( $scheme['icon'] );
         $size  = sanitize_html_class( $scheme['size'] );
         $color = sanitize_hex_color( $scheme['color'] );
-        
+
         $style = '';
         if ( $color ) {
             $style = sprintf( 'color: %s;', $color );
         }
-        
+
         $output = $instance->render_ui_icon(
             $icon,
             'ultraguard-icon ultraguard-icon-' . $size,
             $style ? array( 'style' => $style ) : array()
         );
-        
+
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render image
      *
@@ -696,84 +697,84 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_image( $scheme, $context ) {
         $cache_key = 'image_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['image'] );
-        
+
         $src    = esc_url( $scheme['src'] );
         $alt    = esc_attr( $scheme['alt'] );
         $width  = esc_attr( $scheme['width'] );
         $height = esc_attr( $scheme['height'] );
-        
+
         $attributes = array(
             'src'     => $src,
             'alt'     => $alt,
             'class'   => sanitize_html_class( $scheme['class'] ),
-            'loading' => in_array( $scheme['loading'], array( 'lazy', 'eager' ), true ) ? 
+            'loading' => in_array( $scheme['loading'], array( 'lazy', 'eager' ), true ) ?
                         $scheme['loading'] : 'lazy',
-            'decoding' => in_array( $scheme['decoding'], array( 'async', 'sync', 'auto' ), true ) ? 
+            'decoding' => in_array( $scheme['decoding'], array( 'async', 'sync', 'auto' ), true ) ?
                          $scheme['decoding'] : 'async',
         );
-        
+
         if ( $width ) {
             $attributes['width'] = $width;
         }
-        
+
         if ( $height ) {
             $attributes['height'] = $height;
         }
-        
+
         if ( ! empty( $scheme['srcset'] ) ) {
             $attributes['srcset'] = esc_attr( $scheme['srcset'] );
         }
-        
+
         if ( ! empty( $scheme['sizes'] ) ) {
             $attributes['sizes'] = esc_attr( $scheme['sizes'] );
         }
-        
+
         $attributes_string = '';
         foreach ( $attributes as $key => $value ) {
             $attributes_string .= sprintf( ' %s="%s"', esc_attr( $key ), esc_attr( $value ) );
         }
-        
+
         $image_html = sprintf( '<img%s>', $attributes_string );
-        
+
         // Wrap image if needed
         if ( $scheme['wrapper_tag'] !== 'none' ) {
             $wrapper_attrs = array(
                 'class' => 'ultraguard-image-wrapper',
             );
-            
+
             if ( ! empty( $scheme['id'] ) ) {
                 $wrapper_attrs['id'] = sanitize_html_class( $scheme['id'] );
             }
-            
+
             $wrapper_attrs_string = '';
             foreach ( $wrapper_attrs as $key => $value ) {
                 $wrapper_attrs_string .= sprintf( ' %s="%s"', esc_attr( $key ), esc_attr( $value ) );
             }
-            
+
             $image_html = sprintf(
- 
-                '<%s%s>%s</%s>', 
-                esc_attr( $scheme['wrapper_tag'] ), 
-                $wrapper_attrs_string, 
-                $image_html, 
-                esc_attr( $scheme['wrapper_tag'] ) 
+
+                '<%s%s>%s</%s>',
+                esc_attr( $scheme['wrapper_tag'] ),
+                $wrapper_attrs_string,
+                $image_html,
+                esc_attr( $scheme['wrapper_tag'] )
             );
         }
-        
+
         $output = $instance->after_render( $image_html, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
     /**
@@ -798,17 +799,17 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_loading( $scheme, $context ) {
         $cache_key = 'loading_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['loading'] );
-        
+
         $message      = $scheme['message'];
         $size         = sanitize_html_class( $scheme['size'] );
         $type         = sanitize_html_class( $scheme['type'] );
@@ -819,15 +820,15 @@ class DisplayRenderer extends BaseRenderer {
         $progress     = min( 100, max( 0, (int) $scheme['progress'] ) );
         $icon         = sanitize_text_field( $scheme['icon'] );
         $color        = sanitize_hex_color( $scheme['color'] );
-        
+
         // Generate loading indicator based on type
         $indicator_html = '';
         $style = '';
-        
+
         if ( $color ) {
             $style = sprintf( 'style="color: %s;"', esc_attr( $color ) );
         }
-        
+
         switch ( $type ) {
             case 'spinner':
                 if ( $icon ) {
@@ -844,7 +845,7 @@ class DisplayRenderer extends BaseRenderer {
                     );
                 }
                 break;
-                
+
             case 'dots':
                 $indicator_html = sprintf(
 
@@ -856,7 +857,7 @@ class DisplayRenderer extends BaseRenderer {
                     $style
                 );
                 break;
-                
+
             case 'progress':
                 $indicator_html = sprintf(
 
@@ -867,7 +868,7 @@ class DisplayRenderer extends BaseRenderer {
                     $progress
                 );
                 break;
-                
+
             case 'skeleton':
                 $indicator_html = sprintf(
 
@@ -879,7 +880,7 @@ class DisplayRenderer extends BaseRenderer {
                     $style
                 );
                 break;
-                
+
             default:
                 $indicator_html = sprintf(
 
@@ -888,27 +889,27 @@ class DisplayRenderer extends BaseRenderer {
                 );
                 break;
         }
-        
+
         // Build classes
         $classes = array( 'ultraguard-loading', 'ultraguard-loading-' . $type );
         $classes[] = 'ultraguard-loading-' . $size;
-        
+
         if ( $full_height ) {
             $classes[] = 'ultraguard-loading-full-height';
         }
-        
+
         if ( $center && ! $inline ) {
             $classes[] = 'ultraguard-loading-center';
         }
-        
+
         if ( $inline ) {
             $classes[] = 'ultraguard-loading-inline';
         }
-        
+
         if ( ! empty( $scheme['class'] ) ) {
             $classes[] = sanitize_html_class( $scheme['class'] );
         }
-        
+
         // Add text if enabled
         $text_html = '';
         if ( $show_text && ! empty( $message ) ) {
@@ -918,7 +919,7 @@ class DisplayRenderer extends BaseRenderer {
                 esc_html( $message )
             );
         }
-        
+
         // Determine layout based on type and inline setting
         $content = '';
         if ( $inline && $show_text && ! empty( $message ) ) {
@@ -934,39 +935,39 @@ class DisplayRenderer extends BaseRenderer {
         } else {
             $content = $indicator_html . $text_html;
         }
-        
+
         // Wrap content
         $attributes = array(
             'class' => implode( ' ', $classes ),
         );
-        
+
         if ( ! empty( $scheme['id'] ) ) {
             $attributes['id'] = sanitize_html_class( $scheme['id'] );
         }
-        
+
         if ( $full_height ) {
             $attributes['style'] = 'min-height: 200px;';
         }
-        
+
         $attributes_string = '';
         foreach ( $attributes as $key => $value ) {
             $attributes_string .= sprintf( ' %s="%s"', esc_attr( $key ), esc_attr( $value ) );
         }
-        
+
         $output = sprintf( '<div%s>%s</div>', $attributes_string, $content );
-        
+
         // Apply wrapper if needed
         if ( ! empty( $scheme['wrapper_class'] ) || $full_height ) {
             $wrapper_classes = array( 'ultraguard-loading-wrapper' );
-            
+
             if ( ! empty( $scheme['wrapper_class'] ) ) {
                 $wrapper_classes[] = sanitize_html_class( $scheme['wrapper_class'] );
             }
-            
+
             if ( $full_height ) {
                 $wrapper_classes[] = 'ultraguard-loading-wrapper-full-height';
             }
-            
+
             $output = sprintf(
 
                 '<div class="%s">%s</div>',
@@ -974,11 +975,11 @@ class DisplayRenderer extends BaseRenderer {
                 $output
             );
         }
-        
+
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
     /**
@@ -1005,56 +1006,56 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_video( $scheme, $context ) {
         $cache_key = 'video_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['video'] );
-        
+
         $src      = esc_url( $scheme['src'] );
         $width    = esc_attr( $scheme['width'] );
         $height   = esc_attr( $scheme['height'] );
         $controls = (bool) $scheme['controls'];
         $autoplay = (bool) $scheme['autoplay'];
         $loop     = (bool) $scheme['loop'];
-        
+
         $attributes = array(
             'src'   => $src,
             'width' => $width,
             'height' => $height,
             'class' => sanitize_html_class( $scheme['class'] ),
         );
-        
+
         if ( $controls ) {
             $attributes['controls'] = 'controls';
         }
-        
+
         if ( $autoplay ) {
             $attributes['autoplay'] = 'autoplay';
         }
-        
+
         if ( $loop ) {
             $attributes['loop'] = 'loop';
         }
-        
+
         $attributes_string = '';
         foreach ( $attributes as $key => $value ) {
             $attributes_string .= sprintf( ' %s="%s"', esc_attr( $key ), esc_attr( $value ) );
         }
-        
+
         $output = sprintf( '<video%s></video>', $attributes_string );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render heading
      *
@@ -1077,31 +1078,31 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_heading( $scheme, $context ) {
         $cache_key = 'heading_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['heading'] );
-        
+
         $level   = absint( $scheme['level'] );
         $content = $scheme['content'];
         $align   = sanitize_html_class( $scheme['align'] );
-        
+
         // Ensure level is between 1 and 6
         $level = max( 1, min( 6, $level ) );
-        
+
         $classes = array( 'ultraguard-heading' );
         $classes[] = 'ultraguard-heading-align-' . $align;
-        
+
         if ( ! empty( $scheme['class'] ) ) {
             $classes[] = sanitize_html_class( $scheme['class'] );
         }
-        
+
         $output = sprintf(
 
             '<h%d class="%s">%s</h%d>',
@@ -1110,14 +1111,14 @@ class DisplayRenderer extends BaseRenderer {
             esc_html( $content ),
             $level
         );
-        
+
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render paragraph
      *
@@ -1139,41 +1140,41 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_paragraph( $scheme, $context ) {
         $cache_key = 'paragraph_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['paragraph'] );
-        
+
         $content = $scheme['content'];
         $align   = sanitize_html_class( $scheme['align'] );
-        
+
         $classes = array( 'ultraguard-paragraph' );
         $classes[] = 'ultraguard-paragraph-align-' . $align;
-        
+
         if ( ! empty( $scheme['class'] ) ) {
             $classes[] = sanitize_html_class( $scheme['class'] );
         }
-        
+
         $output = sprintf(
 
             '<p class="%s">%s</p>',
             esc_attr( implode( ' ', $classes ) ),
             wp_kses_post( is_array( $content ) ? esc_html( wp_json_encode( $content ) ) : (string)( $content ) )
         );
-        
+
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render security badge
      *
@@ -1197,22 +1198,22 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_security_badge( $scheme, $context ) {
         $cache_key = 'security_badge_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['security_badge'] );
-        
+
         $level = sanitize_html_class( $scheme['level'] );
         $size  = sanitize_html_class( $scheme['size'] );
         $style = sanitize_html_class( $scheme['style'] );
         $text  = $scheme['text'];
-        
+
         // Cache security badge configurations
         if ( null === self::$security_badge_configs ) {
             $default_configs = array(
@@ -1237,13 +1238,13 @@ class DisplayRenderer extends BaseRenderer {
                     'default_text' => __( 'Info', 'ultraguard-pro'),
                 ),
             );
-            
+
             self::$security_badge_configs = apply_filters( 'ultraguard_security_badge_configs', $default_configs );
         }
-        
+
         $config = isset( self::$security_badge_configs[ $level ] ) ? self::$security_badge_configs[ $level ] : self::$security_badge_configs['info'];
         $display_text = ! empty( $text ) ? $text : $config['default_text'];
-        
+
         $badge_html = '';
         if ( 'shield' === $style ) {
             $badge_html = sprintf(
@@ -1282,15 +1283,15 @@ class DisplayRenderer extends BaseRenderer {
                 esc_html( $display_text )
             );
         }
-        
+
         $output = $instance->render_wrapper( $badge_html, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render step indicator
      *
@@ -1314,27 +1315,27 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_step_indicator( $scheme, $context ) {
         $cache_key = 'step_indicator_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['step_indicator'] );
-        
+
         $steps        = $scheme['steps'];
         $current_step = absint( $scheme['current_step'] );
         $style        = sanitize_html_class( $scheme['style'] );
         $aria_label   = ! empty( $scheme['aria_label'] ) ? esc_attr( $scheme['aria_label'] ) : __( 'Progress steps', 'ultraguard-pro');
-        
+
         if ( empty( $steps ) || ! is_array( $steps ) ) {
             self::$render_cache[ $cache_key ] = '';
             return '';
         }
-        
+
         // Sanitize steps
         $sanitized_steps = array();
         foreach ( $steps as $index => $step ) {
@@ -1350,19 +1351,20 @@ class DisplayRenderer extends BaseRenderer {
                     'description' => wp_kses_post( is_array( $step['description'] ) ? (string)( $step['description']['text'] ?? $step['description']['content'] ?? '' ) : (string)$step['description'] ),
                 );
             } else {
+                /* translators: %d: integer */
                 $sanitized_steps[] = sprintf( __( 'Step %d', 'ultraguard-pro'), $index + 1 );
             }
         }
-        
+
         $steps_html = '';
         $step_count = count( $sanitized_steps );
-        
+
         foreach ( $sanitized_steps as $index => $step ) {
             $step_number = $index + 1;
             $is_current = $step_number === $current_step;
             $is_completed = $step_number < $current_step;
             $is_future = $step_number > $current_step;
-            
+
             $step_class = 'ultraguard-step';
             if ( $is_current ) {
                 $step_class .= ' ultraguard-step-current';
@@ -1371,18 +1373,18 @@ class DisplayRenderer extends BaseRenderer {
             } elseif ( $is_future ) {
                 $step_class .= ' ultraguard-step-future';
             }
-            
+
             $step_icon = '';
             if ( $is_completed ) {
                 $step_icon = $instance->render_ui_icon( 'dashicons-yes-alt', '', array( 'aria-hidden' => 'true' ) );
             } else {
                 $step_icon = sprintf( '<span class="ultraguard-step-number">%d</span>', $step_number );
             }
-            
+
             $step_label = is_array( $step ) ? $step['label'] : $step;
-            $step_description = is_array( $step ) && ! empty( $step['description'] ) ? 
+            $step_description = is_array( $step ) && ! empty( $step['description'] ) ?
                                sprintf( '<div class="ultraguard-step-description">%s</div>', esc_html( is_array( $step['description'] ) ? (string)( $step['description']['text'] ?? $step['description']['content'] ?? wp_json_encode( $step['description'] ) ) : (string)( $step['description'] ) ) ) : '';
-            
+
             $steps_html .= sprintf(
 
                 '<div class="%s" role="listitem" aria-current="%s">' .
@@ -1395,7 +1397,7 @@ class DisplayRenderer extends BaseRenderer {
                 esc_html( $step_label ),
                 $step_description
             );
-            
+
             // Add connector between steps (except for last step)
             if ( $step_number < $step_count ) {
                 $connector_class = 'ultraguard-step-connector';
@@ -1405,7 +1407,7 @@ class DisplayRenderer extends BaseRenderer {
                 $steps_html .= sprintf( '<div class="%s" aria-hidden="true"></div>', esc_attr( $connector_class ) );
             }
         }
-        
+
         $content = sprintf(
 
             '<div class="ultraguard-step-indicator ultraguard-step-%s" role="list" aria-label="%s">%s</div>',
@@ -1413,15 +1415,15 @@ class DisplayRenderer extends BaseRenderer {
             $aria_label,
             $steps_html
         );
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render toast notification
      *
@@ -1448,30 +1450,30 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_toast_notification( $scheme, $context ) {
         $cache_key = 'toast_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['toast_notification'] );
-        
+
         $message  = $scheme['message'];
         $type     = sanitize_html_class( $scheme['type'] );
         $duration = absint( $scheme['duration'] );
         $position = sanitize_html_class( $scheme['position'] );
         $actions  = $scheme['actions'];
-        
+
         if ( empty( $message ) ) {
             self::$render_cache[ $cache_key ] = '';
             return '';
         }
-        
+
         $icon = self::get_toast_icon( $type );
-        
+
         $actions_html = '';
         if ( ! empty( $actions ) && is_array( $actions ) ) {
             $actions_html .= '<div class="ultraguard-toast-actions">';
@@ -1479,7 +1481,7 @@ class DisplayRenderer extends BaseRenderer {
                 if ( ! is_array( $action ) ) {
                     continue;
                 }
-                
+
                 $action = wp_parse_args( $action, array(
                     'type'   => 'default',
                     'action' => '',
@@ -1488,30 +1490,30 @@ class DisplayRenderer extends BaseRenderer {
                     'target' => '_self',
                     'nonce'  => '',
                 ));
-                
+
                 $action_class = 'ultraguard-toast-action';
                 $action_class .= ' ultraguard-toast-action-' . sanitize_html_class( $action['type'] );
-                
+
                 $action_attrs = array(
                     'class' => $action_class,
                     'data-action' => sanitize_key( $action['action'] ),
                 );
-                
+
                 if ( ! empty( $action['nonce'] ) ) {
                     $action_attrs['data-nonce'] = sanitize_text_field( $action['nonce'] );
                 }
-                
+
                 if ( ! empty( $action['url'] ) ) {
                     // It's a link button
                     $action_attrs['href'] = esc_url( $action['url'] );
-                    $action_attrs['target'] = in_array( $action['target'], array( '_self', '_blank', '_parent', '_top' ), true ) ? 
+                    $action_attrs['target'] = in_array( $action['target'], array( '_self', '_blank', '_parent', '_top' ), true ) ?
                                              $action['target'] : '_self';
-                    
+
                     $attrs_string = '';
                     foreach ( $action_attrs as $key => $value ) {
                         $attrs_string .= sprintf( ' %s="%s"', esc_attr( $key ), esc_attr( $value ) );
                     }
-                    
+
                     $actions_html .= sprintf(
 
                         '<a%s>%s</a>',
@@ -1524,7 +1526,7 @@ class DisplayRenderer extends BaseRenderer {
                     foreach ( $action_attrs as $key => $value ) {
                         $attrs_string .= sprintf( ' %s="%s"', esc_attr( $key ), esc_attr( $value ) );
                     }
-                    
+
                     $actions_html .= sprintf(
 
                         '<button type="button"%s>%s</button>',
@@ -1535,7 +1537,7 @@ class DisplayRenderer extends BaseRenderer {
             }
             $actions_html .= '</div>';
         }
-        
+
         $content = sprintf(
 
             '<div class="ultraguard-toast ultraguard-toast-%s ultraguard-toast-%s" data-duration="%d">' .
@@ -1554,15 +1556,15 @@ class DisplayRenderer extends BaseRenderer {
             $actions_html,
             esc_attr__( 'Close notification', 'ultraguard-pro')
         );
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Render empty state
      *
@@ -1590,27 +1592,27 @@ class DisplayRenderer extends BaseRenderer {
      */
     public static function render_empty_state( $scheme, $context ) {
         $cache_key = 'empty_state_' . md5( wp_json_encode( array( $scheme, $context ) ) );
-        
+
         if ( isset( self::$render_cache[ $cache_key ] ) ) {
             return self::$render_cache[ $cache_key ];
         }
-        
+
         $instance = self::get_instance();
         $scheme   = $instance->before_render( $scheme, $context );
-        
+
         // Merge with defaults
         $scheme = wp_parse_args( $scheme, self::$default_schemes['empty_state'] );
-        
+
         $icon         = sanitize_text_field( $scheme['icon'] );
         $message      = ! empty( $scheme['message'] ) ? $scheme['message'] : __( 'No data available', 'ultraguard-pro');
         $action_button = $scheme['action_button'];
         $style        = sanitize_html_class( $scheme['style'] );
-        
+
         $action_html = '';
         if ( ! empty( $action_button ) && is_array( $action_button ) ) {
             $action_html = $instance->engine->render( $action_button, $context );
         }
-        
+
         $content = sprintf(
 
             '<div class="ultraguard-empty-state ultraguard-empty-%s">' .
@@ -1623,18 +1625,18 @@ class DisplayRenderer extends BaseRenderer {
             esc_html( $message ),
             $action_html
         );
-        
+
         // Allow custom empty state content
         $content = apply_filters( 'ultraguard_empty_state_content', $content, $scheme, $context );
-        
+
         $output = $instance->render_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         self::$render_cache[ $cache_key ] = $output;
-        
+
         return $output;
     }
-    
+
     /**
      * Get toast notification icon (static version)
      *
@@ -1656,15 +1658,15 @@ class DisplayRenderer extends BaseRenderer {
                 'warning' => 'dashicons-warning',
                 'info'    => 'dashicons-info',
             );
-            
+
             self::$toast_icons = apply_filters( 'ultraguard_toast_icons', $default_icons );
         }
-        
+
         $icon_class = isset( self::$toast_icons[ $type ] ) ? self::$toast_icons[ $type ] : self::$toast_icons['info'];
-        
+
         return self::get_instance()->render_ui_icon( $icon_class );
     }
-    
+
     /**
      * Check if a string is a valid dashicon class
      *
@@ -1679,7 +1681,7 @@ class DisplayRenderer extends BaseRenderer {
         if ( ! is_string( $icon_class ) ) {
             return false;
         }
-        
+
         // Cache valid dashicons
         if ( null === self::$valid_dashicons ) {
             $default_dashicons = array(
@@ -1906,13 +1908,13 @@ class DisplayRenderer extends BaseRenderer {
                 'dashicons-yes',
                 'dashicons-yes-alt',
             );
-            
+
             self::$valid_dashicons = apply_filters( 'ultraguard_valid_dashicons', $default_dashicons );
         }
-        
+
         return in_array( $icon_class, self::$valid_dashicons, true );
     }
-    
+
     /**
      * Clear static caches (useful for testing or memory management)
      *

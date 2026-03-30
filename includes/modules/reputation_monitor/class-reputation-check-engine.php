@@ -398,6 +398,7 @@ class ReputationCheckEngine extends BaseController {
                 $target,
                 'error',
                 'http_' . $code,
+                /* translators: %d: integer */
                 sprintf( __( 'The remote source returned HTTP %d during the reputation lookup.', 'ultraguard-pro' ), $code )
             );
         }

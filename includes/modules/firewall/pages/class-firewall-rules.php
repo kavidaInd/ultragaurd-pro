@@ -70,6 +70,7 @@ class FirewallRules extends BasePage {
         $id = (int) ( $r['id'] ?? 0 );
         return [
             'id'      => 'fw-view-rule-' . $id,
+            /* translators: %s: string */
             'title'   => sprintf( __( 'Rule: %s', 'ultraguard-pro' ), esc_html( $r['name'] ?? '' ) ),
             'size'    => 'medium',
             'content' => $this->modal_content( [
@@ -90,6 +91,7 @@ class FirewallRules extends BasePage {
         $id = (int) ( $r['id'] ?? 0 );
         return [
             'id'      => 'fw-edit-rule-' . $id,
+            /* translators: %s: string */
             'title'   => sprintf( __( 'Edit Rule: %s', 'ultraguard-pro' ), esc_html( $r['name'] ?? '' ) ),
             'size'    => 'medium',
             'content' => $this->modal_content( [
@@ -146,6 +148,7 @@ class FirewallRules extends BasePage {
                 'ajax'         => [
                     'action'  => 'ultraguard_firewall_delete_rule',
                     'data'    => [ 'rule_id' => $id ],
+                    /* translators: %s: string */
                     'confirm' => sprintf( __( 'Delete rule "%s"?', 'ultraguard-pro' ), esc_js( $r['name'] ?? '' ) ),
                 ],
             ],
@@ -187,6 +190,7 @@ class FirewallRules extends BasePage {
             'header'    => [
                 'title'    => __( 'Firewall Rules', 'ultraguard-pro' ),
                 'subtitle' => __( 'Manage custom firewall rules and IP-based access control', 'ultraguard-pro' ),
+                /* translators: %d: integer */
                 'badge'    => [ 'text' => sprintf( __( '%d Active Rules', 'ultraguard-pro' ), $active ), 'badge_type' => 'info' ],
                 'actions'  => [
                     $this->create_url_button(  __( 'Add New Rule', 'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=firewall-add-rules' ), 'primary',   'dashicons-plus-alt'  ),

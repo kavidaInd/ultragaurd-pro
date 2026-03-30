@@ -66,7 +66,7 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
         $ok = $table && method_exists( $table, 'upsert_feed_entry' ) && $table->upsert_feed_entry( [
             'ip_address'      => $ip,
             'ip_type'         => filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ? 'ipv6' : 'ipv4',
-            'threat_category' => sanitize_key( $_POST['threat_category'] ?? 'manual' ),
+            'threat_category' => sanitize_key( wp_unslash( $_POST['threat_category'] ?? 'manual'  ) ),
             'confidence'      => absint( $_POST['confidence'] ?? 80 ),
             'source'          => 'manual',
             'country_code'    => sanitize_text_field( wp_unslash( $_POST['country_code'] ?? '' ) ),

@@ -141,7 +141,8 @@ class LoginLimiterDashboardContributor {
             'title'    => __( 'Login', 'ultraguard-pro' ),
             'icon'     => 'dashicons-lock',
             'content'  => $enabled
-                ? ( $lockouts > 0 ? sprintf( _n( '%d locked out', '%d locked out', $lockouts, 'ultraguard-pro' ), $lockouts ) : __( 'Protected', 'ultraguard-pro' ) )
+                /* translators: %d: number of locked out users */
+                ? ( $lockouts > 0 ? sprintf( _n( '%1$d locked out', '%1$d locked out', $lockouts, 'ultraguard-pro' ), $lockouts ) : __( 'Protected', 'ultraguard-pro' ) )
                 : __( 'Inactive', 'ultraguard-pro' ),
             'badge'    => $lockouts > 0
                 ? [ 'text' => (string) $lockouts, 'badge_type' => 'warning' ]

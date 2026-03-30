@@ -77,6 +77,7 @@ class ModulesManagerPage extends BasePage {
                 'subtitle' => __( 'Activate, deactivate and install security modules.', 'ultraguard-pro' ),
                 'icon'     => 'dashicons-plugins-checked',
                 'badge'    => [
+                    /* translators: %1$d: integer, %2$d: integer */
                     'text'       => sprintf( __( '%1$d / %2$d Active', 'ultraguard-pro' ), $active, $total ),
                     'badge_type' => $inactive > 0 ? 'warning' : 'success',
                 ],
@@ -110,20 +111,20 @@ class ModulesManagerPage extends BasePage {
                 ! $is_pro ? [
                     'type'    => 'html',
                     'content' => sprintf(
-                        '<table width="100%%" cellpadding="0" cellspacing="0" style="background:#fffbeb;border:1px solid #f59e0b;border-radius:8px;padding:0;"><tr>'
-                        . '<td width="36" valign="middle" style="padding:14px 0 14px 16px;">'
-                        . '<span class="dashicons dashicons-info-outline" style="font-size:22px;width:22px;height:22px;color:#d97706;display:block;"></span>'
-                        . '</td>'
-                        . '<td valign="middle" style="padding:14px 12px;">'
-                        . '<strong style="display:block;font-size:13px;color:#92400e;margin:0 0 2px;">%s</strong>'
-                        . '<span style="font-size:13px;color:#78350f;">%s</span>'
-                        . '</td>'
-                        . '<td width="160" valign="middle" style="padding:14px 16px 14px 0;white-space:nowrap;">'
+                        '<div class="ug-module-upgrade-notice">'
+                        . '<div class="ug-module-upgrade-notice__icon">'
+                        . '<span class="dashicons dashicons-info-outline"></span>'
+                        . '</div>'
+                        . '<div class="ug-module-upgrade-notice__content">'
+                        . '<strong class="ug-module-upgrade-notice__title">%s</strong>'
+                        . '<span class="ug-module-upgrade-notice__text">%s</span>'
+                        . '</div>'
+                        . '<div class="ug-module-upgrade-notice__action">'
                         . '<a href="%s" target="_blank" rel="noopener noreferrer"'
                         . ' class="button ultraguard-button ug-module-btn ug-module-btn--upgrade">'
                         . '<span class="dashicons dashicons-star-filled"></span>%s</a>'
-                        . '</td>'
-                        . '</tr></table>',
+                        . '</div>'
+                        . '</div>',
                         esc_html__( 'Free Plan Active: ', 'ultraguard-pro' ),
                         esc_html__( ' Some modules require a Pro license — File Checker, .htaccess Manager and Notifications.', 'ultraguard-pro' ),
                         esc_url( $upgrade_url ),
@@ -365,6 +366,7 @@ class ModulesManagerPage extends BasePage {
                 . '<span class="dashicons dashicons-no-alt"></span>%s</button>',
                 esc_attr( $nonce ),
                 esc_attr( $id ),
+                /* translators: %s: string */
                 esc_attr( sprintf( __( 'Deactivate the %s module?', 'ultraguard-pro' ), $m['name'] ?? $id ) ),
                 esc_html__( 'Deactivate', 'ultraguard-pro' )
             );
@@ -394,6 +396,7 @@ class ModulesManagerPage extends BasePage {
                 . '<span class="dashicons dashicons-trash"></span></button>',
                 esc_attr( $nonce ),
                 esc_attr( $id ),
+                /* translators: %s: string */
                 esc_attr( sprintf( __( 'Permanently uninstall "%s"? This cannot be undone.', 'ultraguard-pro' ), $m['name'] ?? $id ) )
             );
         }
@@ -588,9 +591,9 @@ class ModulesManagerPage extends BasePage {
             };
 
             /* ── ZIP upload handler ───────────────────────────── */
-            var ajaxUrl = <?php echo $ajax_url; ?>;
-            var nonce   = <?php echo $nonce_js; ?>;
-            var i18n    = <?php echo $i18n; ?>;
+            var ajaxUrl = <?php echo wp_json_encode($ajax_url); ?>
+            var nonce   = <?php echo wp_json_encode($nonce_js); ?>
+            var i18n    = <?php echo wp_json_encode($i18n); ?>
 
             var input  = document.getElementById('module-zip-input');
             var zone   = document.getElementById('module-drop-zone');

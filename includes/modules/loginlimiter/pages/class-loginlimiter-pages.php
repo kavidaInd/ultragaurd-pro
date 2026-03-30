@@ -59,6 +59,7 @@ trait LoginLimiterActionsTrait {
         $ip = esc_html( $r['ip_address'] ?? '' );
         return [
             'id'      => 'view-blocked-ip-' . $id,
+            /* translators: %s: string */
             'title'   => sprintf( __( 'Blocked IP: %s', 'ultraguard-pro' ), $ip ),
             'size'    => 'medium',
             'content' => $this->modal_content( [
@@ -77,6 +78,7 @@ trait LoginLimiterActionsTrait {
         $ip = esc_html( $r['ip_address'] ?? '' );
         return [
             'id'      => 'edit-blocked-ip-' . $id,
+            /* translators: %s: string */
             'title'   => sprintf( __( 'Edit Blocked IP: %s', 'ultraguard-pro' ), $ip ),
             'size'    => 'medium',
             'content' => $this->modal_content( [
@@ -119,6 +121,7 @@ trait LoginLimiterActionsTrait {
                     'action'  => 'ultraguard_ll_remove_blocked_ip',
                     'nonce'   => $nonce,
                     'data'    => [ 'ip_id' => $id ],
+                    /* translators: %s: string */
                     'confirm' => sprintf( __( 'Remove block on %s?', 'ultraguard-pro' ), $ip ),
                 ],
             ],
@@ -132,6 +135,7 @@ trait LoginLimiterActionsTrait {
         $ip = esc_html( $r['ip_address'] ?? '' );
         return [
             'id'      => 'view-allowed-ip-' . $id,
+            /* translators: %s: string */
             'title'   => sprintf( __( 'Allowed IP: %s', 'ultraguard-pro' ), $ip ),
             'size'    => 'small',
             'content' => $this->modal_content( [
@@ -147,6 +151,7 @@ trait LoginLimiterActionsTrait {
         $ip = esc_html( $r['ip_address'] ?? '' );
         return [
             'id'      => 'edit-allowed-ip-' . $id,
+            /* translators: %s: string */
             'title'   => sprintf( __( 'Edit Allowed IP: %s', 'ultraguard-pro' ), $ip ),
             'size'    => 'small',
             'content' => $this->modal_content( [
@@ -187,6 +192,7 @@ trait LoginLimiterActionsTrait {
                     'action'  => 'ultraguard_ll_remove_allowed_ip',
                     'nonce'   => $nonce,
                     'data'    => [ 'ip_id' => $id ],
+                    /* translators: %s: string */
                     'confirm' => sprintf( __( 'Remove %s from the allow list?', 'ultraguard-pro' ), $ip ),
                 ],
             ],
@@ -199,6 +205,7 @@ trait LoginLimiterActionsTrait {
         $id = (int) ( $r['id'] ?? 0 );
         return [
             'id'      => 'view-attempt-' . $id,
+            /* translators: %d: integer */
             'title'   => sprintf( __( 'Login Attempt #%d', 'ultraguard-pro' ), $id ),
             'size'    => 'medium',
             'content' => $this->modal_content( [
@@ -234,6 +241,7 @@ trait LoginLimiterActionsTrait {
                     'action'  => 'ultraguard_ll_block_attempt_ip',
                     'nonce'   => $nonce,
                     'data'    => [ 'ip_address' => $ip ],
+                    /* translators: %s: string */
                     'confirm' => sprintf( __( 'Block IP %s?', 'ultraguard-pro' ), $ip ),
                 ],
             ],
@@ -261,6 +269,7 @@ trait LoginLimiterActionsTrait {
         $active = ! empty( $r['is_active'] );
         return [
             'id'      => 'view-lockout-' . $id,
+            /* translators: %s: string */
             'title'   => sprintf( __( 'Lockout Record: %s', 'ultraguard-pro' ), $ip ),
             'size'    => 'medium',
             'content' => $this->modal_content( [
@@ -302,6 +311,7 @@ trait LoginLimiterActionsTrait {
                     'action'  => 'ultraguard_ll_unlock_ip',
                     'nonce'   => $nonce,
                     'data'    => [ 'ip_address' => $ip ],
+                    /* translators: %s: string */
                     'confirm' => sprintf( __( 'Release lockout for %s?', 'ultraguard-pro' ), $ip ),
                 ],
             ];
@@ -317,6 +327,7 @@ trait LoginLimiterActionsTrait {
                 'action'  => 'ultraguard_ll_delete_lockout',
                 'nonce'   => $nonce,
                 'data'    => [ 'lockout_id' => $id ],
+                /* translators: %s: string */
                 'confirm' => sprintf( __( 'Delete lockout record for %s?', 'ultraguard-pro' ), $ip ),
             ],
         ];
@@ -387,6 +398,7 @@ class LoginAttemptsPage extends BasePage {
                     'action'  => 'ultraguard_ll_block_attempt_ip',
                     'nonce'   => $nonce,
                     'data'    => [ 'ip_address' => $a['ip_address'] ],
+                    /* translators: %s: string */
                     'confirm' => sprintf( __( 'Block IP %s?', 'ultraguard-pro' ), $a['ip_address'] ),
                 ],
             ] ],
@@ -535,7 +547,8 @@ class IpManagementPage extends BasePage {
                 'title'    => __( 'IP Management', 'ultraguard-pro' ),
                 'subtitle' => __( 'Manage blocked and allowed IP addresses for login protection.', 'ultraguard-pro' ),
                 'badge'    => [
-                    'text'       => sprintf( __( '%d Blocked · %d Allowed', 'ultraguard-pro' ), $total_bl, $total_wl ),
+                    /* translators: %1$d: integer, %2$d: integer */
+                    'text'       => sprintf( __( '%1$d Blocked · %2$d Allowed', 'ultraguard-pro' ), $total_bl, $total_wl ),
                     'badge_type' => $total_bl > 0 ? 'warning' : 'success',
                 ],
                 'actions' => [

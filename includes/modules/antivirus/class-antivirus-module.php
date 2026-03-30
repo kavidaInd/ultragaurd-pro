@@ -42,16 +42,13 @@ class AntivirusModule extends AbstractModule {
             $_db_tables->register_schema( new schema\AntivirusSchema() );
         }
 
-        // 2. Seed signatures on first run, or when the bundled JSON is newer than
-        //    the installed version.
-        //
-        //    IMPORTANT: We do NOT use wp_schedule_single_event() here because
-        //    WP-Cron never fires on local/WAMP installs without HTTP traffic.
-        //    The seed() call is synchronous and idempotent — it returns immediately
-        //    when the version is already current, so it adds negligible overhead
-        //    on every plugins_loaded request after the first activation.
+        // 2. Seed signatures on first run and sync updates in the background.
+        //    Activation already performs the initial synchronous seed, so normal
+        //    page loads should only queue recovery or scheduled refresh events.
         add_action( 'ultraguard_antivirus_seed_signatures', [ $this, 'seed_signatures' ] );
+        add_action( 'ultraguard_antivirus_sync_signatures', [ $this, 'seed_signatures' ] );
         add_action( 'init', [ $this, 'maybe_seed_signatures' ], 5 );
+        add_action( 'wp_loaded', [ $this, 'maybe_schedule_signature_sync' ] );
 
         // 3. AJAX handlers via dedicated class
         ( new ajax\AntivirusAjax( $this->plugin ) )->register();
@@ -107,7 +104,7 @@ class AntivirusModule extends AbstractModule {
      */
     public function enqueue_assets(): void {
         // Only load on antivirus pages
-        $ug_page = sanitize_key( $_GET['ug_page'] ?? '' );
+        $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
         $antivirus_pages = [
             'antivirus', 'file-scanner', 'malware-detection',
             'quarantine', 'scanner-settings',
@@ -116,7 +113,7 @@ class AntivirusModule extends AbstractModule {
 
         if ( ! in_array( $ug_page, $antivirus_pages, true ) ) {
             // Also load on root UG dashboard page when no ug_page param (antivirus summary shown)
-            $page = sanitize_key( $_GET['page'] ?? '' );
+            $page = sanitize_key( wp_unslash( $_GET['page'] ?? ''  ) );
             if ( $page !== 'ultraguard-pro-dashboard' || ! empty( $ug_page ) ) {
                 return;
             }
@@ -405,34 +402,29 @@ class AntivirusModule extends AbstractModule {
     // ── Signature seeding ─────────────────────────────────────────────────────
 
     /**
-     * Lightweight init hook: seed signatures if not yet seeded OR if the
-     * bundled JSON is a newer version than what's installed.
-     *
-     * Runs at init priority 5 so the DB tables are guaranteed to exist
-     * (they are created during activation) but before any AJAX handler
-     * or scan could need them.
-     *
-     * The seeder is version-aware: if the installed version matches the
-     * JSON version it returns in ~1 ms (one get_option call), so this
-     * adds negligible overhead on every request after the first run.
+     * Lightweight init hook: if the initial seed marker is missing, queue a
+     * one-time recovery seed instead of performing remote-aware checks inline
+     * on the current request.
      */
     public function maybe_seed_signatures(): void {
-        // SignatureSeeder uses DatabaseCrud::insert_raw() — no table object needed.
-        // The old sig_table null-guard was silently blocking seeding whenever the
-        // module registry wasn't fully available (e.g. on first page after activation).
-        $seeder = new SignatureSeeder();
+        if ( get_option( SignatureSeeder::SEEDED_AT_OPTION ) ) {
+            return;
+        }
 
-        if ( ! get_option( SignatureSeeder::SEEDED_AT_OPTION ) || $seeder->update_available() ) {
-            $result = $seeder->seed();
-            if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                \UltraguardPro\core\Logger::error(
-                    sprintf(
-                    '[UltraGuard] Signature DB seed: %d inserted, %d skipped, source=%s, error=%s',
-                    $result['inserted'], $result['skipped'],
-                    $result['source'], $result['error'] ?? 'none'
-                )
-                );
-            }
+        if ( ! wp_next_scheduled( 'ultraguard_antivirus_seed_signatures' ) ) {
+            wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'ultraguard_antivirus_seed_signatures' );
+        }
+    }
+
+    /**
+     * Keep bundled/remote signature updates on a background schedule so normal
+     * admin and frontend requests do not perform remote update checks inline.
+     *
+     * @return void
+     */
+    public function maybe_schedule_signature_sync(): void {
+        if ( ! wp_next_scheduled( 'ultraguard_antivirus_sync_signatures' ) ) {
+            wp_schedule_event( time() + ( 2 * HOUR_IN_SECONDS ), 'twicedaily', 'ultraguard_antivirus_sync_signatures' );
         }
     }
 

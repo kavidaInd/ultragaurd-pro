@@ -136,7 +136,7 @@ class FirewallAjax {
     public function handle_get_rules(): void {
         $this->cap();
         $page   = max( 1, absint( $_POST['page'] ?? 1 ) );
-        $action = sanitize_key( $_POST['filter_action'] ?? '' );
+        $action = sanitize_key( wp_unslash( $_POST['filter_action'] ?? ''  ) );
         $conds  = $action ? [ 'action' => $action ] : [];
         AjaxResponseBuilder::make()->success()->mergeData( (array) $this->t( 'firewall_rules' )->paginate( $page, 50, $conds, 'priority', 'ASC' ) )->send();
     }
@@ -203,7 +203,7 @@ class FirewallAjax {
         $this->cap();
         $page   = max( 1, absint( $_POST['page'] ?? 1 ) );
         $conds  = [];
-        if ( $a  = sanitize_key( $_POST['filter_action'] ?? '' ) )       { $conds['action']     = $a; }
+        if ( $a  = sanitize_key( wp_unslash( $_POST['filter_action'] ?? ''  ) ) )       { $conds['action']     = $a; }
         if ( $ip = sanitize_text_field( wp_unslash( $_POST['filter_ip'] ?? '' ) ) )    { $conds['ip_address'] = $ip; }
         AjaxResponseBuilder::make()->success()->mergeData( (array) $this->t( 'firewall_logs' )->paginate( $page, 100, $conds, 'created_at', 'DESC' ) )->send();
     }
@@ -212,7 +212,7 @@ class FirewallAjax {
         $this->cap();
         $ip       = sanitize_text_field( wp_unslash( $_POST['ip_address'] ?? '' ) );
         $reason   = sanitize_text_field( wp_unslash( $_POST['reason']     ?? 'manual_block' ) );
-        $severity = sanitize_key( $_POST['severity']          ?? 'medium' );
+        $severity = sanitize_key( wp_unslash( $_POST['severity']          ?? 'medium'  ) );
         $expires  = sanitize_text_field( wp_unslash( $_POST['expires_at'] ?? '' ) ) ?: null;
         if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) { AjaxResponseBuilder::make()
 			->error( __( 'Invalid IP address', 'ultraguard-pro' ) )
@@ -290,7 +290,7 @@ class FirewallAjax {
     public function handle_import_ips(): void {
         $this->cap();
 
-        $target = sanitize_key( $_POST['list_target'] ?? 'blocked' );
+        $target = sanitize_key( wp_unslash( $_POST['list_target'] ?? 'blocked'  ) );
         $raw    = sanitize_textarea_field( wp_unslash( $_POST['ip_list'] ?? '' ) );
         $items  = $this->parse_ip_entries( $raw );
 
@@ -308,7 +308,7 @@ class FirewallAjax {
             $message = sprintf( _n( '%d IP imported to whitelist.', '%d IPs imported to whitelist.', $added, 'ultraguard-pro' ), $added );
         } else {
             $reason   = sanitize_text_field( wp_unslash( $_POST['bulk_reason'] ?? __( 'Bulk import', 'ultraguard-pro' ) ) );
-            $severity = sanitize_key( $_POST['bulk_severity'] ?? 'medium' );
+            $severity = sanitize_key( wp_unslash( $_POST['bulk_severity'] ?? 'medium'  ) );
             $added    = $this->import_blacklist_entries( $items, $reason, $severity, null );
             $message  = sprintf( _n( '%d IP imported to blacklist.', '%d IPs imported to blacklist.', $added, 'ultraguard-pro' ), $added );
         }
@@ -372,7 +372,7 @@ class FirewallAjax {
         $raw      = sanitize_textarea_field( wp_unslash( $_POST['ip_list'] ?? '' ) );
         $items    = $this->parse_ip_entries( $raw );
         $reason   = sanitize_text_field( wp_unslash( $_POST['bulk_reason'] ?? __( 'Bulk import', 'ultraguard-pro' ) ) );
-        $severity = sanitize_key( $_POST['bulk_severity'] ?? 'medium' );
+        $severity = sanitize_key( wp_unslash( $_POST['bulk_severity'] ?? 'medium'  ) );
 
         if ( empty( $items ) ) {
             AjaxResponseBuilder::make()
@@ -426,7 +426,7 @@ class FirewallAjax {
     public function handle_export_ips(): void {
         $this->cap();
 
-        $list = sanitize_key( $_POST['list'] ?? 'all' );
+        $list = sanitize_key( wp_unslash( $_POST['list'] ?? 'all'  ) );
         $dir  = wp_upload_dir();
         $path = trailingslashit( $dir['basedir'] ) . 'ultraguard-pro/exports/';
         wp_mkdir_p( $path );
@@ -478,6 +478,7 @@ class FirewallAjax {
         $status    = $blocked ? __( 'Blacklisted', 'ultraguard-pro' ) : ( $allowed ? __( 'Whitelisted', 'ultraguard-pro' ) : __( 'Not listed', 'ultraguard-pro' ) );
         $country   = $geo['country_code'] ?? __( 'Unknown', 'ultraguard-pro' );
         $threat    = isset( $geo['threat_score'] ) ? (int) $geo['threat_score'] : 0;
+        /* translators: %1$s: string, %2$s: string, %3$s: string, %4$d: integer */
         $message   = sprintf( __( '%1$s: %2$s, country %3$s, threat score %4$d/100.', 'ultraguard-pro' ), $ip, $status, $country, $threat );
 
         AjaxResponseBuilder::make()
@@ -569,7 +570,9 @@ class FirewallAjax {
 			->send(); return; }
         $id = $this->t( 'ip_blacklist' )->block_ip( $ip, 'permanent_ban', 'manual', 'critical', null );
         if ( $id ) { AjaxResponseBuilder::make()
+			/* translators: %s: string */
 			->success( sprintf( __( 'IP %s permanently banned', 'ultraguard-pro' ), $ip ) )
+			/* translators: %s: string */
 			->addNotification( sprintf( __( 'IP %s permanently banned', 'ultraguard-pro' ), $ip ), 'success' )
 			->send(); }
         else { AjaxResponseBuilder::make()
@@ -645,7 +648,7 @@ class FirewallAjax {
 
     public function handle_delete_rules_bulk(): void {
         $this->cap();
-        $ids   = array_map( 'absint', (array) ( $_POST['rule_ids'] ?? [] ) );
+        $ids   = array_map( 'absint', (array) wp_unslash( $_POST['rule_ids'] ?? [] ) );
         $count = 0;
         foreach ( $ids as $id ) { if ( $this->t( 'firewall_rules' )->delete( $id ) ) { $count++; } }
         do_action( 'ultraguard_firewall_rule_saved' );
@@ -676,7 +679,7 @@ class FirewallAjax {
 
     public function handle_enable_rules(): void {
         $this->cap();
-        $ids = array_map( 'absint', (array) ( $_POST['rule_ids'] ?? [] ) );
+        $ids = array_map( 'absint', (array) wp_unslash( $_POST['rule_ids'] ?? [] ) );
         foreach ( $ids as $id ) { $this->t( 'firewall_rules' )->update( $id, [ 'is_active' => 1 ] ); }
         AjaxResponseBuilder::make()
 			->success( sprintf( _n( '%d rule enabled', '%d rules enabled', count( $ids ), 'ultraguard-pro' ), count( $ids ) ) )
@@ -686,7 +689,7 @@ class FirewallAjax {
 
     public function handle_disable_rules(): void {
         $this->cap();
-        $ids = array_map( 'absint', (array) ( $_POST['rule_ids'] ?? [] ) );
+        $ids = array_map( 'absint', (array) wp_unslash( $_POST['rule_ids'] ?? [] ) );
         foreach ( $ids as $id ) { $this->t( 'firewall_rules' )->update( $id, [ 'is_active' => 0 ] ); }
         AjaxResponseBuilder::make()
 			->success( sprintf( _n( '%d rule disabled', '%d rules disabled', count( $ids ), 'ultraguard-pro' ), count( $ids ) ) )
@@ -759,7 +762,7 @@ class FirewallAjax {
 
     public function handle_add_template_rule(): void {
         $this->cap();
-        $rule = $this->get_template_rule( sanitize_key( $_POST['template'] ?? '' ) );
+        $rule = $this->get_template_rule( sanitize_key( wp_unslash( $_POST['template'] ?? ''  ) ) );
         if ( ! $rule ) { AjaxResponseBuilder::make()
 			->error( __( 'Unknown template', 'ultraguard-pro' ) )
 			->addNotification( __( 'Unknown template', 'ultraguard-pro' ), 'error' )
@@ -853,9 +856,9 @@ class FirewallAjax {
         $page  = max( 1, absint( $_POST['page'] ?? 1 ) );
         $size  = min( 200, absint( $_POST['page_size'] ?? 50 ) );
         $conds = [];
-        if ( $a  = sanitize_key( $_POST['filter_action'] ?? '' ) )        { $conds['action']       = $a; }
+        if ( $a  = sanitize_key( wp_unslash( $_POST['filter_action'] ?? ''  ) ) )        { $conds['action']       = $a; }
         if ( $ip = sanitize_text_field( wp_unslash( $_POST['filter_ip'] ?? '' ) ) )     { $conds['ip_address']   = $ip; }
-        if ( $tl = sanitize_key( $_POST['filter_threat'] ?? '' ) )        { $conds['threat_level'] = $tl; }
+        if ( $tl = sanitize_key( wp_unslash( $_POST['filter_threat'] ?? ''  ) ) )        { $conds['threat_level'] = $tl; }
         AjaxResponseBuilder::make()->success()->mergeData( (array) $this->t( 'firewall_logs' )->paginate( $page, 100, $conds, 'created_at', 'DESC' ) )->send();
     }
 
@@ -863,7 +866,7 @@ class FirewallAjax {
 
     public function handle_delete_logs(): void {
         $this->cap();
-        $ids   = array_map( 'absint', (array) ( $_POST['log_ids'] ?? [] ) );
+        $ids   = array_map( 'absint', (array) wp_unslash($_POST['log_ids'] ?? [] ) );
         $count = 0;
         foreach ( $ids as $id ) { if ( $this->t( 'firewall_logs' )->delete( $id ) ) { $count++; } }
         AjaxResponseBuilder::make()
@@ -882,7 +885,9 @@ class FirewallAjax {
 			->send(); return; }
         $id = $this->t( 'ip_blacklist' )->block_ip( $log['ip_address'], 'blocked_from_log', 'manual', 'medium', null );
         if ( $id ) { AjaxResponseBuilder::make()
+			/* translators: %s: string */
 			->success( sprintf( __( 'IP %s blocked', 'ultraguard-pro' ), $log['ip_address'] ) )
+			/* translators: %s: string */
 			->addNotification( sprintf( __( 'IP %s blocked', 'ultraguard-pro' ), $log['ip_address'] ), 'success' )
 			->send(); }
         else { AjaxResponseBuilder::make()
@@ -900,7 +905,9 @@ class FirewallAjax {
 			->send(); return; }
         $id = $this->t( 'ip_whitelist' )->add_ip( $log['ip_address'], 'whitelisted_from_log' );
         if ( $id ) { AjaxResponseBuilder::make()
+			/* translators: %s: string */
 			->success( sprintf( __( 'IP %s whitelisted', 'ultraguard-pro' ), $log['ip_address'] ) )
+			/* translators: %s: string */
 			->addNotification( sprintf( __( 'IP %s whitelisted', 'ultraguard-pro' ), $log['ip_address'] ), 'success' )
 			->send(); }
         else { AjaxResponseBuilder::make()
@@ -928,8 +935,8 @@ class FirewallAjax {
 
     public function handle_save_country_settings(): void {
         $this->cap();
-        $mode      = sanitize_key( $_POST['blocking_mode'] ?? 'none' );
-        $countries = array_map( 'sanitize_key', (array) ( $_POST['countries'] ?? [] ) );
+        $mode      = sanitize_key( wp_unslash( $_POST['blocking_mode'] ?? 'none'  ) );
+        $countries = array_map( 'sanitize_key', wp_unslash( (array) ( ( $_POST['countries'] ?? [] ) ) ) );
         update_option( 'ultraguard_country_blocking_mode', $mode );
         \UltraguardPro\ultraguard_pro()->update_option( 'blocked_countries', array_values( array_unique( $countries ) ) );
         do_action( 'ultraguard_country_settings_updated', $mode, $countries );
@@ -957,7 +964,7 @@ class FirewallAjax {
 
     public function handle_block_country(): void {
         $this->cap();
-        $code = strtoupper( sanitize_key( $_POST['country_code'] ?? '' ) );
+        $code = strtoupper( sanitize_key( wp_unslash( $_POST['country_code'] ?? ''  ) ) );
         if ( strlen( $code ) !== 2 ) { AjaxResponseBuilder::make()
 			->error( __( 'Invalid country code', 'ultraguard-pro' ) )
 			->addNotification( __( 'Invalid country code', 'ultraguard-pro' ), 'error' )
@@ -967,16 +974,18 @@ class FirewallAjax {
         \UltraguardPro\ultraguard_pro()->update_option( 'blocked_countries', array_values( array_unique( $list ) ) );
         $names = $this->get_country_names();
         AjaxResponseBuilder::make()
+			/* translators: %s: string */
 			->success( sprintf( __( 'Country %s blocked', 'ultraguard-pro' ), $code ) )
 			->addData( 'country_code', $code )
 			->addData( 'country_name', $names[ $code ] ?? $code )
+			/* translators: %s: string */
 			->addNotification( sprintf( __( 'Country %s blocked', 'ultraguard-pro' ), $code ), 'success' )
 			->send();
     }
 
     public function handle_unblock_country(): void {
         $this->cap();
-        $code = strtoupper( sanitize_key( $_POST['country_code'] ?? '' ) );
+        $code = strtoupper( sanitize_key( wp_unslash( $_POST['country_code'] ?? ''  ) ) );
 
         // Remove from blocked list.
         $blocked = array_values( array_filter(
@@ -995,8 +1004,10 @@ class FirewallAjax {
         do_action( 'ultraguard_country_settings_updated' );
 
         AjaxResponseBuilder::make()
+            /* translators: %s: string */
             ->success( sprintf( __( 'Country %s removed from list', 'ultraguard-pro' ), $code ) )
             ->addData( 'country_code', $code )
+            /* translators: %s: string */
             ->addNotification( sprintf( __( 'Country %s removed from list', 'ultraguard-pro' ), $code ), 'success' )
             ->send();
     }
@@ -1051,7 +1062,7 @@ class FirewallAjax {
 
     public function handle_bulk_add_countries(): void {
         $this->cap();
-        $region = sanitize_key( $_POST['region'] ?? '' );
+        $region = sanitize_key( wp_unslash( $_POST['region'] ?? ''  ) );
         $map = [
             'eu'       => [ 'DE','FR','IT','ES','PL','NL','BE','SE','AT','CZ','RO','HU','PT','GR','FI','DK','SK','HR','LT','SI','LV','EE','CY','LU','MT' ],
             'apac'     => [ 'CN','JP','KR','IN','AU','SG','TH','MY','ID','PH','VN','HK','TW','NZ','BD','PK' ],
@@ -1090,7 +1101,7 @@ class FirewallAjax {
     public function handle_toggle_country_status(): void {
         $this->cap();
 
-        $code       = strtoupper( sanitize_key( $_POST['country_code'] ?? '' ) );
+        $code       = strtoupper( sanitize_key( wp_unslash( $_POST['country_code'] ?? ''  ) ) );
         $set_active = (int) ( $_POST['set_active'] ?? 1 );
 
         if ( strlen( $code ) !== 2 ) {
@@ -1105,7 +1116,9 @@ class FirewallAjax {
 
         if ( ! in_array( $code, array_map( 'strtoupper', $blocked ), true ) ) {
             AjaxResponseBuilder::make()
+                /* translators: %s: string */
                 ->error( sprintf( __( 'Country %s is not in the list', 'ultraguard-pro' ), $code ) )
+                /* translators: %s: string */
                 ->addNotification( sprintf( __( 'Country %s is not in the list', 'ultraguard-pro' ), $code ), 'error' )
                 ->send();
             return;
@@ -1117,12 +1130,14 @@ class FirewallAjax {
         if ( $set_active ) {
             // Re-enable: remove from disabled list.
             $disabled = array_values( array_filter( $disabled, fn( $c ) => $c !== $code ) );
+            /* translators: %s: string */
             $msg      = sprintf( __( 'Country %s enabled', 'ultraguard-pro' ), $code );
         } else {
             // Disable: add to disabled list if not already there.
             if ( ! in_array( $code, $disabled, true ) ) {
                 $disabled[] = $code;
             }
+            /* translators: %s: string */
             $msg = sprintf( __( 'Country %s disabled', 'ultraguard-pro' ), $code );
         }
 
@@ -1221,7 +1236,7 @@ class FirewallAjax {
     public function handle_test_firewall_rule(): void {
         $this->cap();
         $pattern  = sanitize_textarea_field( wp_unslash( $_POST['match_value']  ?? '' ) );
-        $operator = sanitize_key( $_POST['match_operator'] ?? 'equals' );
+        $operator = sanitize_key( wp_unslash( $_POST['match_operator'] ?? 'equals'  ) );
         $test_val = sanitize_text_field( wp_unslash( $_POST['test_value'] ?? '' ) );
 
         if ( empty( trim( $pattern ) ) ) { AjaxResponseBuilder::make()
@@ -1279,7 +1294,7 @@ class FirewallAjax {
     public function handle_validate_rule_pattern(): void {
         $this->cap();
         $pattern  = sanitize_textarea_field( wp_unslash( $_POST['match_value'] ?? '' ) );
-        $operator = sanitize_key( $_POST['match_operator'] ?? 'equals' );
+        $operator = sanitize_key( wp_unslash( $_POST['match_operator'] ?? 'equals'  ) );
         if ( empty( trim( $pattern ) ) ) { AjaxResponseBuilder::make()
 			->error( __( 'Pattern cannot be empty', 'ultraguard-pro' ) )
 			->addNotification( __( 'Pattern cannot be empty', 'ultraguard-pro' ), 'error' )
@@ -1298,8 +1313,8 @@ class FirewallAjax {
     public function handle_preview_rule_effect(): void {
         $this->cap();
         $pattern  = sanitize_textarea_field( wp_unslash( $_POST['match_value'] ?? '' ) );
-        $field    = sanitize_key( $_POST['match_field']    ?? 'ip' );
-        $operator = sanitize_key( $_POST['match_operator'] ?? 'equals' );
+        $field    = sanitize_key( wp_unslash( $_POST['match_field']    ?? 'ip'  ) );
+        $operator = sanitize_key( wp_unslash( $_POST['match_operator'] ?? 'equals'  ) );
         $recent   = $this->t( 'firewall_logs' ) ? $this->t( 'firewall_logs' )->get_by( [], 1000, 'created_at', 'DESC' ) : [];
         $hits     = 0;
         foreach ( $recent as $log ) {
@@ -1315,16 +1330,18 @@ class FirewallAjax {
             if ( $hit ) { $hits++; }
         }
         AjaxResponseBuilder::make()
-			->success( sprintf( __( 'Would match %d of the last %d requests', 'ultraguard-pro' ), $hits, count( $recent ) ) )
+			/* translators: %1$d: integer, %2$d: integer */
+			->success( sprintf( __( 'Would match %1$d of the last %2$d requests', 'ultraguard-pro' ), $hits, count( $recent ) ) )
 			->addData( 'would_match', $hits )
 			->addData( 'total_checked', count( $recent ) )
-			->addNotification( sprintf( __( 'Would match %d of the last %d requests', 'ultraguard-pro' ), $hits, count( $recent ) ), 'success' )
+			/* translators: %1$d: integer, %2$d: integer */
+			->addNotification( sprintf( __( 'Would match %1$d of the last %2$d requests', 'ultraguard-pro' ), $hits, count( $recent ) ), 'success' )
 			->send();
     }
 
     public function handle_use_template(): void {
         $this->cap();
-        $rule = $this->get_template_rule( sanitize_key( $_POST['template'] ?? '' ) );
+        $rule = $this->get_template_rule( sanitize_key( wp_unslash( $_POST['template'] ?? ''  ) ) );
         if ( ! $rule ) {
             AjaxResponseBuilder::make()
                 ->error( __( 'Template not found', 'ultraguard-pro' ) )
@@ -1348,6 +1365,7 @@ class FirewallAjax {
         ];
 
         AjaxResponseBuilder::make()
+            /* translators: %s: string */
             ->success( sprintf( __( 'Template "%s" loaded — review and save.', 'ultraguard-pro' ), $rule['name'] ) )
             ->addData( 'rule', $rule )
             ->addAction( 'form', [
@@ -1359,6 +1377,7 @@ class FirewallAjax {
                 'target' => '#ultraguard-firewall-add-rule',
                 'offset' => -20,
             ] )
+            /* translators: %s: string */
             ->addNotification( sprintf( __( 'Template "%s" loaded — review and save.', 'ultraguard-pro' ), $rule['name'] ), 'success' )
             ->send();
     }
@@ -1396,7 +1415,7 @@ class FirewallAjax {
 
         foreach ( $bool_keys as $key ) {
             // Checkbox: present = true, absent = false
-            $val = ! empty( $_POST[ $key ] ) ? '1' : '0';
+            $val = ! empty( $_POST[ $key ] ) ? '1' : '0'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Boolean presence check
             update_option( $key, $val );
             $saved++;
         }
@@ -1440,10 +1459,12 @@ class FirewallAjax {
         if ( $rules > 0 ) { $score += 30; }
         if ( $score > 0 ) { $score += 30; }  // basic connectivity
         AjaxResponseBuilder::make()
+			/* translators: %d: integer */
 			->success( sprintf( __( 'Firewall test complete — score: %d%%', 'ultraguard-pro' ), $score ) )
 			->addData( 'score', $score )
 			->addData( 'waf_enabled', $waf )
 			->addData( 'active_rules', $rules )
+			/* translators: %d: integer */
 			->addNotification( sprintf( __( 'Firewall test complete — score: %d%%', 'ultraguard-pro' ), $score ), 'success' )
 			->send();
     }
@@ -1538,11 +1559,11 @@ class FirewallAjax {
         return [
             'name'           => sanitize_text_field( wp_unslash( $_POST['name']           ?? '' ) ),
             'description'    => sanitize_textarea_field( wp_unslash( $_POST['description'] ?? '' ) ),
-            'rule_type'      => sanitize_key( $_POST['rule_type']      ?? 'block'  ),
-            'match_field'    => sanitize_key( $_POST['match_field']    ?? 'ip'     ),
-            'match_operator' => sanitize_key( $_POST['match_operator'] ?? 'equals' ),
+            'rule_type'      => sanitize_key( wp_unslash( $_POST['rule_type']      ?? 'block'   ) ),
+            'match_field'    => sanitize_key( wp_unslash( $_POST['match_field']    ?? 'ip'      ) ),
+            'match_operator' => sanitize_key( wp_unslash( $_POST['match_operator'] ?? 'equals'  ) ),
             'match_value'    => sanitize_textarea_field( wp_unslash( $_POST['match_value'] ?? '' ) ),
-            'action'         => sanitize_key( $_POST['rule_action'] ?? 'block' ),
+            'action'         => sanitize_key( wp_unslash( $_POST['rule_action'] ?? 'block'  ) ),
             'priority'       => absint( $_POST['priority']       ?? 100 ),
             'is_active'      => (int) ! empty( $_POST['is_active'] ), // int cast is safe
         ];
@@ -1647,7 +1668,7 @@ class FirewallAjax {
         $this->cap();
         $id       = absint( $_POST['blacklist_id'] ?? 0 );
         $reason   = sanitize_text_field( wp_unslash( $_POST['reason']   ?? '' ) );
-        $severity = sanitize_key( $_POST['severity'] ?? 'medium' );
+        $severity = sanitize_key( wp_unslash( $_POST['severity'] ?? 'medium'  ) );
         $expires  = sanitize_text_field( wp_unslash( $_POST['expires_at'] ?? '' ) );
 
         if ( ! $id ) {

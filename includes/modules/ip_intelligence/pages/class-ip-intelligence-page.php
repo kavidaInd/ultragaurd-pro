@@ -14,7 +14,7 @@ class IpIntelligencePage extends BasePage {
     }
 
     public function get_scheme( $context ): array {
-        $view = sanitize_key( $_GET['view'] ?? 'dashboard' );
+        $view = sanitize_key( wp_unslash( $_GET['view'] ?? 'dashboard'  ) );
         if ( 'settings' === $view ) {
             return ( new IpIntelligenceSettings( $this->plugin ) )->get_scheme( $context );
         }

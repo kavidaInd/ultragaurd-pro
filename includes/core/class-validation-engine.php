@@ -42,7 +42,7 @@ defined( 'ABSPATH' ) || exit;
  * $engine = ValidationEngine::get_instance();
  * $data = ['email' => 'user@example.com', 'age' => 25];
  * $rules = ['email' => 'email', 'age' => ['number' => ['min' => 18, 'max' => 100]]];
- * 
+ *
  * if ($engine->validate($data, $rules)) {
  *     // Data is valid
  * } else {
@@ -50,7 +50,7 @@ defined( 'ABSPATH' ) || exit;
  * }
  */
 class ValidationEngine {
-    
+
     /**
      * Singleton instance of the validation engine
      *
@@ -59,7 +59,7 @@ class ValidationEngine {
      * @static
      */
     private static $instance = null;
-    
+
     /**
      * Collection of validation errors keyed by field name
      *
@@ -68,7 +68,7 @@ class ValidationEngine {
      * @static
      */
     private static $errors = array();
-    
+
     /**
      * Registry of custom validation callbacks
      *
@@ -77,7 +77,7 @@ class ValidationEngine {
      * @static
      */
     private static $validators = array();
-    
+
     /**
      * Default validation rule configurations
      *
@@ -86,7 +86,7 @@ class ValidationEngine {
      * @static
      */
     private static $default_rules = array();
-    
+
     /**
      * Cache for validation results and intermediate data
      *
@@ -95,7 +95,7 @@ class ValidationEngine {
      * @static
      */
     private static $validation_cache = array();
-    
+
     /**
      * Precompiled regular expression patterns
      *
@@ -104,7 +104,7 @@ class ValidationEngine {
      * @static
      */
     private static $patterns = array();
-    
+
     /**
      * Cached error messages for validation rules
      *
@@ -113,7 +113,7 @@ class ValidationEngine {
      * @static
      */
     private static $error_messages = array();
-    
+
     /**
      * Default validation context parameters
      *
@@ -131,7 +131,7 @@ class ValidationEngine {
         'current_depth' => 0,
         'field_prefix'  => '',
     );
-    
+
     /**
      * Get the singleton instance of the validation engine
      *
@@ -154,7 +154,7 @@ class ValidationEngine {
         }
         return self::$instance;
     }
-    
+
     /**
      * ValidationEngine constructor
      *
@@ -169,7 +169,7 @@ class ValidationEngine {
             self::init_default_rules();
         }
     }
-    
+
     /**
      * Initialize regular expression patterns for validation
      *
@@ -191,7 +191,7 @@ class ValidationEngine {
             );
         }
     }
-    
+
     /**
      * Initialize built-in validation callbacks
      *
@@ -210,7 +210,7 @@ class ValidationEngine {
 
         // Use the instance that was just created
         $instance = self::$instance;
-        
+
         self::$validators = array(
             'required'        => function($value, $args, $context) use ($instance) {
                 return $instance->validate_required($value, $args, $context);
@@ -284,7 +284,7 @@ class ValidationEngine {
             self::$validation_cache[ $cache_key ] = true;
         }
     }
-    
+
     /**
      * Initialize default validation rule configurations
      *
@@ -300,14 +300,14 @@ class ValidationEngine {
         if ( ! empty( self::$default_rules ) ) {
             return;
         }
-        
+
         self::$default_rules = array(
             'string' => array( 'min_length' => 0, 'max_length' => 255 ),
             'email'  => array( 'email' => true ),
             'url'    => array( 'url' => true ),
             'number' => array( 'number' => array( 'min' => 0, 'max' => 999999 ) ),
         );
-        
+
         // Apply filters with caching
         $cache_key = 'default_rules_filtered';
         if ( ! isset( self::$validation_cache[ $cache_key ] ) ) {
@@ -315,7 +315,7 @@ class ValidationEngine {
             self::$validation_cache[ $cache_key ] = true;
         }
     }
-    
+
     /**
      * Validate data against specified rules with context
      *
@@ -333,7 +333,7 @@ class ValidationEngine {
      * $data = ['username' => 'john_doe', 'email' => 'john@example.com'];
      * $rules = ['username' => ['required', 'min_length' => 3], 'email' => 'email'];
      * $context = ['strict_mode' => true, 'bail' => false];
-     * 
+     *
      * $isValid = $engine->validate($data, $rules, $context);
      */
     public function validate( array $data, array $rules, array $context = array() ): bool {
@@ -341,68 +341,68 @@ class ValidationEngine {
         if ( empty( $data ) && empty( $rules ) ) {
             return true;
         }
-        
+
         // Cache key for this validation operation
         $cache_key = $this->generate_cache_key( $data, $rules, $context );
-        
+
         if ( isset( self::$validation_cache[ $cache_key ] ) ) {
             return self::$validation_cache[ $cache_key ];
         }
-        
+
         // Clear previous errors
         self::$errors = array();
-        
+
         // Prepare context
         $context = $this->prepare_context( $context );
-        
+
         // Check recursion depth
         if ( $context['current_depth'] >= $context['max_depth'] ) {
             $this->add_error( 'system', __( 'Maximum validation recursion depth exceeded', 'ultraguard-pro' ) );
             self::$validation_cache[ $cache_key ] = false;
             return false;
         }
-        
+
         // Pre-validation hook with caching
         $hook_key = 'pre_validate_' . $cache_key;
         if ( ! isset( self::$validation_cache[ $hook_key ] ) ) {
             do_action( 'ultraguard_validation_engine_pre_validate', $data, $rules, $context );
             self::$validation_cache[ $hook_key ] = true;
         }
-        
+
         // Validate fields
         foreach ( $rules as $field => $field_rules ) {
             $sanitized_field = sanitize_key( $field );
             $value = $data[ $sanitized_field ] ?? null;
             $field_rules = $this->get_field_rules( $sanitized_field, $field_rules, $context );
-            
+
             $this->validate_field( $sanitized_field, $value, $field_rules, $context );
-            
+
             // Bail early if configured
             if ( $context['bail'] && isset( self::$errors[ $sanitized_field ] ) ) {
                 break;
             }
         }
-        
+
         $validation_result = empty( self::$errors );
-        
+
         // Post-validation hook with caching
         $hook_key = 'post_validate_' . $cache_key;
         if ( ! isset( self::$validation_cache[ $hook_key ] ) ) {
-            do_action( 
-                'ultraguard_validation_engine_post_validate', 
-                $validation_result, 
-                $data, 
-                $rules, 
-                $context, 
-                self::$errors 
+            do_action(
+                'ultraguard_validation_engine_post_validate',
+                $validation_result,
+                $data,
+                $rules,
+                $context,
+                self::$errors
             );
             self::$validation_cache[ $hook_key ] = true;
         }
-        
+
         self::$validation_cache[ $cache_key ] = $validation_result;
         return $validation_result;
     }
-    
+
     /**
      * Prepare validation context with default values and sanitization
      *
@@ -415,7 +415,7 @@ class ValidationEngine {
      */
     private function prepare_context( array $context ): array {
         $context = wp_parse_args( $context, self::DEFAULT_CONTEXT );
-        
+
         // Type casting with validation
         $context['strict_mode']   = wp_validate_boolean( $context['strict_mode'] );
         $context['bail']          = wp_validate_boolean( $context['bail'] );
@@ -423,10 +423,10 @@ class ValidationEngine {
         $context['max_depth']     = absint( $context['max_depth'] );
         $context['current_depth'] = absint( $context['current_depth'] );
         $context['field_prefix']  = sanitize_text_field( $context['field_prefix'] );
-        
+
         return $context;
     }
-    
+
     /**
      * Retrieve and cache field-specific validation rules
      *
@@ -445,7 +445,7 @@ class ValidationEngine {
         if ( ! is_array( $field_rules ) ) {
             $field_rules = array( $field_rules => true );
         }
-        
+
         // Cache filter result
         $cache_key = 'field_rules_' . $field . '_' . md5( serialize( $context ) );
         if ( ! isset( self::$validation_cache[ $cache_key ] ) ) {
@@ -456,10 +456,10 @@ class ValidationEngine {
                 $context
             );
         }
-        
+
         return self::$validation_cache[ $cache_key ];
     }
-    
+
     /**
      * Validate a single field against multiple rules
      *
@@ -483,7 +483,7 @@ class ValidationEngine {
             }
         }
     }
-    
+
     /**
      * Validate a single rule against a field value
      *
@@ -504,66 +504,68 @@ class ValidationEngine {
         if ( $rule !== 'required' && $this->is_value_empty( $value ) ) {
             return true;
         }
-        
+
         // Handle rule with parameters
-        $rule_name = is_array( $rule_value ) && isset( $rule_value['rule'] ) 
-            ? $rule_value['rule'] 
+        $rule_name = is_array( $rule_value ) && isset( $rule_value['rule'] )
+            ? $rule_value['rule']
             : $rule;
-        
+
         $rule_args = is_array( $rule_value ) && isset( $rule_value['args'] )
             ? $rule_value['args']
             : $rule_value;
-        
+
         $rule_name = sanitize_key( $rule_name );
-        
+
         // Apply validator
         if ( isset( self::$validators[ $rule_name ] ) ) {
             $cache_key = $this->generate_rule_cache_key( $field, $value, $rule_name, $rule_args, $context );
-            
+
             if ( ! isset( self::$validation_cache[ $cache_key ] ) ) {
                 try {
                     $result = call_user_func( self::$validators[ $rule_name ], $value, $rule_args, $context );
-                    
+
                     if ( $result !== true ) {
-                        $error_message = is_string( $result ) 
-                            ? $result 
+                        $error_message = is_string( $result )
+                            ? $result
                             : $this->get_default_error_message( $rule_name, $rule_args );
-                        
+
                         $this->add_error( $field, $error_message );
                         self::$validation_cache[ $cache_key ] = false;
                     } else {
                         self::$validation_cache[ $cache_key ] = true;
                     }
                 } catch ( \Exception $e ) {
-                    $error_message = sprintf( 
-                        __( 'Validation error for %s: %s', 'ultraguard-pro' ), 
-                        $field, 
-                        $e->getMessage() 
+                    $error_message = sprintf(
+                        __( /* translators: %1$s: field name, %2$s: error message */
+                        'Validation error for %1$s: %2$s', 'ultraguard-pro' ),
+                        $field,
+                        $e->getMessage()
                     );
-                    
+
                     $this->add_error( $field, $error_message );
-                    
+
                     if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
                         error_log( 'UltraGuard Pro Validation Error: ' . $e->getMessage() );
                     }
-                    
+
                     self::$validation_cache[ $cache_key ] = false;
                 }
             }
-            
+
             return self::$validation_cache[ $cache_key ];
         }
-        
+
         // Unknown rule
         if ( $context['strict_mode'] ) {
+            /* translators: %s: string */
             $error_message = sprintf( __( 'Unknown validation rule: %s', 'ultraguard-pro' ), $rule_name );
             $this->add_error( $field, $error_message );
             return false;
         }
-        
+
         return true;
     }
-    
+
     /**
      * Determine if a value is considered empty for validation purposes
      *
@@ -579,18 +581,18 @@ class ValidationEngine {
         if ( is_null( $value ) ) {
             return true;
         }
-        
+
         if ( is_array( $value ) ) {
             return empty( $value );
         }
-        
+
         if ( is_string( $value ) ) {
             return trim( $value ) === '';
         }
-        
+
         return empty( $value );
     }
-    
+
     /**
      * Retrieve or generate default error message for a validation rule
      *
@@ -605,19 +607,23 @@ class ValidationEngine {
      */
     private function get_default_error_message( string $rule, $args ): string {
         $cache_key = 'error_msg_' . $rule . '_' . md5( serialize( $args ) );
-        
+
         if ( isset( self::$error_messages[ $cache_key ] ) ) {
             return self::$error_messages[ $cache_key ];
         }
-        
+
         $messages = array(
             'required'      => __( 'This field is required', 'ultraguard-pro' ),
             'email'         => __( 'Please enter a valid email address', 'ultraguard-pro' ),
             'url'           => __( 'Please enter a valid URL', 'ultraguard-pro' ),
             'number'        => __( 'Please enter a valid number', 'ultraguard-pro' ),
+            /* translators: %s: string */
             'min'           => sprintf( __( 'Value must be at least %s', 'ultraguard-pro' ), esc_html( $args ) ),
+            /* translators: %s: string */
             'max'           => sprintf( __( 'Value must be at most %s', 'ultraguard-pro' ), esc_html( $args ) ),
+            /* translators: %d: integer */
             'min_length'    => sprintf( __( 'Must be at least %d characters', 'ultraguard-pro' ), absint( $args ) ),
+            /* translators: %d: integer */
             'max_length'    => sprintf( __( 'Must be at most %d characters', 'ultraguard-pro' ), absint( $args ) ),
             'pattern'       => __( 'Invalid format', 'ultraguard-pro' ),
             'in'            => __( 'Invalid value selected', 'ultraguard-pro' ),
@@ -629,17 +635,17 @@ class ValidationEngine {
             'time'          => __( 'Invalid time format', 'ultraguard-pro' ),
             'datetime'      => __( 'Invalid date/time format', 'ultraguard-pro' ),
         );
-        
+
         $message = $messages[ $rule ] ?? __( 'Validation failed', 'ultraguard-pro' );
         self::$error_messages[ $cache_key ] = $message;
-        
+
         return $message;
     }
-    
+
     // =========================================================================
     // VALIDATOR METHODS (INSTANCE METHODS)
     // =========================================================================
-    
+
     /**
      * Validate that a value is present and not empty
      *
@@ -655,7 +661,7 @@ class ValidationEngine {
     protected function validate_required( $value, $args = array(), array $context = array() ): bool {
         return ! $this->is_value_empty( $value );
     }
-    
+
     /**
      * Validate email address format
      *
@@ -671,7 +677,7 @@ class ValidationEngine {
     protected function validate_email( $value, $args = array(), array $context = array() ): bool {
         return is_string( $value ) && is_email( $value ) !== false;
     }
-    
+
     /**
      * Validate URL format
      *
@@ -687,7 +693,7 @@ class ValidationEngine {
     protected function validate_url( $value, $args = array(), array $context = array() ): bool {
         return is_string( $value ) && filter_var( $value, FILTER_VALIDATE_URL ) !== false;
     }
-    
+
     /**
      * Validate numeric value with optional range constraints
      *
@@ -704,21 +710,21 @@ class ValidationEngine {
         if ( ! is_numeric( $value ) ) {
             return false;
         }
-        
+
         $args = wp_parse_args( $args, array( 'min' => null, 'max' => null ) );
         $float_value = (float) $value;
-        
+
         if ( $args['min'] !== null && $float_value < (float) $args['min'] ) {
             return false;
         }
-        
+
         if ( $args['max'] !== null && $float_value > (float) $args['max'] ) {
             return false;
         }
-        
+
         return true;
     }
-    
+
     /**
      * Validate numeric minimum value constraint
      *
@@ -733,7 +739,7 @@ class ValidationEngine {
     protected function validate_min( $value, $min, array $context = array() ): bool {
         return is_numeric( $value ) && (float) $value >= (float) $min;
     }
-    
+
     /**
      * Validate numeric maximum value constraint
      *
@@ -748,7 +754,7 @@ class ValidationEngine {
     protected function validate_max( $value, $max, array $context = array() ): bool {
         return is_numeric( $value ) && (float) $value <= (float) $max;
     }
-    
+
     /**
      * Validate minimum string length constraint
      *
@@ -764,7 +770,7 @@ class ValidationEngine {
     protected function validate_min_length( $value, $min, array $context = array() ): bool {
         return is_scalar( $value ) && strlen( (string) $value ) >= absint( $min );
     }
-    
+
     /**
      * Validate maximum string length constraint
      *
@@ -780,7 +786,7 @@ class ValidationEngine {
     protected function validate_max_length( $value, $max, array $context = array() ): bool {
         return is_scalar( $value ) && strlen( (string) $value ) <= absint( $max );
     }
-    
+
     /**
      * Validate value against regular expression pattern
      *
@@ -797,16 +803,16 @@ class ValidationEngine {
         if ( ! is_string( $value ) || ! is_string( $pattern ) ) {
             return false;
         }
-        
+
         // Cache pattern validation
         $cache_key = 'pattern_' . md5( $pattern . $value );
         if ( ! isset( self::$validation_cache[ $cache_key ] ) ) {
             self::$validation_cache[ $cache_key ] = preg_match( $pattern, $value ) === 1;
         }
-        
+
         return self::$validation_cache[ $cache_key ];
     }
-    
+
     /**
      * Validate value is contained within allowed options
      *
@@ -823,7 +829,7 @@ class ValidationEngine {
         if ( ! is_array( $options ) ) {
             $options = array( $options );
         }
-        
+
         if ( is_array( $value ) ) {
             foreach ( $value as $v ) {
                 if ( ! in_array( $v, $options, true ) ) {
@@ -832,10 +838,10 @@ class ValidationEngine {
             }
             return true;
         }
-        
+
         return in_array( $value, $options, true );
     }
-    
+
     /**
      * Validate string contains only alphabetic characters
      *
@@ -852,16 +858,16 @@ class ValidationEngine {
         if ( ! is_string( $value ) ) {
             return false;
         }
-        
+
         // Cache alpha validation
         $cache_key = 'alpha_' . $value;
         if ( ! isset( self::$validation_cache[ $cache_key ] ) ) {
             self::$validation_cache[ $cache_key ] = preg_match( self::$patterns['alpha'], $value ) === 1;
         }
-        
+
         return self::$validation_cache[ $cache_key ];
     }
-    
+
     /**
      * Validate string contains only alphanumeric characters
      *
@@ -878,16 +884,16 @@ class ValidationEngine {
         if ( ! is_string( $value ) ) {
             return false;
         }
-        
+
         // Cache alphanumeric validation
         $cache_key = 'alphanum_' . $value;
         if ( ! isset( self::$validation_cache[ $cache_key ] ) ) {
             self::$validation_cache[ $cache_key ] = preg_match( self::$patterns['alphanumeric'], $value ) === 1;
         }
-        
+
         return self::$validation_cache[ $cache_key ];
     }
-    
+
     /**
      * Validate string contains only hexadecimal characters
      *
@@ -904,16 +910,16 @@ class ValidationEngine {
         if ( ! is_string( $value ) ) {
             return false;
         }
-        
+
         // Cache hex validation
         $cache_key = 'hex_' . $value;
         if ( ! isset( self::$validation_cache[ $cache_key ] ) ) {
             self::$validation_cache[ $cache_key ] = preg_match( self::$patterns['hex'], $value ) === 1;
         }
-        
+
         return self::$validation_cache[ $cache_key ];
     }
-    
+
     /**
      * Validate value is boolean or boolean-like
      *
@@ -927,13 +933,13 @@ class ValidationEngine {
      * @access protected
      */
     protected function validate_bool( $value, $args = array(), array $context = array() ): bool {
-        return is_bool( $value ) || in_array( 
-            $value, 
-            array( '0', '1', 0, 1, 'true', 'false', 'yes', 'no' ), 
-            true 
+        return is_bool( $value ) || in_array(
+            $value,
+            array( '0', '1', 0, 1, 'true', 'false', 'yes', 'no' ),
+            true
         );
     }
-    
+
     /**
      * Validate string contains valid JSON format
      *
@@ -950,17 +956,17 @@ class ValidationEngine {
         if ( ! is_string( $value ) ) {
             return false;
         }
-        
+
         // Cache JSON validation
         $cache_key = 'json_' . md5( $value );
         if ( ! isset( self::$validation_cache[ $cache_key ] ) ) {
             json_decode( $value );
             self::$validation_cache[ $cache_key ] = json_last_error() === JSON_ERROR_NONE;
         }
-        
+
         return self::$validation_cache[ $cache_key ];
     }
-    
+
     /**
      * Validate string as date in specified format
      *
@@ -978,12 +984,12 @@ class ValidationEngine {
         if ( ! is_string( $value ) ) {
             return false;
         }
-        
+
         $format = $args['format'] ?? 'Y-m-d';
         $date = \DateTime::createFromFormat( $format, $value );
         return $date && $date->format( $format ) === $value;
     }
-    
+
     /**
      * Validate string as time in specified format
      *
@@ -1001,12 +1007,12 @@ class ValidationEngine {
         if ( ! is_string( $value ) ) {
             return false;
         }
-        
+
         $format = $args['format'] ?? 'H:i:s';
         $time = \DateTime::createFromFormat( $format, $value );
         return $time && $time->format( $format ) === $value;
     }
-    
+
     /**
      * Validate string as datetime in specified format
      *
@@ -1023,12 +1029,12 @@ class ValidationEngine {
         if ( ! is_string( $value ) ) {
             return false;
         }
-        
+
         $format = $args['format'] ?? 'Y-m-d H:i:s';
         $datetime = \DateTime::createFromFormat( $format, $value );
         return $datetime && $datetime->format( $format ) === $value;
     }
-    
+
     /**
      * Validate file extension against allowed extensions
      *
@@ -1045,13 +1051,13 @@ class ValidationEngine {
         if ( ! is_array( $value ) || ! isset( $value['name'] ) ) {
             return false;
         }
-        
+
         $allowed = is_array( $args ) ? $args : array( $args );
         $extension = strtolower( pathinfo( $value['name'], PATHINFO_EXTENSION ) );
-        
+
         return in_array( $extension, $allowed, true );
     }
-    
+
     /**
      * Validate file MIME type against allowed types
      *
@@ -1068,11 +1074,11 @@ class ValidationEngine {
         if ( ! is_array( $value ) || ! isset( $value['type'] ) ) {
             return false;
         }
-        
+
         $allowed = is_array( $args ) ? $args : array( $args );
         return in_array( $value['type'], $allowed, true );
     }
-    
+
     /**
      * Validate IP address or CIDR range
      *
@@ -1090,48 +1096,48 @@ class ValidationEngine {
         if ( $this->is_value_empty( $value ) ) {
             return true;
         }
-        
+
         if ( ! is_string( $value ) ) {
             return __( 'Invalid IP address format', 'ultraguard-pro' );
         }
-        
+
         $args = wp_parse_args( $args, array(
             'allow_range' => false,
             'version'     => 'both',
         ) );
-        
+
         // Cache IP validation
         $cache_key = 'ip_' . md5( serialize( array( $value, $args ) ) );
         if ( isset( self::$validation_cache[ $cache_key ] ) ) {
             return self::$validation_cache[ $cache_key ];
         }
-        
+
         $ips = array_map( 'trim', explode( ',', $value ) );
-        
+
         foreach ( $ips as $ip ) {
             if ( $args['allow_range'] && strpos( $ip, '/' ) !== false ) {
                 if ( ! $this->validate_cidr( $ip, $args['version'] ) ) {
-                    self::$validation_cache[ $cache_key ] = sprintf( 
-                        __( 'Invalid IP range: %s', 'ultraguard-pro' ), 
-                        esc_html( $ip ) 
+                    self::$validation_cache[ $cache_key ] = sprintf(
+                        __( 'Invalid IP range: %s', 'ultraguard-pro' ),
+                        esc_html( $ip )
                     );
                     return self::$validation_cache[ $cache_key ];
                 }
             } else {
                 if ( ! $this->validate_single_ip( $ip, $args['version'] ) ) {
-                    self::$validation_cache[ $cache_key ] = sprintf( 
-                        __( 'Invalid IP address: %s', 'ultraguard-pro' ), 
-                        esc_html( $ip ) 
+                    self::$validation_cache[ $cache_key ] = sprintf(
+                        __( 'Invalid IP address: %s', 'ultraguard-pro' ),
+                        esc_html( $ip )
                     );
                     return self::$validation_cache[ $cache_key ];
                 }
             }
         }
-        
+
         self::$validation_cache[ $cache_key ] = true;
         return true;
     }
-    
+
     /**
      * Validate single IP address (IPv4 or IPv6)
      *
@@ -1145,22 +1151,22 @@ class ValidationEngine {
      */
     protected function validate_single_ip( string $ip, string $version ): bool {
         $cache_key = 'single_ip_' . $ip . '_' . $version;
-        
+
         if ( ! isset( self::$validation_cache[ $cache_key ] ) ) {
             $flags = 0;
-            
+
             if ( '4' === $version ) {
                 $flags = FILTER_FLAG_IPV4;
             } elseif ( '6' === $version ) {
                 $flags = FILTER_FLAG_IPV6;
             }
-            
+
             self::$validation_cache[ $cache_key ] = filter_var( $ip, FILTER_VALIDATE_IP, $flags ) !== false;
         }
-        
+
         return self::$validation_cache[ $cache_key ];
     }
-    
+
     /**
      * Validate CIDR notation IP range
      *
@@ -1174,36 +1180,36 @@ class ValidationEngine {
      */
     protected function validate_cidr( string $cidr, string $version ): bool {
         $cache_key = 'cidr_' . $cidr . '_' . $version;
-        
+
         if ( ! isset( self::$validation_cache[ $cache_key ] ) ) {
             if ( ! preg_match( self::$patterns['cidr'], $cidr, $matches ) ) {
                 self::$validation_cache[ $cache_key ] = false;
                 return false;
             }
-            
+
             list( , $ip, $mask ) = $matches;
-            
+
             if ( ! is_numeric( $mask ) ) {
                 self::$validation_cache[ $cache_key ] = false;
                 return false;
             }
-            
+
             $mask = (int) $mask;
-            
+
             if ( '4' === $version ) {
                 self::$validation_cache[ $cache_key ] = $mask >= 0 && $mask <= 32 && $this->validate_single_ip( $ip, '4' );
             } elseif ( '6' === $version ) {
                 self::$validation_cache[ $cache_key ] = $mask >= 0 && $mask <= 128 && $this->validate_single_ip( $ip, '6' );
             } else {
-                self::$validation_cache[ $cache_key ] = 
+                self::$validation_cache[ $cache_key ] =
                     ( $mask >= 0 && $mask <= 32 && $this->validate_single_ip( $ip, '4' ) ) ||
                     ( $mask >= 0 && $mask <= 128 && $this->validate_single_ip( $ip, '6' ) );
             }
         }
-        
+
         return self::$validation_cache[ $cache_key ];
     }
-    
+
     /**
      * Add validation error to error collection
      *
@@ -1219,11 +1225,11 @@ class ValidationEngine {
     protected function add_error( string $field, string $message ): void {
         $sanitized_field = sanitize_key( $field );
         $sanitized_message = wp_kses( $message, array() );
-        
+
         // Deduplicate errors
         if ( ! isset( self::$errors[ $sanitized_field ] ) ) {
             self::$errors[ $sanitized_field ] = $sanitized_message;
-            
+
             // Fire error action with caching
             $hook_key = 'error_added_' . $sanitized_field . '_' . md5( $sanitized_message );
             if ( ! isset( self::$validation_cache[ $hook_key ] ) ) {
@@ -1232,7 +1238,7 @@ class ValidationEngine {
             }
         }
     }
-    
+
     /**
      * Retrieve all validation errors
      *
@@ -1251,7 +1257,7 @@ class ValidationEngine {
     public function get_errors(): array {
         return self::$errors;
     }
-    
+
     /**
      * Check if any validation errors exist
      *
@@ -1264,7 +1270,7 @@ class ValidationEngine {
     public function has_errors(): bool {
         return ! empty( self::$errors );
     }
-    
+
     /**
      * Get the first validation error message
      *
@@ -1277,7 +1283,7 @@ class ValidationEngine {
     public function get_first_error(): ?string {
         return ! empty( self::$errors ) ? reset( self::$errors ) : null;
     }
-    
+
     /**
      * Get all error messages concatenated into a single string
      *
@@ -1291,7 +1297,7 @@ class ValidationEngine {
     public function get_errors_string( string $separator = "\n" ): string {
         return implode( $separator, self::$errors );
     }
-    
+
     /**
      * Register custom validation callback
      *
@@ -1313,19 +1319,19 @@ class ValidationEngine {
         if ( empty( $name ) ) {
             return false;
         }
-        
+
         $sanitized_name = sanitize_key( $name );
         self::$validators[ $sanitized_name ] = $callback;
-        
+
         // Clear cache to ensure new validator is used
         $this->clear_cache();
-        
+
         // Fire registration action
         do_action( 'ultraguard_validation_engine_validator_registered', $sanitized_name, $callback );
-        
+
         return true;
     }
-    
+
     /**
      * Unregister custom validation callback
      *
@@ -1344,7 +1350,7 @@ class ValidationEngine {
         }
         return false;
     }
-    
+
     /**
      * Clear all validation errors from current session
      *
@@ -1357,7 +1363,7 @@ class ValidationEngine {
     public function clear_errors(): void {
         self::$errors = array();
     }
-    
+
     /**
      * Quick single-value validation helper
      *
@@ -1399,7 +1405,7 @@ class ValidationEngine {
 
         return false;
     }
-    
+
     /**
      * Validate multiple values with the same rule
      *
@@ -1422,14 +1428,14 @@ class ValidationEngine {
      */
     public static function validate_multiple( array $values, string $rule = 'required', array $args = array() ): array {
         $results = array();
-        
+
         foreach ( $values as $key => $value ) {
             $results[ $key ] = self::quick_validate( $value, $rule, $args );
         }
-        
+
         return $results;
     }
-    
+
     /**
      * Generate cache key for validation operation
      *
@@ -1445,7 +1451,7 @@ class ValidationEngine {
     private function generate_cache_key( array $data, array $rules, array $context ): string {
         return 'validate_' . md5( serialize( array( $data, $rules, $context ) ) );
     }
-    
+
     /**
      * Generate cache key for rule validation
      *
@@ -1463,7 +1469,7 @@ class ValidationEngine {
     private function generate_rule_cache_key( string $field, $value, string $rule, $args, array $context ): string {
         return 'rule_' . $field . '_' . $rule . '_' . md5( serialize( array( $value, $args, $context ) ) );
     }
-    
+
     /**
      * Clear all validation caches
      *
@@ -1478,7 +1484,7 @@ class ValidationEngine {
         self::$validation_cache = array();
         self::$error_messages = array();
     }
-    
+
     /**
      * Get cache statistics for debugging and optimization
      *
@@ -1496,7 +1502,7 @@ class ValidationEngine {
             'errors_count'     => count( self::$errors ),
         );
     }
-    
+
     /**
      * Prevent cloning of singleton instance
      *
@@ -1504,7 +1510,7 @@ class ValidationEngine {
      * @access private
      */
     private function __clone() {}
-    
+
     /**
      * Prevent unserialization of singleton instance
      *

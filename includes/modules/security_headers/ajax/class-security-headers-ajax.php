@@ -19,6 +19,8 @@ class SecurityHeadersAjax {
 
     use ModuleAjaxSettingsTrait;
 
+    private const INTERNAL_REQUEST_ACTION = 'security-headers-test';
+
     /** @var Plugin */
     private Plugin $plugin;
 
@@ -82,7 +84,15 @@ class SecurityHeadersAjax {
         $this->cap();
 
         $url      = home_url( '/' );
-        $response = wp_remote_head( $url, [ 'timeout' => 10, 'sslverify' => false, 'user-agent' => 'UltraGuard Security Headers Test' ] );
+        $response = wp_remote_head( $url, [
+            'timeout'   => 10,
+            'sslverify' => false,
+            'user-agent'=> 'UltraGuard Security Headers Test',
+            'headers'   => [
+                'X-UltraGuard-Internal'       => self::INTERNAL_REQUEST_ACTION,
+                'X-UltraGuard-Internal-Token' => $this->get_internal_request_token(),
+            ],
+        ] );
 
         if ( is_wp_error( $response ) ) {
             AjaxResponseBuilder::make()
@@ -110,7 +120,8 @@ class SecurityHeadersAjax {
         $score      = count( $expected ) > 0 ? (int) round( $pass_count / count( $expected ) * 100 ) : 0;
 
         $grade  = $this->score_to_grade( $score );
-        $msg    = sprintf( __( 'Header test complete: %d/%d headers present (score %d/100)', 'ultraguard-pro' ), $pass_count, count( $expected ), $score );
+        /* translators: %1$d: integer, %2$d: integer, %3$d: integer */
+        $msg    = sprintf( __( 'Header test complete: %1$d/%2$d headers present (score %3$d/100)', 'ultraguard-pro' ), $pass_count, count( $expected ), $score );
         $status = $score >= 75 ? 'success' : ( $score >= 50 ? 'warning' : 'error' );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -134,6 +145,7 @@ class SecurityHeadersAjax {
         $s       = $this->plugin->settings;
         $headers = $this->build_headers( $s );
 
+        /* translators: %d: integer */
         $msg = sprintf( __( '%d security headers will be sent.', 'ultraguard-pro' ), count( $headers ) );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -284,6 +296,10 @@ class SecurityHeadersAjax {
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()->permissionError()->send( 403 );
         }
+    }
+
+    private function get_internal_request_token(): string {
+        return wp_hash( self::INTERNAL_REQUEST_ACTION . '|' . untrailingslashit( home_url() ), 'auth' );
     }
 
     private function allowed_keys(): array {

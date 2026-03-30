@@ -101,9 +101,13 @@ class UptimeMonitorDashboard extends BasePage {
                     'title' => __( 'SSL Status', 'ultraguard-pro' ),
                     'icon'  => 'dashicons-lock',
                     'data'  => [
+                        /* translators: %1$s: string */
                         [ 'type' => 'paragraph', 'content' => sprintf( __( 'Certificate: %1$s', 'ultraguard-pro' ), ! empty( $ssl['is_valid'] ) ? __( 'Valid', 'ultraguard-pro' ) : __( 'Invalid', 'ultraguard-pro' ) ) ],
+                        /* translators: %s: string */
                         [ 'type' => 'paragraph', 'content' => sprintf( __( 'Expiry Date: %s', 'ultraguard-pro' ), ! empty( $ssl['expiry_date'] ) ? $this->format_date_time( (string) $ssl['expiry_date'] ) : __( 'Unknown', 'ultraguard-pro' ) ) ],
+                        /* translators: %d: integer */
                         [ 'type' => 'paragraph', 'content' => sprintf( __( 'Days Remaining: %d', 'ultraguard-pro' ), (int) ( $ssl['days_remaining'] ?? 0 ) ) ],
+                        /* translators: %s: string */
                         [ 'type' => 'paragraph', 'content' => sprintf( __( 'Issuer: %s', 'ultraguard-pro' ), (string) ( $ssl['issuer'] ?? __( 'Unknown', 'ultraguard-pro' ) ) ) ],
                     ],
                 ],

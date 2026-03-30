@@ -121,6 +121,7 @@ class IpIntelligenceDashboard extends BasePage {
             'title' => $title,
             'data'  => [
                 [ 'type' => 'paragraph', 'content' => $enabled ? __( 'Enabled', 'ultraguard-pro' ) : __( 'Disabled', 'ultraguard-pro' ) ],
+                /* translators: %s: string */
                 [ 'type' => 'paragraph', 'content' => sprintf( __( 'Last sync additions: %s', 'ultraguard-pro' ), $count ) ],
             ],
         ];

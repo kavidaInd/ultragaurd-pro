@@ -61,7 +61,7 @@ defined( 'ABSPATH' ) || exit;
  * $clean_email = SanitizationEngine::quick_sanitize($email, 'email');
  */
 class SanitizationEngine {
-    
+
     /**
      * Singleton instance
      *
@@ -73,7 +73,7 @@ class SanitizationEngine {
      * @static
      */
     private static $instance = null;
-    
+
     /**
      * Custom sanitizers cache
      *
@@ -85,7 +85,7 @@ class SanitizationEngine {
      * @static
      */
     private static $sanitizers = array();
-    
+
     /**
      * Default sanitization rules cache
      *
@@ -97,7 +97,7 @@ class SanitizationEngine {
      * @static
      */
     private static $default_rules = array();
-    
+
     /**
      * Sanitization result cache
      *
@@ -109,7 +109,7 @@ class SanitizationEngine {
      * @static
      */
     private static $cache = array();
-    
+
     /**
      * Pre-compiled regex patterns
      *
@@ -121,7 +121,7 @@ class SanitizationEngine {
      * @static
      */
     private static $patterns = array();
-    
+
     /**
      * Type validation cache
      *
@@ -133,7 +133,7 @@ class SanitizationEngine {
      * @static
      */
     private static $validation_cache = array();
-    
+
     /**
      * Default sanitization context
      *
@@ -159,7 +159,7 @@ class SanitizationEngine {
         'allow_html'    => false,
         'allowed_tags'  => array(),
     );
-    
+
     /**
      * Get singleton instance
      *
@@ -183,7 +183,7 @@ class SanitizationEngine {
         }
         return self::$instance;
     }
-    
+
     /**
      * Private constructor
      *
@@ -198,7 +198,7 @@ class SanitizationEngine {
             self::init_default_rules();
         }
     }
-    
+
     /**
      * Initialize regex patterns
      *
@@ -220,7 +220,7 @@ class SanitizationEngine {
             );
         }
     }
-    
+
     /**
      * Initialize default sanitizers
      *
@@ -309,7 +309,7 @@ class SanitizationEngine {
             self::$cache[ $cache_key ] = true;
         }
     }
-    
+
     /**
      * Initialize default rules
      *
@@ -327,7 +327,7 @@ class SanitizationEngine {
         if ( ! empty( self::$default_rules ) ) {
             return;
         }
-        
+
         self::$default_rules = array(
             'default'  => array( 'text' ),
             'string'   => array( 'text' ),
@@ -335,7 +335,7 @@ class SanitizationEngine {
             'boolean'  => array( 'bool' ),
             'array'    => array( 'text' ),
         );
-        
+
         // Apply filters with caching
         $cache_key = 'default_rules_filtered';
         if ( ! isset( self::$cache[ $cache_key ] ) ) {
@@ -343,7 +343,7 @@ class SanitizationEngine {
             self::$cache[ $cache_key ] = true;
         }
     }
-    
+
     /**
      * Sanitize scheme data
      *
@@ -370,52 +370,52 @@ class SanitizationEngine {
         if ( empty( $data ) ) {
             return array();
         }
-        
+
         // Cache key for this sanitization operation
         $cache_key = $this->generate_cache_key( $data, $rules, $context );
-        
+
         if ( isset( self::$cache[ $cache_key ] ) ) {
             return self::$cache[ $cache_key ];
         }
-        
+
         // Prepare context with defaults
         $context = $this->prepare_context( $context );
-        
+
         // Check recursion depth
         if ( $context['current_depth'] >= $context['max_depth'] ) {
-            $result = $this->handle_sanitization_error( 
-                __( 'Maximum recursion depth exceeded', 'ultraguard-pro' ), 
-                $data, 
-                $context 
+            $result = $this->handle_sanitization_error(
+                __( 'Maximum recursion depth exceeded', 'ultraguard-pro' ),
+                $data,
+                $context
             );
             self::$cache[ $cache_key ] = $result;
             return $result;
         }
-        
+
         $sanitized = array();
         foreach ( $data as $field => $value ) {
             $sanitized_field = sanitize_key( $field );
             $field_rules = $this->get_field_rules( $field, $rules, $context );
             $sanitized[ $sanitized_field ] = $this->sanitize_field( $value, $field_rules, $context );
         }
-        
+
         // Apply final filter with caching
         $filter_key = 'sanitized_data_' . $cache_key;
         if ( ! isset( self::$cache[ $filter_key ] ) ) {
-            $sanitized = apply_filters( 
-                'ultraguard_sanitization_engine_sanitized_data', 
-                $sanitized, 
-                $data, 
-                $rules, 
-                $context 
+            $sanitized = apply_filters(
+                'ultraguard_sanitization_engine_sanitized_data',
+                $sanitized,
+                $data,
+                $rules,
+                $context
             );
             self::$cache[ $filter_key ] = $sanitized;
         }
-        
+
         self::$cache[ $cache_key ] = $sanitized;
         return $sanitized;
     }
-    
+
     /**
      * Prepare context with defaults
      *
@@ -433,17 +433,17 @@ class SanitizationEngine {
      */
     private function prepare_context( array $context ): array {
         $context = wp_parse_args( $context, self::DEFAULT_CONTEXT );
-        
+
         // Type casting with validation
         $context['strict_mode']   = wp_validate_boolean( $context['strict_mode'] );
         $context['recursive']     = wp_validate_boolean( $context['recursive'] );
         $context['max_depth']     = absint( $context['max_depth'] );
         $context['current_depth'] = absint( $context['current_depth'] );
         $context['allow_html']    = wp_validate_boolean( $context['allow_html'] );
-        
+
         return $context;
     }
-    
+
     /**
      * Get field rules with defaults
      *
@@ -461,7 +461,7 @@ class SanitizationEngine {
      */
     private function get_field_rules( string $field, array $rules, array $context ): array {
         $sanitized_field = sanitize_key( $field );
-        
+
         if ( isset( $rules[ $sanitized_field ] ) ) {
             $field_rules = $rules[ $sanitized_field ];
             if ( ! is_array( $field_rules ) ) {
@@ -470,7 +470,7 @@ class SanitizationEngine {
         } else {
             $field_rules = self::$default_rules['default'] ?? array( 'text' );
         }
-        
+
         // Cache filter result
         $cache_key = 'field_rules_' . $sanitized_field . '_' . md5( serialize( $context ) );
         if ( ! isset( self::$cache[ $cache_key ] ) ) {
@@ -481,10 +481,10 @@ class SanitizationEngine {
                 $context
             );
         }
-        
+
         return self::$cache[ $cache_key ];
     }
-    
+
     /**
      * Sanitize single field
      *
@@ -503,21 +503,21 @@ class SanitizationEngine {
         if ( is_null( $value ) ) {
             return null;
         }
-        
+
         // Handle arrays recursively
         if ( is_array( $value ) && $context['recursive'] ) {
             $new_context = array_merge( $context, array( 'current_depth' => $context['current_depth'] + 1 ) );
             return $this->sanitize_array_recursive( $value, $rules, $new_context );
         }
-        
+
         // Apply each sanitization rule
         foreach ( $rules as $rule ) {
             $value = $this->apply_sanitizer( $value, $rule, $context );
         }
-        
+
         return $value;
     }
-    
+
     /**
      * Apply sanitizer to value
      *
@@ -537,26 +537,26 @@ class SanitizationEngine {
         // Extract rule name and arguments
         $rule_name = is_array( $rule ) ? ( $rule['type'] ?? '' ) : $rule;
         $rule_args = is_array( $rule ) ? ( $rule['args'] ?? array() ) : array();
-        
+
         if ( empty( $rule_name ) || ! is_string( $rule_name ) ) {
             return $value;
         }
-        
+
         $rule_name = sanitize_key( $rule_name );
-        
+
         // Handle arrays
         if ( is_array( $value ) ) {
             return $this->sanitize_array( $value, $rule_name, $rule_args, $context );
         }
-        
+
         // Apply sanitizer
         if ( isset( self::$sanitizers[ $rule_name ] ) ) {
             $cache_key = 'sanitizer_' . $rule_name . '_' . md5( serialize( array( $value, $rule_args, $context ) ) );
-            
+
             if ( ! isset( self::$cache[ $cache_key ] ) ) {
                 try {
                     $sanitized_value = call_user_func( self::$sanitizers[ $rule_name ], $value, $rule_args, $context );
-                    
+
                     // Cache the filter result
                     $filter_key = 'sanitized_value_' . $cache_key;
                     if ( ! isset( self::$cache[ $filter_key ] ) ) {
@@ -569,33 +569,35 @@ class SanitizationEngine {
                             $context
                         );
                     }
-                    
+
                     self::$cache[ $cache_key ] = self::$cache[ $filter_key ];
                 } catch ( \Exception $e ) {
                     self::$cache[ $cache_key ] = $this->handle_sanitization_error(
-                        sprintf( __( 'Sanitizer error for rule "%s": %s', 'ultraguard-pro' ), $rule_name, $e->getMessage() ),
+                        /* translators: %1$s: string, %2$s: string */
+                        sprintf( __( 'Sanitizer error for rule "%1$s": %2$s', 'ultraguard-pro' ), $rule_name, $e->getMessage() ),
                         $value,
                         $context
                     );
                 }
             }
-            
+
             return self::$cache[ $cache_key ];
         }
-        
+
         // Unknown rule handling
         if ( $context['strict_mode'] ) {
             return $this->handle_sanitization_error(
+                /* translators: %s: string */
                 sprintf( __( 'Unknown sanitizer rule: %s', 'ultraguard-pro' ), $rule_name ),
                 $value,
                 $context
             );
         }
-        
+
         // Fallback to text sanitization
         return $this->sanitize_text( $value, $rule_args, $context );
     }
-    
+
     /**
      * Sanitize array recursively
      *
@@ -611,24 +613,24 @@ class SanitizationEngine {
      */
     private function sanitize_array_recursive( array $array, array $rules, array $context ): array {
         $sanitized = array();
-        
+
         foreach ( $array as $key => $value ) {
             $sanitized_key = $this->sanitize_field( $key, array( 'text' ), $context );
-            
+
             if ( is_array( $value ) ) {
                 $sanitized[ $sanitized_key ] = $this->sanitize_array_recursive( $value, $rules, $context );
             } else {
                 $sanitized[ $sanitized_key ] = $this->sanitize_field( $value, $rules, $context );
             }
         }
-        
+
         return $sanitized;
     }
-    
+
     // =========================================================================
     // SANITIZER METHODS (INSTANCE METHODS)
     // =========================================================================
-    
+
     /**
      * Sanitize text field
      *
@@ -650,7 +652,7 @@ class SanitizationEngine {
         }
         return sanitize_text_field( (string) $value );
     }
-    
+
     /**
      * Sanitize textarea field
      *
@@ -672,7 +674,7 @@ class SanitizationEngine {
         }
         return sanitize_textarea_field( (string) $value );
     }
-    
+
     /**
      * Sanitize email address
      *
@@ -696,7 +698,7 @@ class SanitizationEngine {
         $email = sanitize_email( (string) $value );
         return is_email( $email ) ? $email : '';
     }
-    
+
     /**
      * Sanitize URL
      *
@@ -717,7 +719,7 @@ class SanitizationEngine {
         }
         return esc_url_raw( (string) $value );
     }
-    
+
     /**
      * Sanitize number
      *
@@ -739,7 +741,7 @@ class SanitizationEngine {
         }
         return filter_var( $value, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION );
     }
-    
+
     /**
      * Sanitize integer
      *
@@ -755,7 +757,7 @@ class SanitizationEngine {
     protected function sanitize_int( $value, array $args = array(), array $context = array() ): int {
         return (int) $value;
     }
-    
+
     /**
      * Sanitize float
      *
@@ -771,7 +773,7 @@ class SanitizationEngine {
     protected function sanitize_float( $value, array $args = array(), array $context = array() ): float {
         return (float) $value;
     }
-    
+
     /**
      * Sanitize HTML content
      *
@@ -792,19 +794,19 @@ class SanitizationEngine {
         if ( ! is_scalar( $value ) && ! is_null( $value ) ) {
             return '';
         }
-        
+
         $allowed_tags = $context['allowed_tags'] ?? array();
         if ( empty( $allowed_tags ) && $context['allow_html'] ) {
             $allowed_tags = 'post';
         }
-        
+
         if ( ! empty( $allowed_tags ) && $allowed_tags !== 'post' ) {
             return wp_kses( (string) $value, $allowed_tags );
         }
-        
+
         return wp_kses_post( (string) $value );
     }
-    
+
     /**
      * Sanitize color value
      *
@@ -825,7 +827,7 @@ class SanitizationEngine {
         }
         return sanitize_hex_color( (string) $value );
     }
-    
+
     /**
      * Sanitize slug
      *
@@ -846,7 +848,7 @@ class SanitizationEngine {
         }
         return sanitize_title( (string) $value );
     }
-    
+
     /**
      * Sanitize filename
      *
@@ -867,7 +869,7 @@ class SanitizationEngine {
         }
         return sanitize_file_name( (string) $value );
     }
-    
+
     /**
      * Sanitize key
      *
@@ -889,7 +891,7 @@ class SanitizationEngine {
         }
         return sanitize_key( (string) $value );
     }
-    
+
     /**
      * Sanitize alphabetic characters
      *
@@ -910,7 +912,7 @@ class SanitizationEngine {
         }
         return preg_replace( self::$patterns['alpha'], '', (string) $value );
     }
-    
+
     /**
      * Sanitize alphanumeric characters
      *
@@ -931,7 +933,7 @@ class SanitizationEngine {
         }
         return preg_replace( self::$patterns['alphanumeric'], '', (string) $value );
     }
-    
+
     /**
      * Sanitize hexadecimal characters
      *
@@ -952,7 +954,7 @@ class SanitizationEngine {
         }
         return preg_replace( self::$patterns['hex'], '', (string) $value );
     }
-    
+
     /**
      * Sanitize boolean value
      *
@@ -970,7 +972,7 @@ class SanitizationEngine {
     protected function sanitize_bool( $value, array $args = array(), array $context = array() ): bool {
         return filter_var( $value, FILTER_VALIDATE_BOOLEAN );
     }
-    
+
     /**
      * Sanitize JSON string
      *
@@ -990,19 +992,19 @@ class SanitizationEngine {
         if ( ! is_scalar( $value ) && ! is_null( $value ) ) {
             return '{}';
         }
-        
+
         $json_str = (string) $value;
-        
+
         // Cache JSON validation
         $cache_key = 'json_validate_' . md5( $json_str );
         if ( ! isset( self::$validation_cache[ $cache_key ] ) ) {
             json_decode( $json_str );
             self::$validation_cache[ $cache_key ] = ( json_last_error() === JSON_ERROR_NONE );
         }
-        
+
         return self::$validation_cache[ $cache_key ] ? $json_str : '{}';
     }
-    
+
     /**
      * Sanitize Base64 string
      *
@@ -1021,12 +1023,12 @@ class SanitizationEngine {
         if ( ! is_scalar( $value ) && ! is_null( $value ) ) {
             return '';
         }
-        
+
         $str_value = (string) $value;
         $decoded = base64_decode( $str_value, true );
         return ( $decoded !== false ) ? $str_value : '';
     }
-    
+
     /**
      * Sanitize array with specific rule
      *
@@ -1042,14 +1044,14 @@ class SanitizationEngine {
      */
     protected function sanitize_array( array $array, string $rule, array $args, array $context ): array {
         $sanitized = array();
-        
+
         foreach ( $array as $key => $value ) {
             $sanitized[ $key ] = $this->apply_sanitizer( $value, $rule, $context );
         }
-        
+
         return $sanitized;
     }
-    
+
     /**
      * Sanitize IP addresses with validation
      *
@@ -1070,34 +1072,34 @@ class SanitizationEngine {
         if ( empty( $value ) ) {
             return '';
         }
-        
+
         if ( ! is_scalar( $value ) ) {
             return '';
         }
-        
+
         $str_value = (string) $value;
         $ips = array_map( 'trim', explode( ',', $str_value ) );
         $sanitized_ips = array();
-        
+
         foreach ( $ips as $ip ) {
             $sanitized_ip = sanitize_text_field( $ip );
-            
+
             if ( ! empty( $sanitized_ip ) ) {
                 // Cache IP validation
                 $cache_key = 'ip_validate_' . md5( $sanitized_ip );
                 if ( ! isset( self::$validation_cache[ $cache_key ] ) ) {
                     self::$validation_cache[ $cache_key ] = filter_var( $sanitized_ip, FILTER_VALIDATE_IP );
                 }
-                
+
                 if ( self::$validation_cache[ $cache_key ] ) {
                     $sanitized_ips[] = $sanitized_ip;
                 }
             }
         }
-        
+
         return implode( ', ', $sanitized_ips );
     }
-    
+
     /**
      * Handle sanitization errors securely
      *
@@ -1119,10 +1121,10 @@ class SanitizationEngine {
         if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
             error_log( 'UltraGuard Pro Sanitization Error: ' . $error );
         }
-        
+
         // Fire error action
         do_action( 'ultraguard_sanitization_engine_error', $error, $value, $context );
-        
+
         // Return safe fallback
         if ( is_array( $value ) ) {
             return array();
@@ -1135,7 +1137,7 @@ class SanitizationEngine {
         }
         return '';
     }
-    
+
     /**
      * Register custom sanitizer with validation
      *
@@ -1155,19 +1157,19 @@ class SanitizationEngine {
         if ( empty( $name ) ) {
             return false;
         }
-        
+
         $sanitized_name = sanitize_key( $name );
         self::$sanitizers[ $sanitized_name ] = $callback;
-        
+
         // Clear cache to ensure new sanitizer is used
         $this->clear_cache();
-        
+
         // Fire registration action
         do_action( 'ultraguard_sanitization_engine_sanitizer_registered', $sanitized_name, $callback );
-        
+
         return true;
     }
-    
+
     /**
      * Unregister custom sanitizer
      *
@@ -1182,15 +1184,15 @@ class SanitizationEngine {
     public function unregister_sanitizer( string $name ): bool {
         if ( isset( self::$sanitizers[ $name ] ) ) {
             unset( self::$sanitizers[ $name ] );
-            
+
             // Clear cache
             $this->clear_cache();
-            
+
             return true;
         }
         return false;
     }
-    
+
     /**
      * Get registered sanitizers
      *
@@ -1204,7 +1206,7 @@ class SanitizationEngine {
     public function get_sanitizers(): array {
         return self::$sanitizers;
     }
-    
+
     /**
      * Set default rules
      *
@@ -1222,7 +1224,7 @@ class SanitizationEngine {
         self::$default_rules = wp_parse_args( $rules, self::$default_rules );
         $this->clear_cache();
     }
-    
+
     /**
      * Get default rules
      *
@@ -1235,7 +1237,7 @@ class SanitizationEngine {
     public function get_default_rules(): array {
         return self::$default_rules;
     }
-    
+
     /**
      * Quick sanitize helper for common use cases
      *
@@ -1251,17 +1253,17 @@ class SanitizationEngine {
      * @since  1.0.0
      *
      * @example
-     * $clean = SanitizationEngine::quick_sanitize($_GET['id'], 'int');
+     * $clean = SanitizationEngine::quick_sanitize(wp_unslash( $_GET['id'] ), 'int');
      */
     public static function quick_sanitize( $value, string $type = 'text', array $args = array() ) {
         $instance = self::get_instance();
         $context = array( 'strict_mode' => false );
-        
+
         $sanitized_type = sanitize_key( $type );
-        
+
         if ( isset( self::$sanitizers[ $sanitized_type ] ) ) {
             $cache_key = 'quick_' . $sanitized_type . '_' . md5( serialize( array( $value, $args ) ) );
-            
+
             if ( ! isset( self::$cache[ $cache_key ] ) ) {
                 self::$cache[ $cache_key ] = call_user_func(
                     self::$sanitizers[ $sanitized_type ],
@@ -1270,13 +1272,13 @@ class SanitizationEngine {
                     $context
                 );
             }
-            
+
             return self::$cache[ $cache_key ];
         }
-        
+
         return $instance->sanitize_text( $value, $args, $context );
     }
-    
+
     /**
      * Validate if value matches expected type after sanitization
      *
@@ -1295,13 +1297,13 @@ class SanitizationEngine {
      */
     public static function validate_type( $value, string $type ): bool {
         $cache_key = 'validate_' . $type . '_' . md5( serialize( $value ) );
-        
+
         if ( isset( self::$validation_cache[ $cache_key ] ) ) {
             return self::$validation_cache[ $cache_key ];
         }
-        
+
         $result = false;
-        
+
         switch ( $type ) {
             case 'email':
                 $result = is_email( $value ) !== false;
@@ -1329,11 +1331,11 @@ class SanitizationEngine {
                 $result = true;
                 break;
         }
-        
+
         self::$validation_cache[ $cache_key ] = $result;
         return $result;
     }
-    
+
     /**
      * Generate cache key for sanitization operation
      *
@@ -1353,7 +1355,7 @@ class SanitizationEngine {
     private function generate_cache_key( array $data, array $rules, array $context ): string {
         return 'sanitize_' . md5( serialize( array( $data, $rules, $context ) ) );
     }
-    
+
     /**
      * Clear all caches
      *
@@ -1368,7 +1370,7 @@ class SanitizationEngine {
         self::$cache = array();
         self::$validation_cache = array();
     }
-    
+
     /**
      * Get cache statistics (for debugging)
      *
@@ -1392,7 +1394,7 @@ class SanitizationEngine {
             'default_rules'      => self::$default_rules,
         );
     }
-    
+
     /**
      * Prevent cloning
      *
@@ -1402,7 +1404,7 @@ class SanitizationEngine {
      * @access private
      */
     private function __clone() {}
-    
+
     /**
      * Prevent unserialization
      *

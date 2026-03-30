@@ -415,7 +415,8 @@ class NotificationsModule extends AbstractModule {
             'site_url'   => home_url(),
             'admin_url'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=server-intelligence' ),
             'message'    => sprintf(
-                __( 'Malware signature database updated: %d new, %d refreshed.', 'ultraguard-pro' ),
+                __( /* translators: %1$d: new signatures count, %2$d: refreshed count */
+                        'Malware signature database updated: %1$d new, %2$d refreshed.', 'ultraguard-pro' ),
                 $inserted,
                 $updated
             ),

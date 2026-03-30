@@ -59,7 +59,7 @@ use UltraguardPro\core\CacheManager;
  * ], $context);
  */
 class FormRenderer extends BaseRenderer {
-    
+
     /**
      * Singleton instance
      *
@@ -68,7 +68,7 @@ class FormRenderer extends BaseRenderer {
      * @static
      */
     private static $instance = null;
-    
+
     /**
      * Cached default configurations
      *
@@ -80,7 +80,7 @@ class FormRenderer extends BaseRenderer {
      * @static
      */
     private static $default_configs = array();
-    
+
     /**
      * Cached icon sets
      *
@@ -92,7 +92,7 @@ class FormRenderer extends BaseRenderer {
      * @static
      */
     private static $cached_icon_sets = array();
-    
+
     /**
      * Cached field IDs to prevent regeneration
      *
@@ -104,7 +104,7 @@ class FormRenderer extends BaseRenderer {
      * @static
      */
     private static $field_id_cache = array();
-    
+
     /**
      * Get singleton instance
      *
@@ -124,7 +124,7 @@ class FormRenderer extends BaseRenderer {
         }
         return self::$instance;
     }
-    
+
     /**
      * Render text input
      *
@@ -149,7 +149,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_text( $scheme, $context ) {
         return self::get_instance()->render_input_field( $scheme, $context, 'text' );
     }
-    
+
     /**
      * Render textarea
      *
@@ -175,7 +175,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_textarea( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['textarea'] ) ) {
             self::$default_configs['textarea'] = array(
@@ -197,37 +197,37 @@ class FormRenderer extends BaseRenderer {
                 'pattern' => '',
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['textarea'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_textarea_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_textarea_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
         $attributes = $instance->get_field_attributes( $scheme );
-        
-        $attributes .= sprintf( ' rows="%d" cols="%d"', 
-            absint( $scheme['rows'] ), 
-            absint( $scheme['cols'] ) 
+
+        $attributes .= sprintf( ' rows="%d" cols="%d"',
+            absint( $scheme['rows'] ),
+            absint( $scheme['cols'] )
         );
-        
+
         $content = sprintf(
             '<textarea %s>%s</textarea>',
             $attributes,
             $instance->escape( $value, 'textarea' )
         );
-        
+
         $output = $instance->render_field_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render select dropdown
      *
@@ -253,7 +253,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_select( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['select'] ) ) {
             self::$default_configs['select'] = array(
@@ -273,7 +273,7 @@ class FormRenderer extends BaseRenderer {
                 'multiple' => false,
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['select'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
@@ -347,7 +347,7 @@ class FormRenderer extends BaseRenderer {
 
         return $output;
     }
-    
+
     /**
      * Render radio buttons
      *
@@ -372,7 +372,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_radio( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['radio'] ) ) {
             self::$default_configs['radio'] = array(
@@ -390,19 +390,19 @@ class FormRenderer extends BaseRenderer {
                 'inline' => false,
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['radio'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_radio_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_radio_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
-        
+
         $radios_html = '';
         $wrapper_class = $scheme['inline'] ? 'ultraguard-radio-inline' : 'ultraguard-radio-list';
         $disabled_attr = ! empty( $scheme['disabled'] ) ? ' disabled' : '';
@@ -476,7 +476,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_checkbox( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['checkbox'] ) ) {
             self::$default_configs['checkbox'] = array(
@@ -495,19 +495,19 @@ class FormRenderer extends BaseRenderer {
                 'inline' => false,
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['checkbox'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_checkbox_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_checkbox_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
-        
+
         // Handle single checkbox vs checkbox group
         if ( empty( $scheme['options'] ) ) {
             // Single checkbox
@@ -531,11 +531,11 @@ class FormRenderer extends BaseRenderer {
             // Checkbox group
             $checkboxes_html = '';
             $wrapper_class = $scheme['inline'] ? 'ultraguard-checkbox-inline' : 'ultraguard-checkbox-list';
-            
+
             foreach ( $scheme['options'] as $option_value => $option_label ) {
                 $checked = is_array( $value ) && in_array( $option_value, $value, true ) ? 'checked' : '';
                 $checkbox_id = $scheme['id'] . '-' . sanitize_html_class( $option_value );
-                
+
                 $checkboxes_html .= sprintf(
                     '<div class="ultraguard-checkbox-item">' .
                     '<input type="checkbox" id="%s" name="%s[]" value="%s" %s class="ultraguard-checkbox">' .
@@ -549,16 +549,16 @@ class FormRenderer extends BaseRenderer {
                     $instance->escape( $option_label )
                 );
             }
-            
+
             $content = sprintf( '<div class="%s">%s</div>', $wrapper_class, $checkboxes_html );
         }
-        
+
         $output = $instance->render_field_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render toggle switch
      *
@@ -583,7 +583,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_toggle( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['toggle'] ) ) {
             self::$default_configs['toggle'] = array(
@@ -600,17 +600,17 @@ class FormRenderer extends BaseRenderer {
                 'size' => 'medium', // small, medium, large
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['toggle'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_toggle_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_toggle_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
         $checked  = checked( $value, true, false );
         $disabled = ! empty( $scheme['disabled'] ) ? ' disabled' : '';
@@ -668,7 +668,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_slider( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['slider'] ) ) {
             self::$default_configs['slider'] = array(
@@ -688,25 +688,25 @@ class FormRenderer extends BaseRenderer {
                 'unit' => '',
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['slider'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_slider_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_slider_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
-        
-        $value_display = $scheme['show_value'] ? 
-            sprintf( '<span class="ultraguard-slider-value">%s%s</span>', 
-                esc_html( $value ), 
-                esc_html( $scheme['unit'] ) 
+
+        $value_display = $scheme['show_value'] ?
+            sprintf( '<span class="ultraguard-slider-value">%s%s</span>',
+                esc_html( $value ),
+                esc_html( $scheme['unit'] )
             ) : '';
-        
+
         $content = sprintf(
             '<div class="ultraguard-slider-container">' .
             '<input type="range" id="%s" name="%s" value="%s" min="%s" max="%s" step="%s" class="ultraguard-slider">' .
@@ -720,13 +720,13 @@ class FormRenderer extends BaseRenderer {
             $instance->escape( $scheme['step'], 'attribute' ),
             $value_display
         );
-        
+
         $output = $instance->render_field_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render color picker
      *
@@ -751,7 +751,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_color( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['color'] ) ) {
             self::$default_configs['color'] = array(
@@ -767,21 +767,21 @@ class FormRenderer extends BaseRenderer {
                 'alpha' => false,
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['color'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_color_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_color_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
-        
+
         $alpha_attr = $scheme['alpha'] ? 'data-alpha="true"' : '';
-        
+
         $content = sprintf(
             '<div class="ultraguard-color-picker">' .
             '<input type="text" id="%s" name="%s" value="%s" class="ultraguard-color-field" %s>' .
@@ -791,13 +791,13 @@ class FormRenderer extends BaseRenderer {
             $instance->escape( $value, 'attribute' ),
             $alpha_attr
         );
-        
+
         $output = $instance->render_field_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render code editor
      *
@@ -823,7 +823,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_code_editor( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['code_editor'] ) ) {
             self::$default_configs['code_editor'] = array(
@@ -843,19 +843,19 @@ class FormRenderer extends BaseRenderer {
                 'readonly' => false,
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['code_editor'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_code_editor_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_code_editor_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
-        
+
         $content = sprintf(
             '<textarea id="%s" name="%s" class="ultraguard-code-editor" data-language="%s" data-theme="%s" rows="%d" cols="%d" %s>%s</textarea>',
             $instance->escape( $scheme['id'], 'attribute' ),
@@ -867,13 +867,13 @@ class FormRenderer extends BaseRenderer {
             $scheme['readonly'] ? 'readonly' : '',
             $instance->escape( $value, 'textarea' )
         );
-        
+
         $output = $instance->render_field_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render gradient picker
      *
@@ -898,7 +898,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_gradient( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['gradient'] ) ) {
             self::$default_configs['gradient'] = array(
@@ -914,19 +914,19 @@ class FormRenderer extends BaseRenderer {
                 'type' => 'linear', // linear, radial
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['gradient'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_gradient_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_gradient_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
-        
+
         $content = sprintf(
             '<div class="ultraguard-gradient-picker" data-type="%s">' .
             '<div class="ultraguard-gradient-preview" style="background: %s;"></div>' .
@@ -938,13 +938,13 @@ class FormRenderer extends BaseRenderer {
             $instance->escape( $scheme['name'], 'attribute' ),
             $instance->escape( $value, 'attribute' )
         );
-        
+
         $output = $instance->render_field_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render file uploader
      *
@@ -970,7 +970,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_upload( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['upload'] ) ) {
             self::$default_configs['upload'] = array(
@@ -989,27 +989,27 @@ class FormRenderer extends BaseRenderer {
                 'max_file_size' => 0,
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['upload'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_upload_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_upload_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
-        
+
         $preview_html = '';
         if ( $value ) {
             $preview_html = $instance->render_file_preview( $value, $scheme );
         }
-        
+
         // Add nonce for security
         $nonce = wp_create_nonce( 'ultraguard_upload_' . $scheme['name'] );
-        
+
         $content = sprintf(
             '<div class="ultraguard-uploader">' .
             '<input type="hidden" id="%s" name="%s" value="%s">' .
@@ -1031,13 +1031,13 @@ class FormRenderer extends BaseRenderer {
             $value ? '' : 'display: none;',
             esc_html__( 'Remove', 'ultraguard-pro' )
         );
-        
+
         $output = $instance->render_field_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render icon selector
      *
@@ -1062,7 +1062,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_icon_selector( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['icon_selector'] ) ) {
             self::$default_configs['icon_selector'] = array(
@@ -1079,20 +1079,20 @@ class FormRenderer extends BaseRenderer {
                 'searchable' => true,
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['icon_selector'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_icon_selector_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_icon_selector_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
         $icons = $instance->get_icon_set( $scheme['icon_set'] );
-        
+
         $icons_html = '';
         foreach ( $icons as $icon_value => $icon_class ) {
             $selected = $value === $icon_value ? ' ultraguard-icon-selected' : '';
@@ -1105,10 +1105,10 @@ class FormRenderer extends BaseRenderer {
                 esc_attr( $icon_class )
             );
         }
-        
-        $search_html = $scheme['searchable'] ? 
+
+        $search_html = $scheme['searchable'] ?
             '<div class="ultraguard-icon-search"><input type="text" placeholder="' . esc_attr__( 'Search icons...', 'ultraguard-pro' ) . '" class="ultraguard-icon-search-input"></div>' : '';
-        
+
         $content = sprintf(
             '<div class="ultraguard-icon-selector">' .
             '<input type="hidden" id="%s" name="%s" value="%s">' .
@@ -1121,13 +1121,13 @@ class FormRenderer extends BaseRenderer {
             $search_html,
             $icons_html
         );
-        
+
         $output = $instance->render_field_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render page selector
      *
@@ -1151,7 +1151,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_page_selector( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['page_selector'] ) ) {
             self::$default_configs['page_selector'] = array(
@@ -1168,23 +1168,23 @@ class FormRenderer extends BaseRenderer {
                 'include_children' => false,
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['page_selector'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_page_selector_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_page_selector_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
-        
+
         // Use object cache for better performance than transients
         $cache_key = 'ultraguard_pages_' . md5( serialize( $scheme ) );
         $pages = CacheManager::get_instance()->get( $cache_key, 'asset' );
-        
+
         if ( false === $pages ) {
             $pages = get_posts( array(
                 'post_type'      => sanitize_text_field( $scheme['post_type'] ),
@@ -1196,17 +1196,17 @@ class FormRenderer extends BaseRenderer {
             ) );
             CacheManager::get_instance()->set( $cache_key, $pages, 'asset' );
         }
-        
+
         $options = array( '' => esc_html__( 'Select a page', 'ultraguard-pro' ) );
         foreach ( $pages as $page ) {
             $options[ $page->ID ] = $page->post_title;
         }
-        
+
         $scheme['options'] = $options;
-        
+
         return $instance->render_select( $scheme, $context );
     }
-    
+
     /**
      * Render rich text editor
      *
@@ -1234,7 +1234,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_editor( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['editor'] ) ) {
             self::$default_configs['editor'] = array(
@@ -1252,20 +1252,20 @@ class FormRenderer extends BaseRenderer {
                 'quicktags' => true,
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['editor'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_editor_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_editor_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
         $editor_id = $scheme['id'];
-        
+
         // Set default editor settings
         $default_settings = array(
             'textarea_name' => $scheme['name'],
@@ -1274,19 +1274,19 @@ class FormRenderer extends BaseRenderer {
             'quicktags' => $scheme['quicktags'],
             'textarea_rows' => 10,
         );
-        
+
         $editor_settings = wp_parse_args( $scheme['editor_settings'], $default_settings );
-        
+
         ob_start();
         wp_editor( $value, $editor_id, $editor_settings );
         $editor_content = ob_get_clean();
-        
+
         $output = $instance->render_field_wrapper( $editor_content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render date picker
      *
@@ -1312,7 +1312,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_date_picker( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['date_picker'] ) ) {
             self::$default_configs['date_picker'] = array(
@@ -1333,20 +1333,20 @@ class FormRenderer extends BaseRenderer {
                 'max_date' => '',
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['date_picker'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_date_picker_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_date_picker_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
         $attributes = $instance->get_field_attributes( $scheme );
-        
+
         $additional_attrs = array();
         if ( ! empty( $scheme['min_date'] ) ) {
             $additional_attrs[] = sprintf( 'data-min-date="%s"', $instance->escape( $scheme['min_date'], 'attribute' ) );
@@ -1357,23 +1357,23 @@ class FormRenderer extends BaseRenderer {
         if ( ! empty( $scheme['format'] ) ) {
             $additional_attrs[] = sprintf( 'data-date-format="%s"', $instance->escape( $scheme['format'], 'attribute' ) );
         }
-        
+
         if ( ! empty( $additional_attrs ) ) {
             $attributes .= ' ' . implode( ' ', $additional_attrs );
         }
-        
+
         $content = sprintf(
             '<input type="text" value="%s" %s class="ultraguard-date-picker">',
             $instance->escape( $value, 'attribute' ),
             $attributes
         );
-        
+
         $output = $instance->render_field_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render time picker
      *
@@ -1398,7 +1398,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_time_picker( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['time_picker'] ) ) {
             self::$default_configs['time_picker'] = array(
@@ -1418,20 +1418,20 @@ class FormRenderer extends BaseRenderer {
                 'step' => 30,
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['time_picker'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_time_picker_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_time_picker_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
         $attributes = $instance->get_field_attributes( $scheme );
-        
+
         $additional_attrs = array();
         if ( ! empty( $scheme['format'] ) ) {
             $additional_attrs[] = sprintf( 'data-time-format="%s"', $instance->escape( $scheme['format'], 'attribute' ) );
@@ -1439,23 +1439,23 @@ class FormRenderer extends BaseRenderer {
         if ( ! empty( $scheme['step'] ) ) {
             $additional_attrs[] = sprintf( 'data-step="%s"', $instance->escape( $scheme['step'], 'attribute' ) );
         }
-        
+
         if ( ! empty( $additional_attrs ) ) {
             $attributes .= ' ' . implode( ' ', $additional_attrs );
         }
-        
+
         $content = sprintf(
             '<input type="text" value="%s" %s class="ultraguard-time-picker">',
             $instance->escape( $value, 'attribute' ),
             $attributes
         );
-        
+
         $output = $instance->render_field_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render number input
      *
@@ -1538,7 +1538,7 @@ class FormRenderer extends BaseRenderer {
             $attributes .= ' ' . implode( ' ', $additional_attrs );
         }
 
-        $unit_html = ! empty( $scheme['unit'] ) ? 
+        $unit_html = ! empty( $scheme['unit'] ) ?
             sprintf( '<span class="ultraguard-number-unit">%s</span>', $instance->escape( $scheme['unit'] ) ) : '';
 
         $content = sprintf(
@@ -1555,7 +1555,7 @@ class FormRenderer extends BaseRenderer {
 
         return $output;
     }
-    
+
     /**
      * Render repeater field
      *
@@ -1584,7 +1584,7 @@ class FormRenderer extends BaseRenderer {
     public static function render_repeater( $scheme, $context ) {
         $instance = self::get_instance();
         $scheme = $instance->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['repeater'] ) ) {
             self::$default_configs['repeater'] = array(
@@ -1603,38 +1603,38 @@ class FormRenderer extends BaseRenderer {
                 'sortable' => true,
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['repeater'];
         $defaults['id'] = $instance->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_repeater_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_repeater_scheme', $scheme, $context );
         }
-        
+
         $value = $instance->get_field_value( $scheme, $context );
-        
+
         if ( ! is_array( $value ) ) {
             $value = array();
         }
-        
+
         // Ensure minimum rows
         while ( count( $value ) < $scheme['min_rows'] ) {
             $value[] = array();
         }
-        
+
         $rows_html = '';
         $row_index = 0;
-        
+
         foreach ( $value as $row_data ) {
             $rows_html .= $instance->render_repeater_row( $row_data, $scheme['fields'], $row_index, $context );
             $row_index++;
         }
-        
+
         $sortable_class = $scheme['sortable'] ? 'ultraguard-repeater-sortable' : '';
-        
+
         $content = sprintf(
             '<div class="ultraguard-repeater %s" data-min-rows="%s" data-max-rows="%s">' .
             '<div class="ultraguard-repeater-rows">%s</div>' .
@@ -1647,13 +1647,13 @@ class FormRenderer extends BaseRenderer {
             $scheme['max_rows'] && count( $value ) >= $scheme['max_rows'] ? 'disabled' : '',
             esc_html__( 'Add Row', 'ultraguard-pro' )
         );
-        
+
         $output = $instance->render_field_wrapper( $content, $scheme, $context );
         $output = $instance->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Render IP address input
      *
@@ -1713,9 +1713,9 @@ class FormRenderer extends BaseRenderer {
 
         $value = $instance->get_field_value( $scheme, $context );
         $attributes = $instance->get_field_attributes( $scheme );
-        
-        $placeholder = $scheme['allow_range'] ? 
-            esc_attr__( 'e.g., 192.168.1.1 or 192.168.1.0/24', 'ultraguard-pro' ) : 
+
+        $placeholder = $scheme['allow_range'] ?
+            esc_attr__( 'e.g., 192.168.1.1 or 192.168.1.0/24', 'ultraguard-pro' ) :
             esc_attr__( 'e.g., 192.168.1.1', 'ultraguard-pro' );
 
         $help_text = '';
@@ -1840,8 +1840,8 @@ class FormRenderer extends BaseRenderer {
 
         $severities_html = '';
         foreach ( $severity_levels as $severity => $config ) {
-            $is_selected = $scheme['allow_multiple'] ? 
-                ( is_array( $value ) && in_array( $severity, $value, true ) ) : 
+            $is_selected = $scheme['allow_multiple'] ?
+                ( is_array( $value ) && in_array( $severity, $value, true ) ) :
                 ( $value === $severity );
 
             $selected_class = $is_selected ? ' ultraguard-severity-selected' : '';
@@ -1862,13 +1862,13 @@ class FormRenderer extends BaseRenderer {
             );
         }
 
-        $hidden_input = $scheme['allow_multiple'] ? 
-            sprintf( '<input type="hidden" id="%s" name="%s" value="%s">', 
+        $hidden_input = $scheme['allow_multiple'] ?
+            sprintf( '<input type="hidden" id="%s" name="%s" value="%s">',
                 $instance->escape( $scheme['id'], 'attribute' ),
                 $instance->escape( $scheme['name'], 'attribute' ),
-                is_array( $value ) ? implode( ',', $value ) : $value 
+                is_array( $value ) ? implode( ',', $value ) : $value
             ) :
-            sprintf( '<input type="hidden" id="%s" name="%s" value="%s">', 
+            sprintf( '<input type="hidden" id="%s" name="%s" value="%s">',
                 $instance->escape( $scheme['id'], 'attribute' ),
                 $instance->escape( $scheme['name'], 'attribute' ),
                 $instance->escape( $value, 'attribute' )
@@ -2164,7 +2164,7 @@ class FormRenderer extends BaseRenderer {
      */
     protected function render_input_field( $scheme, $context, $type = 'text' ) {
         $scheme = $this->before_render( $scheme, $context );
-        
+
         // Get cached defaults
         if ( ! isset( self::$default_configs['input_field'] ) ) {
             self::$default_configs['input_field'] = array(
@@ -2185,38 +2185,38 @@ class FormRenderer extends BaseRenderer {
                 'autocomplete' => '',
             );
         }
-        
+
         // Secure with wp_parse_args with complete defaults
         $defaults = self::$default_configs['input_field'];
         $defaults['id'] = $this->generate_field_id( $scheme['name'] ?? '' );
         $scheme = wp_parse_args( $scheme, $defaults );
-        
+
         // Apply filters for extendability
         if ( has_filter( 'ultraguard_input_field_scheme' ) ) {
             $scheme = apply_filters( 'ultraguard_input_field_scheme', $scheme, $context, $type );
         }
-        
+
         $value = $this->get_field_value( $scheme, $context );
         $attributes = $this->get_field_attributes( $scheme );
-        
+
         // Add autocomplete if specified
         if ( ! empty( $scheme['autocomplete'] ) ) {
             $attributes .= sprintf( ' autocomplete="%s"', $this->escape( $scheme['autocomplete'], 'attribute' ) );
         }
-        
+
         $content = sprintf(
             '<input type="%s" value="%s" %s>',
             $type,
             $this->escape( $value, 'attribute' ),
             $attributes
         );
-        
+
         $output = $this->render_field_wrapper( $content, $scheme, $context );
         $output = $this->after_render( $output, $scheme, $context );
-        
+
         return $output;
     }
-    
+
     /**
      * Get field value
      *
@@ -2233,15 +2233,15 @@ class FormRenderer extends BaseRenderer {
         if ( isset( $scheme['value'] ) && $scheme['value'] !== '' ) {
             return $scheme['value'];
         }
-        
+
         if ( isset( $scheme['source'] ) ) {
             $data_loader = DataLoader::get_instance();
             return $data_loader->load( $scheme['source'], $context );
         }
-        
+
         return isset( $scheme['default'] ) ? $scheme['default'] : '';
     }
-    
+
     /**
      * Get field attributes
      *
@@ -2255,50 +2255,50 @@ class FormRenderer extends BaseRenderer {
      */
     protected function get_field_attributes( $scheme ) {
         $attributes = array();
-        
+
         // Ensure ID is set (with caching)
         $field_id = isset( $scheme['id'] ) && $scheme['id'] ? $scheme['id'] : $this->generate_field_id( $scheme['name'] ?? '' );
-        
+
         $attributes[] = sprintf( 'id="%s"', $this->escape( $field_id, 'attribute' ) );
         $attributes[] = sprintf( 'name="%s"', $this->escape( $scheme['name'], 'attribute' ) );
-        
+
         if ( isset( $scheme['placeholder'] ) && $scheme['placeholder'] !== '' ) {
             $attributes[] = sprintf( 'placeholder="%s"', $this->escape( $scheme['placeholder'], 'attribute' ) );
         }
-        
+
         if ( isset( $scheme['disabled'] ) && $scheme['disabled'] ) {
             $attributes[] = 'disabled';
         }
-        
+
         if ( isset( $scheme['readonly'] ) && $scheme['readonly'] ) {
             $attributes[] = 'readonly';
         }
-        
+
         if ( isset( $scheme['required'] ) && $scheme['required'] ) {
             $attributes[] = 'required';
         }
-        
+
         if ( isset( $scheme['maxlength'] ) && $scheme['maxlength'] !== '' ) {
             $attributes[] = sprintf( 'maxlength="%s"', $this->escape( $scheme['maxlength'], 'attribute' ) );
         }
-        
+
         if ( isset( $scheme['pattern'] ) && $scheme['pattern'] !== '' ) {
             $attributes[] = sprintf( 'pattern="%s"', $this->escape( $scheme['pattern'], 'attribute' ) );
         }
-        
+
         $class = 'ultraguard-field';
         if ( isset( $scheme['class'] ) && $scheme['class'] !== '' ) {
             $class .= ' ' . $scheme['class'];
         }
         $attributes[] = sprintf( 'class="%s"', $this->escape( $class, 'attribute' ) );
-        
+
         if ( has_filter( 'ultraguard_field_attributes' ) ) {
             $attributes = apply_filters( 'ultraguard_field_attributes', $attributes, $scheme );
         }
-        
+
         return implode( ' ', $attributes );
     }
-    
+
     /**
      * Render field wrapper with two-column layout
      *
@@ -2313,13 +2313,13 @@ class FormRenderer extends BaseRenderer {
      */
     protected function render_field_wrapper( $content, $scheme, $context ) {
         $label_html = '';
-        
+
         // Ensure ID is set for label
         $field_id = isset( $scheme['id'] ) && $scheme['id'] ? $scheme['id'] : $this->generate_field_id( $scheme['name'] ?? '' );
-        
+
         if ( isset( $scheme['label'] ) && $scheme['label'] !== '' ) {
             $required_mark = isset( $scheme['required'] ) && $scheme['required'] ? ' <span class="ultraguard-required">*</span>' : '';
-            
+
             $label_html = sprintf(
                 '<label for="%s" class="ultraguard-field-label">%s%s</label>',
                 $this->escape( $field_id, 'attribute' ),
@@ -2327,7 +2327,7 @@ class FormRenderer extends BaseRenderer {
                 $required_mark
             );
         }
-        
+
         $help_html = '';
         if ( isset( $scheme['description'] ) && $scheme['description'] !== '' ) {
             $help_html = sprintf(
@@ -2335,12 +2335,12 @@ class FormRenderer extends BaseRenderer {
                 $this->escape( $scheme['description'] )
             );
         }
-        
+
         $field_classes = array( 'ultraguard-field-wrapper', 'ultraguard-two-column' );
         if ( isset( $scheme['field_class'] ) && $scheme['field_class'] !== '' ) {
             $field_classes[] = $scheme['field_class'];
         }
-        
+
         $wrapper_html = sprintf(
             '<div class="%s">' .
             '<div class="ultraguard-field-label-column">%s</div>' .
@@ -2351,14 +2351,14 @@ class FormRenderer extends BaseRenderer {
             $content,
             $help_html
         );
-        
+
         if ( has_filter( 'ultraguard_field_wrapper' ) ) {
             $wrapper_html = apply_filters( 'ultraguard_field_wrapper', $wrapper_html, $scheme, $context );
         }
-        
+
         return $wrapper_html;
     }
-    
+
     /**
      * Render file preview with caching for attachment URLs
      *
@@ -2374,17 +2374,17 @@ class FormRenderer extends BaseRenderer {
         if ( empty( $value ) ) {
             return '';
         }
-        
+
         $cache_key = 'ultraguard_file_preview_' . md5( serialize( array( $value, $scheme['name'] ) ) );
         $cached = CacheManager::get_instance()->get( $cache_key, 'render' );
-        
+
         if ( false !== $cached ) {
             return $cached;
         }
-        
+
         $file_url = '';
         $file_name = '';
-        
+
         if ( is_numeric( $value ) ) {
             $file_url = wp_get_attachment_url( $value );
             $file_name = get_the_title( $value );
@@ -2392,15 +2392,15 @@ class FormRenderer extends BaseRenderer {
             $file_url = $value;
             $file_name = basename( $value );
         }
-        
+
         if ( empty( $file_url ) ) {
             CacheManager::get_instance()->set( $cache_key, '', 'render' );
             return '';
         }
-        
+
         $file_ext = pathinfo( $file_name, PATHINFO_EXTENSION );
         $image_extensions = array( 'jpg', 'jpeg', 'png', 'gif', 'webp' );
-        
+
         $preview_html = '';
         if ( in_array( strtolower( $file_ext ), $image_extensions, true ) ) {
             $preview_html = sprintf(
@@ -2419,12 +2419,12 @@ class FormRenderer extends BaseRenderer {
                 esc_html( $file_name )
             );
         }
-        
+
         CacheManager::get_instance()->set( $cache_key, $preview_html, 'render' );
-        
+
         return $preview_html;
     }
-    
+
     /**
      * Get icon set with caching
      *
@@ -2440,9 +2440,9 @@ class FormRenderer extends BaseRenderer {
         if ( isset( self::$cached_icon_sets[ $icon_set ] ) ) {
             return self::$cached_icon_sets[ $icon_set ];
         }
-        
+
         $icons = array();
-        
+
         switch ( $icon_set ) {
             case 'dashicons':
                 $icons = array(
@@ -2465,20 +2465,20 @@ class FormRenderer extends BaseRenderer {
                     'dashicons-warning'       => 'dashicons dashicons-warning',
                 );
                 break;
-                
+
             default:
                 if ( has_filter( 'ultraguard_icon_set_' . $icon_set ) ) {
                     $icons = apply_filters( 'ultraguard_icon_set_' . $icon_set, array() );
                 }
                 break;
         }
-        
+
         // Cache the result
         self::$cached_icon_sets[ $icon_set ] = $icons;
-        
+
         return $icons;
     }
-    
+
     /**
      * Render repeater row with optimized field rendering
      *
@@ -2494,43 +2494,43 @@ class FormRenderer extends BaseRenderer {
      */
     protected function render_repeater_row( $row_data, $fields, $row_index, $context ) {
         $fields_html = '';
-        
+
         if ( empty( $fields ) || ! is_array( $fields ) ) {
             return '';
         }
-        
+
         // Get render engine instance once
         static $render_engine = null;
         if ( null === $render_engine ) {
             $render_engine = RenderEngine::get_instance();
         }
-        
+
         foreach ( $fields as $field_scheme ) {
             if ( ! is_array( $field_scheme ) ) {
                 continue;
             }
-            
+
             $field_name = $field_scheme['name'] ?? '';
             if ( empty( $field_name ) ) {
                 continue;
             }
-            
+
             $field_id = ( $field_scheme['id'] ?? '' ) . '_' . $row_index;
             $field_name_full = ( $field_scheme['name'] ?? '' ) . '[' . $row_index . ']';
-            
+
             // Set current value
             $field_value = isset( $row_data[ $field_name ] ) ? $row_data[ $field_name ] : '';
             $field_scheme['value'] = $field_value;
             $field_scheme['id'] = $field_id;
             $field_scheme['name'] = $field_name_full;
-            
+
             $fields_html .= $render_engine->render( $field_scheme, $context );
         }
-        
+
         $sort_handle = ''; // Note: $scheme is not available in this method in original code
         // Assuming sortable is true by default or should be passed differently
         // For now, we'll add it conditionally
-        
+
         return sprintf(
             '<div class="ultraguard-repeater-row">' .
             '%s' .
@@ -2556,13 +2556,13 @@ class FormRenderer extends BaseRenderer {
      */
     protected function get_requirement_label( $requirement, $config ) {
         static $requirement_labels = null;
-        
+
         if ( null === $requirement_labels ) {
             $requirement_labels = array(
                 'length' => function( $config ) {
-                    return sprintf( 
-                        _n( 'At least %d character', 'At least %d characters', $config, 'ultraguard-pro' ), 
-                        absint( $config ) 
+                    return sprintf(
+                        _n( 'At least %d character', 'At least %d characters', $config, 'ultraguard-pro' ),
+                        absint( $config )
                     );
                 },
                 'uppercase' => function() {
@@ -2582,11 +2582,11 @@ class FormRenderer extends BaseRenderer {
                 }
             );
         }
-        
+
         if ( isset( $requirement_labels[ $requirement ] ) ) {
             return $requirement_labels[ $requirement ]( $config );
         }
-        
+
         return $requirement_labels['default']( $requirement );
     }
 
@@ -2605,7 +2605,7 @@ class FormRenderer extends BaseRenderer {
         if ( null === $value ) {
             return '';
         }
-        
+
         switch ( $context ) {
             case 'attribute':
                 return esc_attr( $value );
@@ -2622,7 +2622,7 @@ class FormRenderer extends BaseRenderer {
                 return esc_html( $value );
         }
     }
-    
+
     /**
      * Clear all caches (useful for testing/debugging)
      *

@@ -39,8 +39,8 @@ class AuditLogAjax {
         $this->cap();
         $page        = max( 1, absint( $_POST['page'] ?? 1 ) );
         $per_page    = min( 200, max( 10, absint( $_POST['per_page'] ?? 50 ) ) );
-        $action_f    = sanitize_key( $_POST['filter_action']  ?? '' );
-        $entity_f    = sanitize_key( $_POST['filter_entity']  ?? '' );
+        $action_f    = sanitize_key( wp_unslash( $_POST['filter_action']  ?? ''  ) );
+        $entity_f    = sanitize_key( wp_unslash( $_POST['filter_entity']  ?? ''  ) );
         $user_f      = absint( $_POST['filter_user'] ?? 0 );
 
         $table = $this->t( 'audit_logs' );
@@ -104,6 +104,7 @@ class AuditLogAjax {
 
         if ( $days > 0 ) {
             $table->delete_older_than( $days, 'created_at' );
+            /* translators: %d: integer */
             $msg = sprintf( __( 'Audit log entries older than %d days cleared.', 'ultraguard-pro' ), $days );
         } else {
             $table->truncate();

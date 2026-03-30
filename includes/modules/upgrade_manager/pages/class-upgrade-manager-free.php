@@ -74,6 +74,7 @@ class UpgradeManagerFree extends UpgradeManagerPage {
                         ? ( 'agency' === $plan_key
                             ? __( 'Your Agency license is already active on this site', 'ultraguard-pro' )
                             : __( 'Your Pro license is active. Scale it with Agency when you are ready.', 'ultraguard-pro' ) )
+                        /* translators: %d: integer */
                         : sprintf( __( 'Free plan: %d advanced modules are still locked', 'ultraguard-pro' ), count( $locked_modules ) ),
                     'message'    => $status['is_pro']
                         ? ( 'agency' === $plan_key

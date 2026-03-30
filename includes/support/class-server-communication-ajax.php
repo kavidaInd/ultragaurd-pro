@@ -110,8 +110,8 @@ class ServerCommunicationAjax {
         $settings = [];
         foreach ( ServerCommunication::get_sync_resources() as $resource => $config ) {
             $settings[ $resource ] = [
-                'enabled'  => ! empty( $_POST[ 'ultraguard_si_' . $resource . '_enabled' ] ),
-                'interval' => sanitize_key( (string) ( $_POST[ 'ultraguard_si_' . $resource . '_interval' ] ?? '' ) ),
+                'enabled'  => ! empty( $_POST[ 'ultraguard_si_' . $resource . '_enabled' ] ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Boolean check only
+                'interval' => sanitize_key( wp_unslash( (string) ( $_POST[ 'ultraguard_si_' . $resource . '_interval' ] ?? '' ) )),
             ];
         }
 
@@ -131,7 +131,7 @@ class ServerCommunicationAjax {
     public function handle_pull_now(): void {
         $this->authorize();
 
-        $resource = sanitize_key( $_POST['resource'] ?? '' );
+        $resource = sanitize_key( wp_unslash( $_POST['resource'] ?? ''  ) );
         $allowed  = [ 'blacklist', 'signatures', 'vulndb', 'fw_rules', 'htaccess' ];
 
         if ( ! in_array( $resource, $allowed, true ) ) {
@@ -155,6 +155,7 @@ class ServerCommunicationAjax {
             $this->si->{$method_map[ $resource ]}();
         } catch ( \Throwable $e ) {
             AjaxResponseBuilder::make()
+                /* translators: %s: string */
                 ->error( sprintf( __( 'Pull failed: %s', 'ultraguard-pro' ), esc_html( $e->getMessage() ) ), 'pull_error' )
                 ->send();
             return;
@@ -163,9 +164,11 @@ class ServerCommunicationAjax {
         $label = ucwords( str_replace( '_', ' ', $resource ) );
 
         AjaxResponseBuilder::make()
+            /* translators: %s: string */
             ->success( sprintf( __( '%s sync completed successfully.', 'ultraguard-pro' ), $label ) )
             ->addData( 'resource', $resource )
             ->addNotification(
+                /* translators: %s: string */
                 sprintf( __( '%s updated from server.', 'ultraguard-pro' ), $label ),
                 'success',
                 4000
@@ -224,6 +227,7 @@ class ServerCommunicationAjax {
             ) )
             ->addData( 'flushed', $count )
             ->addNotification(
+                /* translators: %d: integer */
                 sprintf( __( '%d events sent to server.', 'ultraguard-pro' ), $count ),
                 'success', 3500
             )
@@ -294,6 +298,7 @@ class ServerCommunicationAjax {
             ) )
             ->addData( 'purged', $purged )
             ->addNotification(
+                /* translators: %d: integer */
                 sprintf( __( '%d expired threat IPs removed.', 'ultraguard-pro' ), $purged ),
                 'success', 3000
             )
@@ -381,6 +386,7 @@ class ServerCommunicationAjax {
         if ( ! $result['success'] || ! is_array( $result['response'] ) ) {
             AjaxResponseBuilder::make()
                 ->error(
+                    /* translators: %s: string */
                     sprintf( __( 'Connection failed: %s', 'ultraguard-pro' ), esc_html( (string) ( $result['message'] ?? 'Unknown error' ) ) ),
                     'connection_error'
                 )
@@ -408,6 +414,7 @@ class ServerCommunicationAjax {
             ->addData( 'server_time',   $body['server_time'] ?? null )
             ->addData( 'api_version',   $body['api_version'] ?? null )
             ->addNotification(
+                /* translators: %d: integer */
                 sprintf( __( 'Connected to UltraGuard server in %dms.', 'ultraguard-pro' ), $elapsed ),
                 'success', 4000
             )
@@ -439,8 +446,10 @@ class ServerCommunicationAjax {
         $diff = $ts - time();
         if ( $diff <= 0 )       { return __( 'Due now', 'ultraguard-pro' ); }
         if ( $diff < 60 )       { return __( 'In < 1 min', 'ultraguard-pro' ); }
+        /* translators: %d: integer */
         if ( $diff < 3600 )     { return sprintf( __( 'In %d min', 'ultraguard-pro' ), floor( $diff / 60 ) ); }
-        if ( $diff < 86400 )    { return sprintf( __( 'In %dh %dm', 'ultraguard-pro' ), floor( $diff / 3600 ), floor( ( $diff % 3600 ) / 60 ) ); }
+        /* translators: %1$d: integer, %2$d: integer */
+        if ( $diff < 86400 )    { return sprintf( __( 'In %1$dh %2$dm', 'ultraguard-pro' ), floor( $diff / 3600 ), floor( ( $diff % 3600 ) / 60 ) ); }
         return date_i18n( 'M j g:i A', $ts );
     }
 }

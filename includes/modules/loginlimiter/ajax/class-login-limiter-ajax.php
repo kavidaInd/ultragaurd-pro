@@ -174,7 +174,7 @@ class LoginLimiterAjax {
     public function handle_get_attempts(): void {
         $this->verify();
         $page   = max( 1, absint( $_POST['page'] ?? 1 ) );
-        $status = sanitize_key( $_POST['status'] ?? '' );
+        $status = sanitize_key( wp_unslash( $_POST['status'] ?? ''  ) );
         $ip     = sanitize_text_field( wp_unslash( $_POST['filter_ip'] ?? '' ) );
         $conds  = [];
         if ( $status ) { $conds['status']     = $status; }
@@ -211,7 +211,9 @@ class LoginLimiterAjax {
         $id = $t ? $t->block_ip( $ip, 'blocked_from_attempt_log', 'manual', 'medium' ) : false;
         if ( $id ) {
             AjaxResponseBuilder::make()
+                /* translators: %s: string */
                 ->success( sprintf( __( 'IP %s blocked.', 'ultraguard-pro' ), $ip ) )
+                /* translators: %s: string */
                 ->addNotification( sprintf( __( 'IP %s blocked.', 'ultraguard-pro' ), $ip ), 'success' )
                 ->send();
         } else {
@@ -236,7 +238,9 @@ class LoginLimiterAjax {
         $t  = $this->t( 'll_allowed_ips' );
         $id = $t ? $t->allow_ip( $ip, 'allowed_from_attempt_log' ) : false;
         AjaxResponseBuilder::make()
+            /* translators: %s: string */
             ->success( sprintf( __( 'IP %s added to allow list.', 'ultraguard-pro' ), $ip ) )
+            /* translators: %s: string */
             ->addNotification( sprintf( __( 'IP %s added to allow list.', 'ultraguard-pro' ), $ip ), 'success' )
             ->send();
     }
@@ -247,7 +251,7 @@ class LoginLimiterAjax {
         $this->verify();
         $ip       = sanitize_text_field( wp_unslash( $_POST['ip_address'] ?? '' ) );
         $reason   = sanitize_text_field( wp_unslash( $_POST['reason']      ?? 'manual' ) );
-        $severity = sanitize_key( $_POST['severity']           ?? 'medium' );
+        $severity = sanitize_key( wp_unslash( $_POST['severity']           ?? 'medium'  ) );
         $expires  = sanitize_text_field( wp_unslash( $_POST['expires_at']  ?? '' ) ) ?: null;
 
         if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
@@ -260,6 +264,7 @@ class LoginLimiterAjax {
         if ( $id ) {
             do_action( 'ultraguard_ip_list_updated', 'blocked', $ip );
             AjaxResponseBuilder::make()
+                /* translators: %s: string */
                 ->success( sprintf( __( 'IP %s blocked.', 'ultraguard-pro' ), $ip ) )
                 ->addData( 'id', $id )
                 ->addNotification( __( 'IP blocked!', 'ultraguard-pro' ), 'success' )
@@ -287,8 +292,10 @@ class LoginLimiterAjax {
 
             do_action( 'ultraguard_ip_list_updated', 'allowed', $ip );
             AjaxResponseBuilder::make()
+                /* translators: %s: string */
                 ->success( sprintf( __( 'IP %s added to allow list.', 'ultraguard-pro' ), $ip ) )
                 ->addData( 'id', $id )
+                /* translators: %s: string */
                 ->addNotification( sprintf( __( 'IP %s added to allow list.', 'ultraguard-pro' ), $ip ), 'success' )
                 ->send();
         } else {
@@ -328,7 +335,7 @@ class LoginLimiterAjax {
 
     public function handle_bulk_block_ips(): void {
         $this->verify();
-        $ips   = array_filter( array_map( 'sanitize_text_field', (array) ( $_POST['ip_addresses'] ?? [] ) ), fn( $ip ) => filter_var( $ip, FILTER_VALIDATE_IP ) );
+        $ips   = array_filter( array_map( 'sanitize_text_field', wp_unslash( (array) ( ( $_POST['ip_addresses'] ?? [] ) ) ) ), fn( $ip ) => filter_var( $ip, FILTER_VALIDATE_IP ) );
         $t     = $this->t( 'll_blocked_ips' );
         $count = 0;
         foreach ( $ips as $ip ) {
@@ -346,7 +353,7 @@ class LoginLimiterAjax {
 
     public function handle_bulk_allow_ips(): void {
         $this->verify();
-        $ips   = array_filter( array_map( 'sanitize_text_field', (array) ( $_POST['ip_addresses'] ?? [] ) ), fn( $ip ) => filter_var( $ip, FILTER_VALIDATE_IP ) );
+        $ips   = array_filter( array_map( 'sanitize_text_field', wp_unslash( (array) ( ( $_POST['ip_addresses'] ?? [] ) ) ) ), fn( $ip ) => filter_var( $ip, FILTER_VALIDATE_IP ) );
         $t     = $this->t( 'll_allowed_ips' );
         $count = 0;
         foreach ( $ips as $ip ) {
@@ -363,7 +370,7 @@ class LoginLimiterAjax {
 
     public function handle_bulk_remove_blocked(): void {
         $this->verify();
-        $ids   = array_map( 'absint', (array) ( $_POST['ip_ids'] ?? [] ) );
+        $ids   = array_map( 'absint', (array) wp_unslash( $_POST['ip_ids'] ?? [] ) );
         $t     = $this->t( 'll_blocked_ips' );
         $count = 0;
         if ( $t ) { foreach ( $ids as $id ) { if ( $t->unblock( $id ) ) { $count++; } } }
@@ -379,7 +386,7 @@ class LoginLimiterAjax {
     public function handle_import_ips(): void {
         $this->verify();
         $raw  = sanitize_textarea_field( wp_unslash( $_POST['ip_list'] ?? '' ) );
-        $list = sanitize_key( $_POST['list'] ?? 'blocked' );
+        $list = sanitize_key( wp_unslash( $_POST['list'] ?? 'blocked'  ) );
         $ips  = array_filter( array_map( 'trim', explode( "\n", $raw ) ), fn( $ip ) => filter_var( $ip, FILTER_VALIDATE_IP ) );
 
         $t = $list === 'allowed' ? $this->t( 'll_allowed_ips' ) : $this->t( 'll_blocked_ips' );
@@ -402,7 +409,7 @@ class LoginLimiterAjax {
 
     public function handle_export_ips(): void {
         $this->verify();
-        $list = sanitize_key( $_POST['list'] ?? 'blocked' );
+        $list = sanitize_key( wp_unslash( $_POST['list'] ?? 'blocked'  ) );
         $t    = $list === 'allowed' ? $this->t( 'll_allowed_ips' ) : $this->t( 'll_blocked_ips' );
         $rows = $t ? $t->get_by( [], 100000, 'created_at', 'DESC' ) : [];
         $url  = $this->save_export( $list . '-ips-' . gmdate( 'Y-m-d-His' ) . '.json', wp_json_encode( $rows, JSON_PRETTY_PRINT ) );
@@ -421,7 +428,8 @@ class LoginLimiterAjax {
             ->addData( 'invalid',       array_values( $invalid ) )
             ->addData( 'valid_count',   count( $valid ) )
             ->addData( 'invalid_count', count( $invalid ) )
-            ->addNotification( sprintf( __( '%d valid, %d invalid IPs.', 'ultraguard-pro' ), count( $valid ), count( $invalid ) ), count( $invalid ) > 0 ? 'warning' : 'success' )
+            /* translators: %1$d: integer, %2$d: integer */
+            ->addNotification( sprintf( __( '%1$d valid, %2$d invalid IPs.', 'ultraguard-pro' ), count( $valid ), count( $invalid ) ), count( $invalid ) > 0 ? 'warning' : 'success' )
             ->send();
     }
 
@@ -481,7 +489,9 @@ class LoginLimiterAjax {
         if ( $lo && $lo->release( $ip ) ) {
             do_action( 'ultraguard_ip_unlocked', $ip );
             AjaxResponseBuilder::make()
+                /* translators: %s: string */
                 ->success( sprintf( __( 'IP %s unlocked.', 'ultraguard-pro' ), $ip ) )
+                /* translators: %s: string */
                 ->addNotification( sprintf( __( 'IP %s unlocked.', 'ultraguard-pro' ), $ip ), 'success' )
                 ->addRemove( '.ultraguard-lockout-row[data-ip="' . esc_js( $ip ) . '"]', true, 300 )
                 ->send();
@@ -506,7 +516,7 @@ class LoginLimiterAjax {
 
     public function handle_bulk_unlock(): void {
         $this->verify();
-        $ips   = array_map( 'sanitize_text_field', (array) ( $_POST['ip_addresses'] ?? [] ) );
+        $ips   = array_map( 'sanitize_text_field', wp_unslash( (array) ( ( $_POST['ip_addresses'] ?? [] ) ) ) );
         $lo    = $this->t( 'login_limiter_lockouts' );
         $count = 0;
         if ( $lo ) { foreach ( $ips as $ip ) { if ( $lo->release( $ip ) ) { $count++; } } }
@@ -521,7 +531,7 @@ class LoginLimiterAjax {
 
     public function handle_bulk_blacklist(): void {
         $this->verify();
-        $ips   = array_filter( array_map( 'sanitize_text_field', (array) ( $_POST['ip_addresses'] ?? [] ) ), fn( $ip ) => filter_var( $ip, FILTER_VALIDATE_IP ) );
+        $ips   = array_filter( array_map( 'sanitize_text_field', wp_unslash( (array) ( ( $_POST['ip_addresses'] ?? [] ) ) ) ), fn( $ip ) => filter_var( $ip, FILTER_VALIDATE_IP ) );
         $t     = $this->t( 'll_blocked_ips' );
         $count = 0;
         foreach ( $ips as $ip ) {
@@ -538,7 +548,7 @@ class LoginLimiterAjax {
 
     public function handle_bulk_allowlist(): void {
         $this->verify();
-        $ips   = array_filter( array_map( 'sanitize_text_field', (array) ( $_POST['ip_addresses'] ?? [] ) ), fn( $ip ) => filter_var( $ip, FILTER_VALIDATE_IP ) );
+        $ips   = array_filter( array_map( 'sanitize_text_field', wp_unslash( (array) ( ( $_POST['ip_addresses'] ?? [] ) ) ) ), fn( $ip ) => filter_var( $ip, FILTER_VALIDATE_IP ) );
         $t     = $this->t( 'll_allowed_ips' );
         $lo    = $this->t( 'login_limiter_lockouts' );
         $count = 0;
@@ -624,7 +634,7 @@ class LoginLimiterAjax {
 
         $id           = absint( $_POST['ip_id']       ?? 0 );
         $reason       = sanitize_text_field( wp_unslash( $_POST['reason']       ?? '' ) );
-        $threat_level = sanitize_key( $_POST['threat_level'] ?? 'medium' );
+        $threat_level = sanitize_key( wp_unslash( $_POST['threat_level'] ?? 'medium'  ) );
         $expires_raw  = sanitize_text_field( wp_unslash( $_POST['expires_at']  ?? '' ) );
         $expires_at   = $expires_raw !== '' ? $expires_raw : null;
 
@@ -753,6 +763,7 @@ class LoginLimiterAjax {
         $user_id = absint( $_POST['user_id'] ?? 0 );
         $t       = $this->t( 'user_sessions' );
         if ( $t && $user_id ) { $t->revoke_all_for_user( $user_id ); }
+        /* translators: %d: integer */
         AjaxResponseBuilder::make()->success( sprintf( __( 'All sessions revoked for user #%d.', 'ultraguard-pro' ), $user_id ) )->addNotification( sprintf( __( 'All sessions revoked for user #%d.', 'ultraguard-pro' ), $user_id ), 'success' )->emptyElement( '#ultraguard-ll-sessions-table tbody[data-user-id="' . $user_id . '"]' )->send();
     }
 
@@ -849,7 +860,8 @@ class LoginLimiterAjax {
     public function handle_test_protection(): void {
         $this->verify();
         $result = $this->engine()->run_protection_test();
-        $msg = sprintf( __( 'Protection test complete — grade: %s (%d/100)', 'ultraguard-pro' ), $result['grade'], $result['score'] );
+        /* translators: %1$s: string, %2$d: integer */
+        $msg = sprintf( __( 'Protection test complete — grade: %1$s (%2$d/100)', 'ultraguard-pro' ), $result['grade'], $result['score'] );
         $score = (int) ( $result['score'] ?? 0 );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -865,6 +877,7 @@ class LoginLimiterAjax {
         $result = $this->engine()->run_protection_test();
         $att    = $this->t( 'login_attempts' );
         $result['brute_force_24h'] = $att ? $att->count( [ 'status' => 'failed', 'created_at >=' => gmdate( 'Y-m-d H:i:s', strtotime( '-24 hours' ) ) ] ) : 0;
+        /* translators: %d: integer */
         $audit_msg = sprintf( __( 'Security audit complete — score: %d/100', 'ultraguard-pro' ), $result['score'] );
         AjaxResponseBuilder::make()
             ->success( $audit_msg )

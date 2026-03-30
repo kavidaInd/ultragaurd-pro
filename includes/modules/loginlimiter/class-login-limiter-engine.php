@@ -178,6 +178,7 @@ class LoginLimiterEngine {
                 __( 'IP Address', 'ultraguard-pro' )         => $ip,
                 __( 'Username attempted', 'ultraguard-pro' ) => $username ?? __( 'Unknown', 'ultraguard-pro' ),
                 __( 'Failed attempts', 'ultraguard-pro' )    => $attempts,
+                /* translators: %d: integer */
                 __( 'Lockout duration', 'ultraguard-pro' )   => sprintf( __( '%d minutes', 'ultraguard-pro' ), $duration_minutes ),
                 __( 'Site', 'ultraguard-pro' )               => get_bloginfo( 'url' ),
             ],

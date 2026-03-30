@@ -34,6 +34,7 @@ class ServerIntelligenceSettings extends ServerIntelligencePage {
                     'alert_type' => $is_pro ? 'success' : 'warning',
                     'title'      => $is_pro ? __( 'Pro sync active', 'ultraguard-pro' ) : __( 'Free tier: updates within 24 hours', 'ultraguard-pro' ),
                     'message'    => $last_pull
+                        /* translators: %s: string */
                         ? sprintf( __( 'Last full intelligence pull: %s ago.', 'ultraguard-pro' ), human_time_diff( $last_pull ) )
                         : __( 'No intelligence pull has completed yet.', 'ultraguard-pro' ),
                 ],

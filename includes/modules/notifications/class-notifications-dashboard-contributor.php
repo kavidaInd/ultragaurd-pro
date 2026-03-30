@@ -22,7 +22,7 @@ class NotificationsDashboardContributor {
 
     /** @var Plugin */
     private Plugin $plugin;
-    
+
     public function __construct( Plugin $plugin ) {
         $this->plugin = $plugin;
     }

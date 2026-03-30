@@ -56,11 +56,11 @@ defined( 'ABSPATH' ) || exit;
  *         $content = $this->render_content();
  *         return $this->render_wrapper($content);
  *     }
- *     
+ *
  *     public static function enqueue_assets() {
  *         wp_enqueue_script('my-widget-script');
  *     }
- *     
+ *
  *     public static function get_config_schema() {
  *         return [
  *             'title' => ['type' => 'string', 'default' => 'My Widget'],
@@ -70,7 +70,7 @@ defined( 'ABSPATH' ) || exit;
  * }
  */
 abstract class BaseWidget {
-    
+
     /**
      * Widget ID
      *
@@ -81,7 +81,7 @@ abstract class BaseWidget {
      * @access protected
      */
     protected $id;
-    
+
     /**
      * Widget configuration
      *
@@ -93,7 +93,7 @@ abstract class BaseWidget {
      * @access protected
      */
     protected $config;
-    
+
     /**
      * Widget data
      *
@@ -105,7 +105,7 @@ abstract class BaseWidget {
      * @access protected
      */
     protected $data;
-    
+
     /**
      * Render engine instance
      *
@@ -116,7 +116,7 @@ abstract class BaseWidget {
      * @access protected
      */
     protected $render_engine;
-    
+
     /**
      * Widget type cache
      *
@@ -127,7 +127,7 @@ abstract class BaseWidget {
      * @access protected
      */
     protected $widget_type = null;
-    
+
     /**
      * Default config cache
      *
@@ -139,7 +139,7 @@ abstract class BaseWidget {
      * @static
      */
     protected static $default_config_cache = null;
-    
+
     /**
      * Default data cache
      *
@@ -151,7 +151,7 @@ abstract class BaseWidget {
      * @static
      */
     protected static $default_data_cache = null;
-    
+
     /**
      * BaseWidget constructor
      *
@@ -177,18 +177,18 @@ abstract class BaseWidget {
         $this->id = $this->sanitize_widget_id( $id );
         $this->config = $this->parse_config( $config );
         $this->data = $this->parse_data( $data );
-        
+
         // Initialize render engine lazily when needed
         $this->render_engine = null;
-        
+
         $this->init();
-        
+
         // Only fire action if there are listeners
         if ( has_action( 'ultraguard_widget_initialized' ) ) {
             do_action( 'ultraguard_widget_initialized', $this->id, $this->config, $this->data );
         }
     }
-    
+
     /**
      * Initialize widget
      *
@@ -208,7 +208,7 @@ abstract class BaseWidget {
             do_action( 'ultraguard_widget_init', $this->id );
         }
     }
-    
+
     /**
      * Main render method
      *
@@ -227,7 +227,7 @@ abstract class BaseWidget {
      * }
      */
     abstract public function render();
-    
+
     /**
      * Enqueue widget-specific assets
      *
@@ -247,7 +247,7 @@ abstract class BaseWidget {
      * }
      */
     abstract public static function enqueue_assets();
-    
+
     /**
      * Get widget configuration schema
      *
@@ -277,7 +277,7 @@ abstract class BaseWidget {
      * }
      */
     abstract public static function get_config_schema();
-    
+
     /**
      * Get data requirements
      *
@@ -306,7 +306,7 @@ abstract class BaseWidget {
      * }
      */
     abstract public static function get_data_schema();
-    
+
     /**
      * Sanitize widget ID - OPTIMIZED VERSION
      *
@@ -331,23 +331,23 @@ abstract class BaseWidget {
         if ( empty( $id ) || ! is_string( $id ) ) {
             return 'widget_' . wp_generate_password( 8, false );
         }
-        
+
         $id = trim( $id );
-        
+
         if ( empty( $id ) ) {
             return 'widget_' . wp_generate_password( 8, false );
         }
-        
+
         $id = sanitize_key( $id );
-        
+
         // Check if starts with letter (fast ASCII check)
         if ( ! empty( $id ) && ! ctype_alpha( $id[0] ) ) {
             $id = 'w_' . $id;
         }
-        
+
         return ! empty( $id ) ? $id : 'widget_' . wp_generate_password( 8, false );
     }
-    
+
     /**
      * Parse and validate configuration - OPTIMIZED
      *
@@ -373,30 +373,30 @@ abstract class BaseWidget {
         if ( ! is_array( $config ) ) {
             $config = array();
         }
-        
+
         $defaults = $this->get_default_config();
-        
+
         // Fast merge for empty config
         if ( empty( $config ) ) {
             $parsed = $defaults;
         } else {
             $parsed = wp_parse_args( $config, $defaults );
         }
-        
+
         $schema = static::get_config_schema();
-        
+
         if ( ! empty( $schema ) && is_array( $schema ) ) {
             foreach ( $schema as $key => $field ) {
                 if ( ! is_string( $key ) || empty( $key ) ) {
                     continue;
                 }
-                
+
                 // Pre-defined field defaults for speed
                 $field_type = $field['type'] ?? 'string';
                 $field_default = $field['default'] ?? null;
                 $field_required = $field['required'] ?? false;
                 $field_sanitize = $field['sanitize_callback'] ?? null;
-                
+
                 // Only process if not already set or needs validation
                 if ( ! array_key_exists( $key, $parsed ) ) {
                     $parsed[ $key ] = $field_default;
@@ -407,16 +407,16 @@ abstract class BaseWidget {
                 }
             }
         }
-        
+
         // Only apply filters if needed
         if ( has_filter( 'ultraguard_widget_config_parsed' ) || has_filter( "ultraguard_widget_config_parsed_{$this->id}" ) ) {
             $parsed = apply_filters( 'ultraguard_widget_config_parsed', $parsed, $this->id );
             $parsed = apply_filters( "ultraguard_widget_config_parsed_{$this->id}", $parsed );
         }
-        
+
         return $parsed;
     }
-    
+
     /**
      * Parse and validate data - OPTIMIZED
      *
@@ -442,28 +442,28 @@ abstract class BaseWidget {
         if ( ! is_array( $data ) ) {
             $data = array();
         }
-        
+
         $defaults = $this->get_default_data();
-        
+
         // Fast merge for empty data
         if ( empty( $data ) ) {
             $parsed = $defaults;
         } else {
             $parsed = wp_parse_args( $data, $defaults );
         }
-        
+
         $schema = static::get_data_schema();
-        
+
         if ( ! empty( $schema ) && is_array( $schema ) ) {
             foreach ( $schema as $key => $field ) {
                 if ( ! is_string( $key ) || empty( $key ) ) {
                     continue;
                 }
-                
+
                 $field_type = $field['type'] ?? 'mixed';
                 $field_default = $field['default'] ?? null;
                 $field_required = $field['required'] ?? false;
-                
+
                 if ( ! array_key_exists( $key, $parsed ) ) {
                     $parsed[ $key ] = $field_default;
                 } else {
@@ -471,16 +471,16 @@ abstract class BaseWidget {
                 }
             }
         }
-        
+
         // Only apply filters if needed
         if ( has_filter( 'ultraguard_widget_data_parsed' ) || has_filter( "ultraguard_widget_data_parsed_{$this->id}" ) ) {
             $parsed = apply_filters( 'ultraguard_widget_data_parsed', $parsed, $this->id );
             $parsed = apply_filters( "ultraguard_widget_data_parsed_{$this->id}", $parsed );
         }
-        
+
         return $parsed;
     }
-    
+
     /**
      * Get default configuration with caching
      *
@@ -511,18 +511,18 @@ abstract class BaseWidget {
                 'capability' => 'read',
                 'roles' => array()
             );
-            
+
             self::$default_config_cache = $defaults;
         }
-        
+
         // Only apply filters if there are listeners
         if ( has_filter( 'ultraguard_widget_default_config' ) ) {
             return apply_filters( 'ultraguard_widget_default_config', self::$default_config_cache, $this->id );
         }
-        
+
         return self::$default_config_cache;
     }
-    
+
     /**
      * Get default data with caching
      *
@@ -545,18 +545,18 @@ abstract class BaseWidget {
                 'timestamp' => time(),
                 'cached' => false
             );
-            
+
             self::$default_data_cache = $defaults;
         }
-        
+
         // Only apply filters if there are listeners
         if ( has_filter( 'ultraguard_widget_default_data' ) ) {
             return apply_filters( 'ultraguard_widget_default_data', self::$default_data_cache, $this->id );
         }
-        
+
         return self::$default_data_cache;
     }
-    
+
     /**
      * Validate configuration field - OPTIMIZED
      *
@@ -581,26 +581,26 @@ abstract class BaseWidget {
         if ( $required && ( $value === null || $value === '' || $value === array() ) ) {
             return $default;
         }
-        
+
         switch ( $type ) {
             case 'number':
                 return is_numeric( $value ) ? (float) $value : $default;
-                
+
             case 'integer':
                 return is_numeric( $value ) ? (int) $value : $default;
-                
+
             case 'boolean':
                 return (bool) $value;
-                
+
             case 'array':
                 return is_array( $value ) ? $value : (array) $default;
-                
+
             case 'string':
             default:
                 return is_string( $value ) ? sanitize_text_field( $value ) : $default;
         }
     }
-    
+
     /**
      * Validate data field - OPTIMIZED
      *
@@ -629,32 +629,32 @@ abstract class BaseWidget {
         if ( $required && ( $value === null || $value === '' || $value === array() ) ) {
             return $default;
         }
-        
+
         switch ( $type ) {
             case 'number':
                 return is_numeric( $value ) ? (float) $value : $default;
-                
+
             case 'integer':
                 return is_numeric( $value ) ? (int) $value : $default;
-                
+
             case 'boolean':
                 return (bool) $value;
-                
+
             case 'array':
                 return is_array( $value ) ? $value : (array) $default;
-                
+
             case 'string':
                 return is_string( $value ) ? sanitize_text_field( $value ) : $default;
-                
+
             case 'html':
                 return is_string( $value ) ? wp_kses_post( $value ) : $default;
-                
+
             case 'mixed':
             default:
                 return $value;
         }
     }
-    
+
     /**
      * Render widget wrapper - OPTIMIZED
      *
@@ -678,37 +678,37 @@ abstract class BaseWidget {
         if ( ! $this->config['visible'] ) {
             return '';
         }
-        
+
         // Check user capabilities
         if ( ! $this->user_can_view() ) {
             return $this->render_insufficient_permissions();
         }
-        
+
         // Initialize render engine lazily
         if ( $this->render_engine === null ) {
             $this->render_engine = RenderEngine::get_instance();
         }
-        
+
         $classes = array( 'ultraguard-widget', 'ultraguard-widget-' . $this->get_type() );
-        
+
         if ( ! empty( $this->config['css_class'] ) ) {
             $classes[] = sanitize_html_class( $this->config['css_class'] );
         }
-        
+
         if ( $this->config['ajax_enabled'] ) {
             $classes[] = 'ultraguard-widget-ajax';
         }
-        
+
         if ( $this->config['refresh_interval'] > 0 ) {
             $classes[] = 'ultraguard-widget-refreshable';
         }
-        
+
         // Check for filters before applying
         if ( has_filter( 'ultraguard_widget_classes' ) || has_filter( "ultraguard_widget_classes_{$this->id}" ) ) {
             $classes = apply_filters( 'ultraguard_widget_classes', $classes, $this->id, $this->config );
             $classes = apply_filters( "ultraguard_widget_classes_{$this->id}", $classes, $this->config );
         }
-        
+
         $attributes = array(
             'id' => 'ultraguard-widget-' . esc_attr( $this->id ),
             'class' => implode( ' ', $classes ),
@@ -716,23 +716,23 @@ abstract class BaseWidget {
             'data-widget-type' => esc_attr( $this->get_type() ),
             'data-refresh-interval' => absint( $this->config['refresh_interval'] )
         );
-        
+
         if ( ! empty( $this->config['style'] ) ) {
             $attributes['style'] = esc_attr( $this->config['style'] );
         }
-        
+
         // Add data attributes
         $data_attributes = $this->get_data_attributes();
         if ( ! empty( $data_attributes ) ) {
             $attributes = array_merge( $attributes, $data_attributes );
         }
-        
+
         // Check for filters before applying
         if ( has_filter( 'ultraguard_widget_attributes' ) || has_filter( "ultraguard_widget_attributes_{$this->id}" ) ) {
             $attributes = apply_filters( 'ultraguard_widget_attributes', $attributes, $this->id, $this->config );
             $attributes = apply_filters( "ultraguard_widget_attributes_{$this->id}", $attributes, $this->config );
         }
-        
+
         $attributes_string = '';
         foreach ( $attributes as $key => $value ) {
             if ( is_bool( $value ) ) {
@@ -743,21 +743,21 @@ abstract class BaseWidget {
                 $attributes_string .= ' ' . esc_attr( $key ) . '="' . esc_attr( $value ) . '"';
             }
         }
-        
+
         $header = $this->render_header();
         $footer = $this->render_footer();
-        
+
         $output = '<div' . $attributes_string . '>' . $header . $content . $footer . '</div>';
-        
+
         // Check for filters before applying
         if ( has_filter( 'ultraguard_widget_output' ) || has_filter( "ultraguard_widget_output_{$this->id}" ) ) {
             $output = apply_filters( 'ultraguard_widget_output', $output, $this->id, $this->config, $this->data );
             $output = apply_filters( "ultraguard_widget_output_{$this->id}", $output, $this->config, $this->data );
         }
-        
+
         return $output;
     }
-    
+
     /**
      * Get data attributes for wrapper - OPTIMIZED
      *
@@ -777,28 +777,28 @@ abstract class BaseWidget {
      */
     protected function get_data_attributes() {
         $public_config = $this->get_public_config();
-        
+
         // Use wp_json_encode with minimal flags for speed
         $json_config = wp_json_encode( $public_config, JSON_UNESCAPED_SLASHES );
-        
+
         if ( false === $json_config ) {
             $json_config = '{}';
         }
-        
+
         $data_attrs = array(
             'data-config' => $json_config,
             'data-timestamp' => time(),
             'data-version' => '1.0.0'
         );
-        
+
         // Only apply filters if needed
         if ( has_filter( 'ultraguard_widget_data_attributes' ) ) {
             return apply_filters( 'ultraguard_widget_data_attributes', $data_attrs, $this->id );
         }
-        
+
         return $data_attrs;
     }
-    
+
     /**
      * Get public configuration (safe for frontend)
      *
@@ -822,15 +822,15 @@ abstract class BaseWidget {
             'refresh_interval' => $this->config['refresh_interval'],
             'ajax_enabled' => $this->config['ajax_enabled']
         );
-        
+
         // Only apply filters if needed
         if ( has_filter( 'ultraguard_widget_public_config' ) ) {
             return apply_filters( 'ultraguard_widget_public_config', $public_config, $this->id, $this->config );
         }
-        
+
         return $public_config;
     }
-    
+
     /**
      * Render widget header - OPTIMIZED
      *
@@ -851,18 +851,18 @@ abstract class BaseWidget {
     protected function render_header() {
         $title = $this->config['title'] ?? '';
         $description = $this->config['description'] ?? '';
-        
+
         if ( empty( $title ) && empty( $description ) ) {
             return '';
         }
-        
+
         $title_html = $title ? '<h3 class="ultraguard-widget-title">' . esc_html( $title ) . '</h3>' : '';
         $description_html = $description ? '<p class="ultraguard-widget-description">' . esc_html( $description ) . '</p>' : '';
         $actions = $this->render_header_actions();
-        
+
         return '<div class="ultraguard-widget-header">' . $title_html . $description_html . $actions . '</div>';
     }
-    
+
     /**
      * Render widget footer
      *
@@ -881,14 +881,14 @@ abstract class BaseWidget {
      */
     protected function render_footer() {
         $actions = $this->render_footer_actions();
-        
+
         if ( empty( $actions ) ) {
             return '';
         }
-        
+
         return '<div class="ultraguard-widget-footer">' . $actions . '</div>';
     }
-    
+
     /**
      * Render header actions
      *
@@ -905,26 +905,26 @@ abstract class BaseWidget {
      */
     protected function render_header_actions() {
         $actions = array();
-        
+
         // Refresh action
         if ( $this->config['refresh_interval'] > 0 ) {
-            $actions[] = '<button type="button" class="ultraguard-widget-refresh" title="' . 
-                        esc_attr__( 'Refresh', 'ultraguard-pro' ) . 
+            $actions[] = '<button type="button" class="ultraguard-widget-refresh" title="' .
+                        esc_attr__( 'Refresh', 'ultraguard-pro' ) .
                         '"><span class="dashicons dashicons-update"></span></button>';
         }
-        
+
         // Configure action
-        $actions[] = '<button type="button" class="ultraguard-widget-configure" title="' . 
-                    esc_attr__( 'Configure', 'ultraguard-pro' ) . 
+        $actions[] = '<button type="button" class="ultraguard-widget-configure" title="' .
+                    esc_attr__( 'Configure', 'ultraguard-pro' ) .
                     '"><span class="dashicons dashicons-admin-generic"></span></button>';
-        
+
         if ( empty( $actions ) ) {
             return '';
         }
-        
+
         return '<div class="ultraguard-widget-actions">' . implode( '', $actions ) . '</div>';
     }
-    
+
     /**
      * Render footer actions
      *
@@ -947,13 +947,13 @@ abstract class BaseWidget {
         if ( ! has_filter( 'ultraguard_widget_footer_actions' ) && ! has_filter( "ultraguard_widget_footer_actions_{$this->id}" ) ) {
             return '';
         }
-        
+
         $actions = apply_filters( 'ultraguard_widget_footer_actions', array(), $this->id, $this->config );
         $actions = apply_filters( "ultraguard_widget_footer_actions_{$this->id}", $actions, $this->config );
-        
+
         return implode( '', $actions );
     }
-    
+
     /**
      * Render loading state
      *
@@ -973,13 +973,13 @@ abstract class BaseWidget {
         if ( ! is_string( $message ) || empty( $message ) ) {
             $message = esc_html__( 'Loading...', 'ultraguard-pro' );
         }
-        
+
         return '<div class="ultraguard-widget-loading">' .
                '<div class="ultraguard-loading-spinner"></div>' .
                '<p>' . esc_html( $message ) . '</p>' .
                '</div>';
     }
-    
+
     /**
      * Render error state
      *
@@ -1000,15 +1000,15 @@ abstract class BaseWidget {
         if ( ! is_string( $message ) || empty( $message ) ) {
             $message = esc_html__( 'An unknown error occurred', 'ultraguard-pro' );
         }
-        
+
         $code_html = $code ? ' <small>(' . esc_html( $code ) . ')</small>' : '';
-        
+
         return '<div class="ultraguard-widget-error">' .
                '<span class="dashicons dashicons-warning"></span>' .
                '<p>' . esc_html( $message ) . $code_html . '</p>' .
                '</div>';
     }
-    
+
     /**
      * Render empty state
      *
@@ -1028,13 +1028,13 @@ abstract class BaseWidget {
         if ( ! is_string( $message ) || empty( $message ) ) {
             $message = esc_html__( 'No data available', 'ultraguard-pro' );
         }
-        
+
         return '<div class="ultraguard-widget-empty">' .
                '<span class="dashicons dashicons-info"></span>' .
                '<p>' . esc_html( $message ) . '</p>' .
                '</div>';
     }
-    
+
     /**
      * Render insufficient permissions state
      *
@@ -1057,7 +1057,7 @@ abstract class BaseWidget {
                '<p>' . esc_html__( 'Insufficient permissions to view this widget', 'ultraguard-pro' ) . '</p>' .
                '</div>';
     }
-    
+
     /**
      * Get widget type with caching
      *
@@ -1075,21 +1075,21 @@ abstract class BaseWidget {
         if ( $this->widget_type !== null ) {
             return $this->widget_type;
         }
-        
+
         $class_name = get_class( $this );
         $parts = explode( '\\', $class_name );
         $class = end( $parts );
-        
+
         if ( empty( $class ) ) {
             $this->widget_type = 'unknown-widget';
             return $this->widget_type;
         }
-        
+
         // Cache the result
         $this->widget_type = strtolower( preg_replace( '/([a-zA-Z])(?=[A-Z])/', '$1-', $class ) );
         return $this->widget_type;
     }
-    
+
     /**
      * Check if current user can view widget - OPTIMIZED
      *
@@ -1115,26 +1115,26 @@ abstract class BaseWidget {
         if ( ! empty( $this->config['capability'] ) && ! current_user_can( $this->config['capability'] ) ) {
             return false;
         }
-        
+
         // Check specific roles
         $roles = $this->config['roles'] ?? array();
         if ( ! empty( $roles ) && is_array( $roles ) ) {
             $user = wp_get_current_user();
-            
+
             // Fast intersection check
             if ( empty( array_intersect( (array) $user->roles, $roles ) ) ) {
                 return false;
             }
         }
-        
+
         // Only apply filters if there are listeners
         if ( has_filter( 'ultraguard_widget_user_can_view' ) ) {
             return (bool) apply_filters( 'ultraguard_widget_user_can_view', true, $this->id, $this->config );
         }
-        
+
         return true;
     }
-    
+
     /**
      * Handle AJAX refresh - OPTIMIZED
      *
@@ -1218,7 +1218,7 @@ abstract class BaseWidget {
             return $error_response;
         }
     }
-    
+
     /**
      * Handle AJAX configuration
      *
@@ -1243,28 +1243,28 @@ abstract class BaseWidget {
                 'error' => esc_html__( 'Insufficient permissions', 'ultraguard-pro' )
             );
         }
-        
+
         if ( ! is_array( $new_config ) ) {
             $new_config = array();
         }
-        
+
         $this->config = $this->parse_config( $new_config );
-        
+
         $response = array(
             'success' => true,
             'config' => $this->get_public_config(),
             'content' => $this->render(),
             'widget_id' => $this->id
         );
-        
+
         // Only fire action if there are listeners
         if ( has_action( 'ultraguard_widget_ajax_configure' ) ) {
             do_action( 'ultraguard_widget_ajax_configure', $this->id, $new_config, $response );
         }
-        
+
         return $response;
     }
-    
+
     /**
      * Handle AJAX export
      *
@@ -1287,7 +1287,7 @@ abstract class BaseWidget {
                 'error' => esc_html__( 'Insufficient permissions', 'ultraguard-pro' )
             );
         }
-        
+
         $export_data = array(
             'id' => $this->id,
             'type' => $this->get_type(),
@@ -1296,20 +1296,20 @@ abstract class BaseWidget {
             'timestamp' => time(),
             'version' => '1.0.0'
         );
-        
+
         $response = array(
             'success' => true,
             'data' => $export_data
         );
-        
+
         // Only fire action if there are listeners
         if ( has_action( 'ultraguard_widget_ajax_export' ) ) {
             do_action( 'ultraguard_widget_ajax_export', $this->id, $export_data, $response );
         }
-        
+
         return $response;
     }
-    
+
     /**
      * Get widget ID
      *
@@ -1326,7 +1326,7 @@ abstract class BaseWidget {
     public function get_id() {
         return $this->id;
     }
-    
+
     /**
      * Get widget configuration
      *
@@ -1343,7 +1343,7 @@ abstract class BaseWidget {
     public function get_config() {
         return $this->config;
     }
-    
+
     /**
      * Get widget data
      *

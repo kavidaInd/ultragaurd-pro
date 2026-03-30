@@ -9,6 +9,8 @@ use UltraguardPro\Plugin;
 
 class UptimeCheckEngine extends BaseController {
 
+    private const INTERNAL_REQUEST_ACTION = 'uptime-monitor';
+
     public function __construct( ?Plugin $plugin = null ) {
         parent::__construct( $plugin );
     }
@@ -17,7 +19,15 @@ class UptimeCheckEngine extends BaseController {
         $table    = $this->getTable( 'uptime_checks' );
         $previous = $table && method_exists( $table, 'get_latest_for_url' ) ? $table->get_latest_for_url( $url ) : null;
         $start    = microtime( true );
-        $response = wp_remote_get( $url, [ 'timeout' => 15, 'redirection' => 3 ] );
+        $response = wp_remote_get( $url, [
+            'timeout'     => 15,
+            'redirection' => 3,
+            'user-agent'  => $this->get_monitor_user_agent(),
+            'headers'     => [
+                'X-UltraGuard-Internal'       => self::INTERNAL_REQUEST_ACTION,
+                'X-UltraGuard-Internal-Token' => $this->get_internal_request_token(),
+            ],
+        ] );
         $elapsed  = (int) round( ( microtime( true ) - $start ) * 1000 );
 
         if ( is_wp_error( $response ) ) {
@@ -54,6 +64,15 @@ class UptimeCheckEngine extends BaseController {
         }
 
         return $result;
+    }
+
+    private function get_monitor_user_agent(): string {
+        $version = defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0.0';
+        return 'UltraGuard-Uptime-Monitor/' . $version;
+    }
+
+    private function get_internal_request_token(): string {
+        return wp_hash( self::INTERNAL_REQUEST_ACTION . '|' . untrailingslashit( home_url() ), 'auth' );
     }
 
     public function check_ssl( string $domain ): array {

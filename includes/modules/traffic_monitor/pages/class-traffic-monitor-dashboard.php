@@ -197,7 +197,7 @@ class TrafficMonitorDashboard extends BasePage {
             'span'      => 5,
             'title' => __( 'Top Source Countries', 'ultraguard-pro' ),
             'icon'  => 'dashicons-location-alt',
-            
+
             'data'  => $country_bars,
         ];
 

@@ -1,7 +1,7 @@
 <?php
 /**
  * AJAX Manager - Performance Optimized
- * 
+ *
  * This file contains the AjaxManager class which provides a centralized,
  * high-performance system for handling AJAX requests within the UltraGuard Pro
  * plugin. The class implements security best practices, rate limiting, and
@@ -52,7 +52,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * // Initialize and register a custom action
  * $ajax_manager = AjaxManager::get_instance();
  * $ajax_manager->register_action('custom_action', [$this, 'callback_method'], true);
- * 
+ *
  * // Handle AJAX request in callback
  * public function callback_method() {
  *     // Process request
@@ -60,7 +60,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * }
  */
 class AjaxManager {
-    
+
     /**
      * Registered AJAX actions
      *
@@ -103,7 +103,7 @@ class AjaxManager {
 
         return current_user_can( 'manage_options' ) || ( is_multisite() && current_user_can( 'manage_network_options' ) );
     }
-    
+
     /**
      * Instance for singleton pattern
      *
@@ -115,7 +115,7 @@ class AjaxManager {
      * @static
      */
     private static $instance = null;
-    
+
     /**
      * Nonce key mapping for quick lookup
      *
@@ -137,7 +137,7 @@ class AjaxManager {
         'ultraguard_export'          => 'ultraguard_export',
         'ultraguard_import'          => 'ultraguard_import',
     ];
-    
+
     /**
      * Static cache for client IP
      *
@@ -149,7 +149,7 @@ class AjaxManager {
      * @static
      */
     private static $client_ip = null;
-    
+
     /**
      * Get singleton instance
      *
@@ -166,7 +166,7 @@ class AjaxManager {
         }
         return self::$instance;
     }
-    
+
     /**
      * Constructor
      *
@@ -179,7 +179,7 @@ class AjaxManager {
         // Delayed hook initialization to reduce overhead
         add_action( 'init', [ $this, 'init_hooks' ], 1 );
     }
-    
+
     /**
      * Initialize WordPress hooks
      *
@@ -209,7 +209,7 @@ class AjaxManager {
             add_action( 'wp_ajax_' . $action, [ $this, $method ] );
         }
     }
-    
+
     /**
      * Register AJAX action
      *
@@ -320,7 +320,7 @@ class AjaxManager {
 
         return true;
     }
-    
+
     /**
      * Handle custom AJAX action
      *
@@ -397,7 +397,7 @@ class AjaxManager {
 
         do_action( 'ultraguard_after_ajax_action', $action, $current_action );
     }
-    
+
     /**
      * Handle save options
      *
@@ -421,17 +421,17 @@ class AjaxManager {
      */
     public function handle_save_options() {
         $this->verify_nonce( 'ultraguard_save_options' );
-        
+
         if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
-        
+
         $options = isset( $_POST['options'] ) ? wp_unslash( $_POST['options'] ) : []; // wp_unslash before sanitization
-        
+
         if ( empty( $options ) || ! is_array( $options ) ) {
             $this->send_error( esc_html__( 'No options provided', 'ultraguard-pro' ) );
         }
-        
+
         // Sanitize options
         $sanitized_options = [];
         foreach ( $options as $key => $value ) {
@@ -441,14 +441,14 @@ class AjaxManager {
             $sanitized_key = sanitize_key( $key );
             $sanitized_options[ $sanitized_key ] = $this->sanitize_option( $sanitized_key, $value );
         }
-        
+
         if ( empty( $sanitized_options ) ) {
             $this->send_error( esc_html__( 'No valid options to save', 'ultraguard-pro' ) );
         }
-        
+
         // Allow filtering of options before saving
         $sanitized_options = apply_filters( 'ultraguard_options_before_save', $sanitized_options );
-        
+
         // Save options with batched updates where possible
         $saved_count = 0;
         foreach ( $sanitized_options as $key => $value ) {
@@ -456,16 +456,17 @@ class AjaxManager {
                 $saved_count++;
             }
         }
-        
+
         do_action( 'ultraguard_options_saved', $sanitized_options, $saved_count );
-        
+
         $this->send_success( [
-            'message'     => sprintf( esc_html__( '%d options saved successfully', 'ultraguard-pro' ), $saved_count ),
+            /* translators: %1$d: count of saved options */
+            'message'     => sprintf( esc_html__( '%1$d options saved successfully', 'ultraguard-pro' ), $saved_count ),
             'options'     => $sanitized_options,
             'saved_count' => $saved_count,
         ] );
     }
-    
+
     /**
      * Handle load data
      *
@@ -477,29 +478,29 @@ class AjaxManager {
      */
     public function handle_load_data() {
         $this->verify_nonce( 'ultraguard_load_data' );
-        
+
         if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
-        
-        $source  = isset( $_POST['source'] ) ? $this->sanitize_array( (array) $_POST['source'] ) : [];
-        $context = isset( $_POST['context'] ) ? $this->sanitize_array( (array) $_POST['context'] ) : [];
-        
+
+        $source  = isset( $_POST['source'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['source'] ) ) : [];
+        $context = isset( $_POST['context'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['context'] ) ) : [];
+
         if ( ! class_exists( 'UltraguardPro\view\DataLoader' ) ) {
             $this->send_error( esc_html__( 'Data loader not available', 'ultraguard-pro' ) );
         }
-        
+
         $loader = \UltraguardPro\view\DataLoader::get_instance();
         $data   = $loader->load( $source, $context );
-        
+
         // Allow filtering of loaded data
         $data = apply_filters( 'ultraguard_loaded_data', $data, $source, $context );
-        
+
         $this->send_success( [
             'data' => $data,
         ] );
     }
-    
+
     /**
      * Handle widget refresh
      *
@@ -510,23 +511,23 @@ class AjaxManager {
      */
     public function handle_refresh_widget() {
         $this->verify_nonce( 'ultraguard_refresh_widget' );
-        
+
         if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
-        
-        $widget_id = isset( $_POST['widget_id'] ) ? sanitize_key( $_POST['widget_id'] ) : '';
-        $config    = isset( $_POST['config'] ) ? $this->sanitize_array( (array) $_POST['config'] ) : [];
-        $data      = isset( $_POST['data'] ) ? $this->sanitize_array( (array) $_POST['data'] ) : [];
-        
+
+        $widget_id = isset( $_POST['widget_id'] ) ? sanitize_key( wp_unslash( $_POST['widget_id'] ) ) : '';
+        $config    = isset( $_POST['config'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['config'] ) ) : [];
+        $data      = isset( $_POST['data'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['data'] ) ) : [];
+
         if ( empty( $widget_id ) ) {
             $this->send_error( esc_html__( 'Widget ID required', 'ultraguard-pro' ) );
         }
-        
+
         if ( ! class_exists( 'UltraguardPro\view\RenderEngine' ) ) {
             $this->send_error( esc_html__( 'Render engine not available', 'ultraguard-pro' ) );
         }
-        
+
         // Render widget
         $render_engine  = \UltraguardPro\view\RenderEngine::get_instance();
         $widget_scheme  = [
@@ -535,13 +536,13 @@ class AjaxManager {
             'data' => $data,
         ];
         $widget_html    = $render_engine->render( $widget_scheme, $config );
-        
+
         $this->send_success( [
             'html'      => $widget_html,
             'widget_id' => $widget_id,
         ] );
     }
-    
+
     /**
      * Handle field validation
      *
@@ -553,29 +554,29 @@ class AjaxManager {
      */
     public function handle_validate_field() {
         $this->verify_nonce( 'ultraguard_validate_field' );
-        
-        $field = isset( $_POST['field'] ) ? sanitize_key( $_POST['field'] ) : '';
-        $value = isset( $_POST['value'] ) ? $this->sanitize_validation_value( $_POST['value'] ) : '';
-        $rules = isset( $_POST['rules'] ) ? $this->sanitize_array( (array) $_POST['rules'] ) : [];
-        
+
+        $field = isset( $_POST['field'] ) ? sanitize_key( wp_unslash( $_POST['field'] ) ) : '';
+        $value = isset( $_POST['value'] ) ? $this->sanitize_validation_value( wp_unslash( $_POST['value'] ) ) : '';
+        $rules = isset( $_POST['rules'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['rules'] ) ) : [];
+
         if ( empty( $field ) ) {
             $this->send_error( esc_html__( 'Field name required', 'ultraguard-pro' ) );
         }
-        
+
         if ( ! class_exists( 'UltraguardPro\core\ValidationEngine' ) ) {
             $this->send_error( esc_html__( 'Validation engine not available', 'ultraguard-pro' ) );
         }
-        
+
         $validation_engine = ValidationEngine::get_instance();
         $is_valid          = $validation_engine->validate( [ $field => $value ], [ $field => $rules ] );
-        
+
         $this->send_success( [
             'valid'   => $is_valid,
             'errors'  => $validation_engine->get_errors(),
             'field'   => $field,
         ] );
     }
-    
+
     /**
      * Handle search request
      *
@@ -587,22 +588,22 @@ class AjaxManager {
      */
     public function handle_search() {
         $this->verify_nonce( 'ultraguard_search' );
-        
+
         if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
-        
+
         $query = isset( $_POST['query'] ) ? sanitize_text_field( wp_unslash( $_POST['query'] ) ) : '';
-        $type  = isset( $_POST['type'] ) ? sanitize_key( $_POST['type'] ) : '';
+        $type  = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : '';
         $limit = isset( $_POST['limit'] ) ? absint( $_POST['limit'] ) : 10;
-        
+
         if ( empty( $query ) ) {
             $this->send_error( esc_html__( 'Search query required', 'ultraguard-pro' ) );
         }
-        
+
         // Allow filtering of search parameters
         $search_params = apply_filters( 'ultraguard_search_params', compact( 'query', 'type', 'limit' ) );
-        
+
         // Implement search logic based on type
         switch ( $search_params['type'] ) {
             case 'users':
@@ -614,17 +615,17 @@ class AjaxManager {
             default:
                 $results = $this->search_generic( $search_params['query'], $search_params['limit'] );
         }
-        
+
         // Allow filtering of search results
         $results = apply_filters( 'ultraguard_search_results', $results, $search_params );
-        
+
         $this->send_success( [
             'results' => $results,
             'query'   => $search_params['query'],
             'type'    => $search_params['type'],
         ] );
     }
-    
+
     /**
      * Handle bulk action
      *
@@ -636,33 +637,34 @@ class AjaxManager {
      */
     public function handle_bulk_action() {
         $this->verify_nonce( 'ultraguard_bulk_action' );
-        
+
         if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
-        
-        $action = isset( $_POST['bulk_action'] ) ? sanitize_key( $_POST['bulk_action'] ) : '';
+
+        $action = isset( $_POST['bulk_action'] ) ? sanitize_key( wp_unslash( $_POST['bulk_action'] ) ) : '';
         $items  = isset( $_POST['items'] ) ? array_map( 'absint', (array) $_POST['items'] ) : [];
-        
+
         if ( empty( $action ) ) {
             $this->send_error( esc_html__( 'No action specified', 'ultraguard-pro' ) );
         }
-        
+
         if ( empty( $items ) ) {
             $this->send_error( esc_html__( 'No items selected', 'ultraguard-pro' ) );
         }
-        
+
         $processed = $this->process_bulk_action( $action, $items );
-        
+
         do_action( 'ultraguard_bulk_action_processed', $action, $items, $processed );
-        
+
         $this->send_success( [
-            'message'    => sprintf( esc_html__( 'Processed %d items', 'ultraguard-pro' ), $processed ),
+            /* translators: %1$d: number of items processed */
+            'message'    => sprintf( esc_html__( 'Processed %1$d items', 'ultraguard-pro' ), $processed ),
             'processed'  => $processed,
             'action'     => $action,
         ] );
     }
-    
+
     /**
      * Verify nonce
      *
@@ -700,7 +702,7 @@ class AjaxManager {
         ] );
         $this->send_error( esc_html__( 'Security verification failed', 'ultraguard-pro' ) );
     }
-    
+
     /**
      * Send JSON success response
      *
@@ -725,7 +727,7 @@ class AjaxManager {
 
         $response->send( 200 );
     }
-    
+
     /**
      * Send JSON error response
      *
@@ -745,7 +747,7 @@ class AjaxManager {
             ->error( $message, (string) $code )
             ->send( is_int( $code ) ? $code : 400 );
     }
-    
+
     /**
      * Sanitize option value
      *
@@ -761,22 +763,22 @@ class AjaxManager {
         if ( is_array( $value ) ) {
             return $this->sanitize_array( $value );
         }
-        
+
         if ( is_string( $value ) ) {
             return sanitize_text_field( $value );
         }
-        
+
         if ( is_numeric( $value ) ) {
             return $value + 0; // Convert to int/float without function call
         }
-        
+
         if ( is_bool( $value ) ) {
             return (bool) $value;
         }
-        
+
         return '';
     }
-    
+
     /**
      * Sanitize array values
      *
@@ -791,7 +793,7 @@ class AjaxManager {
         if ( ! is_array( $array ) ) {
             return [];
         }
-        
+
         $sanitized = [];
         foreach ( $array as $key => $value ) {
             $sanitized_key = is_string( $key ) ? sanitize_key( $key ) : $key;
@@ -801,10 +803,10 @@ class AjaxManager {
                 $sanitized[ $sanitized_key ] = sanitize_text_field( (string) $value );
             }
         }
-        
+
         return $sanitized;
     }
-    
+
     /**
      * Sanitize validation value
      *
@@ -819,14 +821,14 @@ class AjaxManager {
         if ( is_array( $value ) ) {
             return $this->sanitize_array( $value );
         }
-        
+
         if ( is_string( $value ) ) {
             return sanitize_text_field( $value );
         }
-        
+
         return $value;
     }
-    
+
     /**
      * Check rate limiting
      *
@@ -888,7 +890,7 @@ class AjaxManager {
 
         return $attempts <= $rate_limit;
     }
-    
+
     /**
      * Get client IP address with static caching
      *
@@ -902,13 +904,13 @@ class AjaxManager {
         if ( null !== self::$client_ip ) {
             return self::$client_ip;
         }
-        
+
         // Sanitize once and cache
         self::$client_ip = \UltraguardPro\core\Utils::get_client_ip();
-        
+
         return self::$client_ip;
     }
-    
+
     /**
      * Log security event
      *
@@ -927,7 +929,7 @@ class AjaxManager {
             \UltraguardPro\core\Logger::warning( $message, $context );
         }
     }
-    
+
     /**
      * Get nonce key for action with optimized lookup
      *
@@ -941,7 +943,7 @@ class AjaxManager {
     protected function get_nonce_key_for_action( $action ) {
         return self::$nonce_keys[ $action ] ?? 'ultraguard_admin_nonce';
     }
-    
+
     /**
      * Check if action is public
      *
@@ -955,7 +957,7 @@ class AjaxManager {
     protected function is_public_action( $action ) {
         return 0 === strpos( $action, 'wp_ajax_nopriv_' );
     }
-    
+
     /**
      * Process bulk action
      *
@@ -969,16 +971,16 @@ class AjaxManager {
      */
     protected function process_bulk_action( $action, $items ) {
         $processed = 0;
-        
+
         foreach ( $items as $item_id ) {
             if ( $this->process_single_item( $action, $item_id ) ) {
                 $processed++;
             }
         }
-        
+
         return $processed;
     }
-    
+
     /**
      * Process single item for bulk action
      *
@@ -993,11 +995,11 @@ class AjaxManager {
     protected function process_single_item( $action, $item_id ) {
         // Allow filtering of bulk action processing
         $result = apply_filters( 'ultraguard_process_bulk_item', false, $action, $item_id );
-        
+
         if ( false !== $result ) {
             return $result;
         }
-        
+
         // Implement specific item processing logic
         switch ( $action ) {
             case 'delete':
@@ -1017,7 +1019,7 @@ class AjaxManager {
                 return false;
         }
     }
-    
+
     /**
      * Search users with optimized query
      *
@@ -1036,7 +1038,7 @@ class AjaxManager {
             'number'         => $limit,
             'fields'         => [ 'ID', 'user_login', 'display_name', 'user_email' ],
         ] );
-        
+
         $results = [];
         foreach ( $users as $user ) {
             $results[] = [
@@ -1045,10 +1047,10 @@ class AjaxManager {
                 'data' => $user,
             ];
         }
-        
+
         return $results;
     }
-    
+
     /**
      * Search posts with optimized query
      *
@@ -1069,7 +1071,7 @@ class AjaxManager {
             'no_found_rows'    => true, // Don't calculate total rows for performance
             'suppress_filters' => false,
         ] );
-        
+
         $results = [];
         foreach ( $posts as $post ) {
             $results[] = [
@@ -1078,10 +1080,10 @@ class AjaxManager {
                 'data' => $post,
             ];
         }
-        
+
         return $results;
     }
-    
+
     /**
      * Generic search
      *
@@ -1164,7 +1166,7 @@ class AjaxManager {
 
         return array_slice( $results, 0, $limit );
     }
-    
+
     /**
      * Clear cached client IP (for testing)
      *
@@ -1178,7 +1180,7 @@ class AjaxManager {
     public static function clear_ip_cache() {
         self::$client_ip = null;
     }
-    
+
     /**
      * Handle widget action (placeholder)
      *
@@ -1194,9 +1196,9 @@ class AjaxManager {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
 
-        $widget_id = isset( $_POST['widget_id'] ) ? sanitize_key( $_POST['widget_id'] ) : '';
-        $action    = isset( $_POST['widget_action'] ) ? sanitize_key( $_POST['widget_action'] ) : '';
-        $data      = isset( $_POST['data'] ) ? $this->sanitize_array( (array) $_POST['data'] ) : [];
+        $widget_id = isset( $_POST['widget_id'] ) ? sanitize_key( wp_unslash( $_POST['widget_id'] ) ) : '';
+        $action    = isset( $_POST['widget_action'] ) ? sanitize_key( wp_unslash( $_POST['widget_action'] ) ) : '';
+        $data      = isset( $_POST['data'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['data'] ) ) : [];
 
         if ( empty( $widget_id ) || empty( $action ) ) {
             $this->send_error( esc_html__( 'Widget ID and action are required', 'ultraguard-pro' ) );
@@ -1207,7 +1209,7 @@ class AjaxManager {
 
         if ( null === $result ) {
             $this->send_error(
-                sprintf( esc_html__( 'No handler registered for widget "%s" action "%s"', 'ultraguard-pro' ), $widget_id, $action )
+                sprintf( esc_html__( 'No handler registered for widget "%1$s" action "%2$s"', 'ultraguard-pro' ), $widget_id, $action )
             );
         }
 
@@ -1217,7 +1219,7 @@ class AjaxManager {
             'result'    => $result,
         ] );
     }
-    
+
     /**
      * Handle export (placeholder)
      *
@@ -1233,8 +1235,8 @@ class AjaxManager {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
         }
 
-        $export_type = isset( $_POST['export_type'] ) ? sanitize_key( $_POST['export_type'] ) : 'settings';
-        $format      = isset( $_POST['format'] ) ? sanitize_key( $_POST['format'] ) : 'json';
+        $export_type = isset( $_POST['export_type'] ) ? sanitize_key( wp_unslash( $_POST['export_type'] ) ) : 'settings';
+        $format      = isset( $_POST['format'] ) ? sanitize_key( wp_unslash( $_POST['format'] ) ) : 'json';
 
         $data = apply_filters( 'ultraguard_export_data', [], $export_type );
 
@@ -1284,8 +1286,8 @@ class AjaxManager {
             header( 'Pragma: no-cache' );
             // $json is the output of wp_json_encode() — inherently safe.
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-            echo $json;
-            @unlink( $tmp_file );
+            echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded AJAX response  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded or nonce value, safe to output
+            wp_delete_file( $tmp_file );
             wp_die();
         }
 
@@ -1298,7 +1300,7 @@ class AjaxManager {
             'note'         => 'File will be auto-deleted after first download',
         ] );
     }
-    
+
     /**
      * Handle import (placeholder)
      *
@@ -1324,7 +1326,7 @@ class AjaxManager {
 
         // Or accept uploaded JSON file
         if ( null === $import_data && ! empty( $_FILES['import_file']['tmp_name'] ) ) {
-            $tmp = $_FILES['import_file']['tmp_name'];
+            $tmp = isset( $_FILES['import_file'] ) ? sanitize_text_field( wp_unslash( $_FILES['import_file']['tmp_name'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash
             if ( is_uploaded_file( $tmp ) ) {
                 // Enforce a 512 KB size cap before reading to prevent memory exhaustion.
                 if ( filesize( $tmp ) > 512 * 1024 ) {
@@ -1397,7 +1399,7 @@ class AjaxManager {
         do_action( 'ultraguard_settings_imported', $import_data, $imported );
 
         $this->send_success( [
-            'message'  => sprintf( esc_html__( 'Import complete: %d settings imported, %d skipped', 'ultraguard-pro' ), $imported, $skipped ),
+            'message'  => sprintf( esc_html__( 'Import complete: %1$d settings imported, %2$d skipped', 'ultraguard-pro' ), $imported, $skipped ),
             'imported' => $imported,
             'skipped'  => $skipped,
         ] );

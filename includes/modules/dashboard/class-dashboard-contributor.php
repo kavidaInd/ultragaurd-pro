@@ -195,6 +195,7 @@ class DashboardContributor {
             'label'    => __( 'Server Intelligence', 'ultraguard-pro' ),
             'status'   => $si_ok ? 'active' : 'warning',
             'detail'   => $last_pull
+                /* translators: %s: string */
                 ? sprintf( __( 'Last pull: %s', 'ultraguard-pro' ), human_time_diff( $last_pull ) . ' ago' )
                 : __( 'Never synced', 'ultraguard-pro' ),
             'icon'     => 'dashicons-cloud',

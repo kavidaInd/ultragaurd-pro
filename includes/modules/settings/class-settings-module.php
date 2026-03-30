@@ -51,6 +51,13 @@ class SettingsModule extends AbstractModule {
             $ajax->register_action( $action, $cb );
         }
 
+        // Public login-page UX settings (CAPTCHA, 2FA, Passkeys) are served by
+        // the Settings service itself because it owns the allowlist and optional
+        // nonce logic. Register a direct guest hook here so the live module
+        // bootstrap matches that contract instead of forcing the request through
+        // AjaxManager's admin-oriented nonce/capability pipeline.
+        add_action( 'wp_ajax_nopriv_ultraguard_get_setting', [ $service, 'handle_ajax_settings' ] );
+
         // Settings page registration handled via each module's own Settings subpage.
         add_action( 'ultraguard_register_admin_pages', [ $this, 'register_pages' ], 20, 1 );
 

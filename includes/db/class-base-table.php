@@ -841,7 +841,7 @@ abstract class BaseTable
         $cache_prefix = $this->cache_group . '_%_v' . $this->cache_version . '_' . sanitize_key($type) . '_%';
         $wpdb->query(
             $wpdb->prepare(
-                "DELETE FROM {$wpdb->options} 
+                "DELETE FROM {$wpdb->options}
                 WHERE (option_name LIKE %s OR option_name LIKE %s)",
                 '_transient_' . $cache_prefix,
                 '_transient_timeout_' . $cache_prefix
@@ -2471,6 +2471,7 @@ abstract class BaseTable
                     return date_i18n('M j', $timestamp);
                 case 'week':
                     $week_number = (int) substr($period, -2);
+                    /* translators: %d: integer */
                     return sprintf(__('Week %d', 'ultraguard-pro'), $week_number);
                 case 'month':
                     return date_i18n('M Y', $timestamp);
@@ -3202,8 +3203,8 @@ abstract class BaseTable
 
             $where_sql = $this->build_where_clause($conditions);
 
-            $query = "SELECT COUNT(DISTINCT {$field}) 
-                      FROM {$table_name} 
+            $query = "SELECT COUNT(DISTINCT {$field})
+                      FROM {$table_name}
                       {$where_sql}";
 
             return (int) $wpdb->get_var($query);

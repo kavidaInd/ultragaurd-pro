@@ -144,6 +144,7 @@ class ComplianceReportsDashboard extends BasePage {
             'data'  => [
                 [ 'type' => 'paragraph', 'content' => $description ],
                 [ 'type' => 'paragraph', 'content' => __( 'Opens in a new tab. Use Print → Save as PDF to download.', 'ultraguard-pro' ) ],
+                /* translators: %s: string */
                 [ 'type' => 'paragraph', 'content' => sprintf( __( 'Includes: %s', 'ultraguard-pro' ), implode( ', ', $this->engine()->get_default_sections_for_type( $type ) ) ) ],
                 [
                     'type'         => 'button',

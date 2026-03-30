@@ -29,6 +29,7 @@ class AntivirusQuarantine extends BasePage {
         };
         return [
             'id'      => 'av-view-quar-' . $id,
+            /* translators: %d: integer */
             'title'   => sprintf( __( 'Quarantine Record #%d', 'ultraguard-pro' ), $id ),
             'size'    => 'medium',
             'content' => $this->modal_content( [
@@ -50,6 +51,7 @@ class AntivirusQuarantine extends BasePage {
         $id = (int) ( $r['id'] ?? 0 );
         return [
             'id'      => 'av-edit-quar-' . $id,
+            /* translators: %d: integer */
             'title'   => sprintf( __( 'Edit Quarantine Record #%d', 'ultraguard-pro' ), $id ),
             'size'    => 'small',
             'content' => $this->modal_content( [
@@ -179,6 +181,7 @@ class AntivirusQuarantine extends BasePage {
                 'title'    => __( 'Quarantine', 'ultraguard-pro' ),
                 'subtitle' => __( 'Isolated files that have been flagged as threats. Files here cannot execute.', 'ultraguard-pro' ),
                 'icon'     => 'dashicons-lock',
+                /* translators: %d: integer */
                 'badge'    => [ 'text' => sprintf( __( '%d active', 'ultraguard-pro' ), $stats['active'] ), 'badge_type' => $stats['active'] > 0 ? 'warning' : 'success' ],
             ],
             'data' => array_values( array_filter( [

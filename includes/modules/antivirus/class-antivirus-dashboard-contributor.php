@@ -55,12 +55,12 @@ class AntivirusDashboardContributor {
             'icon'     => 'dashicons-search',
             'text'     => __( 'Antivirus', 'ultraguard-pro' ),
             'badge'    => [ 'text' => $enabled ? __( 'Active', 'ultraguard-pro' ) : __( 'Off', 'ultraguard-pro' ), 'badge_type' => $enabled ? 'success' : 'secondary' ],
-            'actions'  => [ [ 
-                'type' => 'button', 
-                'text' => __( 'Manage', 'ultraguard-pro' ), 
+            'actions'  => [ [
+                'type' => 'button',
+                'text' => __( 'Manage', 'ultraguard-pro' ),
                 'size' => 'small',
-                'button_style' => 'secondary', 
-                'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=antivirus' ) 
+                'button_style' => 'secondary',
+                'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=antivirus' )
                 ] ],
             'priority' => 30,
         ] );

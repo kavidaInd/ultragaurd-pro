@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * @see        \UltraguardPro\view\RenderEngine
  */
 class Admin{
-    
+
     /**
      * Instance for singleton pattern
      *
@@ -46,7 +46,7 @@ class Admin{
      * @access private
      */
     private $render_engine = null;
-    
+
     /**
      * Registered admin pages
      *
@@ -56,7 +56,7 @@ class Admin{
      * @access private
      */
     private $pages = [];
-    
+
     /**
      * Cached page hierarchy
      *
@@ -66,7 +66,7 @@ class Admin{
      * @access private
      */
     private $page_hierarchy_cache = null;
-    
+
     /**
      * Cached child pages by parent
      *
@@ -76,7 +76,7 @@ class Admin{
      * @access private
      */
     private $child_pages_cache = [];
-    
+
     /**
      * Cached main page config
      *
@@ -86,7 +86,7 @@ class Admin{
      * @access private
      */
     private $main_page_config_cache = null;
-    
+
     /**
      * Main parent menu slug
      *
@@ -96,7 +96,7 @@ class Admin{
      * @access private
      */
     private $parent_menu_slug = 'ultraguard-pro';
-    
+
     /**
      * Logo configuration
      *
@@ -106,7 +106,7 @@ class Admin{
      * @access private
      */
     private $logo_config = [];
-    
+
     /**
      * Whether components are initialized
      *
@@ -116,7 +116,7 @@ class Admin{
      * @access private
      */
     private $components_initialized = false;
-    
+
     /**
      * Admin page hook for current request
      *
@@ -126,7 +126,7 @@ class Admin{
      * @access private
      */
     private $current_admin_hook = null;
-    
+
     /**
      * License info instance
      *
@@ -134,7 +134,7 @@ class Admin{
      * @access private
      */
     private $license = null;
-    
+
     /**
      * Whether to show free plan footer notice
      *
@@ -142,7 +142,7 @@ class Admin{
      * @access private
      */
     private $show_free_footer = true;
-    
+
     /**
      * Free plan footer notice dismissed transient
      *
@@ -150,7 +150,7 @@ class Admin{
      * @access private
      */
     private const FOOTER_DISMISS_TRANSIENT = 'ultraguard_free_footer_dismissed';
-    
+
     /**
      * Free plan footer notice dismissal duration (7 days)
      *
@@ -179,7 +179,7 @@ class Admin{
         }
         return self::$instance;
     }
-    
+
     /**
      * Constructor - Private to prevent direct instantiation
      *
@@ -191,7 +191,7 @@ class Admin{
      */
     private function __construct($plugin = null) {
         $this->plugin = $plugin;
-        
+
         add_action( 'admin_menu', [ $this, 'admin_menu_early' ], 5 );
         add_action( 'admin_menu', [ $this, 'admin_menu_late' ], 10 );
         // Priority 1: register shared handles on EVERY admin page so that
@@ -203,7 +203,7 @@ class Admin{
         add_action( 'admin_notices', [ $this, 'maybe_show_free_footer_notice' ] );
         add_filter( 'admin_body_class', [ $this, 'add_admin_body_class' ] );
     }
-    
+
     /**
      * Early admin menu hook for page registration
      *
@@ -221,7 +221,7 @@ class Admin{
         $this->init_components();
         do_action( 'ultraguard_register_admin_pages', $this );
     }
-    
+
     /**
      * Late admin menu hook for page registration
      *
@@ -237,7 +237,7 @@ class Admin{
     public function admin_menu_late() {
         $this->register_admin_pages();
     }
-    
+
     /**
      * Initialize components only when needed
      *
@@ -255,14 +255,14 @@ class Admin{
         if ( $this->components_initialized ) {
             return;
         }
-        
+
         $this->render_engine = RenderEngine::get_instance();
         $this->init_logo_config();
         $this->register_default_renderers();
-        
+
         $this->components_initialized = true;
     }
-    
+
     /**
      * Initialize logo configuration with license awareness
      *
@@ -277,7 +277,7 @@ class Admin{
      */
     private function init_logo_config() {
         $is_pro = $this->get_license()->isPro();
-        
+
         $default_logo = [
             'type'           => 'icon',
             'icon'           => 'fa-solid fa-shield-halved',
@@ -286,10 +286,10 @@ class Admin{
             'secondary_text' => $is_pro ? 'Pro' : 'Free',
             'show_text'      => true,
         ];
-        
+
         $this->logo_config = apply_filters( 'ultraguard_logo_config', $default_logo );
     }
-    
+
     /**
      * Register default renderers
      *
@@ -305,7 +305,7 @@ class Admin{
     private function register_default_renderers() {
         do_action( 'ultraguard_register_renderers', $this->render_engine );
     }
-    
+
     /**
      * Register a new admin page
      *
@@ -320,17 +320,17 @@ class Admin{
     public function register_page( $config ) {
         // SECURE: Ensure config is always an array
         $config = is_array( $config ) ? $config : [];
-        
+
         // Validate required fields with safe defaults
         $required_fields = [ 'id', 'page_title', 'menu_title', 'scheme_callback' ];
         foreach ( $required_fields as $field ) {
             if ( empty( $config[ $field ] ) ) {
                 _doing_it_wrong(
                     __METHOD__,
-                    sprintf( 
+                    sprintf(
                         /* translators: %s: field name */
                         __( 'Missing required field: %s', 'ultraguard-pro' ),
-                        $field 
+                        $field
                     ),
                     '1.0.0'
                 );
@@ -339,7 +339,7 @@ class Admin{
         }
 
         $page_id = $config['id'] ?? '';
-        
+
         // Check if page ID already exists
         if ( isset( $this->pages[ $page_id ] ) ) {
             _doing_it_wrong(
@@ -584,20 +584,20 @@ class Admin{
         if ( null !== $this->page_hierarchy_cache ) {
             return $this->page_hierarchy_cache;
         }
-        
+
         $hierarchy = [];
         $pages = $this->pages;
 
         foreach ( $pages as $page_id => $page_config ) {
             $parent_id = $page_config['parent_id'] ?? '';
-            
+
             if ( empty( $parent_id ) ) {
                 // This is a top-level page
                 $hierarchy[ $page_id ] = [
                     'page'     => $page_config,
                     'children' => []
                 ];
-                
+
                 // If this parent page has children, add the parent itself as first child
                 if ( $this->has_children( $page_id ) ) {
                     $parent_as_child = $page_config;
@@ -614,7 +614,7 @@ class Admin{
                             'page'     => $parent_page,
                             'children' => []
                         ];
-                        
+
                         // Add parent as first child if it has children
                         if ( $this->has_children( $parent_id ) ) {
                             $parent_as_child = $parent_page;
@@ -624,7 +624,7 @@ class Admin{
                         }
                     }
                 }
-                
+
                 if ( isset( $hierarchy[ $parent_id ] ) ) {
                     $hierarchy[ $parent_id ]['children'][ $page_id ] = $page_config;
                 }
@@ -633,10 +633,10 @@ class Admin{
 
         // Cache the result
         $this->page_hierarchy_cache = $hierarchy;
-        
+
         return $hierarchy;
     }
-    
+
     /**
      * Get all child pages for a parent
      *
@@ -653,15 +653,15 @@ class Admin{
         if ( ! is_string( $parent_id ) || empty( $parent_id ) ) {
             return [];
         }
-        
+
         // Return cached result if available
         if ( isset( $this->child_pages_cache[ $parent_id ] ) ) {
             return $this->child_pages_cache[ $parent_id ];
         }
-        
+
         $children = [];
         $pages = $this->pages;
-        
+
         foreach ( $pages as $page_id => $page_config ) {
             $page_parent_id = $page_config['parent_id'] ?? '';
             if ( $page_parent_id === $parent_id ) {
@@ -674,10 +674,10 @@ class Admin{
 
         // Cache the result
         $this->child_pages_cache[ $parent_id ] = $children;
-        
+
         return $children;
     }
-    
+
     /**
      * Sort callback for priority comparison
      *
@@ -695,7 +695,7 @@ class Admin{
         $priority_b = $b['priority'] ?? 10;
         return $priority_a - $priority_b;
     }
-    
+
     /**
      * Sort callback for child pages
      *
@@ -706,18 +706,18 @@ class Admin{
     private function sort_child_pages( $a, $b ) {
         $a_is_overview = ! empty( $a['is_parent_overview'] );
         $b_is_overview = ! empty( $b['is_parent_overview'] );
-        
+
         if ( $a_is_overview && ! $b_is_overview ) {
             return -1;
         } elseif ( ! $a_is_overview && $b_is_overview ) {
             return 1;
         }
-        
+
         $priority_a = $a['priority'] ?? 10;
         $priority_b = $b['priority'] ?? 10;
         return $priority_a - $priority_b;
     }
-    
+
     /**
      * Check if page has children
      *
@@ -734,7 +734,7 @@ class Admin{
         }
         return ! empty( $this->get_child_pages( $page_id ) );
     }
-    
+
     /**
      * Get the main page configuration (first parent, or first page)
      *
@@ -750,9 +750,9 @@ class Admin{
         if ( null !== $this->main_page_config_cache ) {
             return $this->main_page_config_cache;
         }
-        
+
         $pages = $this->pages;
-        
+
         if ( empty( $pages ) ) {
             // Comprehensive failsafe defaults
             $config = [
@@ -771,7 +771,7 @@ class Admin{
                 'show_free_footer' => true,
                 'scheme_callback'  => function() { return []; }
             ];
-            
+
             $this->main_page_config_cache = $config;
             return $config;
         }
@@ -787,7 +787,7 @@ class Admin{
                 return $page;
             }
         }
-        
+
         // Fallback to first registered page
         $first_page = reset( $pages );
         if ( $first_page ) {
@@ -813,11 +813,11 @@ class Admin{
             'show_free_footer' => true,
             'scheme_callback'  => function() { return []; }
         ];
-        
+
         $this->main_page_config_cache = $config;
         return $config;
     }
-    
+
     /**
      * Sort callback for main pages
      *
@@ -833,16 +833,16 @@ class Admin{
     private function sort_main_pages( $a, $b ) {
         $priority_a = ! empty( $a['is_parent'] ) ? -1 : 1;
         $priority_b = ! empty( $b['is_parent'] ) ? -1 : 1;
-        
+
         if ( $priority_a !== $priority_b ) {
             return $priority_a - $priority_b;
         }
-        
+
         $priority_a = $a['priority'] ?? 10;
         $priority_b = $b['priority'] ?? 10;
         return $priority_a - $priority_b;
     }
-    
+
     /**
      * Get the ID of the default page to show
      *
@@ -857,7 +857,7 @@ class Admin{
         $main_config = $this->get_main_page_config();
         return $main_config['id'] ?? 'default';
     }
-    
+
     /**
      * Register admin pages in WordPress
      *
@@ -878,7 +878,7 @@ class Admin{
 
         // Get the main page configuration
         $main_page_config = $this->get_main_page_config();
-        
+
         add_menu_page(
             $main_page_config['page_title'] ?? 'UltraGuard Pro',
             $main_page_config['menu_title'] ?? 'UltraGuard Pro',
@@ -888,7 +888,7 @@ class Admin{
             $this->get_wordpress_menu_icon( (string) ( $main_page_config['icon'] ?? 'dashicons-shield' ) ),
             $main_page_config['position'] ?? null
         );
-        
+
         /**
          * Action after all admin pages are registered
          *
@@ -896,7 +896,7 @@ class Admin{
          */
         do_action( 'ultraguard_admin_pages_registered', $this->pages );
     }
-    
+
     /**
      * Render the logo with plan subtext
      *
@@ -916,17 +916,17 @@ class Admin{
             'secondary_text' => 'Pro',
             'show_text'      => true,
         ] );
-        
+
         ?>
         <div class="ultraguard-logo-container">
             <?php if ( 'image' === $config['type'] && ! empty( $config['image_url'] ) ) : ?>
-                <img src="<?php echo esc_url( $config['image_url'] ); ?>" 
-                     alt="<?php echo esc_attr( $config['primary_text'] ); ?>" 
+                <img src="<?php echo esc_url( $config['image_url'] ); ?>"
+                     alt="<?php echo esc_attr( $config['primary_text'] ); ?>"
                      class="ultraguard-app-logo-image">
             <?php else : ?>
                 <?php echo $this->render_icon_html( (string) $config['icon'], 'ultraguard-app-logo-icon' ); ?>
             <?php endif; ?>
-            
+
             <?php if ( $config['show_text'] ) : ?>
                 <div class="ultraguard-app-logo-text">
                     <span class="ultraguard-app-logo-primary"><?php echo esc_html( $config['primary_text'] ); ?></span>
@@ -938,7 +938,7 @@ class Admin{
         </div>
         <?php
     }
-    
+
     /**
      * Render the entire App Shell (Sidebar + Content)
      *
@@ -953,24 +953,24 @@ class Admin{
         // Determine current page
         $current_page_id = $this->get_current_page_id();
         $page_config = $this->pages[ $current_page_id ] ?? null;
-        
+
         // Check if we should show free footer on this page
         $show_free_footer = $page_config['show_free_footer'] ?? true;
-        
+
         echo '<div id="ultraguard-framework-page" class="ultraguard-framework ultraguard-app-layout">';
         $this->render_app_sidebar( $current_page_id );
         echo '<main id="ultraguard-framework-content-wrapper" class="ultraguard-app-content-wrapper">';
         $this->render_page_content( $current_page_id );
-        
+
         // Render free footer if not pro and page allows it
 //        if ( $show_free_footer && ! $this->get_license()->isPro() ) {
 //            $this->render_free_footer();
 //        }
-//        
+//
         echo '</main>';
         echo '</div>';
     }
-    
+
     /**
      * Get current page ID from request
      *
@@ -984,14 +984,14 @@ class Admin{
     private function get_current_page_id() {
         // SECURE: Safe GET parameter access with default
         if ( isset( $_GET['ug_page'] ) && is_string( $_GET['ug_page'] ) ) {
-            $page_id = sanitize_key( $_GET['ug_page'] );
+            $page_id = sanitize_key( wp_unslash( $_GET['ug_page'] ) );
             if ( isset( $this->pages[ $page_id ] ) ) {
                 return $page_id;
             }
         }
         return $this->get_default_page_id();
     }
-    
+
     /**
      * Render the App Sidebar Navigation with hierarchy support
      *
@@ -1007,11 +1007,11 @@ class Admin{
         if ( ! is_string( $current_page_id ) ) {
             $current_page_id = $this->get_default_page_id();
         }
-        
+
         $hierarchy = $this->build_page_hierarchy();
         $main_config = $this->get_main_page_config();
         $main_slug = $main_config['menu_slug'] ?? $this->parent_menu_slug;
-        
+
         // Cache admin URL base
         static $admin_url_base = null;
         if ( null === $admin_url_base ) {
@@ -1169,7 +1169,7 @@ class Admin{
        </aside>
        <?php
     }
-    
+
     /**
      * Render sidebar upgrade CTA for free users
      *
@@ -1210,7 +1210,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         </div>
         <?php
     }
-    
+
     /**
      * Render free footer similar to MailManager
      *
@@ -1226,7 +1226,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         $compare_url = esc_url( self_admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN ) );
         $upgrade_url = esc_url( \UltraguardPro\support\UpgradeManager::external_upgrade_url() );
         $delay_days = LicenseInfo::FREE_UPDATE_DELAY;
-        
+
         $dismissed = get_transient( self::FOOTER_DISMISS_TRANSIENT . '_' . get_current_user_id() );
         $footer_class = $dismissed ? 'ultraguard-footer-dismissed' : '';
         ?>
@@ -1237,14 +1237,14 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                     <div class="ultraguard-footer-message">
                         <strong><?php esc_html_e( 'Free Plan — Definition updates delivered within 24 hours.', 'ultraguard-pro' ); ?></strong>
                         <p>
-                            <?php 
+                            <?php
                             printf(
                                 esc_html__(
                                     'Your malware signatures, antivirus database and firewall rules are pushed %d days after release. During that window your site is not protected against newly discovered threats.',
                                     'ultraguard-pro'
                                 ),
                                 $delay_days
-                            ); 
+                            );
                             ?>
                             <a href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" class="ultraguard-upgrade-link">
                                 <?php esc_html_e( 'Upgrade to UltraGuard Pro', 'ultraguard-pro' ); ?>
@@ -1253,7 +1253,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                         </p>
                     </div>
                 </div>
-                
+
                 <div class="ultraguard-footer-actions">
                     <a href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" class="button button-primary">
                         <span class="dashicons dashicons-arrow-up-alt"></span>
@@ -1265,7 +1265,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                     </button>
                 </div>
             </div>
-            
+
             <div class="ultraguard-footer-branding">
                 <?php
                 printf(
@@ -1280,12 +1280,12 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                 ?>
             </div>
         </div>
-        
+
         <?php $this->render_footer_styles(); ?>
         <?php $this->render_footer_script(); ?>
         <?php
     }
-    
+
     /**
      * Render footer styles
      *
@@ -1295,11 +1295,11 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
     private function render_footer_styles() {
         ?>
         <style>
-            
+
         </style>
         <?php
     }
-    
+
     /**
      * Render footer script for dismiss functionality
      *
@@ -1327,7 +1327,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         </script>
         <?php
     }
-    
+
     /**
      * Check if any child of a page is active
      *
@@ -1343,11 +1343,11 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         if ( ! is_string( $parent_id ) || ! is_string( $current_page_id ) ) {
             return false;
         }
-        
+
         $children = $this->get_child_pages( $parent_id );
         return isset( $children[ $current_page_id ] );
     }
-    
+
     /**
      * Render admin page content
      *
@@ -1363,7 +1363,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         if ( ! is_string( $page_id ) ) {
             $page_id = $this->get_default_page_id();
         }
-        
+
         // Find page configuration by ID
         if ( ! isset( $this->pages[ $page_id ] ) ) {
             $page_id = $this->get_default_page_id();
@@ -1374,7 +1374,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         if ( ! $page_config ) {
             wp_die( esc_html__( 'Page configuration not found', 'ultraguard-pro' ) );
         }
-        
+
         // Check user capability
         $capability = $page_config['capability'] ?? 'manage_options';
         $can_access_page = 'manage_options' === $capability
@@ -1384,7 +1384,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         if ( ! $can_access_page ) {
             wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'ultraguard-pro' ) );
         }
-        
+
         // Build context with license info
         $context = [
             'current_page' => $page_config['menu_slug'] ?? $this->parent_menu_slug,
@@ -1398,7 +1398,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                 'delay'    => $this->get_license()->getUpdateDelay(),
             ],
         ];
-        
+
         /**
          * Filter page context before rendering
          *
@@ -1408,7 +1408,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
          */
         $context = apply_filters( 'ultraguard_page_context', $context, $page_id, $page_config );
         $context = apply_filters( "ultraguard_page_context_{$page_id}", $context, $page_config );
-        
+
         // Get scheme from the registered callback.
         // Supports two formats:
         //   1. [object, 'method']          — legacy eager format (object already newed)
@@ -1435,12 +1435,12 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         }
 
         $scheme = call_user_func( $scheme_callback, $context );
-        
+
         // Validate scheme
         if ( ! is_array( $scheme ) ) {
             wp_die( esc_html__( 'Invalid page scheme returned from callback', 'ultraguard-pro' ) );
         }
-        
+
         /**
          * Filter page scheme before rendering
          *
@@ -1450,7 +1450,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
          */
         $scheme = apply_filters( 'ultraguard_page_scheme', $scheme, $page_id, $context );
         $scheme = apply_filters( "ultraguard_page_scheme_{$page_id}", $scheme, $context );
-        
+
         /**
          * Action before page render
          *
@@ -1459,10 +1459,10 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
          * @param array  $context Page context
          */
         do_action( 'ultraguard_before_page_render', $page_id, $scheme, $context );
-        
+
         // Render the page
         $output = $this->render_engine->render( $scheme, $context );
-        
+
         /**
          * Filter rendered page output
          *
@@ -1472,15 +1472,15 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
          */
         $output = apply_filters( 'ultraguard_page_output', $output, $page_id, $scheme );
         $output = apply_filters( "ultraguard_page_output_{$page_id}", $output, $scheme );
-        
+
         // $output is plugin-generated HTML assembled from scheme arrays.
         // We use a custom allowed-HTML map (not wp_kses_post) because form elements
         // and action buttons rely on data-* attributes (data-ajax, data-ajax-action,
         // data-nonce, data-confirm, etc.) that wp_kses_post strips entirely.
         echo wp_kses( $output, self::get_plugin_allowed_html() );
-        
+
         echo RenderEngine::render_footer_modals();
-        
+
         /**
          * Action after page render
          *
@@ -1490,7 +1490,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
          */
         do_action( 'ultraguard_after_page_render', $page_id, $scheme, $context );
     }
-    
+
     /**
      * Show free footer notice (if not dismissed)
      *
@@ -1519,18 +1519,18 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         if ( ! $screen || strpos( $screen->id, 'ultraguard' ) === false ) {
             return;
         }
-        
+
         // Don't show if pro
         if ( $this->get_license()->isPro() ) {
             return;
         }
-        
+
         // Check if dismissed
         $dismissed = get_transient( self::FOOTER_DISMISS_TRANSIENT . '_' . get_current_user_id() );
         if ( $dismissed ) {
             return;
         }
-        
+
         $delay_days = LicenseInfo::FREE_UPDATE_DELAY;
         $compare_url = self_admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN );
 $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
@@ -1538,7 +1538,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         <div class="notice notice-warning is-dismissible ultraguard-admin-notice">
             <p>
                 <strong><?php esc_html_e( 'UltraGuard Free Plan:', 'ultraguard-pro' ); ?></strong>
-                <?php 
+                <?php
                 printf(
                     esc_html__(
                         'Security definition updates are delayed by %d days. %sUpgrade to Pro%s for real-time protection.',
@@ -1554,7 +1554,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
                 <span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'ultraguard-pro' ); ?></span>
             </button>
         </div>
-        
+
         <script>
         jQuery(document).ready(function($) {
             $('.ultraguard-notice-dismiss').on('click', function() {
@@ -1568,7 +1568,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         </script>
         <?php
     }
-    
+
     /**
      * AJAX handler for dismissing free footer
      *
@@ -1581,17 +1581,17 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         if ( ! check_ajax_referer( 'ultraguard_dismiss_footer', 'nonce', false ) ) {
             wp_die( esc_html__( 'Invalid nonce.', 'ultraguard-pro' ) );
         }
-        
+
         // Set transient for current user (7 days)
         set_transient(
             self::FOOTER_DISMISS_TRANSIENT . '_' . get_current_user_id(),
             true,
             self::FOOTER_DISMISS_DURATION
         );
-        
+
         wp_die( '1' );
     }
-    
+
     /**
      * Conditionally enqueue assets
      *
@@ -1687,14 +1687,14 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         if ( empty( $this->pages ) ) {
             return;
         }
-        
+
         // Cache the hook check
         if ( null === $this->current_admin_hook ) {
             $main_config = $this->get_main_page_config();
             $main_slug = $main_config['menu_slug'] ?? $this->parent_menu_slug;
             $this->current_admin_hook = 'toplevel_page_' . $main_slug;
         }
-        
+
         // Check if we're on our admin page
         if ( $hook !== $this->current_admin_hook ) {
             return;
@@ -1908,7 +1908,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
          */
         do_action( 'ultraguard_after_enqueue_assets', $hook );
     }
-    
+
     /**
      * Get registered pages
      *
@@ -1921,7 +1921,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
     public function get_pages() {
         return $this->pages;
     }
-    
+
     /**
      * Get render engine instance
      *
@@ -1935,7 +1935,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         $this->init_components();
         return $this->render_engine;
     }
-    
+
     /**
      * Get parent menu slug
      *
@@ -1950,7 +1950,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         $this->get_main_page_config();
         return $this->parent_menu_slug;
     }
-    
+
     /**
      * Get logo configuration
      *
@@ -1963,7 +1963,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
     public function get_logo_config() {
         return $this->logo_config;
     }
-    
+
     /**
      * Update logo configuration
      *
@@ -1979,8 +1979,8 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         $config = is_array( $config ) ? $config : [];
         $this->logo_config = wp_parse_args( $config, $this->logo_config );
     }
-    
-    
+
+
     /**
      * Check if showing free footer
      *
@@ -1991,7 +1991,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
     public function is_showing_free_footer() {
         return ! $this->get_license()->isPro() && $this->show_free_footer;
     }
-    
+
     /**
      * Enable/disable free footer
      *
@@ -2003,7 +2003,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
     public function set_show_free_footer( $show ) {
         $this->show_free_footer = (bool) $show;
     }
-    
+
     /**
     * Get license instance (lazy loaded)
     *
@@ -2036,7 +2036,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         }
         // The parent menu slug is always 'ultraguard-pro-dashboard' (set by register_admin_pages)
         // $_GET['page'] matches toplevel_page_ hook
-        $page = sanitize_key( $_GET['page'] ?? '' );
+        $page = sanitize_key( wp_unslash( $_GET['page'] ?? ''  ) );
         return str_starts_with( $page, 'ultraguard-pro' );
     }
 
@@ -2051,7 +2051,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
      */
     public static function is_ultraguard_dashboard(): bool {
         if ( ! self::is_ultraguard_page() ) { return false; }
-        $ug_page = sanitize_key( $_GET['ug_page'] ?? 'dashboard' );
+        $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? 'dashboard'  ) );
         return $ug_page === 'dashboard' || $ug_page === '';
     }
 

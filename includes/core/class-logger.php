@@ -81,7 +81,7 @@ class Logger {
 
         foreach ( glob( $log_dir . '*.log' ) ?: [] as $file ) {
             if ( filemtime( $file ) < $cutoff ) {
-                @unlink( $file );
+                wp_delete_file( $file );
             }
         }
     }

@@ -57,6 +57,7 @@ class IpIntelligenceModule extends AbstractModule {
         if ( ! $this->is_preview_mode() ) {
             add_action( 'init', [ $this, 'maybe_check_request_ip' ], 2 );
             add_action( 'ultraguard_ip_intel_sync_feed', [ $this, 'sync_feed' ] );
+            add_action( 'ultraguard_ip_intel_refresh_ip', [ $this, 'refresh_ip_lookup' ], 10, 1 );
             add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
             add_action( 'ultraguard_pro/firewall/ip_blocked', [ $this, 'learn_from_block' ], 10, 3 );
             ( new IpIntelligenceNotifications( $this->plugin ) )->register();
@@ -114,6 +115,24 @@ class IpIntelligenceModule extends AbstractModule {
         ( new FeedSyncEngine( $this->plugin ) )->prune_expired();
     }
 
+    public function refresh_ip_lookup( string $ip ): void {
+        if ( ! $this->option( 'ip_intelligence_enabled', true ) ) {
+            return;
+        }
+
+        $ip = sanitize_text_field( $ip );
+        if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+            return;
+        }
+
+        $api_key = trim( (string) $this->option( 'ip_intelligence_abuseipdb_api_key', '' ) );
+        if ( '' === $api_key ) {
+            return;
+        }
+
+        ( new FeedSyncEngine( $this->plugin ) )->lookup_ip_abuse_score( $ip, $api_key );
+    }
+
     public function learn_from_block( string $ip, string $source = '', string $reason = '' ): void {
         if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
             return;
@@ -136,7 +155,7 @@ class IpIntelligenceModule extends AbstractModule {
     }
 
     public function enqueue_assets(): void {
-        $ug_page = sanitize_key( $_GET['ug_page'] ?? '' );
+        $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
         if ( ! in_array( $ug_page, [ 'ip-intelligence', 'ip-intelligence-settings' ], true ) ) {
             return;
         }

@@ -324,7 +324,7 @@ class UpdateEngine extends BaseController {
             return;
         }
 
-        if ( @unlink( $path ) ) {
+        if ( wp_delete_file( $path ) ) {
             $this->logInfo(
                 'AutoUpdater: Removed stale maintenance file.',
                 [ 'path' => $path ]

@@ -50,6 +50,7 @@ class FilecheckerHistory extends BasePage {
 
             $view_modal = [
                 'id'      => 'fc-view-sess-' . $sid,
+                /* translators: %d: integer */
                 'title'   => sprintf( __( 'Scan Session #%d', 'ultraguard-pro' ), $sid ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [
@@ -122,6 +123,7 @@ class FilecheckerHistory extends BasePage {
 
             $view_modal = [
                 'id'      => 'fc-view-rec-' . $id,
+                /* translators: %s: string */
                 'title'   => sprintf( __( 'File Record: %s', 'ultraguard-pro' ), esc_html( basename( $row['file_path'] ?? '' ) ) ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [

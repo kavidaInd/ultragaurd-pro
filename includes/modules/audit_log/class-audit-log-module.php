@@ -362,7 +362,7 @@ class AuditLogModule extends AbstractModule {
     // ── File editing ──────────────────────────────────────────────────────────
 
     public function on_file_editor_access(): void {
-        $file = sanitize_text_field( $_GET['file'] ?? '' );
+        $file = sanitize_text_field( wp_unslash( $_GET['file'] ?? ''  ) );
         $this->record( 'file_editor_accessed', 'wp_admin', $file ?: null,
             null, [ 'ip' => Utils::get_client_ip() ] );
     }

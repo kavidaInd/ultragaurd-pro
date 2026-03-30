@@ -15,6 +15,8 @@ use UltraguardPro\support\ServerCommunication;
 class FeedSyncEngine extends BaseController {
 
     private const DAILY_BLOCK_OPTION = 'ip_intelligence_daily_blocks';
+    private const BACKGROUND_LOOKUP_HOOK = 'ultraguard_ip_intel_refresh_ip';
+    private const BACKGROUND_LOOKUP_TRANSIENT_PREFIX = 'ultraguard_ip_intel_lookup_';
 
     public function __construct( ?Plugin $plugin = null ) {
         parent::__construct( $plugin );
@@ -264,25 +266,17 @@ class FeedSyncEngine extends BaseController {
         ];
     }
 
-    public function lookup_ip_abuse_score( string $ip, string $api_key ): array {
+    public function lookup_ip_abuse_score( string $ip, string $api_key, bool $allow_remote = true ): array {
         $ip = sanitize_text_field( $ip );
         $cache_table = $this->getTable( 'ip_reputation_cache' );
+        $cached      = $this->get_cached_lookup_result( $ip );
 
-        if ( $cache_table && $this->plugin->settings->get_option( 'ip_intelligence_cache_lookups', true ) ) {
-            $cached = $cache_table->get_row( [ 'ip_address' => $ip ] );
-            if ( ! empty( $cached['expires_at'] ) && strtotime( $cached['expires_at'] ) > time() ) {
-                return [
-                    'ip'         => $ip,
-                    'abuse_score'=> (int) ( $cached['abuse_score'] ?? 0 ),
-                    'is_threat'  => ! empty( $cached['is_threat'] ),
-                    'threat_types'=> json_decode( (string) ( $cached['threat_types'] ?? '[]' ), true ) ?: [],
-                    'country'    => (string) ( $cached['country_code'] ?? '' ),
-                    'isp'        => (string) ( $cached['isp'] ?? '' ),
-                    'is_tor'     => ! empty( $cached['is_tor'] ),
-                    'is_vpn'     => ! empty( $cached['is_vpn'] ),
-                    'cached'     => true,
-                ];
-            }
+        if ( null !== $cached ) {
+            return $cached;
+        }
+
+        if ( ! $allow_remote ) {
+            return $this->empty_lookup_result( $ip );
         }
 
         $response = SecureRemoteTransport::request_json( 'GET', 'https://api.abuseipdb.com/api/v2/check?ipAddress=' . rawurlencode( $ip ) . '&maxAgeInDays=90&verbose', [
@@ -358,19 +352,23 @@ class FeedSyncEngine extends BaseController {
         if ( $this->plugin->settings->get_option( 'ip_intelligence_block_tor', false ) || $this->plugin->settings->get_option( 'ip_intelligence_block_vpn', false ) ) {
             $api_key = trim( (string) $this->plugin->settings->get_option( 'ip_intelligence_abuseipdb_api_key', '' ) );
             if ( $api_key ) {
-                $live = $this->lookup_ip_abuse_score( $ip, $api_key );
-                if ( $this->plugin->settings->get_option( 'ip_intelligence_block_tor', false ) && ! empty( $live['is_tor'] ) ) {
-                    do_action( 'ultraguard_pro/firewall/block_ip', $ip, 'ip_intelligence', 'Tor exit node blocked' );
-                    $this->increment_block_count();
-                    return;
+                $live = $this->lookup_ip_abuse_score( $ip, $api_key, false );
+                if ( ! empty( $live['cached'] ) ) {
+                    if ( $this->plugin->settings->get_option( 'ip_intelligence_block_tor', false ) && ! empty( $live['is_tor'] ) ) {
+                        do_action( 'ultraguard_pro/firewall/block_ip', $ip, 'ip_intelligence', 'Tor exit node blocked' );
+                        $this->increment_block_count();
+                        return;
+                    }
+                    if ( $this->plugin->settings->get_option( 'ip_intelligence_block_vpn', false ) && ! empty( $live['is_vpn'] ) ) {
+                        do_action( 'ultraguard_pro/firewall/block_ip', $ip, 'ip_intelligence', 'VPN range blocked' );
+                        $this->increment_block_count();
+                        return;
+                    }
+                    $reputation['score'] = max( $reputation['score'], $live['abuse_score'] );
+                    $reputation['categories'] = array_values( array_unique( array_merge( $reputation['categories'], $live['threat_types'] ) ) );
+                } else {
+                    $this->queue_background_lookup( $ip );
                 }
-                if ( $this->plugin->settings->get_option( 'ip_intelligence_block_vpn', false ) && ! empty( $live['is_vpn'] ) ) {
-                    do_action( 'ultraguard_pro/firewall/block_ip', $ip, 'ip_intelligence', 'VPN range blocked' );
-                    $this->increment_block_count();
-                    return;
-                }
-                $reputation['score'] = max( $reputation['score'], $live['abuse_score'] );
-                $reputation['categories'] = array_values( array_unique( array_merge( $reputation['categories'], $live['threat_types'] ) ) );
             }
         }
 
@@ -430,5 +428,56 @@ class FeedSyncEngine extends BaseController {
             $data = array_slice( $data, -40, null, true );
         }
         update_option( self::DAILY_BLOCK_OPTION, $data, false );
+    }
+
+    private function get_cached_lookup_result( string $ip ): ?array {
+        $cache_table = $this->getTable( 'ip_reputation_cache' );
+        if ( ! $cache_table || ! $this->plugin->settings->get_option( 'ip_intelligence_cache_lookups', true ) ) {
+            return null;
+        }
+
+        $cached = $cache_table->get_row( [ 'ip_address' => $ip ] );
+        if ( empty( $cached['expires_at'] ) || strtotime( $cached['expires_at'] ) <= time() ) {
+            return null;
+        }
+
+        return [
+            'ip'           => $ip,
+            'abuse_score'  => (int) ( $cached['abuse_score'] ?? 0 ),
+            'is_threat'    => ! empty( $cached['is_threat'] ),
+            'threat_types' => json_decode( (string) ( $cached['threat_types'] ?? '[]' ), true ) ?: [],
+            'country'      => (string) ( $cached['country_code'] ?? '' ),
+            'isp'          => (string) ( $cached['isp'] ?? '' ),
+            'is_tor'       => ! empty( $cached['is_tor'] ),
+            'is_vpn'       => ! empty( $cached['is_vpn'] ),
+            'cached'       => true,
+        ];
+    }
+
+    private function empty_lookup_result( string $ip ): array {
+        return [
+            'ip'           => $ip,
+            'abuse_score'  => 0,
+            'is_threat'    => false,
+            'threat_types' => [],
+            'country'      => '',
+            'isp'          => '',
+            'is_tor'       => false,
+            'is_vpn'       => false,
+            'cached'       => false,
+        ];
+    }
+
+    private function queue_background_lookup( string $ip ): void {
+        $lock_key = self::BACKGROUND_LOOKUP_TRANSIENT_PREFIX . md5( $ip );
+        if ( get_transient( $lock_key ) ) {
+            return;
+        }
+
+        set_transient( $lock_key, 1, 10 * MINUTE_IN_SECONDS );
+
+        if ( ! wp_next_scheduled( self::BACKGROUND_LOOKUP_HOOK, [ $ip ] ) ) {
+            wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::BACKGROUND_LOOKUP_HOOK, [ $ip ] );
+        }
     }
 }

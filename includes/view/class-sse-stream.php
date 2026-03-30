@@ -73,7 +73,7 @@ class SseStream {
         @ignore_user_abort( true );
 
         // Verify nonce
-        $nonce = sanitize_text_field( $_GET['nonce'] ?? $_POST['nonce'] ?? '' );
+        $nonce = sanitize_text_field( wp_unslash( $_GET['nonce'] ?? $_POST['nonce'] ?? ''  ) );
         if ( ! wp_verify_nonce( $nonce, 'ultraguard_admin_nonce' ) ) {
             http_response_code( 403 );
             wp_send_json_error( 'Invalid nonce', 403 );
@@ -87,9 +87,9 @@ class SseStream {
         }
 
         // Parse subscribed channels from query string: ?channels=antivirus_status,firewall_status
-        $raw_channels   = sanitize_text_field( $_GET['channels'] ?? '' );
+        $raw_channels   = sanitize_text_field( wp_unslash( $_GET['channels'] ?? ''  ) );
         $channels       = array_slice( array_filter( array_map( 'sanitize_key', explode( ',', $raw_channels ) ) ), 0, 10 ); // max 10 channels
-        $client_id      = substr( sanitize_text_field( $_GET['client_id'] ?? 'unknown' ), 0, 64 ); // cap length
+        $client_id      = substr( sanitize_text_field( wp_unslash( $_GET['client_id'] ?? 'unknown'  ) ), 0, 64 ); // cap length
         $last_event_id  = sanitize_text_field( $_SERVER['HTTP_LAST_EVENT_ID'] ?? '' );
 
         if ( empty( $channels ) ) {
@@ -570,7 +570,7 @@ class SseStream {
         return $this->plugin ?? null;
     }
 
-   
+
 
     private function set_sse_headers(): void {
         // Disable WP's normal response handling
@@ -592,9 +592,9 @@ class SseStream {
 
     private function send_event( string $event, array $data, int $id = 0 ): void {
         if ( $id > 0 ) {
-            echo "id: {$id}\n";
+            echo "id: {$id}\n";  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SSE protocol stream, values are internal integers/strings  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SSE protocol stream
         }
-        echo "event: {$event}\n";
+        echo "event: {$event}\n";  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SSE protocol stream, values are internal integers/strings  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SSE protocol stream
         echo 'data: ' . wp_json_encode( $data ) . "\n\n";
         $this->flush_output();
     }

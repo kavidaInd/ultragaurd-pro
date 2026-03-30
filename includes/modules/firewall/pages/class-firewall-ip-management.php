@@ -129,6 +129,7 @@ class FirewallIpManagement extends BasePage {
             // View modal
             $view_modal = [
                 'id'      => 'fw-view-bl-' . $id,
+                /* translators: %s: string */
                 'title'   => sprintf( __( 'Blocked IP: %s', 'ultraguard-pro' ), $ip ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [
@@ -146,6 +147,7 @@ class FirewallIpManagement extends BasePage {
             // Edit modal
             $edit_modal = [
                 'id'      => 'fw-edit-bl-' . $id,
+                /* translators: %s: string */
                 'title'   => sprintf( __( 'Edit Block: %s', 'ultraguard-pro' ), $ip ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [
@@ -172,8 +174,10 @@ class FirewallIpManagement extends BasePage {
                     [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-visibility', 'button_style' => 'secondary', 'title' => __( 'View details',   'ultraguard-pro' ), 'modal' => $view_modal ],
                     [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-edit',       'button_style' => 'primary',   'title' => __( 'Edit',           'ultraguard-pro' ), 'modal' => $edit_modal ],
                     [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-unlock',     'button_style' => 'warning',   'title' => __( 'Unblock IP',     'ultraguard-pro' ),
+                      /* translators: %s: string */
                       'ajax' => [ 'action' => 'ultraguard_firewall_unblock_ip', 'data' => [ 'blacklist_id' => $id, 'ip_address' => $ip ], 'confirm' => sprintf( __( 'Unblock %s?', 'ultraguard-pro' ), $ip ) ] ],
                     [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-trash',      'button_style' => 'danger',    'title' => __( 'Delete record',  'ultraguard-pro' ),
+                      /* translators: %s: string */
                       'ajax' => [ 'action' => 'ultraguard_firewall_delete_blacklist_ip', 'data' => [ 'blacklist_id' => $id ], 'confirm' => sprintf( __( 'Delete blacklist record for %s?', 'ultraguard-pro' ), $ip ) ] ],
                 ] ),
             ];
@@ -187,6 +191,7 @@ class FirewallIpManagement extends BasePage {
 
             $view_modal = [
                 'id'      => 'fw-view-wl-' . $id,
+                /* translators: %s: string */
                 'title'   => sprintf( __( 'Trusted IP: %s', 'ultraguard-pro' ), $ip ),
                 'size'    => 'small',
                 'content' => $this->modal_content( [
@@ -200,6 +205,7 @@ class FirewallIpManagement extends BasePage {
 
             $edit_modal = [
                 'id'      => 'fw-edit-wl-' . $id,
+                /* translators: %s: string */
                 'title'   => sprintf( __( 'Edit Trusted IP: %s', 'ultraguard-pro' ), $ip ),
                 'size'    => 'small',
                 'content' => $this->modal_content( [
@@ -222,6 +228,7 @@ class FirewallIpManagement extends BasePage {
                     [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-visibility', 'button_style' => 'secondary', 'title' => __( 'View details',        'ultraguard-pro' ), 'modal' => $view_modal ],
                     [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-edit',       'button_style' => 'primary',   'title' => __( 'Edit',                'ultraguard-pro' ), 'modal' => $edit_modal ],
                     [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-no-alt',     'button_style' => 'danger',    'title' => __( 'Remove from whitelist', 'ultraguard-pro' ),
+                      /* translators: %s: string */
                       'ajax' => [ 'action' => 'ultraguard_firewall_remove_whitelist', 'data' => [ 'whitelist_id' => $id ], 'confirm' => sprintf( __( 'Remove %s from whitelist?', 'ultraguard-pro' ), $ip ) ] ],
                 ] ),
             ];
@@ -250,6 +257,7 @@ class FirewallIpManagement extends BasePage {
             'header' => [
                 'title'    => __( 'IP Management', 'ultraguard-pro' ),
                 'subtitle' => __( 'Manage IP blacklists, whitelists, CIDR ranges and geo intelligence data', 'ultraguard-pro' ),
+                /* translators: %d: integer */
                 'badge'    => [ 'text' => sprintf( __( '%d Blocked IPs', 'ultraguard-pro' ), $total_bl ), 'badge_type' => $total_bl > 0 ? 'danger' : 'success' ],
                 'actions'  => [
                     [ 'type' => 'button', 'text' => __( 'Block IP', 'ultraguard-pro' ), 'button_style' => 'danger', 'icon' => 'dashicons-dismiss', 'modal' => $add_blacklist_modal ],

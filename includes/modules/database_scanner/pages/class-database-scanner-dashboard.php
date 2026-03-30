@@ -98,7 +98,8 @@ class DatabaseScannerDashboard extends BasePage {
             // ── View modal ─────────────────────────────────────────────────────
             $view_modal = [
                 'id'      => 'dbs-view-result-' . $id,
-                'title'   => sprintf( __( 'DB Threat #%d — %s', 'ultraguard-pro' ), $id, esc_html( $r['db_table'] ?? '' ) ),
+                /* translators: %1$d: integer, %2$s: string */
+                'title'   => sprintf( __( 'DB Threat #%1$d — %2$s', 'ultraguard-pro' ), $id, esc_html( $r['db_table'] ?? '' ) ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [
                     [ 'type' => 'text',     'name' => 'vdr_tbl',  'label' => __( 'DB Table',        'ultraguard-pro' ), 'value' => esc_html( $r['db_table']        ?? '' ),                                'readonly' => true ],
@@ -200,6 +201,7 @@ class DatabaseScannerDashboard extends BasePage {
                 'icon'     => 'dashicons-database',
                 'badge'    => [
                     'text'       => $is_pro
+                        /* translators: %d: integer */
                         ? sprintf( __( '%d threats', 'ultraguard-pro' ), (int) $summary['pending'] )
                         : __( 'Pro', 'ultraguard-pro' ),
                     'badge_type' => $is_pro
@@ -454,6 +456,7 @@ class DatabaseScannerDashboard extends BasePage {
             'animated'      => $running,
             'striped'       => $running,
             'label'         => $running
+                /* translators: %d: integer */
                 ? sprintf( __( 'Scanning… %d%%', 'ultraguard-pro' ), $progress )
                 : __( 'Scanning… 0%', 'ultraguard-pro' ),
             'show_value'    => true,

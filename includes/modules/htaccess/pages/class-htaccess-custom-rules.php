@@ -78,6 +78,7 @@ class HtaccessCustomRules extends BasePage {
             'header' => [
                 'title'    => __( 'Custom Rules', 'ultraguard-pro' ),
                 'subtitle' => __( 'Edit and manage custom .htaccess directives', 'ultraguard-pro' ),
+                /* translators: %s: string */
                 'badge'    => [ 'text' => sprintf( __( '%s file size', 'ultraguard-pro' ), $this->format_file_size( $size ) ), 'badge_type' => 'info' ],
                 'actions'  => [
                     $this->create_ajax_button( __( 'Preview',          'ultraguard-pro' ), 'ultraguard_preview_htaccess',          [], 'secondary', 'dashicons-visibility'   ),
