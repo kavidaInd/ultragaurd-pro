@@ -88,12 +88,7 @@ class ServerIntelligencePage extends BasePage {
                         __( 'Free Tier: Intelligence updates delayed %d days', 'ultraguard-pro' ),
                         $free_delay
                     ),
-                    'message' => __(
-                        'Push events (hack attempts, malware, brute force) are always sent to the server instantly. '
-                        . 'However, pull updates — threat IPs, signatures, vulnerability DB, firewall rules, .htaccess templates — '
-                        . 'are available within 24 hours of server release. Upgrade to Pro for real-time sync.',
-                        'ultraguard-pro'
-                    ),
+                    'message' => __( 'Push events (hack attempts, malware, brute force) are always sent to the server instantly. However, pull updates — threat IPs, signatures, vulnerability DB, firewall rules, .htaccess templates — are available within 24 hours of server release. Upgrade to Pro for real-time sync.', 'ultraguard-pro' ),
                     'actions' => [ [
                         'type'         => 'button',
                         'text'         => __( 'Upgrade to Pro', 'ultraguard-pro' ),

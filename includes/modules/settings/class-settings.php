@@ -1750,7 +1750,8 @@ class Settings {
 
         } catch (\Exception $e) {
             $this->log_error('Settings import failed: ' . $e->getMessage());
-            return new WP_Error('import_failed', __('Import failed: ' . $e->getMessage(), 'ultraguard-pro'));
+            /* translators: %s: import failure message. */
+            return new WP_Error('import_failed', sprintf( __('Import failed: %s', 'ultraguard-pro'), $e->getMessage() ));
         }
     }
 
@@ -3519,8 +3520,8 @@ class Settings {
             return [
                 'success' => $enabled_count > 0,
                 'message' => sprintf(
-                    __(/* translators: %1$d: count of enabled features, %2$d: total features */
-                        '%1$d of %2$d security features are enabled.', 'ultraguard-pro'),
+                    /* translators: %1$d: count of enabled security features, %2$d: total security features. */
+                    __('%1$d of %2$d security features are enabled.', 'ultraguard-pro'),
                     $enabled_count,
                     $total_count
                 )
@@ -3780,7 +3781,8 @@ class Settings {
                 'actions' => [
                     [
                         'type' => 'notification',
-                        'message' => __('Import failed: ' . $e->getMessage(), 'ultraguard-pro'),
+                        /* translators: %s: import failure message. */
+                        'message' => sprintf( __('Import failed: %s', 'ultraguard-pro'), $e->getMessage() ),
                         'status' => 'error',
                         'duration' => 5000
                     ]

@@ -535,9 +535,9 @@ class ValidationEngine {
                         self::$validation_cache[ $cache_key ] = true;
                     }
                 } catch ( \Exception $e ) {
+                    /* translators: %1$s: field name, %2$s: validation error message. */
                     $error_message = sprintf(
-                        __( /* translators: %1$s: field name, %2$s: error message */
-                        'Validation error for %1$s: %2$s', 'ultraguard-pro' ),
+                        __( 'Validation error for %1$s: %2$s', 'ultraguard-pro' ),
                         $field,
                         $e->getMessage()
                     );

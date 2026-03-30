@@ -38,11 +38,11 @@ class TrafficCaptureEngine extends BaseController {
             return;
         }
 
-        $user_agent = sanitize_text_field( substr( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 0, 500 ) );
-        $method     = sanitize_text_field( strtoupper( (string) ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) );
-        $uri        = sanitize_textarea_field( substr( (string) ( $_SERVER['REQUEST_URI'] ?? '/' ), 0, 2000 ) );
-        $host       = sanitize_text_field( substr( (string) ( $_SERVER['HTTP_HOST'] ?? '' ), 0, 255 ) );
-        $referrer   = sanitize_textarea_field( substr( (string) ( $_SERVER['HTTP_REFERER'] ?? '' ), 0, 1000 ) );
+        $user_agent = sanitize_text_field( substr( wp_unslash( (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ), 0, 500 ) );
+        $method     = sanitize_text_field( strtoupper( wp_unslash( (string) ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) ) );
+        $uri        = sanitize_textarea_field( substr( wp_unslash( (string) ( $_SERVER['REQUEST_URI'] ?? '/' ) ), 0, 2000 ) );
+        $host       = sanitize_text_field( substr( wp_unslash( (string) ( $_SERVER['HTTP_HOST'] ?? '' ) ), 0, 255 ) );
+        $referrer   = sanitize_textarea_field( substr( wp_unslash( (string) ( $_SERVER['HTTP_REFERER'] ?? '' ) ), 0, 1000 ) );
 
         if ( $this->should_ignore_request( $user_agent, $uri ) ) {
             return;
@@ -124,11 +124,14 @@ class TrafficCaptureEngine extends BaseController {
         $order      = strtoupper( $filters['order'] ?? 'DESC' ) === 'ASC' ? 'ASC' : 'DESC';
         $where_sql  = implode( ' AND ', $where );
 
-        $sql      = "SELECT * FROM `{$safe_table}` WHERE {$where_sql} ORDER BY {$order_by} {$order} LIMIT %d OFFSET %d";
-        $count_sql= "SELECT COUNT(*) FROM `{$safe_table}` WHERE {$where_sql}";
-        $query    = $wpdb->prepare( $sql, array_merge( $values, [ $limit, $offset ] ) );
-        $count_q  = ! empty( $values ) ? $wpdb->prepare( $count_sql, $values ) : $count_sql;
-        $rows     = $wpdb->get_results( $query, ARRAY_A ) ?: [];  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal WHERE/ORDER fragments are assembled only from validated allowlists and placeholders.
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM `{$safe_table}` WHERE {$where_sql} ORDER BY {$order_by} {$order} LIMIT %d OFFSET %d",
+                array_merge( $values, [ $limit, $offset ] )
+            ),
+            ARRAY_A
+        ) ?: [];
 
         foreach ( $rows as &$row ) {
             $row = $this->backfill_geo_for_row( $row, $table );
@@ -136,7 +139,12 @@ class TrafficCaptureEngine extends BaseController {
 
         return [
             'rows'  => $rows,
-            'total' => (int) $wpdb->get_var( $count_q ),  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal WHERE fragment is assembled only from validated allowlists and placeholders.
+            'total' => (int) $wpdb->get_var(
+                ! empty( $values )
+                    ? $wpdb->prepare( "SELECT COUNT(*) FROM `{$safe_table}` WHERE {$where_sql}", $values )
+                    : "SELECT COUNT(*) FROM `{$safe_table}` WHERE {$where_sql}"
+            ),
             'page'  => $page,
             'limit' => $limit,
         ];
@@ -151,7 +159,7 @@ class TrafficCaptureEngine extends BaseController {
 
         $this->backfill_missing_geo_rows( $table, $since );
 
-        $timeline = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+        $timeline = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal table identifier is resolved by plugin table registry.
             $wpdb->prepare(
                 "SELECT DATE_FORMAT(created_at, '%%Y-%%m-%%d %%H:00:00') AS bucket,
                         SUM(CASE WHEN threat_level = 'none' THEN 1 ELSE 0 END) AS clean_count,
@@ -185,7 +193,7 @@ class TrafficCaptureEngine extends BaseController {
             )
         );
 
-        $countries = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+        $countries = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal table identifier is resolved by plugin table registry.
             $wpdb->prepare(
                 "SELECT ip_country, ip_country_name, COUNT(*) AS total
                  FROM `{$safe_table}`
@@ -236,7 +244,7 @@ class TrafficCaptureEngine extends BaseController {
         $type   = 'clean';
         $level  = 'none';
 
-        if ( strpos( $uri_lower, 'wp-login.php' ) !== false && strtoupper( (string) ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) === 'POST' ) {
+        if ( strpos( $uri_lower, 'wp-login.php' ) !== false && strtoupper( wp_unslash( (string) ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) === 'POST' ) {
             $type  = 'brute_force';
             $level = 'medium';
         }

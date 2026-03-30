@@ -156,6 +156,7 @@ class FilecheckerDashboardContributor {
         if ( $suspicious > 0 ) {
             do_action( 'ultraguard_dashboard_register_recommendation', [
                 'title'    => sprintf(
+                    /* translators: %d: number of suspicious files. */
                     _n(
                         '%d suspicious file detected — review the File Checker quarantine.',
                         '%d suspicious files detected — review the File Checker quarantine.',
@@ -170,6 +171,7 @@ class FilecheckerDashboardContributor {
         } elseif ( $changed_files > 0 ) {
             do_action( 'ultraguard_dashboard_register_recommendation', [
                 'title'    => sprintf(
+                    /* translators: %d: number of modified files. */
                     _n(
                         '%d file has been modified since the last baseline scan.',
                         '%d files have been modified since the last baseline scan.',

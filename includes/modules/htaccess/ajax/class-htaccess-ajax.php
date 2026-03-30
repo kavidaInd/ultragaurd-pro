@@ -948,8 +948,8 @@ class HtaccessAjax {
 		$close = substr_count( $content, '</IfModule>' );
 		if ( $open !== $close ) {
 			$issues[] = sprintf(
-				__( /* translators: %1$d: open blocks count, %2$d: close blocks count */
-                        'Unbalanced IfModule blocks: %1$d open, %2$d close', 'ultraguard-pro' ),
+				/* translators: %1$d: count of opening IfModule blocks, %2$d: count of closing IfModule blocks. */
+				__( 'Unbalanced IfModule blocks: %1$d open, %2$d close', 'ultraguard-pro' ),
 				$open, $close
 			);
 		}

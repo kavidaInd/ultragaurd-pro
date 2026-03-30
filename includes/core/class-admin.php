@@ -1225,9 +1225,8 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                     <?php
                     echo esc_html(
                         sprintf(
-                        /* translators: Placeholder values are inserted into this string. */
-                        esc_html__( 'Threat updates delayed %d days on Free. Pro gets them instantly.', 'ultraguard-pro' ),
-                        $delay_days
+                            esc_html__( 'Threat updates delayed %d days on Free. Pro gets them instantly.', 'ultraguard-pro' ),
+                            $delay_days
                         )
                     );
                     ?>
@@ -1274,6 +1273,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                             <?php
                             echo esc_html(
                                 sprintf(
+                                    /* translators: %d: number of days malware, antivirus, and firewall updates are delayed on the free plan. */
                                     esc_html__(
                                     'Your malware signatures, antivirus database and firewall rules are pushed %d days after release. During that window your site is not protected against newly discovered threats.',
                                     'ultraguard-pro'
@@ -1307,10 +1307,9 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                 <?php
                 echo esc_html(
                     sprintf(
-                    /* translators: 1: Plugin version number. 2: Copyright year. */
-                    esc_html__( ' %1$s © %2$s All rights reserved.', 'ultraguard-pro' ),
-                    $version,
-                    $year
+                        esc_html__( ' %1$s © %2$s All rights reserved.', 'ultraguard-pro' ),
+                        $version,
+                        $year
                     )
                 );
                 ?>
@@ -1577,7 +1576,6 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
                 <?php
                 echo esc_html(
                     sprintf(
-                        /* translators: %d: number of days. */
                         esc_html__(
                             'Security definition updates are delayed by %d days.',
                             'ultraguard-pro'

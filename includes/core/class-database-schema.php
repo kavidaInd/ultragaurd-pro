@@ -242,10 +242,10 @@ class DatabaseSchema {
             // Validate the table name before querying (no user input here, but be safe)
             $safe_table = preg_replace( '/[^a-zA-Z0-9_]/', '', $full_table_name );
             if ( $safe_table !== $full_table_name ) { return; }
-            $safe_table = esc_sql( $safe_table );
+            $escaped_table = esc_sql( $safe_table );
 
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-            $cols = $wpdb->get_results( "SHOW COLUMNS FROM `{$safe_table}`", ARRAY_A );  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- internal identifier sanitized to safe SQL characters only.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal identifier sanitized to safe SQL characters only.
+            $cols = $wpdb->get_results( "SHOW COLUMNS FROM `{$escaped_table}`", ARRAY_A );
 
             if ( ! empty( $cols ) && is_array( $cols ) ) {
                 foreach ( $cols as $col ) {

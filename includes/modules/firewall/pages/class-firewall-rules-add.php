@@ -168,7 +168,7 @@ class FirewallRulesAdd extends BasePage {
                                     'type'      => 'button-group',
                                     'alignment' => 'right',
                                     'buttons'   => [
-                                        $this->create_ajax_button( __( 'Test Pattern',   'ultraguard-pro' ), 'ultraguard_test_firewall_rule',   [], 'warning',   'dashicons-yes',        __( '', 'ultraguard-pro' ) ),
+                                        $this->create_ajax_button( __( 'Test Pattern',   'ultraguard-pro' ), 'ultraguard_test_firewall_rule',   [], 'warning',   'dashicons-yes',        '' ),
                                         $this->create_ajax_button( __( 'Preview Effect', 'ultraguard-pro' ), 'ultraguard_preview_rule_effect',  [], 'secondary', 'dashicons-visibility'                              ),
                                         $this->create_ajax_button( __( 'Save Draft',     'ultraguard-pro' ), 'ultraguard_save_rule_draft',      [], 'secondary', 'dashicons-edit'                                    ),
                                         $this->create_ajax_button( __( 'Clear Form',     'ultraguard-pro' ), 'ultraguard_clear_rule_form',      [], 'secondary', 'dashicons-no'                                      ),

@@ -195,9 +195,10 @@ class LoginLimiterDashboard extends BasePage {
                                         'type'    => 'paragraph',
                                         'content' => $active_lockouts > 0
                                             ? sprintf(
+                                                /* translators: 1: number of locked out IP addresses, 2: URL to the lockouts management page. */
                                                 _n(
-                                                    '%d IP address is currently locked out. <a href="%s">Manage lockouts</a>.',
-                                                    '%d IP addresses are currently locked out. <a href="%s">Manage lockouts</a>.',
+                                                    '%1$d IP address is currently locked out. <a href="%2$s">Manage lockouts</a>.',
+                                                    '%1$d IP addresses are currently locked out. <a href="%2$s">Manage lockouts</a>.',
                                                     $active_lockouts,
                                                     'ultraguard-pro'
                                                 ),

@@ -106,6 +106,7 @@ class NotificationsDashboardContributor {
         if ( $failed > 0 ) {
             do_action( 'ultraguard_dashboard_register_recommendation', [
                 'title'    => sprintf(
+                    /* translators: %d: number of failed notification deliveries. */
                     _n(
                         '%d notification failed to deliver — check email settings or channel configuration.',
                         '%d notifications failed to deliver — check email settings or channel configuration.',

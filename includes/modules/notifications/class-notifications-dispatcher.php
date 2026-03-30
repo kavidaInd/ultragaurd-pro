@@ -112,8 +112,8 @@ class NotificationsDispatcher {
         $count       = count( $queue );
 
         $subject = sprintf(
-            __( /* translators: %1$s: site name, %2$d: event count */
-                        '[%1$s] Security Alert Digest — %2$d Event(s)', 'ultraguard-pro' ),
+            /* translators: %1$s: site name, %2$d: number of events in the digest. */
+            __( '[%1$s] Security Alert Digest — %2$d Event(s)', 'ultraguard-pro' ),
             $site_name,
             $count
         );
