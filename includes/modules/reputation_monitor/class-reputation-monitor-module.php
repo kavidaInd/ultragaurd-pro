@@ -76,7 +76,7 @@ class ReputationMonitorModule extends AbstractModule {
         global $wpdb;
 
         foreach ( array_keys( $schema->get_schemas() ) as $table_name ) {
-            $exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_name ) );
+            $exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_name ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); table name is supplied as a value placeholder.
             if ( $exists === $table_name ) {
                 continue;
             }

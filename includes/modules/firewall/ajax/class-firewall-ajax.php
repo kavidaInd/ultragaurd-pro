@@ -305,11 +305,13 @@ class FirewallAjax {
         if ( $target === 'allowed' ) {
             $label   = sanitize_text_field( wp_unslash( $_POST['whitelist_label'] ?? '' ) );
             $added   = $this->import_whitelist_entries( $items, $label );
+            /* translators: %d: number */
             $message = sprintf( _n( '%d IP imported to whitelist.', '%d IPs imported to whitelist.', $added, 'ultraguard-pro' ), $added );
         } else {
             $reason   = sanitize_text_field( wp_unslash( $_POST['bulk_reason'] ?? __( 'Bulk import', 'ultraguard-pro' ) ) );
             $severity = sanitize_key( wp_unslash( $_POST['bulk_severity'] ?? 'medium'  ) );
             $added    = $this->import_blacklist_entries( $items, $reason, $severity, null );
+            /* translators: %d: number */
             $message  = sprintf( _n( '%d IP imported to blacklist.', '%d IPs imported to blacklist.', $added, 'ultraguard-pro' ), $added );
         }
 
@@ -350,8 +352,10 @@ class FirewallAjax {
         }
 
         $message = empty( $invalid )
+            /* translators: %d: number */
             ? sprintf( _n( '%d valid IP entry found.', '%d valid IP entries found.', $valid, 'ultraguard-pro' ), $valid )
             : sprintf(
+                /* translators: Placeholder values are inserted into this string. */
                 __( '%1$d valid, %2$d invalid IP entries found.', 'ultraguard-pro' ),
                 $valid,
                 count( $invalid )
@@ -383,6 +387,7 @@ class FirewallAjax {
         }
 
         $added   = $this->import_blacklist_entries( $items, $reason, $severity, null );
+        /* translators: %d: number */
         $message = sprintf( _n( '%d IP blocked.', '%d IPs blocked.', $added, 'ultraguard-pro' ), $added );
 
         do_action( 'ultraguard_ip_list_updated' );
@@ -411,6 +416,7 @@ class FirewallAjax {
         }
 
         $added   = $this->import_whitelist_entries( $items, $label );
+        /* translators: %d: number */
         $message = sprintf( _n( '%d IP whitelisted.', '%d IPs whitelisted.', $added, 'ultraguard-pro' ), $added );
 
         do_action( 'ultraguard_ip_list_updated' );
@@ -512,9 +518,11 @@ class FirewallAjax {
         do_action( 'ultraguard_ip_list_updated' );
 
         AjaxResponseBuilder::make()
+            /* translators: %d: number */
             ->success( sprintf( _n( '%d expired record cleared.', '%d expired records cleared.', $expired, 'ultraguard-pro' ), $expired ) )
             ->addData( 'cleared', $expired )
             ->addReload( 700 )
+            /* translators: %d: number */
             ->addNotification( sprintf( _n( '%d expired record cleared.', '%d expired records cleared.', $expired, 'ultraguard-pro' ), $expired ), 'success' )
             ->send();
     }
@@ -653,8 +661,10 @@ class FirewallAjax {
         foreach ( $ids as $id ) { if ( $this->t( 'firewall_rules' )->delete( $id ) ) { $count++; } }
         do_action( 'ultraguard_firewall_rule_saved' );
         AjaxResponseBuilder::make()
+			/* translators: %d: number */
 			->success( sprintf( _n( '%d rule deleted', '%d rules deleted', $count, 'ultraguard-pro' ), $count ) )
 			->addData( 'deleted', $count )
+			/* translators: %d: number */
 			->addNotification( sprintf( _n( '%d rule deleted', '%d rules deleted', $count, 'ultraguard-pro' ), $count ), 'success' )
 			->send();
     }
@@ -682,7 +692,9 @@ class FirewallAjax {
         $ids = array_map( 'absint', (array) wp_unslash( $_POST['rule_ids'] ?? [] ) );
         foreach ( $ids as $id ) { $this->t( 'firewall_rules' )->update( $id, [ 'is_active' => 1 ] ); }
         AjaxResponseBuilder::make()
+			/* translators: %d: number */
 			->success( sprintf( _n( '%d rule enabled', '%d rules enabled', count( $ids ), 'ultraguard-pro' ), count( $ids ) ) )
+			/* translators: %d: number */
 			->addNotification( sprintf( _n( '%d rule enabled', '%d rules enabled', count( $ids ), 'ultraguard-pro' ), count( $ids ) ), 'success' )
 			->send();
     }
@@ -692,7 +704,9 @@ class FirewallAjax {
         $ids = array_map( 'absint', (array) wp_unslash( $_POST['rule_ids'] ?? [] ) );
         foreach ( $ids as $id ) { $this->t( 'firewall_rules' )->update( $id, [ 'is_active' => 0 ] ); }
         AjaxResponseBuilder::make()
+			/* translators: %d: number */
 			->success( sprintf( _n( '%d rule disabled', '%d rules disabled', count( $ids ), 'ultraguard-pro' ), count( $ids ) ) )
+			/* translators: %d: number */
 			->addNotification( sprintf( _n( '%d rule disabled', '%d rules disabled', count( $ids ), 'ultraguard-pro' ), count( $ids ) ), 'success' )
 			->send();
     }
@@ -724,8 +738,10 @@ class FirewallAjax {
         }
         do_action( 'ultraguard_firewall_rule_saved' );
         AjaxResponseBuilder::make()
+			/* translators: %d: number */
 			->success( sprintf( _n( '%d rule imported', '%d rules imported', $imported, 'ultraguard-pro' ), $imported ) )
 			->addData( 'imported', $imported )
+			/* translators: %d: number */
 			->addNotification( sprintf( _n( '%d rule imported', '%d rules imported', $imported, 'ultraguard-pro' ), $imported ), 'success' )
 			->send();
     }
@@ -789,8 +805,10 @@ class FirewallAjax {
             if ( $table->insert( $rule ) ) { $added++; }
         }
         AjaxResponseBuilder::make()
+			/* translators: %d: number */
 			->success( sprintf( _n( '%d threat rule added', '%d threat rules added', $added, 'ultraguard-pro' ), $added ) )
 			->addData( 'added', $added )
+			/* translators: %d: number */
 			->addNotification( sprintf( _n( '%d threat rule added', '%d threat rules added', $added, 'ultraguard-pro' ), $added ), 'success' )
 			->send();
     }
@@ -804,8 +822,10 @@ class FirewallAjax {
             if ( $table->insert( $rule ) ) { $added++; }
         }
         AjaxResponseBuilder::make()
+			/* translators: %d: number */
 			->success( sprintf( _n( '%d WP protection rule added', '%d WP protection rules added', $added, 'ultraguard-pro' ), $added ) )
 			->addData( 'added', $added )
+			/* translators: %d: number */
 			->addNotification( sprintf( _n( '%d WP protection rule added', '%d WP protection rules added', $added, 'ultraguard-pro' ), $added ), 'success' )
 			->send();
     }
@@ -870,8 +890,10 @@ class FirewallAjax {
         $count = 0;
         foreach ( $ids as $id ) { if ( $this->t( 'firewall_logs' )->delete( $id ) ) { $count++; } }
         AjaxResponseBuilder::make()
+			/* translators: %d: number */
 			->success( sprintf( _n( '%d entry deleted', '%d entries deleted', $count, 'ultraguard-pro' ), $count ) )
 			->addData( 'deleted', $count )
+			/* translators: %d: number */
 			->addNotification( sprintf( _n( '%d entry deleted', '%d entries deleted', $count, 'ultraguard-pro' ), $count ), 'success' )
 			->send();
     }
@@ -1043,8 +1065,10 @@ class FirewallAjax {
         ) ) );
         \UltraguardPro\ultraguard_pro()->update_option( 'blocked_countries', $list );
         AjaxResponseBuilder::make()
+			/* translators: %d: number */
 			->success( sprintf( _n( '%d country imported', '%d countries imported', count( $list ), 'ultraguard-pro' ), count( $list ) ) )
 			->addData( 'count', count( $list ) )
+			/* translators: %d: number */
 			->addNotification( sprintf( _n( '%d country imported', '%d countries imported', count( $list ), 'ultraguard-pro' ), count( $list ) ), 'success' )
 			->send();
     }
@@ -1077,9 +1101,11 @@ class FirewallAjax {
         $merged = array_values( array_unique( array_merge( (array) \UltraguardPro\ultraguard_pro()->get_option( 'blocked_countries', [] ), $to_add ) ) );
         \UltraguardPro\ultraguard_pro()->update_option( 'blocked_countries', $merged );
         AjaxResponseBuilder::make()
+			/* translators: %d: number */
 			->success( sprintf( _n( '%d country added', '%d countries added', count( $to_add ), 'ultraguard-pro' ), count( $to_add ) ) )
 			->addData( 'added', count( $to_add ) )
 			->addData( 'total', count( $merged ) )
+			/* translators: %d: number */
 			->addNotification( sprintf( _n( '%d country added', '%d countries added', count( $to_add ), 'ultraguard-pro' ), count( $to_add ) ), 'success' )
 			->send();
     }
@@ -1494,6 +1520,7 @@ class FirewallAjax {
         if ( ( $p['error'] ?? null ) && ( $r['error'] ?? null ) ) {
             AjaxResponseBuilder::make()
                 ->error( sprintf(
+                    /* translators: Placeholder values are inserted into this string. */
                     __( 'Seeding failed — Patterns: %1$s  Rules: %2$s', 'ultraguard-pro' ),
                     esc_html( $p['error'] ),
                     esc_html( $r['error'] )
@@ -1511,6 +1538,7 @@ class FirewallAjax {
 
         AjaxResponseBuilder::make()
             ->success( sprintf(
+                /* translators: Placeholder values are inserted into this string. */
                 __( 'Firewall data updated from %3$s: %1$d new attack patterns, %2$d new rules added.', 'ultraguard-pro' ),
                 $ins_patterns, $ins_rules, $source
             ) )

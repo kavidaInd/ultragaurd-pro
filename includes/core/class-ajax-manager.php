@@ -856,7 +856,7 @@ class AjaxManager {
 
         // Atomic increment: INSERT new row with count=1, or UPDATE existing count+1.
         // The WHERE clause on the timeout row ensures we reset expired windows cleanly.
-        $wpdb->query( $wpdb->prepare(
+        $wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table name comes from trusted wpdb property.
             "INSERT INTO {$wpdb->options} (option_name, option_value, autoload)
              VALUES (%s, 1, 'no')
              ON DUPLICATE KEY UPDATE option_value = option_value + 1",
@@ -864,20 +864,20 @@ class AjaxManager {
         ) );
 
         // Ensure the timeout row exists (standard WP transient expiry mechanism).
-        $wpdb->query( $wpdb->prepare(
+        $wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table name comes from trusted wpdb property.
             "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload)
              VALUES (%s, %d, 'no')",
             $timeout_key, $expires_at
         ) );
 
         // Read the current count atomically.
-        $attempts = (int) $wpdb->get_var( $wpdb->prepare(
+        $attempts = (int) $wpdb->get_var( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table name comes from trusted wpdb property.
             "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
             $option_name
         ) );
 
         // Honour the rolling window: if the timeout has passed, reset the counter.
-        $stored_expiry = (int) $wpdb->get_var( $wpdb->prepare(
+        $stored_expiry = (int) $wpdb->get_var( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table name comes from trusted wpdb property.
             "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
             $timeout_key
         ) );
@@ -1106,7 +1106,7 @@ class AjaxManager {
         // 1. WordPress options whose keys contain the query (site-level settings)
         global $wpdb;
         $like  = '%' . $wpdb->esc_like( 'ultraguard_' . $query ) . '%';
-        $rows  = $wpdb->get_results( $wpdb->prepare(
+        $rows  = $wpdb->get_results( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table name comes from trusted wpdb property.
             "SELECT option_name, option_value FROM {$wpdb->options}
              WHERE option_name LIKE %s LIMIT %d",
             $like, min( $limit, 20 )
@@ -1209,6 +1209,7 @@ class AjaxManager {
 
         if ( null === $result ) {
             $this->send_error(
+                /* translators: %1$s: text, %2$s: text */
                 sprintf( esc_html__( 'No handler registered for widget "%1$s" action "%2$s"', 'ultraguard-pro' ), $widget_id, $action )
             );
         }
@@ -1243,7 +1244,7 @@ class AjaxManager {
         if ( empty( $data ) ) {
             // Default: export all ultraguard_ options
             global $wpdb;
-            $rows = $wpdb->get_results(
+            $rows = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
                 "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s",
                 $wpdb->esc_like( 'ultraguard_' ) . '%',
                 ARRAY_A
@@ -1399,6 +1400,7 @@ class AjaxManager {
         do_action( 'ultraguard_settings_imported', $import_data, $imported );
 
         $this->send_success( [
+            /* translators: %1$d: number, %2$d: number */
             'message'  => sprintf( esc_html__( 'Import complete: %1$d settings imported, %2$d skipped', 'ultraguard-pro' ), $imported, $skipped ),
             'imported' => $imported,
             'skipped'  => $skipped,

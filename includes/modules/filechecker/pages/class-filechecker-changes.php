@@ -50,6 +50,7 @@ class FilecheckerChanges extends BasePage {
                 'title'    => __( 'File Changes', 'ultraguard-pro' ),
                 'subtitle' => __( 'Review, approve or quarantine detected file modifications, additions and suspicious files.', 'ultraguard-pro' ),
                 'badge'    => [
+                    /* translators: %d: number */
                     'text'       => sprintf( _n( '%d Change', '%d Changes', $total, 'ultraguard-pro' ), $total ),
                     'badge_type' => $total > 0 ? 'warning' : 'success',
                 ],

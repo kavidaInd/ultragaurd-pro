@@ -261,34 +261,50 @@ final class Plugin {
     public function plugin_row_meta( array $links, string $file ): array {
         if ( ULTRAGUARD_PRO_BASENAME !== $file ) { return $links; }
         return array_merge( $links, [
-            'docs'    => '<a href="https://ultraguard.net/docs/" target="_blank">'    . esc_html__( 'Documentation', 'ultraguard-pro' ) . '</a>',
-            'support' => '<a href="https://ultraguard.net/contact" target="_blank">' . esc_html__( 'Support', 'ultraguard-pro' ) . '</a>',
+            'docs'    => sprintf(
+                '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+                esc_url( 'https://ultraguard.net/docs/' ),
+                esc_html__( 'Documentation', 'ultraguard-pro' )
+            ),
+            'support' => sprintf(
+                '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+                esc_url( 'https://ultraguard.net/contact' ),
+                esc_html__( 'Support', 'ultraguard-pro' )
+            ),
         ] );
     }
 
     // ── Admin notices ─────────────────────────────────────────────────────────
     public function notice_php_version(): void {
         if ( ! function_exists( __NAMESPACE__ . '\\ultraguard_current_user_can_manage' ) || ! ultraguard_current_user_can_manage() ) { return; }
-        echo '<div class="notice notice-error"><p>' . sprintf(
+        printf(
+            '<div class="notice notice-error"><p>%s</p></div>',
+            /* translators: Placeholder values are inserted into this string. */
             esc_html__( 'Ultraguard Pro requires PHP %1$s or higher. Current: %2$s.', 'ultraguard-pro' ),
-            esc_html( ULTRAGUARD_PRO_MIN_PHP ), esc_html( PHP_VERSION )
-        ) . '</p></div>';
+            esc_html( ULTRAGUARD_PRO_MIN_PHP ),
+            esc_html( PHP_VERSION )
+        );
     }
 
     public function notice_wp_version(): void {
         if ( ! function_exists( __NAMESPACE__ . '\\ultraguard_current_user_can_manage' ) || ! ultraguard_current_user_can_manage() ) { return; }
         global $wp_version;
-        echo '<div class="notice notice-error"><p>' . sprintf(
+        printf(
+            '<div class="notice notice-error"><p>%s</p></div>',
+            /* translators: Placeholder values are inserted into this string. */
             esc_html__( 'Ultraguard Pro requires WordPress %1$s or higher. Current: %2$s.', 'ultraguard-pro' ),
-            esc_html( ULTRAGUARD_PRO_MIN_WP ), esc_html( $wp_version )
-        ) . '</p></div>';
+            esc_html( ULTRAGUARD_PRO_MIN_WP ),
+            esc_html( $wp_version )
+        );
     }
 
     public function notice_missing_extensions( array $extensions ): void {
         if ( ! function_exists( __NAMESPACE__ . '\\ultraguard_current_user_can_manage' ) || ! ultraguard_current_user_can_manage() ) { return; }
-        echo '<div class="notice notice-error"><p>' . sprintf(
+        printf(
+            '<div class="notice notice-error"><p>%s</p></div>',
+            /* translators: Placeholder values are inserted into this string. */
             esc_html__( 'Ultraguard Pro requires PHP extensions: %s', 'ultraguard-pro' ),
             esc_html( implode( ', ', $extensions ) )
-        ) . '</p></div>';
+        );
     }
 }

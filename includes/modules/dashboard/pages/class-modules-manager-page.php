@@ -231,6 +231,7 @@ class ModulesManagerPage extends BasePage {
             esc_attr( $search_id ),
             esc_attr__( 'Search modules…', 'ultraguard-pro' ),
             esc_js( $list_id ),
+            /* translators: %d: number */
             esc_html( sprintf( _n( '%d module', '%d modules', $count, 'ultraguard-pro' ), $count ) )
         );
 

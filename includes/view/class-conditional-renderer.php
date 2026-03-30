@@ -731,6 +731,7 @@ class ConditionalRenderer {
             if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
                 \UltraguardPro\core\Logger::error(
                     sprintf(
+                        /* translators: Placeholder values are inserted into this string. */
                         __( 'ConditionalRenderer callback error: %s', 'ultraguard-pro'),
                         $e->getMessage()
                     )
@@ -963,6 +964,7 @@ class ConditionalRenderer {
             if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
                 \UltraguardPro\core\Logger::error(
                     sprintf(
+                        /* translators: Placeholder values are inserted into this string. */
                         __( 'Ultraguard: Dependency loop detected for field "%1$s". Chain: %2$s', 'ultraguard-pro'),
                         $field_id,
                         implode( ' -> ', $this->dependency_chain )
@@ -1239,6 +1241,7 @@ class ConditionalRenderer {
             if ( ! $this->validate_condition( $field_config['depends_on'] ) ) {
                 $result['valid'] = false;
                 $result['errors'][] = sprintf(
+                    /* translators: Placeholder values are inserted into this string. */
                     __( 'Invalid "depends_on" condition for field "%s"', 'ultraguard-pro'),
                     $field_config['id']
                 );
@@ -1250,6 +1253,7 @@ class ConditionalRenderer {
             if ( ! $this->validate_condition( $field_config['permission_condition'] ) ) {
                 $result['valid'] = false;
                 $result['errors'][] = sprintf(
+                    /* translators: Placeholder values are inserted into this string. */
                     __( 'Invalid "permission_condition" for field "%s"', 'ultraguard-pro'),
                     $field_config['id']
                 );
@@ -1260,6 +1264,7 @@ class ConditionalRenderer {
         if ( isset( $field_config['depends_on'] ) && is_array( $field_config['depends_on'] ) ) {
             if ( $this->has_dependency_loop( $field_config['id'], $field_config['depends_on'] ) ) {
                 $result['warnings'][] = sprintf(
+                    /* translators: Placeholder values are inserted into this string. */
                     __( 'Potential dependency loop detected for field "%s"', 'ultraguard-pro'),
                     $field_config['id']
                 );

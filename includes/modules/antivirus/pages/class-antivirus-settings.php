@@ -147,6 +147,7 @@ class AntivirusSettings extends BasePage {
                                         [
                                             'type'    => 'paragraph',
                                             'content' => sprintf(
+                                                /* translators: Placeholder values are inserted into this string. */
                                                 __( 'Next scheduled scan: %s', 'ultraguard-pro' ),
                                                 '<strong>' . esc_html( $next_cron_str ) . '</strong>'
                                             ),
@@ -206,6 +207,7 @@ class AntivirusSettings extends BasePage {
                                         [
                                             'type'    => 'paragraph',
                                             'content' => sprintf(
+                                                /* translators: Placeholder values are inserted into this string. */
                                                 __( 'Active signatures: <strong>%1$d</strong> &nbsp;·&nbsp; Last updated: <strong>%2$s</strong>', 'ultraguard-pro' ),
                                                 $sig_count,
                                                 esc_html( $last_seed_str )

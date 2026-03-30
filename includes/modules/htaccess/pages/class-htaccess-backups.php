@@ -105,6 +105,7 @@ class HtaccessBackups extends BasePage {
                 'title'    => __( '.htaccess Backups', 'ultraguard-pro' ),
                 'subtitle' => __( 'Manage, restore and download .htaccess backup files', 'ultraguard-pro' ),
                 'badge'    => [
+                    /* translators: %d: number */
                     'text'       => sprintf( _n( '%d Backup', '%d Backups', count( $backups ), 'ultraguard-pro' ), count( $backups ) ),
                     'badge_type' => count( $backups ) > 0 ? 'success' : 'secondary',
                 ],
@@ -112,6 +113,7 @@ class HtaccessBackups extends BasePage {
                     $this->create_ajax_button( __( 'Create Backup',   'ultraguard-pro' ), 'ultraguard_create_htaccess_backup', [], 'primary',   'dashicons-backup',   __( 'Create a backup of the current .htaccess?', 'ultraguard-pro' ) ),
                     $this->create_ajax_button( __( 'Restore Latest',  'ultraguard-pro' ), 'ultraguard_restore_latest',         [], 'secondary', 'dashicons-undo',     __( 'Restore the most recent backup?', 'ultraguard-pro' ) ),
                     $this->create_ajax_button( __( 'Download All',    'ultraguard-pro' ), 'ultraguard_download_all_backups',   [], 'secondary', 'dashicons-download'  ),
+                    /* translators: Placeholder values are inserted into this string. */
                     $this->create_ajax_button( __( 'Clean Up Old',    'ultraguard-pro' ), 'ultraguard_cleanup_backups',        [], 'secondary', 'dashicons-trash',    __( sprintf( 'Remove all but the most recent %d backups?', $keep_count ), 'ultraguard-pro' ) ),
                 ],
             ],

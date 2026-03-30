@@ -62,7 +62,7 @@ class AuditLogModule extends AbstractModule {
 
         // Guard: skip silently if the table does not exist yet (first activation)
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-        $exists = $wpdb->get_var( $wpdb->prepare(
+        $exists = $wpdb->get_var( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); table name is supplied as a placeholder value.
             'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = %s AND table_name = %s LIMIT 1',
             DB_NAME,
             $tbl_name
@@ -72,7 +72,7 @@ class AuditLogModule extends AbstractModule {
         }
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-        $wpdb->query( $wpdb->prepare(
+        $wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table name is resolved internally.
             "DELETE FROM `{$tbl_name}` WHERE created_at < %s LIMIT 500",
             $cutoff
         ) );

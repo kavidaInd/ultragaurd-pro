@@ -108,9 +108,13 @@ class FilecheckerDashboardContributor {
 
         $coverage_label = match ( true ) {
             ! $enabled           => __( 'Monitoring disabled', 'ultraguard-pro' ),
+            /* translators: %d: number */
             $suspicious > 0      => sprintf( _n( '%d suspicious file', '%d suspicious files', $suspicious, 'ultraguard-pro' ), $suspicious ),
+            /* translators: %d: number */
             $changed_files > 0   => sprintf( _n( '%d file changed', '%d files changed', $changed_files, 'ultraguard-pro' ), $changed_files ),
+            /* translators: %d: number */
             $quarantined > 0     => sprintf( _n( '%d file quarantined', '%d files quarantined', $quarantined, 'ultraguard-pro' ), $quarantined ),
+            /* translators: %d: number */
             default              => sprintf( _n( '%d file monitored', '%d files monitored', $total_files, 'ultraguard-pro' ), $total_files ),
         };
 

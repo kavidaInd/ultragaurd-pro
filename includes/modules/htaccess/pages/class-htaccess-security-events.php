@@ -129,6 +129,7 @@ class HtaccessSecurityEvents extends BasePage {
             'header' => [
                 'title'    => __( 'Security Events', 'ultraguard-pro' ),
                 'subtitle' => __( 'Monitor and manage .htaccess security incidents and access violations', 'ultraguard-pro' ),
+                /* translators: %d: number */
                 'badge'    => [ 'text' => sprintf( _n( '%d Event', '%d Events', $total, 'ultraguard-pro' ), $total ), 'badge_type' => $total > 0 ? 'warning' : 'success' ],
                 'actions'  => [
                     $this->create_ajax_button( __( 'Refresh',       'ultraguard-pro' ), 'ultraguard_refresh_security_logs', [], 'secondary', 'dashicons-update'   ),

@@ -120,6 +120,7 @@ class FilecheckerQuarantine extends BasePage {
                 'title'    => __( 'Quarantine', 'ultraguard-pro' ),
                 'subtitle' => __( 'Review, restore or permanently delete quarantined files.', 'ultraguard-pro' ),
                 'badge'    => [
+                    /* translators: %d: number */
                     'text'       => sprintf( _n( '%d Active', '%d Active', $active, 'ultraguard-pro' ), $active ),
                     'badge_type' => $active > 0 ? 'danger' : 'success',
                 ],

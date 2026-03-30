@@ -47,7 +47,7 @@ class Database {
 
         foreach ( self::get_table_names() as $key => $name ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-            $result = $wpdb->query( "DROP TABLE IF EXISTS `{$name}`" );
+            $result = $wpdb->query( "DROP TABLE IF EXISTS `{$name}`" );  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- table name comes from the plugin's internal schema registry.
             if ( false === $result ) {
                 error_log( "Ultraguard Pro: Failed to drop table [{$key}]" );
                 $success = false;
@@ -102,7 +102,7 @@ class Database {
             $name = DatabaseSchema::get_table_name( $key );
             if ( $name ) {
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-                $results[ $key ] = (bool) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $name ) );
+            $results[ $key ] = (bool) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $name ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); table name is supplied as a value placeholder.
             }
         }
 

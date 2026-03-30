@@ -52,8 +52,8 @@ abstract class ServerIntelligencePage extends BasePage {
                 $next_str = sprintf( __( '%d min', 'ultraguard-pro' ), floor( $diff / 60 ) );
             } elseif ( $diff < DAY_IN_SECONDS ) {
                 $next_str = sprintf(
-                    __( '/* translators: %1$d: hours, %2$d: minutes */
-                        %1$dh %2$dm', 'ultraguard-pro' ),
+                    /* translators: %1$d: hours, %2$d: minutes */
+__( '                        %1$dh %2$dm', 'ultraguard-pro' ),
                     floor( $diff / HOUR_IN_SECONDS ),
                     floor( ( $diff % HOUR_IN_SECONDS ) / MINUTE_IN_SECONDS )
                 );
@@ -170,6 +170,7 @@ abstract class ServerIntelligencePage extends BasePage {
             [
                 'type'       => 'alert-box',
                 'alert_type' => $age_sec > HOUR_IN_SECONDS ? 'warning' : 'info',
+                /* translators: %d: number */
                 'title'      => sprintf( _n( '%d event pending', '%d events pending', $count, 'ultraguard-pro' ), $count ),
                 /* translators: %s: string */
                 'message'    => sprintf( __( 'Oldest: %s ago. Events flush automatically on shutdown.', 'ultraguard-pro' ), human_time_diff( $oldest ) ),

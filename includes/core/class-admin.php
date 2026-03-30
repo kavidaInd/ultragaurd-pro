@@ -555,6 +555,24 @@ class Admin{
     }
 
     /**
+     * Allowed icon markup returned by render_icon_html().
+     *
+     * @return array<string, array<string, bool>>
+     */
+    private function get_allowed_icon_html(): array {
+        return [
+            'span' => [
+                'class'       => true,
+                'aria-hidden' => true,
+            ],
+            'i'    => [
+                'class'       => true,
+                'aria-hidden' => true,
+            ],
+        ];
+    }
+
+    /**
      * WordPress native admin menu only supports Dashicons or image URLs.
      *
      * @param string $icon_class Registered page icon.
@@ -924,7 +942,7 @@ class Admin{
                      alt="<?php echo esc_attr( $config['primary_text'] ); ?>"
                      class="ultraguard-app-logo-image">
             <?php else : ?>
-                <?php echo $this->render_icon_html( (string) $config['icon'], 'ultraguard-app-logo-icon' ); ?>
+                <?php echo wp_kses( $this->render_icon_html( (string) $config['icon'], 'ultraguard-app-logo-icon' ), $this->get_allowed_icon_html() ); ?>
             <?php endif; ?>
 
             <?php if ( $config['show_text'] ) : ?>
@@ -1094,24 +1112,30 @@ class Admin{
                                 }
 
                                 $icon_class = $page['icon'] ?? 'dashicons-admin-generic';
+                                $sidebar_item_class = trim( 'ultraguard-app-sidebar-item ' . ( $has_children ? 'has-children' : '' ) );
+                                $sidebar_link_class = trim( 'ultraguard-app-sidebar-link ' . ( $is_active ? 'active' : '' ) );
                                 ?>
 
-                                <div class="ultraguard-app-sidebar-item <?php echo $has_children ? 'has-children' : ''; ?>">
+                                <div class="<?php echo esc_attr( $sidebar_item_class ); ?>">
                                     <a href="<?php echo $has_children ? '#' : esc_url( $link ); ?>"
-                                      class="ultraguard-app-sidebar-link <?php echo $is_active ? 'active' : ''; ?>"
-                                      <?php echo $has_children ? 'role="button" aria-expanded="' . ( $is_expanded ? 'true' : 'false' ) . '" data-page-url="' . esc_url( $link ) . '"' : ''; ?>>
-                                       <?php echo $this->render_icon_html( (string) $icon_class, 'ultraguard-app-sidebar-link-icon' ); ?>
+                                      class="<?php echo esc_attr( $sidebar_link_class ); ?>"
+                                      <?php if ( $has_children ) : ?>
+                                          role="button"
+                                          aria-expanded="<?php echo esc_attr( $is_expanded ? 'true' : 'false' ); ?>"
+                                          data-page-url="<?php echo esc_url( $link ); ?>"
+                                      <?php endif; ?>>
+                                       <?php echo wp_kses( $this->render_icon_html( (string) $icon_class, 'ultraguard-app-sidebar-link-icon' ), $this->get_allowed_icon_html() ); ?>
                                        <span class="ultraguard-app-sidebar-link-text">
                                            <?php echo esc_html( $page['menu_title'] ?? $page_id ); ?>
                                        </span>
                                        <?php if ( $has_children ) : ?>
-                                           <span class="ultraguard-app-sidebar-arrow dashicons dashicons-arrow-<?php echo $is_expanded ? 'down' : 'right'; ?>"></span>
+                                           <span class="ultraguard-app-sidebar-arrow dashicons dashicons-arrow-<?php echo esc_attr( $is_expanded ? 'down' : 'right' ); ?>"></span>
                                        <?php endif; ?>
                                    </a>
 
                                    <?php if ( $has_children ) : ?>
-                                       <div class="ultraguard-app-sidebar-children <?php echo $is_expanded ? 'expanded' : ''; ?>"
-                                            aria-hidden="<?php echo $is_expanded ? 'false' : 'true'; ?>">
+                                       <div class="<?php echo esc_attr( trim( 'ultraguard-app-sidebar-children ' . ( $is_expanded ? 'expanded' : '' ) ) ); ?>"
+                                            aria-hidden="<?php echo esc_attr( $is_expanded ? 'false' : 'true' ); ?>">
                                            <?php
                                            // Sort children to ensure overview is first
                                            $sorted_children = $children;
@@ -1145,12 +1169,19 @@ class Admin{
 
                                                $child_icon_class = $child_page['icon'] ?? 'dashicons-admin-generic';
                                                $child_menu_title = $child_page['menu_title'] ?? $child_id;
+                                               $child_link_class = trim(
+                                                   'ultraguard-app-sidebar-child-link '
+                                                   . ( $is_child_active ? 'active ' : '' )
+                                                   . ( $is_parent_overview ? 'ultraguard-parent-overview' : '' )
+                                               );
                                                ?>
                                                <a href="<?php echo esc_url( $child_link ); ?>"
-                                                  class="ultraguard-app-sidebar-child-link <?php echo $is_child_active ? 'active' : ''; ?> <?php echo $is_parent_overview ? 'ultraguard-parent-overview' : ''; ?>"
-                                                  <?php echo $is_parent_overview ? 'data-is-parent-overview="true"' : ''; ?>
+                                                  class="<?php echo esc_attr( trim( $child_link_class ) ); ?>"
+                                                  <?php if ( $is_parent_overview ) : ?>
+                                                      data-is-parent-overview="true"
+                                                  <?php endif; ?>
                                                   role="menuitem">
-                                                   <?php echo $this->render_icon_html( (string) $child_icon_class, 'ultraguard-app-sidebar-child-icon' ); ?>
+                                                   <?php echo wp_kses( $this->render_icon_html( (string) $child_icon_class, 'ultraguard-app-sidebar-child-icon' ), $this->get_allowed_icon_html() ); ?>
                                                    <span class="ultraguard-app-sidebar-link-text">
                                                        <?php echo esc_html( $child_menu_title ); ?>
                                                    </span>
@@ -1193,6 +1224,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                 <p>
                     <?php
                     printf(
+                        /* translators: Placeholder values are inserted into this string. */
                         esc_html__( 'Threat updates delayed %d days on Free. Pro gets them instantly.', 'ultraguard-pro' ),
                         $delay_days
                     );
@@ -1267,13 +1299,11 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
             </div>
 
             <div class="ultraguard-footer-branding">
+                <strong><?php esc_html_e( 'UltraGuard', 'ultraguard-pro' ); ?></strong>
                 <?php
                 printf(
-                    esc_html__(
-                        '%s %s &copy; %s All rights reserved.',
-                        'ultraguard-pro'
-                    ),
-                    '<strong>UltraGuard</strong>',
+                    /* translators: 1: Plugin version number. 2: Copyright year. */
+                    esc_html__( ' %1$s © %2$s All rights reserved.', 'ultraguard-pro' ),
                     $version,
                     $year
                 );

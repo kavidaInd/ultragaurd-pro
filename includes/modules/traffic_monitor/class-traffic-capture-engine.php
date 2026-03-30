@@ -125,7 +125,7 @@ class TrafficCaptureEngine extends BaseController {
         $count_sql= "SELECT COUNT(*) FROM {$table} WHERE {$where_sql}";
         $query    = $wpdb->prepare( $sql, array_merge( $values, [ $limit, $offset ] ) );
         $count_q  = ! empty( $values ) ? $wpdb->prepare( $count_sql, $values ) : $count_sql;
-        $rows     = $wpdb->get_results( $query, ARRAY_A ) ?: [];
+        $rows     = $wpdb->get_results( $query, ARRAY_A ) ?: [];  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
         foreach ( $rows as &$row ) {
             $row = $this->backfill_geo_for_row( $row, $table );
@@ -133,7 +133,7 @@ class TrafficCaptureEngine extends BaseController {
 
         return [
             'rows'  => $rows,
-            'total' => (int) $wpdb->get_var( $count_q ),
+            'total' => (int) $wpdb->get_var( $count_q ),  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             'page'  => $page,
             'limit' => $limit,
         ];
@@ -148,7 +148,7 @@ class TrafficCaptureEngine extends BaseController {
 
         $this->backfill_missing_geo_rows( $table, $since );
 
-        $timeline = $wpdb->get_results(
+        $timeline = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT DATE_FORMAT(created_at, '%%Y-%%m-%%d %%H:00:00') AS bucket,
                         SUM(CASE WHEN threat_level = 'none' THEN 1 ELSE 0 END) AS clean_count,
@@ -182,7 +182,7 @@ class TrafficCaptureEngine extends BaseController {
             )
         );
 
-        $countries = $wpdb->get_results(
+        $countries = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT ip_country, ip_country_name, COUNT(*) AS total
                  FROM {$table}
@@ -362,7 +362,7 @@ class TrafficCaptureEngine extends BaseController {
     private function backfill_missing_geo_rows( string $table, string $since, int $limit = 250 ): void {
         global $wpdb;
 
-        $rows = $wpdb->get_results(
+        $rows = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT id, ip_address, ip_country, ip_country_name, ip_city
                  FROM {$table}

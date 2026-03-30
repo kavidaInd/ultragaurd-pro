@@ -869,6 +869,7 @@ class HtaccessAjax {
 				if ( $table->update( $id, [ 'status' => 'ignored' ] ) ) { $count++; }
 			}
 		}
+		/* translators: %d: number */
 		$msg = sprintf( _n( '%d event ignored', '%d events ignored', $count, 'ultraguard-pro' ), $count );
 		AjaxResponseBuilder::make()
 			->success( $msg )

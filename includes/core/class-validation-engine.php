@@ -1118,6 +1118,7 @@ class ValidationEngine {
             if ( $args['allow_range'] && strpos( $ip, '/' ) !== false ) {
                 if ( ! $this->validate_cidr( $ip, $args['version'] ) ) {
                     self::$validation_cache[ $cache_key ] = sprintf(
+                        /* translators: Placeholder values are inserted into this string. */
                         __( 'Invalid IP range: %s', 'ultraguard-pro' ),
                         esc_html( $ip )
                     );
@@ -1126,6 +1127,7 @@ class ValidationEngine {
             } else {
                 if ( ! $this->validate_single_ip( $ip, $args['version'] ) ) {
                     self::$validation_cache[ $cache_key ] = sprintf(
+                        /* translators: Placeholder values are inserted into this string. */
                         __( 'Invalid IP address: %s', 'ultraguard-pro' ),
                         esc_html( $ip )
                     );

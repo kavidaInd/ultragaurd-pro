@@ -547,6 +547,7 @@ class DatabaseScannerDashboard extends BasePage {
                 'alert_type' => 'success',
                 'icon'       => 'dashicons-yes-alt',
                 'message'    => sprintf(
+                    /* translators: Placeholder values are inserted into this string. */
                     __( 'Scan complete. %d threats found.', 'ultraguard-pro' ),
                     (int) ( $scan['threats_found'] ?? 0 )
                 ),
@@ -557,6 +558,7 @@ class DatabaseScannerDashboard extends BasePage {
                 'class'   => $status === 'complete' ? 'ug-complete-detail' : 'ug-complete-detail ultraguard-hidden',
                 'content' => esc_html(
                     sprintf(
+                        /* translators: Placeholder values are inserted into this string. */
                         __( '%d threats found.', 'ultraguard-pro' ),
                         (int) ( $scan['threats_found'] ?? 0 )
                     )

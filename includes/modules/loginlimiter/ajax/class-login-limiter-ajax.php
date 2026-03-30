@@ -342,6 +342,7 @@ class LoginLimiterAjax {
             if ( $t && $t->block_ip( $ip, 'bulk_block', 'bulk', 'medium' ) ) { $count++; }
         }
         do_action( 'ultraguard_ip_list_updated', 'blocked', null );
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d IP blocked.', '%d IPs blocked.', $count, 'ultraguard-pro' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -359,6 +360,7 @@ class LoginLimiterAjax {
         foreach ( $ips as $ip ) {
             if ( $t && $t->allow_ip( $ip, 'bulk_allow' ) ) { $count++; }
         }
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d IP allowed.', '%d IPs allowed.', $count, 'ultraguard-pro' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -374,6 +376,7 @@ class LoginLimiterAjax {
         $t     = $this->t( 'll_blocked_ips' );
         $count = 0;
         if ( $t ) { foreach ( $ids as $id ) { if ( $t->unblock( $id ) ) { $count++; } } }
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d IP removed.', '%d IPs removed.', $count, 'ultraguard-pro' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -398,6 +401,7 @@ class LoginLimiterAjax {
                 if ( $t && $t->block_ip( $ip, 'imported', 'bulk', 'medium' ) ) { $count++; }
             }
         }
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d IP imported.', '%d IPs imported.', $count, 'ultraguard-pro' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -520,6 +524,7 @@ class LoginLimiterAjax {
         $lo    = $this->t( 'login_limiter_lockouts' );
         $count = 0;
         if ( $lo ) { foreach ( $ips as $ip ) { if ( $lo->release( $ip ) ) { $count++; } } }
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d IP unlocked.', '%d IPs unlocked.', $count, 'ultraguard-pro' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -537,6 +542,7 @@ class LoginLimiterAjax {
         foreach ( $ips as $ip ) {
             if ( $t && $t->block_ip( $ip, 'bulk_blacklist_from_lockouts', 'bulk', 'high' ) ) { $count++; }
         }
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d IP blocked.', '%d IPs blocked.', $count, 'ultraguard-pro' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -556,6 +562,7 @@ class LoginLimiterAjax {
             if ( $lo ) { $lo->release( $ip ); }
             if ( $t && $t->allow_ip( $ip, 'bulk_allowlist_from_lockouts' ) ) { $count++; }
         }
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d IP allowed.', '%d IPs allowed.', $count, 'ultraguard-pro' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )

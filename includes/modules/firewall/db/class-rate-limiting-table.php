@@ -97,7 +97,7 @@ class RateLimitingTable extends BaseTable {
         $wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 
         // Read back the authoritative count (the upsert may have reset or incremented it).
-        $count = (int) $wpdb->get_var(
+        $count = (int) $wpdb->get_var(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT request_count FROM `{$table}` WHERE ip_address = %s AND endpoint = %s LIMIT 1",
                 $ip,

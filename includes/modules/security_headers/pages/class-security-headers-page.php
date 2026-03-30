@@ -295,6 +295,7 @@ class SecurityHeadersPage extends BasePage {
 
     private function enabled_count_badge(): string {
         $n = $this->enabled_count();
+        /* translators: %d: number */
         return sprintf( _n( '%d Header Active', '%d Headers Active', $n, 'ultraguard-pro' ), $n );
     }
 }

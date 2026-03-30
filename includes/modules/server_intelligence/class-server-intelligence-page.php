@@ -50,6 +50,7 @@ class ServerIntelligencePage extends BasePage {
                 'subtitle' => $is_pro
                     ? __( 'Pro: All threat data synced immediately. Push events delivered in real-time.', 'ultraguard-pro' )
                     : sprintf(
+                        /* translators: Placeholder values are inserted into this string. */
                         __( 'Free: Pull updates delayed %d days. Push events always real-time.', 'ultraguard-pro' ),
                         $free_delay
                       ),
@@ -83,6 +84,7 @@ class ServerIntelligencePage extends BasePage {
                     'type'       => 'alert-box',
                     'alert_type' => 'warning',
                     'title'      => sprintf(
+                        /* translators: Placeholder values are inserted into this string. */
                         __( 'Free Tier: Intelligence updates delayed %d days', 'ultraguard-pro' ),
                         $free_delay
                     ),
@@ -390,6 +392,7 @@ class ServerIntelligencePage extends BasePage {
             [
                 'type' => 'alert-box',
                 'alert_type' => $age_sec > 3600 ? 'warning' : 'info',
+                /* translators: %d: number */
                 'title'   => sprintf( _n( '%d event pending', '%d events pending', $count, 'ultraguard-pro' ), $count ),
                 /* translators: %s: string */
                 'message' => sprintf( __( 'Oldest: %s ago. Events flush automatically on shutdown.', 'ultraguard-pro' ), human_time_diff( $oldest ) ),

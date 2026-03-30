@@ -232,6 +232,7 @@ class FilecheckerAjax {
                 $count++;
             }
         }
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d change approved.', '%d changes approved.', $count, 'ultraguard-pro' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -293,6 +294,7 @@ class FilecheckerAjax {
             }
         }
 
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d suspicious file quarantined.', '%d suspicious files quarantined.', $success, 'ultraguard-pro' ), $success );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -573,6 +575,7 @@ class FilecheckerAjax {
             if ( $this->engine()->restore_file( (int) $row['id'] ) ) { $success++; }
         }
 
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d file restored.', '%d files restored.', $success, 'ultraguard-pro' ), $success );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -600,6 +603,7 @@ class FilecheckerAjax {
             $deleted++;
         }
 
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d file permanently deleted.', '%d files permanently deleted.', $deleted, 'ultraguard-pro' ), $deleted );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -711,6 +715,7 @@ class FilecheckerAjax {
         $days  = absint( $_POST['days'] ?? 90 );
         $table = $this->sessions_table();
         $count = $table ? $table->prune_old_sessions( $days ) : 0;
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d session pruned.', '%d sessions pruned.', $count, 'ultraguard-pro' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )

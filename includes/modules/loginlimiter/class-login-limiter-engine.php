@@ -164,6 +164,7 @@ class LoginLimiterEngine {
     private function send_lockout_notification( string $ip, ?string $username, int $attempts, int $duration_minutes ): void {
         $to      = get_option( 'admin_email' );
         $subject = sprintf(
+            /* translators: Placeholder values are inserted into this string. */
             __( '[%s] Security Alert: IP Address Locked Out', 'ultraguard-pro' ),
             get_bloginfo( 'name' )
         );

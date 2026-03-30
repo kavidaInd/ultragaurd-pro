@@ -110,6 +110,7 @@ class HtaccessChangeLog extends BasePage {
 				'title'    => __( 'Change Log', 'ultraguard-pro' ),
 				'subtitle' => __( 'Immutable audit trail of every .htaccess write — who changed it, when, and why', 'ultraguard-pro' ),
 				'badge'    => [
+					/* translators: %d: number */
 					'text'       => sprintf( _n( '%d Entry', '%d Entries', $total, 'ultraguard-pro' ), $total ),
 					'badge_type' => $total > 0 ? 'info' : 'secondary',
 				],

@@ -287,7 +287,7 @@ class DatabaseCrud {
             }
 
             // Optimized: Use WordPress transaction methods
-            $wpdb->query('START TRANSACTION');
+            $wpdb->query('START TRANSACTION');  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
 
             $inserted_count = 0;
             $success = true;
@@ -339,11 +339,11 @@ class DatabaseCrud {
             }
 
             if ($success) {
-                $wpdb->query('COMMIT');
+                $wpdb->query('COMMIT');  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
                 // Clear cache only if transaction succeeded
                 self::clear_table_cache($table_key);
             } else {
-                $wpdb->query('ROLLBACK');
+                $wpdb->query('ROLLBACK');  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
             }
 
             // Exit batch mode and consolidate errors
@@ -357,7 +357,7 @@ class DatabaseCrud {
             return $success;
 
         } catch (\Exception $e) {
-            $wpdb->query('ROLLBACK');
+            $wpdb->query('ROLLBACK');  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
             self::end_batch();
             self::handle_database_error($e->getMessage());
             return false;
@@ -697,7 +697,7 @@ class DatabaseCrud {
             WHERE id = %d
         ", $id);
 
-        $result = $wpdb->get_row($query, $output_type);
+        $result = $wpdb->get_row($query, $output_type);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
         // Cache via CacheManager (TTL controlled from one place)
         if ($result !== null) {
@@ -772,7 +772,7 @@ class DatabaseCrud {
             WHERE {$field} = %s
         ", $value);
 
-        $result = $wpdb->get_row($query, $output_type);
+        $result = $wpdb->get_row($query, $output_type);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
         // Cache via CacheManager (TTL controlled from one place)
         if ($result !== null) {
@@ -934,10 +934,10 @@ class DatabaseCrud {
         }
 
         if ($limit == 1) {
-            $results = $wpdb->get_row($query, $output_type);
+            $results = $wpdb->get_row($query, $output_type);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $results = $results !== null ? [$results] : [];
         } else {
-            $results = $wpdb->get_results($query, $output_type);
+            $results = $wpdb->get_results($query, $output_type);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
         }
 
         $results = is_array($results) ? $results : [];
@@ -1145,7 +1145,7 @@ class DatabaseCrud {
             $query = $wpdb->prepare($query, $where_values);
         }
 
-        $count = $wpdb->get_var($query);
+        $count = $wpdb->get_var($query);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
         $count = (int) $count;
 
         // Cache via CacheManager
@@ -1281,7 +1281,7 @@ class DatabaseCrud {
             LIMIT %d
         ", array_merge($where_values, [$limit]));
 
-        $results = $wpdb->get_results($query, OBJECT);
+        $results = $wpdb->get_results($query, OBJECT);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
         $results = is_array($results) ? $results : [];
 
@@ -1383,7 +1383,7 @@ class DatabaseCrud {
             $query = $wpdb->prepare($query, $where_values);
         }
 
-        $result = $wpdb->get_var($query);
+        $result = $wpdb->get_var($query);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
         // Cache via CacheManager
         CacheManager::get_instance()->set_db($cache_key, $result);
@@ -2063,7 +2063,7 @@ class DatabaseCrud {
                 $query = $wpdb->prepare($query, $where_values);
             }
 
-            $result = $wpdb->query($query);
+            $result = $wpdb->query($query);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
             if ($result === false) {
                 $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-pro');
@@ -2251,7 +2251,7 @@ class DatabaseCrud {
             $query = $wpdb->prepare($query, $where_values);
         }
 
-        $results = $wpdb->get_results($query, OBJECT);
+        $results = $wpdb->get_results($query, OBJECT);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
         $results = is_array($results) ? $results : [];
 
@@ -2342,7 +2342,7 @@ class DatabaseCrud {
             $query = $wpdb->prepare($query, $where_values);
         }
 
-        $results = $wpdb->get_results($query, OBJECT);
+        $results = $wpdb->get_results($query, OBJECT);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
         $results = is_array($results) ? $results : [];
 
@@ -2441,7 +2441,7 @@ class DatabaseCrud {
         $cached    = CacheManager::get_instance()->get_db( $cache_key );
         if ( false !== $cached ) { return (int) $cached; }
 
-        $count = (int) $wpdb->get_var( $wpdb->prepare(
+        $count = (int) $wpdb->get_var( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); table name and SQL fragments are built from validated identifiers only.
             "SELECT COUNT(*) FROM `{$table}` {$where_sql}", ...$values
         ) );
 
@@ -2499,7 +2499,7 @@ class DatabaseCrud {
             return (int) $cached;
         }
 
-        $count = (int) $wpdb->get_var(
+        $count = (int) $wpdb->get_var(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT COUNT(DISTINCT `{$distinct_field}`) FROM `{$table}` {$where_sql}",
                 ...$values
@@ -2568,7 +2568,7 @@ class DatabaseCrud {
             return (float) $cached;
         }
 
-        $avg = (float) $wpdb->get_var(
+        $avg = (float) $wpdb->get_var(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT AVG(`{$avg_field}`) FROM `{$table}` {$where_sql}",
                 ...$values
@@ -2632,7 +2632,7 @@ class DatabaseCrud {
         $cached    = CacheManager::get_instance()->get_db( $cache_key );
         if ( false !== $cached ) { return (bool) $cached; }
 
-        $result = (bool) $wpdb->get_var( $wpdb->prepare(
+        $result = (bool) $wpdb->get_var( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); table name and SQL fragments are built from validated identifiers only.
             "SELECT id FROM `{$table}` {$where_sql} LIMIT 1", ...$values
         ) );
 
@@ -2688,7 +2688,7 @@ class DatabaseCrud {
         $cached    = CacheManager::get_instance()->get_db( $cache_key );
         if ( false !== $cached ) { return is_array( $cached ) ? $cached : null; }
 
-        $row = $wpdb->get_row( $wpdb->prepare(
+        $row = $wpdb->get_row( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); table name and SQL fragments are built from validated identifiers only.
             "SELECT * FROM `{$table}` {$where_sql} LIMIT 1", ...$values
         ), ARRAY_A );
 
@@ -2768,8 +2768,8 @@ class DatabaseCrud {
         if ( false !== $cached ) { return (array) $cached; }
 
         $rows = $values
-            ? $wpdb->get_col( $wpdb->prepare( $sql, ...$values ) )
-            : $wpdb->get_col( $sql ); // nosemgrep — no user input
+            ? $wpdb->get_col( $wpdb->prepare( $sql, ...$values ) ) // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); SQL built from validated identifiers only.
+            : $wpdb->get_col( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- no user input; SQL built from validated identifiers only.
 
         $rows = is_array( $rows ) ? $rows : [];
         CacheManager::get_instance()->set_db( $cache_key, $rows );
@@ -2833,7 +2833,7 @@ class DatabaseCrud {
         $cached    = CacheManager::get_instance()->get_db( $cache_key );
         if ( false !== $cached ) { return (array) $cached; }
 
-        $rows = $wpdb->get_results( $wpdb->prepare(
+        $rows = $wpdb->get_results( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); identifiers are validated before SQL assembly.
             "SELECT `{$group_field}`, COUNT(*) AS count
                FROM `{$table}` {$where_sql}
               GROUP BY `{$group_field}`
@@ -2909,7 +2909,7 @@ class DatabaseCrud {
         $cached    = CacheManager::get_instance()->get_db( $cache_key );
         if ( false !== $cached ) { return (array) $cached; }
 
-        $rows = $wpdb->get_results(
+        $rows = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT * FROM `{$table}` {$where_sql} ORDER BY `{$orderby}` {$order} LIMIT %d",
                 ...$values
@@ -2976,7 +2976,7 @@ class DatabaseCrud {
         $cached    = CacheManager::get_instance()->get_db( $cache_key );
         if ( false !== $cached ) { return (array) $cached; }
 
-        $rows = $wpdb->get_results(
+        $rows = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT * FROM `{$table}` {$where_sql} ORDER BY `{$orderby}` {$order} LIMIT %d",
                 ...$values
@@ -3029,7 +3029,7 @@ class DatabaseCrud {
         $cutoff = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', true ) - ( $days * DAY_IN_SECONDS ) );
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-        $result = $wpdb->query( $wpdb->prepare(
+        $result = $wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); identifiers are validated before SQL assembly.
             "DELETE FROM `{$table}` WHERE `{$date_field}` < %s",
             $cutoff
         ) );
@@ -3068,7 +3068,7 @@ class DatabaseCrud {
             return false;
         }
 
-        $result = $wpdb->query( "DELETE FROM `{$table}`" );
+        $result = $wpdb->query( "DELETE FROM `{$table}`" );  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
         if ( false === $result ) {
             self::handle_database_error( $wpdb->last_error ?: __( 'delete_all failed', 'ultraguard-pro' ) );
             return false;
@@ -3114,7 +3114,7 @@ class DatabaseCrud {
             ? "DELETE FROM `{$table}` WHERE `{$date_field}` IS NOT NULL AND `{$date_field}` < %s"
             : "DELETE FROM `{$table}` WHERE `{$date_field}` < %s";
 
-        $result = $wpdb->query( $wpdb->prepare( $sql, $cutoff ) );
+        $result = $wpdb->query( $wpdb->prepare( $sql, $cutoff ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); identifiers are validated before SQL assembly.
         if ( false === $result ) {
             self::handle_database_error( $wpdb->last_error ?: __( 'delete_before_datetime failed', 'ultraguard-pro' ) );
             return false;

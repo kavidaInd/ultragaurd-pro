@@ -240,6 +240,7 @@ class NotificationsAjax {
                 if ( $rule ) { $t->update( $id, [ 'is_active' => $rule['is_active'] ? 0 : 1 ] ); $count++; }
             }
         }
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d rule toggled.', '%d rules toggled.', $count, 'ultraguard-pro' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -255,6 +256,7 @@ class NotificationsAjax {
         $t     = $this->t( 'notification_rules' );
         $count = 0;
         if ( $t ) { foreach ( $ids as $id ) { if ( $t->delete( $id ) ) { $count++; } } }
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d rule deleted.', '%d rules deleted.', $count, 'ultraguard-pro' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -427,6 +429,7 @@ class NotificationsAjax {
             }
         }
 
+        /* translators: %d: number */
         $msg = sprintf( _n( '%d notification queued for retry.', '%d notifications queued for retry.', $retried, 'ultraguard-pro' ), $retried );
         AjaxResponseBuilder::make()
             ->success( $msg )

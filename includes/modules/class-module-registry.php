@@ -80,7 +80,7 @@ class ModuleRegistry {
             $module = new $class( $this->plugin );
 
             if ( ! ( $module instanceof ModuleInterface ) ) {
-                throw new \LogicException( "{$class} must implement ModuleInterface." );
+                throw new \LogicException( esc_html( "{$class} must implement ModuleInterface." ) );
             }
 
             $this->instances[ $id ] = $module;

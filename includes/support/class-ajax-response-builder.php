@@ -351,12 +351,12 @@ class AjaxResponseBuilder {
 
         if (!is_array($action)) {
             $this->addDebug('Invalid action format', $action);
-            throw new \InvalidArgumentException('Action must be an array or string');
+            throw new \InvalidArgumentException(esc_html( 'Action must be an array or string' ));
         }
 
         if (!isset($action['type'])) {
             $this->addDebug('Action missing type', $action);
-            throw new \InvalidArgumentException('Action must have a type');
+            throw new \InvalidArgumentException(esc_html( 'Action must have a type' ));
         }
 
         if (!in_array($action['type'], self::$valid_action_types)) {
@@ -1525,6 +1525,7 @@ class AjaxResponseBuilder {
 
         return $this->error(
             sprintf(
+                /* translators: Placeholder values are inserted into this string. */
                 __('Too many requests. Please try again in %d seconds.', 'ultraguard-pro'),
                 $retryAfter
             ),
@@ -1752,6 +1753,7 @@ class AjaxResponseBuilder {
                         if (empty($value)) {
                             /* translators: %1$s: field name */
                             $errors[$field][] = 
+                            /* translators: %1$s: text */
                             sprintf( __( '%1$s is required.', 'ultraguard-pro' ), $field );
                         }
                         break;
@@ -1760,6 +1762,7 @@ class AjaxResponseBuilder {
                         if (!empty($value) && !is_email($value)) {
                             /* translators: %1$s: field name */
                             $errors[$field][] = 
+                            /* translators: %1$s: text */
                             sprintf( __( '%1$s must be a valid email.', 'ultraguard-pro' ), $field );
                         }
                         break;
@@ -1768,6 +1771,7 @@ class AjaxResponseBuilder {
                         if (!empty($value) && !filter_var($value, FILTER_VALIDATE_URL)) {
                             /* translators: %1$s: field name */
                             $errors[$field][] = 
+                            /* translators: %1$s: text */
                             sprintf( __( '%1$s must be a valid URL.', 'ultraguard-pro' ), $field );
                         }
                         break;
@@ -1776,6 +1780,7 @@ class AjaxResponseBuilder {
                         if (!empty($value) && !is_numeric($value)) {
                             /* translators: %1$s: field name */
                             $errors[$field][] = 
+                            /* translators: %1$s: text */
                             sprintf( __( '%1$s must be numeric.', 'ultraguard-pro' ), $field );
                         }
                         break;
@@ -1784,6 +1789,7 @@ class AjaxResponseBuilder {
                         if (!empty($value) && is_numeric($value) && $value < $rule_param) {
                             /* translators: %1$s: field name, %2$s: minimum value */
                             $errors[$field][] = 
+                            /* translators: %1$s: text, %2$s: text */
                             sprintf( __( '%1$s must be at least %2$s.', 'ultraguard-pro' ), $field, $rule_param );
                         }
                         break;
@@ -1792,6 +1798,7 @@ class AjaxResponseBuilder {
                         if (!empty($value) && is_numeric($value) && $value > $rule_param) {
                             /* translators: %1$s: field name, %2$s: maximum value */
                             $errors[$field][] = 
+                            /* translators: %1$s: text, %2$s: text */
                             sprintf( __( '%1$s must be at most %2$s.', 'ultraguard-pro' ), $field, $rule_param );
                         }
                         break;

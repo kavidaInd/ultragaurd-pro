@@ -73,6 +73,7 @@ class TrafficMonitorDashboard extends BasePage {
             }
 
             $label_parts[] = sprintf(
+                /* translators: %s: text */
                 _n( '%s request', '%s requests', $count, 'ultraguard-pro' ),
                 number_format_i18n( $count )
             );

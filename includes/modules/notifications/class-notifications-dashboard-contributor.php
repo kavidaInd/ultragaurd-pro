@@ -65,6 +65,7 @@ class NotificationsDashboardContributor {
             'text'     => __( 'Notifications', 'ultraguard-pro' ),
             'badge'    => [
                 'text'       => $active_rules > 0
+                    /* translators: %d: number */
                     ? sprintf( _n( '%d rule', '%d rules', $active_rules, 'ultraguard-pro' ), $active_rules )
                     : __( 'No Rules', 'ultraguard-pro' ),
                 'badge_type' => $active_rules > 0 ? 'success' : 'secondary',
@@ -86,6 +87,7 @@ class NotificationsDashboardContributor {
             'title'    => __( 'Notifications', 'ultraguard-pro' ),
             'icon'     => 'dashicons-bell',
             'content'  => $active_rules > 0
+                /* translators: %d: number */
                 ? sprintf( _n( '%d active rule', '%d active rules', $active_rules, 'ultraguard-pro' ), $active_rules )
                 : __( 'No rules', 'ultraguard-pro' ),
             'badge'    => $failed > 0

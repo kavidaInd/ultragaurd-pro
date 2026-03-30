@@ -947,7 +947,7 @@ class RenderEngine {
         // Validate type parameter
         if ( ! is_string( $type ) || ! $type ) {
             throw new RenderException(
-                __( 'Invalid renderer type provided', 'ultraguard-pro' )
+                esc_html__( 'Invalid renderer type provided', 'ultraguard-pro' )
             );
         }
 
@@ -1026,7 +1026,7 @@ class RenderEngine {
 
                 if ( ! is_string( $output ) ) {
                     throw new RenderException(
-                        __( 'Renderer returned non-string output', 'ultraguard-pro' )
+                        esc_html__( 'Renderer returned non-string output', 'ultraguard-pro' )
                     );
                 }
 
@@ -1281,7 +1281,7 @@ class RenderEngine {
                     $modal_html = \UltraguardPro\view\WidgetRenderer::render_modal_html( $scheme, $context );
                     $output .= $modal_html . "\n";
                 } else {
-                    throw new \Exception( 'WidgetRenderer class not found' );
+                    throw new \Exception( esc_html( 'WidgetRenderer class not found' ) );
                 }
 
             } catch ( \Exception $e ) {

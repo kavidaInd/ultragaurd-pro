@@ -81,7 +81,7 @@ class ApiRequestLogTable extends BaseTable {
         $cutoff = gmdate( 'Y-m-d H:i:s', strtotime( "-{$days} days" ) );
         $table  = $wpdb->prefix . $this->table_name;
 
-        $deleted = $wpdb->query(
+        $deleted = $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "DELETE FROM `{$table}` WHERE `created_at` < %s",
                 $cutoff

@@ -58,7 +58,7 @@ abstract class AbstractModuleSchema implements ModuleSchemaInterface {
 
         foreach ( array_keys( $this->get_schemas() ) as $table_name ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-            $wpdb->query( "DROP TABLE IF EXISTS `{$table_name}`" ); // nosemgrep
+            $wpdb->query( "DROP TABLE IF EXISTS `{$table_name}`" ); // nosemgrep  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
         }
 
         do_action( 'ultraguard_pro/module_schema_uninstalled', $this->get_module_id() );

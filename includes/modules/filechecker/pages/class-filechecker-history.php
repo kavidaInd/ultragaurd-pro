@@ -218,6 +218,7 @@ class FilecheckerHistory extends BasePage {
                 'title'    => __( 'Scan History', 'ultraguard-pro' ),
                 'subtitle' => __( 'Audit trail of all scan sessions and file integrity checks.', 'ultraguard-pro' ),
                 'badge'    => [
+                    /* translators: %d: number */
                     'text'       => sprintf( _n( '%d scan', '%d scans', $total_s, 'ultraguard-pro' ), $total_s ),
                     'badge_type' => 'info',
                 ],

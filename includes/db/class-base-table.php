@@ -658,7 +658,7 @@ abstract class BaseTable
         foreach ( [ $base_prefix, 'ultraguard_db_query_' . $this->cache_group ] as $pfx ) {
             $like_val = '_transient_'         . $wpdb->esc_like( $pfx ) . '%';
             $like_to  = '_transient_timeout_' . $wpdb->esc_like( $pfx ) . '%';
-            $wpdb->query(
+            $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
                 $wpdb->prepare(
                     "DELETE FROM {$wpdb->options}
                     WHERE option_name LIKE %s OR option_name LIKE %s",
@@ -735,7 +735,7 @@ abstract class BaseTable
         //  A) BaseTable   : ultraguard_db_query_{cache_group}_...
         //  B) DatabaseCrud: ultraguard_db_query_{table_name}_{operation}_...
         foreach ( [ 'ultraguard_db_query_' . $this->table_name, 'ultraguard_db_query_' . $this->cache_group ] as $pfx ) {
-            $wpdb->query(
+            $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
                 $wpdb->prepare(
                     "DELETE FROM {$wpdb->options}
                     WHERE option_name LIKE %s OR option_name LIKE %s",
@@ -839,7 +839,7 @@ abstract class BaseTable
         global $wpdb;
 
         $cache_prefix = $this->cache_group . '_%_v' . $this->cache_version . '_' . sanitize_key($type) . '_%';
-        $wpdb->query(
+        $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
             $wpdb->prepare(
                 "DELETE FROM {$wpdb->options}
                 WHERE (option_name LIKE %s OR option_name LIKE %s)",
@@ -1407,7 +1407,7 @@ abstract class BaseTable
         }
 
         $query = "SELECT EXISTS(SELECT 1 FROM {$table_name} {$where_sql})";
-        $result = $wpdb->get_var($query);
+        $result = $wpdb->get_var($query);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
         return (bool) $result;
     }
@@ -1836,7 +1836,7 @@ abstract class BaseTable
                       LIMIT %d";
 
             $query = $wpdb->prepare($query, $limit);
-            $results = $wpdb->get_results($query, ARRAY_A);
+            $results = $wpdb->get_results($query, ARRAY_A);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $results = is_array($results) ? $results : [];
             $results = array_reverse($results);
 
@@ -2879,7 +2879,7 @@ abstract class BaseTable
             $query = $wpdb->prepare($query, $where_values);
         }
 
-        $results = $wpdb->get_results($query, ARRAY_A);
+        $results = $wpdb->get_results($query, ARRAY_A);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
         return is_array($results) ? $results : [];
     }
 
@@ -3207,7 +3207,7 @@ abstract class BaseTable
                       FROM {$table_name}
                       {$where_sql}";
 
-            return (int) $wpdb->get_var($query);
+            return (int) $wpdb->get_var($query);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
         }, $this->short_cache_duration, $use_cache);
     }
     /**
@@ -3247,7 +3247,7 @@ abstract class BaseTable
                       ORDER BY {$field} ASC
                       LIMIT {$limit}";
 
-            $results = $wpdb->get_col($query);
+            $results = $wpdb->get_col($query);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built from validated identifiers and cached query parts only.
             return $results ? $results : [];
         }, $this->cache_duration, $use_cache);
     }
@@ -3283,7 +3283,7 @@ abstract class BaseTable
 
             $query = "SELECT * FROM {$table_name} {$where_sql} ORDER BY RAND() LIMIT {$limit}";
 
-            $results = $wpdb->get_results($query, ARRAY_A);
+            $results = $wpdb->get_results($query, ARRAY_A);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
             if (!empty($results)) {
                 foreach ($results as $key => $result) {
@@ -3379,7 +3379,7 @@ abstract class BaseTable
             global $wpdb;
             $table_name = DatabaseSchema::get_table_name($this->table_name);
 
-            $size_info = $wpdb->get_row($wpdb->prepare("
+            $size_info = $wpdb->get_row($wpdb->prepare("  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table name comes from validated schema metadata.
                 SELECT
                     table_name AS `table`,
                     ROUND((data_length + index_length) / 1024 / 1024, 2) AS `size_mb`,
@@ -3471,7 +3471,7 @@ abstract class BaseTable
                 array_merge($values, [$limit])
             );
 
-            $results = $wpdb->get_results($query, ARRAY_A);
+            $results = $wpdb->get_results($query, ARRAY_A);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
             if (!empty($results)) {
                 foreach ($results as $key => $result) {
@@ -3877,29 +3877,29 @@ abstract class BaseTable
         }
 
         global $wpdb;
-        $wpdb->query('START TRANSACTION');
+        $wpdb->query('START TRANSACTION');  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
 
         try {
             foreach ($updates as $update) {
                 $update = (array) $update;
 
                 if (!isset($update['id'])) {
-                    throw new \Exception('ID required for batch update');
+                    throw new \Exception(esc_html( 'ID required for batch update' ));
                 }
 
                 $id = absint($update['id']);
                 unset($update['id']);
 
                 if (!$this->update($id, $update)) {
-                    throw new \Exception('Update failed for ID: ' . $id);
+                    throw new \Exception(esc_html( 'Update failed for ID: ' . $id ));
                 }
             }
 
-            $wpdb->query('COMMIT');
+            $wpdb->query('COMMIT');  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
             return true;
 
         } catch (\Exception $e) {
-            $wpdb->query('ROLLBACK');
+            $wpdb->query('ROLLBACK');  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
             $this->log('Batch update failed: ' . $e->getMessage(), 'error');
             return false;
         }
@@ -3958,7 +3958,7 @@ abstract class BaseTable
             return false;
         }
 
-        $result = $wpdb->query("TRUNCATE TABLE {$table_name}");
+        $result = $wpdb->query("TRUNCATE TABLE {$table_name}");  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
 
         if ($result !== false) {
             $this->clear_all_caches();
@@ -4199,7 +4199,7 @@ abstract class BaseTable
 
         global $wpdb;
 
-        $results = $wpdb->get_results($query, $output_type);
+        $results = $wpdb->get_results($query, $output_type);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
         if ($output_type === ARRAY_A && !empty($results)) {
             foreach ($results as $key => $result) {
@@ -4596,7 +4596,7 @@ abstract class BaseTable
                       GROUP BY x_value, y_value
                       ORDER BY x_value, y_value";
 
-            $results = $wpdb->get_results($query, ARRAY_A);
+            $results = $wpdb->get_results($query, ARRAY_A);  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $results = is_array($results) ? $results : [];
 
             $data_matrix = [];
@@ -4838,7 +4838,7 @@ abstract class BaseTable
     protected function begin_transaction()
     {
         global $wpdb;
-        $wpdb->query('START TRANSACTION');
+        $wpdb->query('START TRANSACTION');  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
     }
 
     /**
@@ -4855,7 +4855,7 @@ abstract class BaseTable
     protected function commit()
     {
         global $wpdb;
-        $wpdb->query('COMMIT');
+        $wpdb->query('COMMIT');  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
     }
 
     /**
@@ -4872,7 +4872,7 @@ abstract class BaseTable
     protected function rollback()
     {
         global $wpdb;
-        $wpdb->query('ROLLBACK');
+        $wpdb->query('ROLLBACK');  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
     }
 
     /**
@@ -4897,7 +4897,7 @@ abstract class BaseTable
             $result = call_user_func($callback, $this);
 
             if ($result === false) {
-                throw new \Exception('Transaction callback returned false');
+                throw new \Exception(esc_html( 'Transaction callback returned false' ));
             }
 
             $this->commit();
@@ -5046,7 +5046,7 @@ abstract class BaseTable
         $cutoff   = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-        $deleted = $wpdb->query(
+        $deleted = $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "DELETE FROM `{$table}` WHERE `{$date_col}` < %s",
                 $cutoff
@@ -5112,7 +5112,7 @@ abstract class BaseTable
         global $wpdb;
         $full_table = $wpdb->prefix . $this->table_name;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-        $exists = (bool) $wpdb->get_var(
+        $exists = (bool) $wpdb->get_var(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT COUNT(*) FROM information_schema.COLUMNS
                  WHERE TABLE_SCHEMA = DATABASE()

@@ -453,6 +453,7 @@ class DashboardPage extends BasePage {
             // Cell 4: action button
             echo '<td width="90" valign="middle" align="right">';
             if ( is_array( $footer ) && ! empty( $footer['url'] ) ) {
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ActionRenderer escapes button markup internally.
                 echo ActionRenderer::render_button(
                     [
                         'type'         => 'button',
@@ -464,6 +465,7 @@ class DashboardPage extends BasePage {
                     []
                 );
             } elseif ( is_array( $footer ) && ! empty( $footer['ajax'] ) ) {
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ActionRenderer escapes button markup internally.
                 echo ActionRenderer::render_button(
                     [
                         'type'         => 'button',

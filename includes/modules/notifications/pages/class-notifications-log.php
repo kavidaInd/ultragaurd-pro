@@ -48,6 +48,7 @@ class NotificationsLog extends BasePage {
                 'title'    => __( 'Notification Log', 'ultraguard-pro' ),
                 'subtitle' => __( 'Full delivery history for all security alert notifications.', 'ultraguard-pro' ),
                 'badge'    => [
+                    /* translators: %d: number */
                     'text'       => sprintf( _n( '%d Entry', '%d Entries', $total, 'ultraguard-pro' ), $total ),
                     'badge_type' => 'info',
                 ],

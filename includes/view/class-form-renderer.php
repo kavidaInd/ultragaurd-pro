@@ -2561,6 +2561,7 @@ class FormRenderer extends BaseRenderer {
             $requirement_labels = array(
                 'length' => function( $config ) {
                     return sprintf(
+                        /* translators: %d: number */
                         _n( 'At least %d character', 'At least %d characters', $config, 'ultraguard-pro' ),
                         absint( $config )
                     );

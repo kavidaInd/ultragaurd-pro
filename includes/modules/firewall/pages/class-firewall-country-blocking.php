@@ -303,6 +303,7 @@ class FirewallCountryBlocking extends BasePage {
                 'secondary',
                 'dashicons-hidden',
                 sprintf(
+                    /* translators: Placeholder values are inserted into this string. */
                     __( 'Temporarily disable %s? It stays in the list but will not be enforced.', 'ultraguard-pro' ),
                     $code
                 )

@@ -222,6 +222,7 @@ class ServerCommunicationAjax {
 
         AjaxResponseBuilder::make()
             ->success( sprintf(
+                /* translators: %d: number */
                 _n( 'Flushed %d queued event.', 'Flushed %d queued events.', $count, 'ultraguard-pro' ),
                 $count
             ) )
@@ -245,6 +246,7 @@ class ServerCommunicationAjax {
 
         AjaxResponseBuilder::make()
             ->success( sprintf(
+                /* translators: %d: number */
                 _n( 'Cleared %d queued event.', 'Cleared %d queued events.', $count, 'ultraguard-pro' ),
                 $count
             ) )
@@ -293,6 +295,7 @@ class ServerCommunicationAjax {
 
         AjaxResponseBuilder::make()
             ->success( sprintf(
+                /* translators: %d: number */
                 _n( 'Purged %d expired entry.', 'Purged %d expired entries.', $purged, 'ultraguard-pro' ),
                 $purged
             ) )

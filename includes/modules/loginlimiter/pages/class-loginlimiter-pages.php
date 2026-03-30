@@ -414,6 +414,7 @@ class LoginAttemptsPage extends BasePage {
                 'title'    => __( 'Login Attempt History', 'ultraguard-pro' ),
                 'subtitle' => __( 'Monitor and analyse all login security events.', 'ultraguard-pro' ),
                 'badge'    => [
+                    /* translators: %d: number */
                     'text'       => sprintf( _n( '%d Attempt', '%d Attempts', $total, 'ultraguard-pro' ), $total ),
                     'badge_type' => $failed > 0 ? 'warning' : 'success',
                 ],
@@ -747,6 +748,7 @@ class LockoutsPage extends BasePage {
                 'title'    => __( 'Lockouts Management', 'ultraguard-pro' ),
                 'subtitle' => __( 'View and manage IP addresses locked out after failed login attempts.', 'ultraguard-pro' ),
                 'badge'    => [
+                    /* translators: %d: number */
                     'text'       => sprintf( _n( '%d Active Lockout', '%d Active Lockouts', $active_count, 'ultraguard-pro' ), $active_count ),
                     'badge_type' => $active_count > 0 ? 'danger' : 'success',
                 ],

@@ -1050,6 +1050,7 @@ class WidgetRenderer extends BaseRenderer {
 
                 $page_info_html = '<div class="ultraguard-page-info">' .
                                  sprintf(
+                                     /* translators: Placeholder values are inserted into this string. */
                                      __( 'Showing %1$d-%2$d of %3$d items', 'ultraguard-pro' ),
                                      $start_item,
                                      $end_item,
@@ -3172,6 +3173,7 @@ private function build_url( $parts ) {
             . '<div class="ultraguard-integrity-stat"><strong class="ultraguard-integrity-value ultraguard-integrity-value-%s">%s</strong><small>%s</small></div>'
             . '<div class="ultraguard-integrity-stat"><strong class="ultraguard-integrity-value ultraguard-integrity-value-%s">%s</strong><small>%s</small></div>'
             . '</div>'
+            /* translators: %s: text */
             . ( $scheme['last_scan'] ? '<p class="ultraguard-last-scan">' . sprintf( esc_html__( 'Last scan: %s', 'ultraguard-pro' ), esc_html( $scheme['last_scan'] ) ) . '</p>' : '' )
             . '</div>'
             . '</div>',

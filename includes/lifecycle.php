@@ -291,28 +291,28 @@ function ultraguard_pro_remove_options_and_transients( bool $include_settings = 
     if ( $include_settings ) {
         if ( ! empty( $bare_enabled_options ) ) {
             $placeholders = implode( ',', array_fill( 0, count( $bare_enabled_options ), '%s' ) );
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table names come from trusted wpdb properties.
             $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name IN ($placeholders)", ...$bare_enabled_options ) );
 
             if ( is_multisite() ) {
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table names come from trusted wpdb properties.
                 $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->sitemeta} WHERE meta_key IN ($placeholders)", ...$bare_enabled_options ) );
             }
         }
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table names come from trusted wpdb properties.
         $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'ultraguard_' ) . '%' ) );
         $removed[] = 'ultraguard_* options';
 
         if ( is_multisite() ) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table names come from trusted wpdb properties.
             $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s", $wpdb->esc_like( 'ultraguard_' ) . '%' ) );
             $removed[] = 'ultraguard_* site options';
         }
     }
 
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-    $wpdb->query(
+    $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
         $wpdb->prepare(
             "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
             $wpdb->esc_like( '_transient_ultraguard_' ) . '%',
@@ -323,7 +323,7 @@ function ultraguard_pro_remove_options_and_transients( bool $include_settings = 
 
     if ( is_multisite() ) {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-        $wpdb->query(
+        $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
             $wpdb->prepare(
                 "DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s OR meta_key LIKE %s",
                 $wpdb->esc_like( '_site_transient_ultraguard_' ) . '%',
@@ -524,7 +524,7 @@ function _ultraguard_single_site_activate(): void {
     foreach ( $dirs as $dir ) {
         if ( ! file_exists( $dir ) ) {
             if ( ! wp_mkdir_p( $dir ) ) {
-                throw new \Exception( "Failed to create directory: {$dir}" );
+                throw new \Exception( esc_html( "Failed to create directory: {$dir}" ) );
             }
             file_put_contents( "{$dir}/index.php", "<?php\n// Silence is golden\n" );
         }
@@ -553,7 +553,8 @@ function _ultraguard_single_site_activate(): void {
             }
         } catch ( \Throwable $e ) {
             throw new \Exception(
-                sprintf( 'Failed to install schema [%s]: %s', $schema_class, $e->getMessage() )
+                /* translators: %1\: schema class, %2\: error message */
+                esc_html( sprintf( 'Failed to install schema [%s]: %s', $schema_class, $e->getMessage() ) )
             );
         }
     }

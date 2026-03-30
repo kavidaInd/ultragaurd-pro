@@ -134,6 +134,7 @@ class AntivirusAjax {
 
                 \UltraguardPro\support\AjaxResponseBuilder::make()
                     ->error( sprintf(
+                        /* translators: Placeholder values are inserted into this string. */
                         __( 'Free plan scans are limited to once every 48 hours. Next scan available in: %s. Upgrade to Pro for unlimited scheduled scans.', 'ultraguard-pro' ),
                         $time_str
                     ), 'scan_cooldown' )
@@ -966,6 +967,7 @@ class AntivirusAjax {
         do_action( 'ultraguard_antivirus_signatures_updated', $result );
 
         $sig_msg = sprintf(
+            /* translators: Placeholder values are inserted into this string. */
             __( 'Signatures updated. %1$d new definitions added, %2$d already present.', 'ultraguard-pro' ),
             $result['inserted'],
             $result['skipped']

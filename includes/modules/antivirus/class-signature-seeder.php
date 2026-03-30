@@ -84,7 +84,7 @@ class SignatureSeeder {
 
         // ── 3. Verify table exists ─────────────────────────────────────────────
         $table = $wpdb->prefix . 'ultraguard_malware_signatures';
-        if ( ! (bool) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) ) {
+        if ( ! (bool) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); table name is supplied as a value placeholder.
             $result['error'] = "Table {$table} does not exist — run plugin activation first.";
             error_log( '[UltraGuard SignatureSeeder] ' . $result['error'] );
             return $result;
@@ -95,7 +95,7 @@ class SignatureSeeder {
         // Seeders run during first-time activation BEFORE DatabaseTablesModule
         // boots, so DatabaseSchema's table registry is empty and
         // DatabaseCrud::get_column() → get_validated_table_name() returns false.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
         $existing_rows = $wpdb->get_col( "SELECT signature_hash FROM `{$table}`" ); // nosemgrep
         $existing      = $existing_rows ? array_fill_keys( $existing_rows, true ) : [];
 

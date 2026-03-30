@@ -390,6 +390,7 @@ class NotificationsModule extends AbstractModule {
             'site_url'   => home_url(),
             'admin_url'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=server-intelligence' ),
             'message'    => sprintf(
+                /* translators: Placeholder values are inserted into this string. */
                 __( '%d threat IP addresses have been added to your local protection database from the UltraGuard cloud.', 'ultraguard-pro' ),
                 $count
             ),
@@ -440,6 +441,7 @@ class NotificationsModule extends AbstractModule {
             'site_url'   => home_url(),
             'admin_url'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=vulnerability-scanner' ),
             'message'    => sprintf(
+                /* translators: Placeholder values are inserted into this string. */
                 __( 'Vulnerability database updated: %d new CVE entries added.', 'ultraguard-pro' ),
                 $inserted
             ),
@@ -466,6 +468,7 @@ class NotificationsModule extends AbstractModule {
             'site_url'    => home_url(),
             'admin_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=filechecker-changes' ),
             'message'     => sprintf(
+                /* translators: Placeholder values are inserted into this string. */
                 __( 'Suspicious file detected: %s', 'ultraguard-pro' ),
                 wp_basename( $path )
             ),
@@ -495,6 +498,7 @@ class NotificationsModule extends AbstractModule {
             'site_url'      => home_url(),
             'admin_url'     => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=filechecker-changes' ),
             'message'       => sprintf(
+                /* translators: Placeholder values are inserted into this string. */
                 __( 'WordPress core file modified: %s — this may indicate a hack.', 'ultraguard-pro' ),
                 ltrim( str_replace( ABSPATH, '', $path ), '/' )
             ),

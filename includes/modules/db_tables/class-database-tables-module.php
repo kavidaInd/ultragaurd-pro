@@ -117,7 +117,7 @@ class DatabaseTablesModule extends AbstractModule {
         if ( ! $table ) { return false; }
         $tn = $wpdb->prefix . 'ultraguard_' . $key;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-        return (bool) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $tn ) );
+        return (bool) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $tn ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); table name is supplied as a value placeholder.
     }
 
     public function get_registered_keys(): array {

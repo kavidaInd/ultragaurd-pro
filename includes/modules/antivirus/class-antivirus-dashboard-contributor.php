@@ -73,6 +73,7 @@ class AntivirusDashboardContributor {
             'max'      => 100,
             'status'   => $threats_found > 0 ? 'danger' : ( $enabled ? 'success' : 'secondary' ),
             'label'    => $threats_found > 0
+                /* translators: %d: number */
                 ? sprintf( _n( '%d threat found', '%d threats found', $threats_found, 'ultraguard-pro' ), $threats_found )
                 : __( 'Clean', 'ultraguard-pro' ),
             'priority' => 30,
@@ -89,6 +90,7 @@ class AntivirusDashboardContributor {
 
         if ( $threats_found > 0 ) {
             do_action( 'ultraguard_dashboard_register_recommendation', [
+                /* translators: %d: number */
                 'title'    => sprintf( _n( '%d malware threat detected — scan and quarantine immediately', '%d malware threats detected — scan and quarantine immediately', $threats_found, 'ultraguard-pro' ), $threats_found ),
                 'priority' => 'critical',
             ] );

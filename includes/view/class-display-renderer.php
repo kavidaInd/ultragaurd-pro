@@ -324,6 +324,7 @@ class DisplayRenderer extends BaseRenderer {
                     \UltraguardPro\core\Logger::error(
                         sprintf(
 
+                            /* translators: Placeholder values are inserted into this string. */
                             __( 'DisplayRenderer HTML callback error: %s', 'ultraguard-pro'),
                             $e->getMessage()
                         )

@@ -145,7 +145,7 @@ class DatabaseScannerEngine {
         global $wpdb;
 
         $limit = max( 1, min( $limit, 500 ) );
-        $rows  = $wpdb->get_results(
+        $rows  = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT ID, post_content, post_title, guid FROM {$wpdb->posts}
                  WHERE post_status NOT IN ('trash','auto-draft')
@@ -197,7 +197,7 @@ class DatabaseScannerEngine {
         global $wpdb;
 
         $limit = max( 1, min( $limit, 500 ) );
-        $rows  = $wpdb->get_results(
+        $rows  = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT option_id, option_name, option_value FROM {$wpdb->options}
                  WHERE option_name NOT LIKE '\_%'
@@ -242,7 +242,7 @@ class DatabaseScannerEngine {
         global $wpdb;
 
         $limit = max( 1, min( $limit, 500 ) );
-        $rows  = $wpdb->get_results(
+        $rows  = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT ID, user_login, user_email, user_url, display_name FROM {$wpdb->users}
                  WHERE ID > %d
@@ -287,7 +287,7 @@ class DatabaseScannerEngine {
         global $wpdb;
 
         $limit = max( 1, min( $limit, 500 ) );
-        $rows  = $wpdb->get_results(
+        $rows  = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT umeta_id, user_id, meta_key, meta_value FROM {$wpdb->usermeta}
                  WHERE meta_key NOT LIKE '\_%'

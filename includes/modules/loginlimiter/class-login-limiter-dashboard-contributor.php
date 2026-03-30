@@ -129,8 +129,10 @@ class LoginLimiterDashboardContributor {
                 default        => 'success',
             },
             'label'    => $lockouts > 0
+                /* translators: %d: number */
                 ? sprintf( _n( '%d active lockout', '%d active lockouts', $lockouts, 'ultraguard-pro' ), $lockouts )
                 : ( $blocked > 0
+                    /* translators: %d: number */
                     ? sprintf( _n( '%d IP blocked', '%d IPs blocked', $blocked, 'ultraguard-pro' ), $blocked )
                     : __( 'No active threats', 'ultraguard-pro' ) ),
             'priority' => 20,
@@ -160,6 +162,7 @@ class LoginLimiterDashboardContributor {
         if ( $lockouts > 20 ) {
             do_action( 'ultraguard_dashboard_register_recommendation', [
                 'title'    => sprintf(
+                    /* translators: Placeholder values are inserted into this string. */
                     __( '%d IPs are currently locked out — consider reviewing and clearing expired lockouts.', 'ultraguard-pro' ),
                     $lockouts
                 ),

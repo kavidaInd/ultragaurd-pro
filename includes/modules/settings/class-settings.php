@@ -486,7 +486,7 @@ class Settings {
      * Prevent unserialization
      */
     public function __wakeup() {
-        throw new \Exception("Cannot unserialize singleton");
+        throw new \Exception(esc_html( "Cannot unserialize singleton" ));
     }
 
     /**
@@ -3394,7 +3394,7 @@ class Settings {
 
         try {
             // Test database connection
-            $result = $wpdb->get_var("SELECT 1");
+            $result = $wpdb->get_var("SELECT 1");  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
 
             if ($result === '1') {
                 return [

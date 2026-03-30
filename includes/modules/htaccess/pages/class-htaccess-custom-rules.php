@@ -64,6 +64,7 @@ class HtaccessCustomRules extends BasePage {
             }
 
             $templates[ sanitize_key( (string) $template['id'] ) ] = sprintf(
+                /* translators: Placeholder values are inserted into this string. */
                 __( 'Cloud: %s', 'ultraguard-pro' ),
                 sanitize_text_field( (string) $template['title'] )
             );

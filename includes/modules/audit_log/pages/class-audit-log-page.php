@@ -94,6 +94,7 @@ class AuditLogPage extends BasePage {
                 'title'    => __( 'Audit Log', 'ultraguard-pro' ),
                 'subtitle' => __( 'Complete record of admin actions, security events, and site changes.', 'ultraguard-pro' ),
                 'badge'    => [
+                    /* translators: %d: number */
                     'text'       => sprintf( _n( '%d event today', '%d events today', $today_count, 'ultraguard-pro' ), $today_count ),
                     'badge_type' => $escalations > 0 ? 'danger' : ( $today_count > 0 ? 'warning' : 'success' ),
                 ],

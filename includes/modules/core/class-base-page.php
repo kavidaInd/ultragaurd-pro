@@ -228,8 +228,11 @@ abstract class BasePage {
         $diff = time() - $ts;
 
         if ( $diff < 60 )     { return __( 'Just now', 'ultraguard-pro' ); }
+        /* translators: %d: number */
         if ( $diff < 3600 )   { $m = (int) floor( $diff / 60 );   return sprintf( _n( '%d minute ago', '%d minutes ago', $m, 'ultraguard-pro' ), $m ); }
+        /* translators: %d: number */
         if ( $diff < 86400 )  { $h = (int) floor( $diff / 3600 );  return sprintf( _n( '%d hour ago',   '%d hours ago',   $h, 'ultraguard-pro' ), $h ); }
+        /* translators: %d: number */
         if ( $diff < 604800 ) { $d = (int) floor( $diff / 86400 ); return sprintf( _n( '%d day ago',    '%d days ago',    $d, 'ultraguard-pro' ), $d ); }
 
         // Older — show full date using admin's date_format setting via wp_date().

@@ -67,6 +67,7 @@ class AntivirusDashboard extends BasePage {
         // Threat level badge
         $threat_badge_type = $threats > 0 ? ( $threats > 5 ? 'danger' : 'warning' ) : 'success';
         $threat_badge_text = $threats > 0
+            /* translators: %d: number */
             ? sprintf( _n( '%d threat', '%d threats', $threats, 'ultraguard-pro' ), $threats )
             : __( 'Clean', 'ultraguard-pro' );
 
@@ -87,6 +88,7 @@ class AntivirusDashboard extends BasePage {
                     'type'       => 'alert-box',
                     'alert_type' => 'warning',
                     'title'      => sprintf(
+                        /* translators: Placeholder values are inserted into this string. */
                         __( '⏱ Free Plan: Next scan available in %s', 'ultraguard-pro' ),
                         $hours > 0
                             /* translators: %1$d: integer, %2$d: integer */

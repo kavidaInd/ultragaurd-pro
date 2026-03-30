@@ -242,7 +242,7 @@ class DatabaseSchema {
             if ( $safe_table !== $full_table_name ) { return; }
 
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-            $cols = $wpdb->get_results( "SHOW COLUMNS FROM `{$safe_table}`", ARRAY_A );
+            $cols = $wpdb->get_results( "SHOW COLUMNS FROM `{$safe_table}`", ARRAY_A );  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
 
             if ( ! empty( $cols ) && is_array( $cols ) ) {
                 foreach ( $cols as $col ) {

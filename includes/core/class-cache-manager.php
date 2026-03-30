@@ -329,7 +329,7 @@ class CacheManager {
         global $wpdb;
         $this->init_config();
 
-        $row = $wpdb->get_row(
+        $row = $wpdb->get_row(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT COUNT(*) AS cnt, SUM(LENGTH(option_value)) AS sz
                    FROM {$wpdb->options}
@@ -447,7 +447,7 @@ class CacheManager {
         do {
             $attempt++;
             $previous_suppression = $wpdb->suppress_errors( true );
-            $result               = $wpdb->query(
+            $result               = $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
                 $wpdb->prepare(
                     "DELETE FROM {$wpdb->options}
                       WHERE option_name LIKE %s

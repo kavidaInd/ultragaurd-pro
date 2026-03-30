@@ -290,7 +290,7 @@ class MailManager {
     public static function recipient(string $address, string $name = ''): array {
         $address = sanitize_email($address);
         if (!is_email($address)) {
-            throw new \InvalidArgumentException("Invalid email address: {$address}");
+            throw new \InvalidArgumentException(esc_html( "Invalid email address: {$address}" ));
         }
 
         return [
@@ -390,7 +390,7 @@ class MailManager {
     public function from(string $address, string $name = ''): self {
         $address = sanitize_email($address);
         if (!is_email($address)) {
-            throw new \InvalidArgumentException("Invalid from email address: {$address}");
+            throw new \InvalidArgumentException(esc_html( "Invalid from email address: {$address}" ));
         }
 
         $this->from = [
@@ -411,7 +411,7 @@ class MailManager {
     public function replyTo(string $address, string $name = ''): self {
         $address = sanitize_email($address);
         if (!is_email($address)) {
-            throw new \InvalidArgumentException("Invalid reply-to email address: {$address}");
+            throw new \InvalidArgumentException(esc_html( "Invalid reply-to email address: {$address}" ));
         }
 
         $this->reply_to = [
@@ -533,15 +533,15 @@ class MailManager {
      */
     public function attach(string $path, string $filename = '', string $mime_type = ''): self {
         if (!file_exists($path)) {
-            throw new \InvalidArgumentException("Attachment not found: {$path}");
+            throw new \InvalidArgumentException(esc_html( "Attachment not found: {$path}" ));
         }
 
         if (filesize($path) > self::MAX_ATTACHMENT_SIZE) {
-            throw new \InvalidArgumentException("Attachment too large (max 10MB): {$path}");
+            throw new \InvalidArgumentException(esc_html( "Attachment too large (max 10MB): {$path}" ));
         }
 
         if ($mime_type && !in_array($mime_type, self::ALLOWED_ATTACHMENT_TYPES, true)) {
-            throw new \InvalidArgumentException("Unsupported attachment type: {$mime_type}");
+            throw new \InvalidArgumentException(esc_html( "Unsupported attachment type: {$mime_type}" ));
         }
 
         $this->attachments[] = [

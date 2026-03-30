@@ -313,7 +313,7 @@ class CronManager {
         $hook = sanitize_key( $hook );
 
         if ( empty( $hook ) ) {
-            throw new \InvalidArgumentException( 'Hook name cannot be empty after sanitization.' );
+            throw new \InvalidArgumentException( esc_html( 'Hook name cannot be empty after sanitization.' ) );
         }
 
         $this->hook = $hook;
@@ -357,7 +357,7 @@ class CronManager {
      */
     public function callback( callable $callback ) {
         if ( ! is_callable( $callback ) ) {
-            throw new \InvalidArgumentException( 'Invalid callback provided.' );
+            throw new \InvalidArgumentException( esc_html( 'Invalid callback provided.' ) );
         }
 
         $this->callback = $callback;
@@ -384,7 +384,7 @@ class CronManager {
      */
     public function timeout( int $seconds ) {
         if ( $seconds < 0 ) {
-            throw new \InvalidArgumentException( 'Timeout must be non-negative.' );
+            throw new \InvalidArgumentException( esc_html( 'Timeout must be non-negative.' ) );
         }
 
         if ( $seconds > self::MAX_TIMEOUT ) {
@@ -426,7 +426,7 @@ class CronManager {
      */
     public function startAt( int $timestamp ) {
         if ( $timestamp < 0 ) {
-            throw new \InvalidArgumentException( 'Start timestamp must be positive.' );
+            throw new \InvalidArgumentException( esc_html( 'Start timestamp must be positive.' ) );
         }
 
         $this->start_at = $timestamp;
@@ -442,7 +442,7 @@ class CronManager {
      */
     public function delay( int $seconds_from_now ) {
         if ( $seconds_from_now < 0 ) {
-            throw new \InvalidArgumentException( 'Delay must be non-negative.' );
+            throw new \InvalidArgumentException( esc_html( 'Delay must be non-negative.' ) );
         }
 
         $this->start_at = time() + $seconds_from_now;
@@ -515,7 +515,7 @@ class CronManager {
             }
         } catch ( \Exception $e ) {
             $this->log( sprintf( 'Failed to register cron job "%s": %s', $this->hook, $e->getMessage() ), 'error' );
-            throw new \RuntimeException( 'Failed to register cron job.', 0, $e );
+            throw new \RuntimeException( esc_html( 'Failed to register cron job.' ), 0, $e );
         }
 
         return $this;
@@ -543,7 +543,7 @@ class CronManager {
         $result = wp_schedule_event( $start, $this->recurrence, $this->hook, $this->args );
 
         if ( $result === false ) {
-            throw new \RuntimeException( 'Failed to schedule cron event.' );
+            throw new \RuntimeException( esc_html( 'Failed to schedule cron event.' ) );
         }
 
         if ( $this->log_execution ) {
@@ -782,7 +782,7 @@ class CronManager {
      */
     public function unregister() {
         if ( ! $this->hook ) {
-            throw new \LogicException( 'CronManager: call ->hook() before ->unregister().' );
+            throw new \LogicException( esc_html( 'CronManager: call ->hook() before ->unregister().' ) );
         }
 
         $this->clear_scheduled_hook();
@@ -880,12 +880,14 @@ class CronManager {
 
         if ( $ts < time() ) {
             return sprintf(
+                /* translators: Placeholder values are inserted into this string. */
                 __( '%s ago (overdue)', 'ultraguard-pro' ),
                 human_time_diff( $ts, time() )
             );
         }
 
         return sprintf(
+            /* translators: Placeholder values are inserted into this string. */
             __( 'In %s', 'ultraguard-pro' ),
             human_time_diff( time(), $ts )
         );
@@ -989,12 +991,12 @@ class CronManager {
      */
     public static function add_custom_schedule( string $key, int $interval, string $display ): void {
         if ( $interval < 60 ) {
-            throw new \InvalidArgumentException( 'Interval must be at least 60 seconds.' );
+            throw new \InvalidArgumentException( esc_html( 'Interval must be at least 60 seconds.' ) );
         }
 
         $key = sanitize_key( $key );
         if ( empty( $key ) ) {
-            throw new \InvalidArgumentException( 'Schedule key cannot be empty after sanitization.' );
+            throw new \InvalidArgumentException( esc_html( 'Schedule key cannot be empty after sanitization.' ) );
         }
 
         self::$custom_schedules[ $key ] = [
@@ -1132,12 +1134,14 @@ class CronManager {
 
         if ( $next < time() ) {
             return sprintf(
+                /* translators: Placeholder values are inserted into this string. */
                 __( '%s ago (overdue)', 'ultraguard-pro' ),
                 human_time_diff( $next, time() )
             );
         }
 
         return sprintf(
+            /* translators: Placeholder values are inserted into this string. */
             __( 'In %s', 'ultraguard-pro' ),
             human_time_diff( time(), $next )
         );
@@ -1174,7 +1178,7 @@ class CronManager {
      */
     private function assert_ready(): void {
         if ( ! $this->hook ) {
-            throw new \LogicException( 'CronManager: call ->hook() before ->register().' );
+            throw new \LogicException( esc_html( 'CronManager: call ->hook() before ->register().' ) );
         }
 
         // Validate recurrence here (deferred from recurrence() setter so that
@@ -1183,7 +1187,8 @@ class CronManager {
         $schedules = wp_get_schedules();
         if ( ! isset( $schedules[ $this->recurrence ] ) ) {
             throw new \InvalidArgumentException(
-                sprintf( 'CronManager: invalid recurrence schedule "%s" for hook "%s".', $this->recurrence, $this->hook )
+                /* translators: %1\: schedule name, %2\: hook name */
+                esc_html( sprintf( 'CronManager: invalid recurrence schedule "%s" for hook "%s".', $this->recurrence, $this->hook ) )
             );
         }
 
@@ -1193,7 +1198,8 @@ class CronManager {
         // If a callback IS provided, validate it is callable.
         if ( $this->callback !== null && ! is_callable( $this->callback ) ) {
             throw new \LogicException(
-                sprintf( 'CronManager: callback for hook "%s" is not callable.', $this->hook )
+                /* translators: %s: hook name */
+                esc_html( sprintf( 'CronManager: callback for hook "%s" is not callable.', $this->hook ) )
             );
         }
     }
@@ -1253,7 +1259,7 @@ class CronManager {
      * @return void
      */
     public function __wakeup() {
-        throw new \Exception( 'Cannot unserialize singleton' );
+        throw new \Exception( esc_html( 'Cannot unserialize singleton' ) );
     }
 
     /**

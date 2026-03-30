@@ -81,7 +81,7 @@ class UptimeChecksTable extends BaseTable {
         $hours  = max( 1, min( 72, $hours ) );
         $table  = $wpdb->prefix . $this->table_name;
         $cutoff = gmdate( 'Y-m-d H:i:s', time() - ( $hours * HOUR_IN_SECONDS ) );
-        $rows   = $wpdb->get_results(
+        $rows   = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
                 "SELECT DATE_FORMAT(created_at, '%%Y-%%m-%%d %%H:%%i:00') AS bucket,
                         AVG(response_time) AS avg_response

@@ -47,6 +47,7 @@ class ReputationMonitorNotifications {
         }
 
         $subject = sprintf(
+            /* translators: Placeholder values are inserted into this string. */
             __( 'UltraGuard Alert: %1$s blacklisted on %2$d source(s)', 'ultraguard-pro' ),
             wp_parse_url( home_url(), PHP_URL_HOST ),
             count( (array) $summary['blacklisted_sources'] )

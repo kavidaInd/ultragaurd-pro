@@ -152,7 +152,7 @@ class OnboardingPage {
     <div class="ug-wizard-card">
 
         <!-- Step 1: Profile -->
-        <div class="ug-wpane<?php echo $cur_step === 1 ? ' active' : ''; ?>" id="ug-pane-1">
+        <div class="ug-wpane<?php echo esc_attr( $cur_step === 1 ? ' active' : '' ); ?>" id="ug-pane-1">
             <div class="ug-wizard-card-header">
                 <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-admin-users"></span></span><?php esc_html_e( 'Welcome - Tell Us About Your Site', 'ultraguard-pro' ); ?></div>
                 <p class="ug-step-subtitle"><?php esc_html_e( "Let's get your site secured in minutes. Select your site type so we can recommend the right settings.", 'ultraguard-pro' ); ?></p>
@@ -177,7 +177,7 @@ class OnboardingPage {
         </div>
 
         <!-- Step 2: Modules -->
-        <div class="ug-wpane<?php echo $cur_step === 2 ? ' active' : ''; ?>" id="ug-pane-2">
+        <div class="ug-wpane<?php echo esc_attr( $cur_step === 2 ? ' active' : '' ); ?>" id="ug-pane-2">
             <div class="ug-wizard-card-header">
                 <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-plugins-checked"></span></span><?php esc_html_e( 'Choose Your Security Modules', 'ultraguard-pro' ); ?></div>
                 <p class="ug-step-subtitle"><?php esc_html_e( 'Activate the features you need. You can change these any time from the Modules Manager.', 'ultraguard-pro' ); ?></p>
@@ -191,7 +191,7 @@ class OnboardingPage {
         </div>
 
         <!-- Step 3: Settings -->
-        <div class="ug-wpane<?php echo $cur_step === 3 ? ' active' : ''; ?>" id="ug-pane-3">
+        <div class="ug-wpane<?php echo esc_attr( $cur_step === 3 ? ' active' : '' ); ?>" id="ug-pane-3">
             <div class="ug-wizard-card-header">
                 <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-admin-settings"></span></span><?php esc_html_e( 'Recommended Settings', 'ultraguard-pro' ); ?></div>
                 <p class="ug-step-subtitle" id="ug-pane3-sub"><?php esc_html_e( 'Based on your site profile, here are the recommended settings. Click Apply & Continue to configure them automatically.', 'ultraguard-pro' ); ?></p>
@@ -203,7 +203,7 @@ class OnboardingPage {
         </div>
 
         <!-- Step 4: Baseline -->
-        <div class="ug-wpane<?php echo $cur_step === 4 ? ' active' : ''; ?>" id="ug-pane-4">
+        <div class="ug-wpane<?php echo esc_attr( $cur_step === 4 ? ' active' : '' ); ?>" id="ug-pane-4">
             <div class="ug-wizard-card-header">
                 <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-database-import"></span></span><?php esc_html_e( 'Setting Up Your Security Baseline', 'ultraguard-pro' ); ?></div>
                 <p class="ug-step-subtitle"><?php esc_html_e( 'Populating your database with firewall rules, attack signatures, and default configurations.', 'ultraguard-pro' ); ?></p>
@@ -219,7 +219,7 @@ class OnboardingPage {
         </div>
 
         <!-- Step 5: Licence -->
-        <div class="ug-wpane<?php echo $cur_step === 5 ? ' active' : ''; ?>" id="ug-pane-5">
+        <div class="ug-wpane<?php echo esc_attr( $cur_step === 5 ? ' active' : '' ); ?>" id="ug-pane-5">
             <div class="ug-wizard-card-header">
                 <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-admin-network"></span></span><?php esc_html_e( 'Activate Your Licence', 'ultraguard-pro' ); ?></div>
                 <p class="ug-step-subtitle"><?php esc_html_e( 'Enter your licence key to unlock Pro features and receive real-time security updates.', 'ultraguard-pro' ); ?></p>
