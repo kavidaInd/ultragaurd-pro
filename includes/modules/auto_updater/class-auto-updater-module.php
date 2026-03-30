@@ -50,9 +50,9 @@ class AutoUpdaterModule extends AbstractModule {
         add_action( 'ultraguard_register_admin_pages', [ $this, 'register_pages' ], 85, 1 );
         ( new AutoUpdaterDashboardContributor( $this->plugin ) )->register();
         $auto_update_prefix = 'auto_update_';
-        add_filter( $auto_update_prefix . 'plugin', [ $this, 'filter_auto_update_plugin' ], 10, 2 );
-        add_filter( $auto_update_prefix . 'theme', [ $this, 'filter_auto_update_theme' ], 10, 2 );
-        add_filter( $auto_update_prefix . 'core', [ $this, 'filter_auto_update_core' ], 10, 2 );
+        add_filter( $auto_update_prefix . 'plugin', [ $this, 'filter_plugin_auto_updates' ], 10, 2 );
+        add_filter( $auto_update_prefix . 'theme', [ $this, 'filter_theme_auto_updates' ], 10, 2 );
+        add_filter( $auto_update_prefix . 'core', [ $this, 'filter_core_auto_updates' ], 10, 2 );
         add_action( 'upgrader_process_complete', [ $this, 'handle_upgrader_complete' ], 10, 2 );
         add_filter( 'cron_schedules', [ $this, 'register_cron_schedules' ] );
         add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
@@ -123,16 +123,16 @@ class AutoUpdaterModule extends AbstractModule {
         ( new UpdateEngine( $this->plugin ) )->apply_all_pending_updates( 'scheduled' );
     }
 
-    public function filter_auto_update_plugin( $update, $item ) {
-        return ( new UpdateEngine( $this->plugin ) )->filter_auto_update_plugin( $update, $item );
+    public function filter_plugin_auto_updates( $update, $item ) {
+        return ( new UpdateEngine( $this->plugin ) )->filter_plugin_auto_updates( $update, $item );
     }
 
-    public function filter_auto_update_theme( $update, $item ) {
-        return ( new UpdateEngine( $this->plugin ) )->filter_auto_update_theme( $update, $item );
+    public function filter_theme_auto_updates( $update, $item ) {
+        return ( new UpdateEngine( $this->plugin ) )->filter_theme_auto_updates( $update, $item );
     }
 
-    public function filter_auto_update_core( $update, $item ) {
-        return ( new UpdateEngine( $this->plugin ) )->filter_auto_update_core( $update, $item );
+    public function filter_core_auto_updates( $update, $item ) {
+        return ( new UpdateEngine( $this->plugin ) )->filter_core_auto_updates( $update, $item );
     }
 
     public function handle_upgrader_complete( $upgrader, array $hook_extra ): void {

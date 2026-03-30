@@ -194,17 +194,17 @@ class UpdateEngine extends BaseController {
         return false;
     }
 
-    public function filter_auto_update_plugin( $update, $item ) {
+    public function filter_plugin_auto_updates( $update, $item ) {
         $slug = dirname( (string) ( $item->plugin ?? '' ) );
         $slug = '.' === $slug ? basename( (string) ( $item->plugin ?? '' ), '.php' ) : $slug;
         return $this->should_auto_update( 'plugin', $slug, (string) ( $item->new_version ?? '' ) );
     }
 
-    public function filter_auto_update_theme( $update, $item ) {
+    public function filter_theme_auto_updates( $update, $item ) {
         return $this->should_auto_update( 'theme', (string) ( $item->theme ?? '' ), (string) ( $item->new_version ?? '' ) );
     }
 
-    public function filter_auto_update_core( $update, $item ) {
+    public function filter_core_auto_updates( $update, $item ) {
         $version = is_object( $item ) ? (string) ( $item->current ?? '' ) : '';
         return $this->should_auto_update( 'core', 'wordpress', $version );
     }
