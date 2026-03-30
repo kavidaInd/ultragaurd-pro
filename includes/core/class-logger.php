@@ -116,6 +116,7 @@ class Logger {
         $plugin  = 'UltraGuard Pro';
         $context = empty( $context ) ? '' : ' ' . wp_json_encode( $context );
 
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Centralized plugin logger intentionally writes to the PHP error log.
         error_log( "[{$plugin}][{$prefix}] {$message}{$context}" );
 
         // Optionally persist to DB (best-effort; silently ignored if table missing)

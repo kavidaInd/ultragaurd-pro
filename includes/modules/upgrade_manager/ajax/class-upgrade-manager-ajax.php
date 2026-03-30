@@ -3,6 +3,7 @@
 namespace UltraguardPro\modules\upgrade_manager\ajax;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
+// phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- Requests are routed through the shared protected AJAX layer.
 
 use UltraguardPro\modules\core\AbstractAjaxHandler;
 use UltraguardPro\support\LicenseInfo;
@@ -46,8 +47,8 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
     public function handle_activate_license(): void {
         $this->verify_upgrade_permissions();
 
-        $license_key = sanitize_text_field( wp_unslash( $_POST['license_key'] ?? '' ) );
-        $email       = sanitize_email( wp_unslash( $_POST['license_email'] ?? '' ) );
+        $license_key = sanitize_text_field( wp_unslash( $_POST['license_key'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Permission helper validates nonce/capability before reading request data.
+        $email       = sanitize_email( wp_unslash( $_POST['license_email'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Permission helper validates nonce/capability before reading request data.
 
         if ( '' === $license_key ) {
             $this->send_error( __( 'Enter your license key to activate Pro.', 'ultraguard-pro' ), 400, 'missing_license_key' );
@@ -148,7 +149,7 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
     public function handle_save_settings(): void {
         $this->verify_upgrade_permissions();
 
-        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
+        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [ // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Permission helper validates nonce/capability before reading request data.
             'upgrade_manager_show_inline_nudges'   => [ 'type' => 'bool', 'default' => true ],
             'upgrade_manager_external_upgrade_url' => [ 'type' => 'url', 'default' => UpgradeManager::EXTERNAL_UPGRADE_URL ],
             'upgrade_manager_billing_portal_url'   => [ 'type' => 'url', 'default' => '' ],

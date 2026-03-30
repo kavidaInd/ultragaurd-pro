@@ -50,9 +50,9 @@ class Database {
         foreach ( self::get_table_names() as $key => $name ) {
             $safe_name = esc_sql( $name );
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-            $result = $wpdb->query( "DROP TABLE IF EXISTS `{$safe_name}`" );  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- table name comes from the plugin's internal schema registry.
+            $result = $wpdb->query( "DROP TABLE IF EXISTS `{$safe_name}`" );  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name comes from the plugin's internal schema registry.
             if ( false === $result ) {
-                error_log( "Ultraguard Pro: Failed to drop table [{$key}]" );
+                \UltraguardPro\core\Logger::error( "Failed to drop table [{$key}]" );
                 $success = false;
             }
         }

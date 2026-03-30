@@ -27,6 +27,7 @@ if (!defined('ABSPATH')) {
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Central low-level DB abstraction layer for the plugin. Queries here are intentional and wrapped by validation/caching helpers.
 // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter -- This CRUD layer builds queries from validated table/column fragments and prepared values by design.
+// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Generic query-builder methods assemble validated SQL identifiers/fragments before handing values to prepare().
 
 /**
  * Enhanced Database CRUD Operations
@@ -1822,7 +1823,7 @@ class DatabaseCrud {
 
         // Log to WordPress error log only in debug mode
         if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_log($full_message);
+            \UltraguardPro\core\Logger::error( $full_message );
         }
 
         // Fire error handling hook
@@ -1910,13 +1911,15 @@ class DatabaseCrud {
         //    at that point.  We detect this by checking whether execution is currently
         //    inside the wp-login.php request flow.  Security modules that log attempts
         //    or create lockouts MUST be allowed to write records during this phase.
-        $script = wp_normalize_path( $_SERVER['SCRIPT_FILENAME'] ?? '' );
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Server path is unslashed and normalized immediately for an internal login-flow path check.
+        $script = wp_normalize_path( wp_unslash( $_SERVER['SCRIPT_FILENAME'] ?? '' ) );
         $login  = wp_normalize_path( ABSPATH . 'wp-login.php' );
         if ( $script && $script === $login ) {
             return true;
         }
         // Also cover Nginx-style setups that route through index.php
-        $uri = $_SERVER['REQUEST_URI'] ?? '';
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Request URI is unslashed and only inspected for the internal wp-login.php segment.
+        $uri = wp_unslash( $_SERVER['REQUEST_URI'] ?? '' );
         if ( $uri && str_contains( $uri, '/wp-login.php' ) ) {
             return true;
         }

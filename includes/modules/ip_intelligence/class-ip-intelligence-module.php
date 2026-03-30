@@ -155,6 +155,7 @@ class IpIntelligenceModule extends AbstractModule {
     }
 
     public function enqueue_assets(): void {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen detection.
         $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
         if ( ! in_array( $ug_page, [ 'ip-intelligence', 'ip-intelligence-settings' ], true ) ) {
             return;

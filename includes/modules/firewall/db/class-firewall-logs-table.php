@@ -59,7 +59,7 @@ class FirewallLogsTable extends BaseTable {
             'ip_address'     => $ip,
             'request_method' => strtoupper( $method ),
             'request_uri'    => $uri,
-            'user_agent'     => sanitize_text_field( $_SERVER['HTTP_USER_AGENT'] ?? '' ),
+            'user_agent'     => sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ),
             'action'         => $action,
             'threat_level'   => $threat,
             'rule_id'        => $rule_id,

@@ -8,6 +8,7 @@
  */
 
 namespace UltraguardPro\modules\security_headers\ajax;
+// phpcs:disable WordPress.Security.NonceVerification.Recommended,WordPress.Security.NonceVerification.Missing -- Requests are routed through the shared protected AJAX layer.
 
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\ModuleAjaxSettingsTrait;
@@ -67,7 +68,7 @@ class SecurityHeadersAjax {
         // The form renders fields as top-level POST fields with the full
         // 'headers_' prefix (e.g. headers_xframe_enabled=1).
         // sanitize_fields() reads those keys directly from the raw POST array.
-        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), $this->field_schema() );
+        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), $this->field_schema() ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce is verified by the shared abstract AJAX handler before this method executes.
         $ok   = $this->plugin->settings->save_module_settings( 'security_headers', $data );
 
         AjaxResponseBuilder::make()

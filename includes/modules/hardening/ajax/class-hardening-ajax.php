@@ -16,6 +16,7 @@ use UltraguardPro\modules\core\ModuleAjaxSettingsTrait;
 use UltraguardPro\support\AjaxResponseBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
+// phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- Requests are routed through the shared protected AJAX layer.
 
 class HardeningAjax {
 
@@ -67,7 +68,7 @@ class HardeningAjax {
         // The form renders toggles as top-level POST fields with the full
         // 'hardening_' prefix (e.g. hardening_disable_xmlrpc=1).
         // sanitize_fields() reads those keys directly from the raw POST array.
-        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), $this->field_schema() );
+        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), $this->field_schema() ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Settings save is capability-gated and routed through the protected admin AJAX flow.
         $ok   = $this->plugin->settings->save_module_settings( 'hardening', $data );
 
         $this->apply_hardening();
@@ -235,7 +236,7 @@ class HardeningAjax {
     }
 
     public function block_author_enumeration(): void {
-        if ( ! is_admin() && isset( $_GET['author'] ) && is_numeric( $_GET['author'] ) ) {
+        if ( ! is_admin() && isset( $_GET['author'] ) && is_numeric( $_GET['author'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only author-enumeration guard on frontend requests.
             wp_safe_redirect( home_url( '/' ), 301 );
             exit;
         }

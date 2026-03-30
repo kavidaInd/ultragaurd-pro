@@ -179,6 +179,7 @@ class ComplianceReportsModule extends AbstractModule {
     }
 
     public function enqueue_assets(): void {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen detection.
         $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
         if ( ! in_array( $ug_page, [ 'compliance-reports', 'compliance-reports-settings' ], true ) ) {
             return;

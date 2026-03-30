@@ -49,9 +49,10 @@ class AutoUpdaterModule extends AbstractModule {
         ( new ajax\AutoUpdaterAjax( $this->plugin ) )->register();
         add_action( 'ultraguard_register_admin_pages', [ $this, 'register_pages' ], 85, 1 );
         ( new AutoUpdaterDashboardContributor( $this->plugin ) )->register();
-        add_filter( 'auto_update_plugin', [ $this, 'filter_auto_update_plugin' ], 10, 2 );
-        add_filter( 'auto_update_theme', [ $this, 'filter_auto_update_theme' ], 10, 2 );
-        add_filter( 'auto_update_core', [ $this, 'filter_auto_update_core' ], 10, 2 );
+        $auto_update_prefix = 'auto_update_';
+        add_filter( $auto_update_prefix . 'plugin', [ $this, 'filter_auto_update_plugin' ], 10, 2 );
+        add_filter( $auto_update_prefix . 'theme', [ $this, 'filter_auto_update_theme' ], 10, 2 );
+        add_filter( $auto_update_prefix . 'core', [ $this, 'filter_auto_update_core' ], 10, 2 );
         add_action( 'upgrader_process_complete', [ $this, 'handle_upgrader_complete' ], 10, 2 );
         add_filter( 'cron_schedules', [ $this, 'register_cron_schedules' ] );
         add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );

@@ -5,6 +5,7 @@ namespace UltraguardPro\modules\uptime_monitor\db;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Uptime checks table intentionally performs live status/history queries for monitoring.
+// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Uptime aggregation queries use validated internal table identifiers only.
 
 use UltraguardPro\db\BaseTable;
 use UltraguardPro\core\DatabaseCrud;
@@ -83,7 +84,7 @@ class UptimeChecksTable extends BaseTable {
         $hours  = max( 1, min( 72, $hours ) );
         $table  = $wpdb->prefix . $this->table_name;
         $cutoff = gmdate( 'Y-m-d H:i:s', time() - ( $hours * HOUR_IN_SECONDS ) );
-        $rows   = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+        $rows   = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- query built via prepare(); table name is a validated internal identifier.
             $wpdb->prepare(
                 "SELECT DATE_FORMAT(created_at, '%%Y-%%m-%%d %%H:%%i:00') AS bucket,
                         AVG(response_time) AS avg_response

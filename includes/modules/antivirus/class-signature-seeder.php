@@ -57,7 +57,7 @@ class SignatureSeeder {
 
         if ( $fetched['error'] ) {
             $result['error'] = 'Fetch failed: ' . $fetched['error'];
-            error_log( '[UltraGuard SignatureSeeder] ' . $result['error'] );
+            \UltraguardPro\core\Logger::error( '[UltraGuard SignatureSeeder] ' . $result['error'] );
             return $result;
         }
 
@@ -88,7 +88,7 @@ class SignatureSeeder {
         $table = $wpdb->prefix . 'ultraguard_malware_signatures';
         if ( ! (bool) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); table name is supplied as a value placeholder.
             $result['error'] = "Table {$table} does not exist — run plugin activation first.";
-            error_log( '[UltraGuard SignatureSeeder] ' . $result['error'] );
+            \UltraguardPro\core\Logger::error( '[UltraGuard SignatureSeeder] ' . $result['error'] );
             return $result;
         }
         $safe_table = esc_sql( $table );
@@ -140,7 +140,7 @@ class SignatureSeeder {
             $ok = ( $insert_id !== false );
 
             if ( ! $ok ) {
-                error_log( "[UltraGuard SignatureSeeder] insert_raw failed for hash '{$hash}' — check DatabaseCrud::get_last_error()" );
+                \UltraguardPro\core\Logger::error( "[UltraGuard SignatureSeeder] insert_raw failed for hash '{$hash}' — check DatabaseCrud::get_last_error()" );
                 $result['skipped']++;
             } else {
                 $result['inserted']++;

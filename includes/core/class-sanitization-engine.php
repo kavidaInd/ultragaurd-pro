@@ -1119,7 +1119,7 @@ class SanitizationEngine {
     protected function handle_sanitization_error( string $error, $value, array $context ) {
         // Log error securely
         if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-            error_log( 'UltraGuard Pro Sanitization Error: ' . $error );
+            \UltraguardPro\core\Logger::error( 'Sanitization error: ' . $error );
         }
 
         // Fire error action

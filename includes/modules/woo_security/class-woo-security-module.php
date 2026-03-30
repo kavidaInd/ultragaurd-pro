@@ -176,9 +176,9 @@ class WooSecurityModule extends AbstractModule {
             return;
         }
 
-        $trap    = sanitize_text_field( wp_unslash( $_POST['woo_security_honey_field'] ?? '' ) );
-        $token   = sanitize_text_field( wp_unslash( $_POST['woo_security_checkout_token'] ?? '' ) );
-        $started = absint( $_POST['woo_security_checkout_started'] ?? 0 );
+        $trap    = sanitize_text_field( wp_unslash( $_POST['woo_security_honey_field'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Checkout token verification happens immediately below in this guarded flow.
+        $token   = sanitize_text_field( wp_unslash( $_POST['woo_security_checkout_token'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Checkout token verification happens immediately below in this guarded flow.
+        $started = absint( wp_unslash( $_POST['woo_security_checkout_started'] ?? 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Timestamp is read in the same guarded checkout verification flow.
 
         if ( ! wp_verify_nonce( $token, 'woo_security_checkout' ) ) {
             wc_add_notice( __( 'Checkout verification failed. Please refresh and try again.', 'ultraguard-pro' ), 'error' );
@@ -218,6 +218,7 @@ class WooSecurityModule extends AbstractModule {
     }
 
     public function enqueue_assets(): void {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen detection.
         $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
         if ( ! in_array( $ug_page, [ 'woo-security', 'woo-security-settings' ], true ) ) {
             return;

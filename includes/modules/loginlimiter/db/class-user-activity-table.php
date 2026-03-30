@@ -71,7 +71,8 @@ class UserActivityTable extends BaseTable {
             'activity_type' => $type,
             'description'   => $description,
             'ip_address'    => Utils::get_client_ip(),
-            'user_agent'    => sanitize_text_field( substr( $_SERVER['HTTP_USER_AGENT'] ?? '', 0, 500 ) ),
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- User agent is unslashed, length-limited, and sanitized immediately.
+            'user_agent'    => sanitize_text_field( substr( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 0, 500 ) ),
             'object_type'   => $object['type'] ?? null,
             'object_id'     => isset( $object['id'] ) ? absint( $object['id'] ) : null,
         ] );

@@ -13,6 +13,7 @@ use UltraguardPro\core\DatabaseCrud;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Rate limiting needs direct live reads/writes against throttling records.
+// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Rate limiting queries use validated internal table identifiers only.
 
 class RateLimitingTable extends BaseTable {
 
@@ -94,12 +95,12 @@ class RateLimitingTable extends BaseTable {
             $now,
             $now,
             $now
-        );
+        ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is a validated internal identifier.
 
-        $wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+        $wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
         // Read back the authoritative count (the upsert may have reset or incremented it).
-        $count = (int) $wpdb->get_var(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+        $count = (int) $wpdb->get_var(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- query built via prepare(); table name is a validated internal identifier.
             $wpdb->prepare(
                 "SELECT request_count FROM `{$table}` WHERE ip_address = %s AND endpoint = %s LIMIT 1",
                 $ip,

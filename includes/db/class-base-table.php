@@ -27,6 +27,7 @@ defined('ABSPATH') || exit;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Abstract table layer intentionally performs controlled $wpdb reads/writes for all child table classes.
 // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter -- Query fragments in this base table layer are derived from validated schema metadata and sanitized method inputs.
+// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Abstract table helpers intentionally assemble validated identifier fragments before preparing value placeholders.
 
 /**
  * Abstract base class for database table operations
@@ -2256,7 +2257,7 @@ abstract class BaseTable
         );
 
         if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_log($log_message);
+            \UltraguardPro\core\Logger::error( $log_message );
         }
 
         do_action('ultraguard_table_log', $this->table_name, $message, $level);

@@ -215,6 +215,7 @@ class HardeningModule extends AbstractModule {
     }
 
     public function block_author_enumeration(): void {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public request inspection for author enumeration is intentionally read-only.
         if ( ! is_admin() && isset( $_GET['author'] ) && is_numeric( $_GET['author'] ) ) {
             wp_safe_redirect( home_url( '/' ), 301 );
             exit;

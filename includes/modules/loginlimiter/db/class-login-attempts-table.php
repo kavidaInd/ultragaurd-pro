@@ -77,7 +77,8 @@ class LoginAttemptsTable extends BaseTable {
             'ip_address'   => $ip,
             'username'     => substr( $username, 0, 60 ),
             'status'       => $status,
-            'user_agent'   => sanitize_text_field( substr( $_SERVER['HTTP_USER_AGENT'] ?? '', 0, 500 ) ),
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- User agent is unslashed, length-limited, and sanitized immediately.
+            'user_agent'   => sanitize_text_field( substr( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 0, 500 ) ),
             'country_code' => ( 'XX' !== $country_code && preg_match( '/^[A-Z]{2}$/', $country_code ) ) ? $country_code : null,
         ] );
     }

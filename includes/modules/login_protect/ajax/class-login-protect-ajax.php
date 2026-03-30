@@ -3,6 +3,7 @@
 namespace UltraguardPro\modules\login_protect\ajax;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
+// phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- Requests are routed through the shared protected AJAX layer.
 
 use UltraguardPro\modules\core\AbstractAjaxHandler;
 use UltraguardPro\modules\login_protect\LoginUrlEngine;

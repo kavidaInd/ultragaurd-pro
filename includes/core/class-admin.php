@@ -1757,10 +1757,9 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
             return;
         }
 
-        // phpcs:ignore PluginCheck.CodeAnalysis.EnqueuedResourceOffloading.OffloadedContent -- Font Awesome is loaded intentionally for the plugin's established admin icon set.
         wp_enqueue_style(
             'ultraguard-fontawesome',
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css',
+            $plugin_url . 'assets/css/fontawesome-all.min.css',
             [],
             '6.5.2'
         );

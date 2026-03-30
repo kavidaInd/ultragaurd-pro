@@ -28,6 +28,7 @@ use UltraguardPro\core\Utils;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Audit log module intentionally reads live event rows for admin reporting.
+// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Audit log retention cleanup uses validated internal table identifiers only.
 
 class AuditLogModule extends AbstractModule {
 
@@ -75,7 +76,7 @@ class AuditLogModule extends AbstractModule {
         }
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-        $wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table name is resolved internally.
+        $wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- query uses prepare(); interpolated table name is resolved internally.
             "DELETE FROM `{$safe_table_name}` WHERE created_at < %s LIMIT 500",
             $cutoff
         ) );
@@ -365,6 +366,7 @@ class AuditLogModule extends AbstractModule {
     // ── File editing ──────────────────────────────────────────────────────────
 
     public function on_file_editor_access(): void {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only file editor screen context used for audit logging only.
         $file = sanitize_text_field( wp_unslash( $_GET['file'] ?? ''  ) );
         $this->record( 'file_editor_accessed', 'wp_admin', $file ?: null,
             null, [ 'ip' => Utils::get_client_ip() ] );

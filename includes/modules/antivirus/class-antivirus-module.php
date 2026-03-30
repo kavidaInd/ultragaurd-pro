@@ -104,6 +104,7 @@ class AntivirusModule extends AbstractModule {
      */
     public function enqueue_assets(): void {
         // Only load on antivirus pages
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen detection.
         $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
         $antivirus_pages = [
             'antivirus', 'file-scanner', 'malware-detection',
@@ -113,6 +114,7 @@ class AntivirusModule extends AbstractModule {
 
         if ( ! in_array( $ug_page, $antivirus_pages, true ) ) {
             // Also load on root UG dashboard page when no ug_page param (antivirus summary shown)
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen detection.
             $page = sanitize_key( wp_unslash( $_GET['page'] ?? ''  ) );
             if ( $page !== 'ultraguard-pro-dashboard' || ! empty( $ug_page ) ) {
                 return;

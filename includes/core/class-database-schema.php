@@ -193,7 +193,7 @@ class DatabaseSchema {
             }
         } catch ( \Throwable $e ) {
             if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                error_log( '[UltraGuard] DatabaseSchema: registry load failed â ' . $e->getMessage() );
+                \UltraguardPro\core\Logger::error( 'DatabaseSchema registry load failed: ' . $e->getMessage() );
             }
         }
 
@@ -259,7 +259,9 @@ class DatabaseSchema {
         } catch ( \Throwable $e ) {
             // Table may not exist yet during fresh install — leave cache empty.
             if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                error_log( '[UltraGuard] DatabaseSchema: SHOW COLUMNS failed for ' . $full_table_name . ': ' . $e->getMessage() );
+                \UltraguardPro\core\Logger::error(
+                    'DatabaseSchema SHOW COLUMNS failed for ' . $full_table_name . ': ' . $e->getMessage()
+                );
             }
         }
     }

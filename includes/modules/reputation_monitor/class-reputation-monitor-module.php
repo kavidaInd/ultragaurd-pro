@@ -188,12 +188,9 @@ class ReputationMonitorModule extends AbstractModule {
 
     public function handle_check_complete( array $summary ): void {
         if ( ! empty( $summary['overall_status'] ) && 'clean' !== $summary['overall_status'] ) {
-            error_log(
-                sprintf(
-                    '[UltraGuard Pro][WARNING] ReputationMonitor: %s %s',
-                    'Blacklist check completed with non-clean status.',
-                    wp_json_encode( [ 'summary' => $summary ] )
-                )
+            \UltraguardPro\core\Logger::warning(
+                'Blacklist check completed with non-clean status.',
+                [ 'summary' => $summary ]
             );
         }
     }
@@ -230,6 +227,7 @@ class ReputationMonitorModule extends AbstractModule {
     }
 
     public function enqueue_assets(): void {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen detection.
         $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
         if ( ! in_array( $ug_page, [ 'reputation-monitor', 'reputation-monitor-settings' ], true ) ) {
             return;

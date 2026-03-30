@@ -20,6 +20,7 @@ namespace UltraguardPro\modules\core;
 use UltraguardPro\contracts\ModuleSchemaInterface;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
+// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Schema teardown uses validated internal table identifiers only.
 
 abstract class AbstractModuleSchema implements ModuleSchemaInterface {
 
@@ -59,7 +60,7 @@ abstract class AbstractModuleSchema implements ModuleSchemaInterface {
         foreach ( array_keys( $this->get_schemas() ) as $table_name ) {
             $safe_table_name = esc_sql( $table_name );
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-            $wpdb->query( "DROP TABLE IF EXISTS `{$safe_table_name}`" ); // nosemgrep  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- internal schema identifier only.
+            $wpdb->query( "DROP TABLE IF EXISTS `{$safe_table_name}`" ); // nosemgrep  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal schema identifier only.
         }
 
         do_action( 'ultraguard_pro/module_schema_uninstalled', $this->get_module_id() );

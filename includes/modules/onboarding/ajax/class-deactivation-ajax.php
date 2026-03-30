@@ -21,6 +21,7 @@ use UltraguardPro\modules\onboarding\OnboardingModule;
 use UltraguardPro\support\AjaxResponseBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
+// phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- AJAX handlers verify permissions and nonce inside their submit/skip flows.
 
 class DeactivationAjax {
 
@@ -43,9 +44,9 @@ class DeactivationAjax {
     public function handle_submit(): void {
         $this->verify();
 
-        $reason      = sanitize_text_field( wp_unslash( $_POST['reason']      ?? 'no_reason' ) );
-        $details     = sanitize_textarea_field( wp_unslash( $_POST['details'] ?? '' ) );
-        $remove_data = sanitize_key( wp_unslash( $_POST['remove_data']        ?? 'none' ) );
+        $reason      = sanitize_text_field( wp_unslash( $_POST['reason']      ?? 'no_reason' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by $this->verify() above.
+        $details     = sanitize_textarea_field( wp_unslash( $_POST['details'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by $this->verify() above.
+        $remove_data = sanitize_key( wp_unslash( $_POST['remove_data']        ?? 'none' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by $this->verify() above.
 
         // Persist the reason for product analytics.
         update_option( 'ultraguard_deactivation_reason', [

@@ -93,8 +93,10 @@ class ModuleRegistry {
             }
 
         } catch ( \Throwable $e ) {
-            error_log( "Ultraguard Pro: Failed to load module [{$id}]: "
-                . $e->getMessage() . " in " . $e->getFile() . " on line " . $e->getLine() );
+            \UltraguardPro\core\Logger::error(
+                "Failed to load module [{$id}]: " . $e->getMessage(),
+                [ 'file' => $e->getFile(), 'line' => $e->getLine() ]
+            );
 
             add_action( 'admin_notices', function () use ( $id ) {
                 if ( function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) && \UltraguardPro\ultraguard_current_user_can_manage() ) {

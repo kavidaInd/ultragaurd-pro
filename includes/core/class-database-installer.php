@@ -66,8 +66,9 @@ class DatabaseInstaller {
                     $schema->install();
                 } catch ( \Throwable $e ) {
                     if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                        error_log( 'Ultraguard Pro: Schema install failed for module [' .
-                            $schema->get_module_id() . ']: ' . $e->getMessage() );
+                        \UltraguardPro\core\Logger::error(
+                            'Schema install failed for module [' . $schema->get_module_id() . ']: ' . $e->getMessage()
+                        );
                     }
                 }
             }

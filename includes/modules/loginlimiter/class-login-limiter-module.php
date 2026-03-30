@@ -465,9 +465,9 @@ class LoginLimiterModule extends AbstractModule {
         $token    = '';
 
         if ( CaptchaEngine::PROVIDER_TURNSTILE === $provider ) {
-            $token = sanitize_text_field( wp_unslash( $_POST['cf-turnstile-response'] ?? '' ) );
+            $token = sanitize_text_field( wp_unslash( $_POST['cf-turnstile-response'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- CAPTCHA token is verified server-side during the login request flow.
         } else {
-            $token = sanitize_text_field( wp_unslash( $_POST['g-recaptcha-response'] ?? '' ) );
+            $token = sanitize_text_field( wp_unslash( $_POST['g-recaptcha-response'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- CAPTCHA token is verified server-side during the login request flow.
         }
 
         if ( ! $captcha->verify( $token ) ) {
@@ -510,7 +510,7 @@ class LoginLimiterModule extends AbstractModule {
     }
 
     public function enqueue_assets(): void {
-        $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
+        $ug_page = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen detection.
         if ( ! in_array( $ug_page, [ 'login-limiter', 'login-attempts', 'ip-management', 'lockouts', 'login-limiter-settings' ], true ) ) {
             return;
         }

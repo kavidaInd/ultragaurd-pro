@@ -138,7 +138,7 @@ class FirewallSeeder {
             $ok = ( $insert_id !== false );
 
             if ( ! $ok ) {
-                error_log( "[UltraGuard FirewallSeeder] patterns insert_raw failed for '{$name}'" );
+                \UltraguardPro\core\Logger::error( "[UltraGuard FirewallSeeder] patterns insert_raw failed for '{$name}'" );
                 $result['skipped']++;
             } else {
                 $result['inserted']++;
@@ -235,7 +235,7 @@ class FirewallSeeder {
             $ok = ( $insert_id !== false );
 
             if ( ! $ok ) {
-                error_log( "[UltraGuard FirewallSeeder] rules insert_raw failed for '{$name}'" );
+                \UltraguardPro\core\Logger::error( "[UltraGuard FirewallSeeder] rules insert_raw failed for '{$name}'" );
                 $result['skipped']++;
             } else {
                 $result['inserted']++;
@@ -317,7 +317,7 @@ class FirewallSeeder {
 
     private function set_error( array $result, string $msg ): array {
         $result['error'] = $msg;
-        error_log( '[UltraGuard FirewallSeeder] ' . $msg );
+        \UltraguardPro\core\Logger::error( '[UltraGuard FirewallSeeder] ' . $msg );
         return $result;
     }
 }

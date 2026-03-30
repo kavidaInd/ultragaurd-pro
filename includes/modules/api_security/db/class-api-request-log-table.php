@@ -5,6 +5,7 @@ namespace UltraguardPro\modules\api_security\db;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- API request logging intentionally writes and prunes live request rows.
+// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- API request log maintenance uses validated internal table identifiers only.
 
 use UltraguardPro\db\BaseTable;
 
@@ -83,7 +84,7 @@ class ApiRequestLogTable extends BaseTable {
         $cutoff = gmdate( 'Y-m-d H:i:s', strtotime( "-{$days} days" ) );
         $table  = $wpdb->prefix . $this->table_name;
 
-        $deleted = $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
+        $deleted = $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- query built via prepare(); table name is a validated internal identifier.
             $wpdb->prepare(
                 "DELETE FROM `{$table}` WHERE `created_at` < %s",
                 $cutoff

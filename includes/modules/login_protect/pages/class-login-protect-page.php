@@ -14,6 +14,7 @@ class LoginProtectPage extends BasePage {
     }
 
     public function get_scheme( $context ): array {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin view routing.
         $view = sanitize_key( wp_unslash( $_GET['view'] ?? 'dashboard'  ) );
         if ( 'settings' === $view ) {
             return ( new LoginProtectSettings( $this->plugin ) )->get_scheme( $context );

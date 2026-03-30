@@ -89,20 +89,26 @@ class DatabaseTablesModule extends AbstractModule {
         }
 
         if ( ! isset( $this->table_map[ $key ] ) ) {
-            error_log( "Ultraguard Pro DB: get_table[{$key}] — key NOT in table_map. Available: " . implode( ', ', array_keys( $this->table_map ) ) );
+            \UltraguardPro\core\Logger::error(
+                "DB get_table[{$key}] key not in table_map.",
+                [ 'available' => array_keys( $this->table_map ) ]
+            );
             return null;
         }
 
         $class = $this->table_map[ $key ];
         if ( ! class_exists( $class ) ) {
-            error_log( "Ultraguard Pro DB: get_table[{$key}] — class does not exist: {$class}" );
+            \UltraguardPro\core\Logger::error( "DB get_table[{$key}] class does not exist: {$class}" );
             return null;
         }
 
         try {
             $this->instances[ $key ] = new $class();
         } catch ( \Throwable $e ) {
-            error_log( "Ultraguard Pro DB: could not load table [{$key}] class [{$class}]: " . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine() );
+            \UltraguardPro\core\Logger::error(
+                "DB could not load table [{$key}] class [{$class}]: " . $e->getMessage(),
+                [ 'file' => $e->getFile(), 'line' => $e->getLine() ]
+            );
             return null;
         }
 

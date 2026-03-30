@@ -471,7 +471,7 @@ class ModuleManager {
                     }
                 } catch ( \Throwable $e ) {
                     if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                        error_log( "Ultraguard Pro: schema install failed for [{$id}]: " . $e->getMessage() );
+                        \UltraguardPro\core\Logger::error( "Schema install failed for [{$id}]: " . $e->getMessage() );
                     }
                 }
             }
@@ -491,7 +491,7 @@ class ModuleManager {
                 return;
             } catch ( \Throwable $e ) {
                 if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                    error_log( "Ultraguard Pro: schema auto-discover failed for [{$id}]: " . $e->getMessage() );
+                    \UltraguardPro\core\Logger::error( "Schema auto-discover failed for [{$id}]: " . $e->getMessage() );
                 }
                 return;
             }

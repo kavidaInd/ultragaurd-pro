@@ -278,6 +278,7 @@ class FilecheckerModule extends AbstractModule {
      */
     public function enqueue_assets(): void {
         // Only load on filechecker pages — mirrors the pattern used by AntivirusModule.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen detection.
         $ug_page   = sanitize_key( wp_unslash( $_GET['ug_page'] ?? ''  ) );
         $fc_pages  = [
             'filechecker', 'filechecker-monitoring', 'filechecker-changes',

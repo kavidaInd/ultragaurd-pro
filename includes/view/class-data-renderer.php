@@ -908,7 +908,7 @@ class DataRenderer extends BaseRenderer {
         if ( is_array( $data ) || is_object( $data ) ) {
             return sprintf(
                 '<pre class="ultraguard-data-default"><code>%s</code></pre>',
-                esc_html( print_r( $data, true ) )
+                esc_html( wp_json_encode( $data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR ) ?: '[complex data]' )
             );
         }
 
@@ -948,7 +948,7 @@ class DataRenderer extends BaseRenderer {
 
         if ( is_array( $data ) || is_object( $data ) ) {
             $json = wp_json_encode( $data );
-            return $json ?: '<code class="ultraguard-cell-json">' . esc_html( print_r( $data, true ) ) . '</code>';
+            return $json ?: '<code class="ultraguard-cell-json">' . esc_html__( '[complex data]', 'ultraguard-pro' ) . '</code>';
         }
 
         return __( '[Unknown Data Type]', 'ultraguard-pro');

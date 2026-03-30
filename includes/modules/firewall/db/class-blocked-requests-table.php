@@ -54,9 +54,9 @@ class BlockedRequestsTable extends BaseTable {
                                    ?int $rule_id = null ): int|false {
         return $this->insert( [
             'ip_address'     => $ip,
-            'request_method' => sanitize_text_field( $_SERVER['REQUEST_METHOD'] ?? 'GET' ),
+            'request_method' => sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ),
             'request_uri'    => $uri,
-            'user_agent'     => sanitize_text_field( $_SERVER['HTTP_USER_AGENT'] ?? '' ),
+            'user_agent'     => sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ),
             'block_reason'   => $reason,
             'rule_id'        => $rule_id,
             'threat_level'   => $threat,

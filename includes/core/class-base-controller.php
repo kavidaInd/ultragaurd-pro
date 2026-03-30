@@ -171,12 +171,14 @@ abstract class BaseController {
         return $this->sanitizer->quick_sanitize( $data, $type, $args );
     }
 
+    // phpcs:disable WordPress.Security.NonceVerification.Recommended,WordPress.Security.NonceVerification.Missing -- Generic helper only reads request data; mutation handlers verify nonces before calling it.
     protected function getRequestVar( string $key, string $method = 'REQUEST', string $sanitize = 'text', $default = '' ) {
         $map = [ 'GET' => $_GET, 'POST' => $_POST, 'REQUEST' => $_REQUEST ];
         $src = $map[ strtoupper( $method ) ] ?? $_REQUEST;
         $val = $src[ $key ] ?? $default;
         return $this->sanitizeInput( $val, $sanitize );
     }
+    // phpcs:enable
 
     // =========================================================================
     // VALIDATION HELPERS

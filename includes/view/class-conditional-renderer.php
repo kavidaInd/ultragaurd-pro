@@ -580,6 +580,7 @@ class ConditionalRenderer {
         }
 
         // Validate regex pattern
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Temporary local error handler is used only to validate user-provided regex safely.
         set_error_handler( function() { return true; }, E_WARNING );
         $is_valid = @preg_match( $value2, 'test' ) !== false;
         restore_error_handler();

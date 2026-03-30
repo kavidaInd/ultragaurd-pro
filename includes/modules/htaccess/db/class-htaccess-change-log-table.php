@@ -214,12 +214,13 @@ class HtaccessChangeLogTable extends BaseTable {
 			'HTTP_X_FORWARDED_FOR',
 			'REMOTE_ADDR',
 		];
-		foreach ( $headers as $h ) {
-			if ( ! empty( $_SERVER[ $h ] ) ) {
-				$ip = trim( explode( ',', $_SERVER[ $h ] )[0] );
-				if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-					return $ip;
-				}
+        foreach ( $headers as $h ) {
+            if ( ! empty( $_SERVER[ $h ] ) ) {
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- dynamic trusted header is unslashed, split, and validated as an IP immediately below.
+                $ip = trim( explode( ',', wp_unslash( $_SERVER[ $h ] ) )[0] );
+                if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+                    return $ip;
+                }
 			}
 		}
 		return '0.0.0.0';

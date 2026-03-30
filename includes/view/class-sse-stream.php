@@ -69,6 +69,7 @@ class SseStream {
     // =========================================================================
 
     public function handle_stream(): void {
+        // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- SSE streams intentionally lift the execution limit for a bounded long-lived connection.
         @set_time_limit( 0 );
         @ignore_user_abort( true );
 
@@ -90,7 +91,7 @@ class SseStream {
         $raw_channels   = sanitize_text_field( wp_unslash( $_GET['channels'] ?? ''  ) );
         $channels       = array_slice( array_filter( array_map( 'sanitize_key', explode( ',', $raw_channels ) ) ), 0, 10 ); // max 10 channels
         $client_id      = substr( sanitize_text_field( wp_unslash( $_GET['client_id'] ?? 'unknown'  ) ), 0, 64 ); // cap length
-        $last_event_id  = sanitize_text_field( $_SERVER['HTTP_LAST_EVENT_ID'] ?? '' );
+        $last_event_id  = sanitize_text_field( wp_unslash( $_SERVER['HTTP_LAST_EVENT_ID'] ?? '' ) );
 
         if ( empty( $channels ) ) {
             http_response_code( 400 );
@@ -587,7 +588,9 @@ class SseStream {
         if ( function_exists( 'apache_setenv' ) ) {
             apache_setenv( 'no-gzip', '1' );
         }
+        // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- SSE responses require buffering controls for proper streaming behavior.
         @ini_set( 'zlib.output_compression', '0' );
+        // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- SSE responses require buffering controls for proper streaming behavior.
         @ini_set( 'implicit_flush', '1' );
     }
 
