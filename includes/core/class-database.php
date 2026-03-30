@@ -46,13 +46,14 @@ class Database {
     public static function drop_tables(): bool {
         global $wpdb;
         $success = true;
+        $tables  = array_unique( array_values( self::get_table_names() ) );
 
-        foreach ( self::get_table_names() as $key => $name ) {
+        foreach ( $tables as $name ) {
             $safe_name = esc_sql( $name );
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery
             $result = $wpdb->query( "DROP TABLE IF EXISTS `{$safe_name}`" );  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name comes from the plugin's internal schema registry.
             if ( false === $result ) {
-                \UltraguardPro\core\Logger::error( "Failed to drop table [{$key}]" );
+                \UltraguardPro\core\Logger::error( "Failed to drop table [{$name}]" );
                 $success = false;
             }
         }
@@ -68,7 +69,15 @@ class Database {
      * @return string
      */
     public static function table( string $key ): string {
-        return DatabaseSchema::get_table_name( $key ) ?? ( $GLOBALS['wpdb']->prefix . 'ultraguard_' . $key );
+        if ( DatabaseSchema::get_table_name( $key ) ) {
+            return DatabaseSchema::get_table_name( $key );
+        }
+
+        if ( str_starts_with( $key, 'ultraguard_' ) ) {
+            return $GLOBALS['wpdb']->prefix . $key;
+        }
+
+        return $GLOBALS['wpdb']->prefix . 'ultraguard_' . $key;
     }
 
     /**
@@ -90,16 +99,15 @@ class Database {
         global $wpdb;
         $results = [];
 
-        // Use only short-key entries to avoid duplicate checks
-        $known_short_keys = [
-            'security_logs', 'audit_logs', 'security_alerts', 'security_events',
-            'firewall_rules', 'firewall_logs', 'blocked_requests', 'ip_blacklist',
-            'ip_whitelist', 'attack_patterns', 'geolocation_data', 'rate_limiting',
-            'scan_results', 'quarantine', 'malware_signatures', 'vulnerability_scans',
-            'login_attempts', 'login_limiter_lockouts', 'user_sessions',
-            'user_activity', 'two_factor_auth', 'file_integrity',
-            'notification_log', 'notification_rules',
-        ];
+        // Use only short-key aliases discovered from the live schema map to avoid
+        // duplicate checks for prefixed and unprefixed full table names.
+        $known_short_keys = [];
+        foreach ( DatabaseSchema::get_table_names() as $key => $full_name ) {
+            if ( isset( $wpdb->prefix ) && $full_name === ( $wpdb->prefix . 'ultraguard_' . $key ) ) {
+                $known_short_keys[] = $key;
+            }
+        }
+        sort( $known_short_keys );
 
         foreach ( $known_short_keys as $key ) {
             $name = DatabaseSchema::get_table_name( $key );

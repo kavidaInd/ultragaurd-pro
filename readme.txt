@@ -4,7 +4,7 @@ Tags: security, firewall, malware scanner, login protection, two-factor authenti
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 6.7.0
+Stable tag: 6.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -169,6 +169,15 @@ Please refer to the pricing page on ultraguard.net for current license tiers, in
 
 == Changelog ==
 
+= 6.7.1 =
+* Hardened the plugin for WordPress.org submission by resolving the remaining Plugin Check and PHPCS security, escaping, i18n, and database warnings.
+* Replaced external admin assets with bundled local files for Font Awesome, chart plugins, and CAPTCHA loaders to improve compliance and reliability.
+* Improved performance by moving license sync, free registration, signature refresh, firewall data refresh, and IP intelligence lookups into background processing where appropriate.
+* Fixed self-interference edge cases so UltraGuard can safely perform its own uptime checks, security header tests, and other internal actions without being blocked.
+* Fixed dashboard and module data issues affecting firewall summaries, live traffic country reporting, notifications charts, malware result previews, and protection coverage layouts.
+* Improved soft-gating, upgrade flows, multisite behavior, uninstall cleanup, and license state handling across Free, Pro, and Agency experiences.
+* Added internal antivirus allowlisting for UltraGuard detection sources to prevent false positives against the plugin's own signature and scanning files.
+
 = 6.7.0 =
 * Added a richer Free / Pro / Agency upgrade experience with improved license status messaging and clearer plan comparisons.
 * Improved multisite support across activation, provisioning for new sites, network-safe admin links, and cleanup flows.
@@ -183,5 +192,5 @@ Please refer to the pricing page on ultraguard.net for current license tiers, in
 
 == Upgrade Notice ==
 
-= 6.7.0 =
-Feature and stability release with multisite, licensing, soft-gating, and data-layer fixes.
+= 6.7.1 =
+Maintenance and submission hardening release with performance, compatibility, and dashboard/data fixes.

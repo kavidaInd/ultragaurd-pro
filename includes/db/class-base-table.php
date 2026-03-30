@@ -5066,7 +5066,7 @@ abstract class BaseTable
 
         $days     = max(1, absint($days));
         $date_col = $this->sanitize_orderby_field($date_col);
-        $table    = $wpdb->prefix . $this->table_name;
+        $table    = DatabaseSchema::get_table_name( $this->table_name ) ?: ( $wpdb->prefix . $this->table_name );
         $cutoff   = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -5134,7 +5134,7 @@ abstract class BaseTable
         }
 
         global $wpdb;
-        $full_table = $wpdb->prefix . $this->table_name;
+        $full_table = DatabaseSchema::get_table_name( $this->table_name ) ?: ( $wpdb->prefix . $this->table_name );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery
         $exists = (bool) $wpdb->get_var(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
             $wpdb->prepare(
