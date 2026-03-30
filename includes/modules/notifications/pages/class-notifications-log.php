@@ -45,18 +45,18 @@ class NotificationsLog extends BasePage {
             'class'     => 'ultraguard-notifications-log-page',
 
             'header' => [
-                'title'    => __( 'Notification Log', 'ultraguard-pro' ),
-                'subtitle' => __( 'Full delivery history for all security alert notifications.', 'ultraguard-pro' ),
+                'title'    => __( 'Notification Log', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Full delivery history for all security alert notifications.', 'ultraguard-security-suite' ),
                 'badge'    => [
                     /* translators: %d: number */
-                    'text'       => sprintf( _n( '%d Entry', '%d Entries', $total, 'ultraguard-pro' ), $total ),
+                    'text'       => sprintf( _n( '%d Entry', '%d Entries', $total, 'ultraguard-security-suite' ), $total ),
                     'badge_type' => 'info',
                 ],
                 'actions' => [
-                    $this->create_ajax_button( __( 'Export CSV',   'ultraguard-pro' ), 'ultraguard_notif_export_log',   [], 'secondary', 'dashicons-download' ),
-                    $this->create_ajax_button( __( 'Retry Failed', 'ultraguard-pro' ), 'ultraguard_notif_retry_failed', [], 'secondary', 'dashicons-update'   ),
-                    $this->create_ajax_button( __( 'Clear Log',    'ultraguard-pro' ), 'ultraguard_notif_clear_log',    [], 'danger',    'dashicons-trash',
-                        __( 'Clear all notification log entries? This cannot be undone.', 'ultraguard-pro' ) ),
+                    $this->create_ajax_button( __( 'Export CSV',   'ultraguard-security-suite' ), 'ultraguard_notif_export_log',   [], 'secondary', 'dashicons-download' ),
+                    $this->create_ajax_button( __( 'Retry Failed', 'ultraguard-security-suite' ), 'ultraguard_notif_retry_failed', [], 'secondary', 'dashicons-update'   ),
+                    $this->create_ajax_button( __( 'Clear Log',    'ultraguard-security-suite' ), 'ultraguard_notif_clear_log',    [], 'danger',    'dashicons-trash',
+                        __( 'Clear all notification log entries? This cannot be undone.', 'ultraguard-security-suite' ) ),
                 ],
             ],
 
@@ -64,10 +64,10 @@ class NotificationsLog extends BasePage {
                 [
                     'type'    => 'grid', 'columns' => 12, 'gap' => '16px',
                     'items'   => [
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total',  'ultraguard-pro' ), 'value' => $total,  'format' => 'number', 'icon' => 'dashicons-list-view', 'class' => 'info'    ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Sent',   'ultraguard-pro' ), 'value' => $sent,   'format' => 'number', 'icon' => 'dashicons-yes-alt',   'class' => 'success' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Failed', 'ultraguard-pro' ), 'value' => $failed, 'format' => 'number', 'icon' => 'dashicons-no-alt',    'class' => $failed > 0 ? 'danger'  : 'success' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Queued', 'ultraguard-pro' ), 'value' => $queued, 'format' => 'number', 'icon' => 'dashicons-clock',     'class' => $queued > 0 ? 'warning' : 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total',  'ultraguard-security-suite' ), 'value' => $total,  'format' => 'number', 'icon' => 'dashicons-list-view', 'class' => 'info'    ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Sent',   'ultraguard-security-suite' ), 'value' => $sent,   'format' => 'number', 'icon' => 'dashicons-yes-alt',   'class' => 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Failed', 'ultraguard-security-suite' ), 'value' => $failed, 'format' => 'number', 'icon' => 'dashicons-no-alt',    'class' => $failed > 0 ? 'danger'  : 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Queued', 'ultraguard-security-suite' ), 'value' => $queued, 'format' => 'number', 'icon' => 'dashicons-clock',     'class' => $queued > 0 ? 'warning' : 'success' ] ],
                     ],
                 ],
 
@@ -77,19 +77,19 @@ class NotificationsLog extends BasePage {
                     'tabs' => [
                         [
                             'id'    => 'all',
-                            'title' => __( 'All', 'ultraguard-pro' ) . ' (' . $total . ')',
+                            'title' => __( 'All', 'ultraguard-security-suite' ) . ' (' . $total . ')',
                             'icon'  => 'dashicons-list-view',
                             'data'  => [ $this->build_log_table( $all_data, 'notifications-log-all' ) ],
                         ],
                         [
                             'id'    => 'sent',
-                            'title' => __( 'Sent', 'ultraguard-pro' ) . ' (' . $sent . ')',
+                            'title' => __( 'Sent', 'ultraguard-security-suite' ) . ' (' . $sent . ')',
                             'icon'  => 'dashicons-yes-alt',
                             'data'  => [ $this->build_log_table( $sent_data, 'notifications-log-sent' ) ],
                         ],
                         [
                             'id'    => 'failed',
-                            'title' => __( 'Failed', 'ultraguard-pro' ) . ' (' . $failed . ')',
+                            'title' => __( 'Failed', 'ultraguard-security-suite' ) . ' (' . $failed . ')',
                             'icon'  => 'dashicons-no-alt',
                             'data'  => [ $this->build_log_table( $failed_data, 'notifications-log-failed' ) ],
                         ],
@@ -115,17 +115,17 @@ class NotificationsLog extends BasePage {
             $view_modal = [
                 'id'      => 'notif-log-view-' . $id,
                 /* translators: %d: integer */
-                'title'   => sprintf( __( 'Log Entry #%d', 'ultraguard-pro' ), $id ),
+                'title'   => sprintf( __( 'Log Entry #%d', 'ultraguard-security-suite' ), $id ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [
-                    [ 'type' => 'text',     'name' => 'vl_type',    'label' => __( 'Event Type', 'ultraguard-pro' ), 'value' => esc_html( ucwords( str_replace( '_', ' ', $r['event_type'] ?? '' ) ) ), 'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vl_ch',      'label' => __( 'Channel',    'ultraguard-pro' ), 'value' => esc_html( ucfirst( str_replace( '_', ' ', $channel ) ) ),               'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vl_recip',   'label' => __( 'Recipient',  'ultraguard-pro' ), 'value' => esc_html( $r['recipient']     ?? '' ),                                  'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vl_status',  'label' => __( 'Status',     'ultraguard-pro' ), 'value' => esc_html( ucfirst( $status ) ),                                          'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vl_sent',    'label' => __( 'Sent At',    'ultraguard-pro' ), 'value' => esc_html( $this->format_date_time( $r['sent_at'] ?? $r['created_at'] ?? '' ) ), 'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vl_subj',    'label' => __( 'Subject',    'ultraguard-pro' ), 'value' => esc_html( $r['subject']       ?? '' ),                                  'readonly' => true ],
-                    [ 'type' => 'textarea', 'name' => 'vl_msg',     'label' => __( 'Message',    'ultraguard-pro' ), 'value' => esc_html( $r['message']       ?? '' ), 'rows' => 5,                     'readonly' => true ],
-                    [ 'type' => 'textarea', 'name' => 'vl_err',     'label' => __( 'Error',      'ultraguard-pro' ), 'value' => esc_html( $r['error_message'] ?? '—' ), 'rows' => 2,                    'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vl_type',    'label' => __( 'Event Type', 'ultraguard-security-suite' ), 'value' => esc_html( ucwords( str_replace( '_', ' ', $r['event_type'] ?? '' ) ) ), 'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vl_ch',      'label' => __( 'Channel',    'ultraguard-security-suite' ), 'value' => esc_html( ucfirst( str_replace( '_', ' ', $channel ) ) ),               'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vl_recip',   'label' => __( 'Recipient',  'ultraguard-security-suite' ), 'value' => esc_html( $r['recipient']     ?? '' ),                                  'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vl_status',  'label' => __( 'Status',     'ultraguard-security-suite' ), 'value' => esc_html( ucfirst( $status ) ),                                          'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vl_sent',    'label' => __( 'Sent At',    'ultraguard-security-suite' ), 'value' => esc_html( $this->format_date_time( $r['sent_at'] ?? $r['created_at'] ?? '' ) ), 'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vl_subj',    'label' => __( 'Subject',    'ultraguard-security-suite' ), 'value' => esc_html( $r['subject']       ?? '' ),                                  'readonly' => true ],
+                    [ 'type' => 'textarea', 'name' => 'vl_msg',     'label' => __( 'Message',    'ultraguard-security-suite' ), 'value' => esc_html( $r['message']       ?? '' ), 'rows' => 5,                     'readonly' => true ],
+                    [ 'type' => 'textarea', 'name' => 'vl_err',     'label' => __( 'Error',      'ultraguard-security-suite' ), 'value' => esc_html( $r['error_message'] ?? '—' ), 'rows' => 2,                    'readonly' => true ],
                 ] ),
             ];
 
@@ -150,7 +150,7 @@ class NotificationsLog extends BasePage {
                         'text'         => '',
                         'icon'         => 'dashicons-visibility',
                         'button_style' => 'secondary',
-                        'title'        => __( 'View full details', 'ultraguard-pro' ),
+                        'title'        => __( 'View full details', 'ultraguard-security-suite' ),
                         'modal'        => $view_modal,
                     ],
                     [
@@ -158,12 +158,12 @@ class NotificationsLog extends BasePage {
                         'text'         => '',
                         'icon'         => 'dashicons-trash',
                         'button_style' => 'danger',
-                        'title'        => __( 'Delete log entry', 'ultraguard-pro' ),
+                        'title'        => __( 'Delete log entry', 'ultraguard-security-suite' ),
                         'ajax'         => [
                             'action'  => 'ultraguard_notif_delete_log_entry',
                             'nonce'   => $nonce,
                             'data'    => [ 'log_id' => $id ],
-                            'confirm' => __( 'Delete this notification log entry?', 'ultraguard-pro' ),
+                            'confirm' => __( 'Delete this notification log entry?', 'ultraguard-security-suite' ),
                         ],
                     ],
                 ] ),
@@ -177,21 +177,21 @@ class NotificationsLog extends BasePage {
             'type'               => 'data-table',
             'id'                 => $id,
             'columns'            => [
-                'event_type' => [ 'title' => __( 'Event',     'ultraguard-pro' ), 'sortable' => true ],
-                'channel'    => [ 'title' => __( 'Channel',   'ultraguard-pro' ) ],
-                'recipient'  => [ 'title' => __( 'Recipient', 'ultraguard-pro' ) ],
-                'subject'    => [ 'title' => __( 'Subject',   'ultraguard-pro' ) ],
-                'status'     => [ 'title' => __( 'Status',    'ultraguard-pro' ) ],
-                'error'      => [ 'title' => __( 'Error',     'ultraguard-pro' ) ],
-                'sent_at'    => [ 'title' => __( 'Sent At',   'ultraguard-pro' ), 'sortable' => true ],
-                'actions'    => [ 'title' => __( 'Actions',   'ultraguard-pro' ), 'width' => '90px' ],
+                'event_type' => [ 'title' => __( 'Event',     'ultraguard-security-suite' ), 'sortable' => true ],
+                'channel'    => [ 'title' => __( 'Channel',   'ultraguard-security-suite' ) ],
+                'recipient'  => [ 'title' => __( 'Recipient', 'ultraguard-security-suite' ) ],
+                'subject'    => [ 'title' => __( 'Subject',   'ultraguard-security-suite' ) ],
+                'status'     => [ 'title' => __( 'Status',    'ultraguard-security-suite' ) ],
+                'error'      => [ 'title' => __( 'Error',     'ultraguard-security-suite' ) ],
+                'sent_at'    => [ 'title' => __( 'Sent At',   'ultraguard-security-suite' ), 'sortable' => true ],
+                'actions'    => [ 'title' => __( 'Actions',   'ultraguard-security-suite' ), 'width' => '90px' ],
             ],
             'data'               => $data,
             'searchable'         => true,
-            'search_placeholder' => __( 'Search log…', 'ultraguard-pro' ),
-            'bulk_actions'       => [ 'retry' => __( 'Retry Selected', 'ultraguard-pro' ), 'delete' => __( 'Delete Selected', 'ultraguard-pro' ) ],
+            'search_placeholder' => __( 'Search log…', 'ultraguard-security-suite' ),
+            'bulk_actions'       => [ 'retry' => __( 'Retry Selected', 'ultraguard-security-suite' ), 'delete' => __( 'Delete Selected', 'ultraguard-security-suite' ) ],
             'pagination'         => [ 'enabled' => true, 'page_size' => 25 ],
-            'empty_state'        => [ 'title' => __( 'No notification log entries.', 'ultraguard-pro' ) ],
+            'empty_state'        => [ 'title' => __( 'No notification log entries.', 'ultraguard-security-suite' ) ],
         ];
     }
 }

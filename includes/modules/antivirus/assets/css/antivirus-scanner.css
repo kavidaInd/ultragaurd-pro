@@ -315,9 +315,9 @@
 }
 
 /* Progress label — sits above the bar, updated by JS on every poll */
-#ug-progress-fill .ultraguard-progress-label,
-#fc-scan-progress-bar .ultraguard-progress-label,
-#db-scan-progress-bar .ultraguard-progress-label {
+#ug-progress-fill .ultraguard-security-suitegress-label,
+#fc-scan-progress-bar .ultraguard-security-suitegress-label,
+#db-scan-progress-bar .ultraguard-security-suitegress-label {
   font-size: 13px;
   font-weight: 500;
   color: var(--ug-dark, #1e293b);
@@ -336,9 +336,9 @@
 }
 
 /* Progress bar — ensure it has a minimum visible sliver */
-#ug-progress-fill .ultraguard-progress-bar,
-#fc-scan-progress-bar .ultraguard-progress-bar,
-#db-scan-progress-bar .ultraguard-progress-bar {
+#ug-progress-fill .ultraguard-security-suitegress-bar,
+#fc-scan-progress-bar .ultraguard-security-suitegress-bar,
+#db-scan-progress-bar .ultraguard-security-suitegress-bar {
   min-width: 2px;
   transition: width 0.4s ease;
 }

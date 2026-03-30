@@ -237,7 +237,7 @@ class FilecheckerEngine {
     public function quarantine_file( string $file_path, string $reason = 'manual' ): string|false {
         if ( ! file_exists( $file_path ) ) { return false; }
 
-        $qdir = trailingslashit( wp_upload_dir()['basedir'] ) . 'ultraguard-pro/quarantine/';
+        $qdir = trailingslashit( wp_upload_dir()['basedir'] ) . 'ultraguard-security-suite/quarantine/';
         wp_mkdir_p( $qdir );
 
         // Prevent directory listing and direct web access

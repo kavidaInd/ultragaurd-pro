@@ -50,13 +50,13 @@ class PasskeysSettings extends BasePage {
             'page_slug' => 'passkeys-settings',
 
             'header' => [
-                'title'    => __( 'Passkeys Settings', 'ultraguard-pro' ),
-                'subtitle' => __( 'Configure role enforcement and recovery code policy for passkey authentication.', 'ultraguard-pro' ),
+                'title'    => __( 'Passkeys Settings', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Configure role enforcement and recovery code policy for passkey authentication.', 'ultraguard-security-suite' ),
                 'icon'     => 'dashicons-admin-settings',
                 'actions'  => [
                     $this->create_url_button(
-                        __( 'Back to Passkeys', 'ultraguard-pro' ),
-                        admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=passkeys' ),
+                        __( 'Back to Passkeys', 'ultraguard-security-suite' ),
+                        admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=passkeys' ),
                         'secondary',
                         'dashicons-arrow-left-alt'
                     ),
@@ -68,7 +68,7 @@ class PasskeysSettings extends BasePage {
                 // ── Enforcement settings ──────────────────────────────────
                 [
                     'type'  => 'card',
-                    'title' => __( 'Role Enforcement', 'ultraguard-pro' ),
+                    'title' => __( 'Role Enforcement', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-admin-users',
                     'data'  => [
                         [
@@ -76,8 +76,8 @@ class PasskeysSettings extends BasePage {
                             'multiple'    => true,
                             'size'        => 6,
                             'name'        => 'passkey_required_roles',
-                            'label'       => __( 'Require passkeys for roles', 'ultraguard-pro' ),
-                            'description' => __( 'Users with these roles will be redirected to enrol a passkey before accessing wp-admin. Leave empty to make passkeys optional.', 'ultraguard-pro' ),
+                            'label'       => __( 'Require passkeys for roles', 'ultraguard-security-suite' ),
+                            'description' => __( 'Users with these roles will be redirected to enrol a passkey before accessing wp-admin. Leave empty to make passkeys optional.', 'ultraguard-security-suite' ),
                             'options'     => $role_options,
                             'value'       => $required_roles,
                         ],
@@ -87,14 +87,14 @@ class PasskeysSettings extends BasePage {
                 // ── Recovery code policy ──────────────────────────────────
                 [
                     'type'  => 'card',
-                    'title' => __( 'Recovery Code Policy', 'ultraguard-pro' ),
+                    'title' => __( 'Recovery Code Policy', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-backup',
                     'data'  => [
                         [
                             'type'        => 'toggle',
                             'name'        => 'passkey_allow_recovery_codes',
-                            'label'       => __( 'Allow recovery codes', 'ultraguard-pro' ),
-                            'description' => __( 'Allow users to generate single-use recovery codes as a passkey fallback. Disable to enforce strict passkey-only access.', 'ultraguard-pro' ),
+                            'label'       => __( 'Allow recovery codes', 'ultraguard-security-suite' ),
+                            'description' => __( 'Allow users to generate single-use recovery codes as a passkey fallback. Disable to enforce strict passkey-only access.', 'ultraguard-security-suite' ),
                             'value'       =>$s['passkey_allow_recovery_codes']??0,
                         ],
                     ],
@@ -110,7 +110,7 @@ class PasskeysSettings extends BasePage {
                 'nonce'  => $nonce,
                 'data'   => [ 'module' => 'passkeys' ],
                 'submit' => [
-                    'text'         => __( 'Save Settings', 'ultraguard-pro' ),
+                    'text'         => __( 'Save Settings', 'ultraguard-security-suite' ),
                     'button_style' => 'primary',
                     'icon'         => 'dashicons-saved',
                 ],

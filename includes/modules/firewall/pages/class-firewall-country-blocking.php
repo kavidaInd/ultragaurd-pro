@@ -31,10 +31,10 @@ class FirewallCountryBlocking extends BasePage {
         $disabled  = (array) \UltraguardPro\ultraguard_pro()->get_option( 'disabled_countries', [] );
 
         $mode_text = $mode === 'blacklist'
-            ? __( 'Blacklist Mode', 'ultraguard-pro' )
+            ? __( 'Blacklist Mode', 'ultraguard-security-suite' )
             : ( $mode === 'whitelist'
-                ? __( 'Whitelist Mode', 'ultraguard-pro' )
-                : __( 'Disabled', 'ultraguard-pro' ) );
+                ? __( 'Whitelist Mode', 'ultraguard-security-suite' )
+                : __( 'Disabled', 'ultraguard-security-suite' ) );
 
         $mode_badge = $mode === 'blacklist' ? 'danger' : ( $mode === 'whitelist' ? 'success' : 'secondary' );
 
@@ -51,13 +51,13 @@ class FirewallCountryBlocking extends BasePage {
 
             // ── Page header ──────────────────────────────────────────────────
             'header' => [
-                'title'    => __( 'Country Blocking', 'ultraguard-pro' ),
-                'subtitle' => __( 'Block or allow traffic based on geographic location', 'ultraguard-pro' ),
+                'title'    => __( 'Country Blocking', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Block or allow traffic based on geographic location', 'ultraguard-security-suite' ),
                 'badge'    => [ 'text' => $mode_text, 'badge_type' => $mode_badge ],
                 'actions'  => [
-                    $this->create_ajax_button( __( 'Refresh Stats', 'ultraguard-pro' ), 'ultraguard_refresh_country_stats', [], 'secondary', 'dashicons-update'   ),
-                    $this->create_ajax_button( __( 'Test Blocking',  'ultraguard-pro' ), 'ultraguard_test_country_blocking',  [], 'secondary', 'dashicons-yes'      ),
-                    $this->create_ajax_button( __( 'Export List',    'ultraguard-pro' ), 'ultraguard_export_country_list',    [], 'secondary', 'dashicons-download' ),
+                    $this->create_ajax_button( __( 'Refresh Stats', 'ultraguard-security-suite' ), 'ultraguard_refresh_country_stats', [], 'secondary', 'dashicons-update'   ),
+                    $this->create_ajax_button( __( 'Test Blocking',  'ultraguard-security-suite' ), 'ultraguard_test_country_blocking',  [], 'secondary', 'dashicons-yes'      ),
+                    $this->create_ajax_button( __( 'Export List',    'ultraguard-security-suite' ), 'ultraguard_export_country_list',    [], 'secondary', 'dashicons-download' ),
                 ],
             ],
 
@@ -73,7 +73,7 @@ class FirewallCountryBlocking extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'   => 'stat-card',
-                                'title'  => __( 'Blocking Mode', 'ultraguard-pro' ),
+                                'title'  => __( 'Blocking Mode', 'ultraguard-security-suite' ),
                                 'value'  => $mode_text,
                                 'format' => 'text',
                                 'icon'   => 'dashicons-location-alt',
@@ -84,7 +84,7 @@ class FirewallCountryBlocking extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'   => 'stat-card',
-                                'title'  => __( 'Countries Listed', 'ultraguard-pro' ),
+                                'title'  => __( 'Countries Listed', 'ultraguard-security-suite' ),
                                 'value'  => count( $countries ),
                                 'format' => 'number',
                                 'icon'   => 'dashicons-admin-site',
@@ -95,7 +95,7 @@ class FirewallCountryBlocking extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'   => 'stat-card',
-                                'title'  => __( 'Active Entries', 'ultraguard-pro' ),
+                                'title'  => __( 'Active Entries', 'ultraguard-security-suite' ),
                                 'value'  => $active_count,
                                 'format' => 'number',
                                 'icon'   => 'dashicons-shield',
@@ -115,25 +115,25 @@ class FirewallCountryBlocking extends BasePage {
                             'span'      => 7,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Blocking Configuration', 'ultraguard-pro' ),
+                                'title' => __( 'Blocking Configuration', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-admin-site-alt3',
                                 'data'  => [
                                     [
                                         'type'    => 'select',
                                         'name'    => 'blocking_mode',
-                                        'label'   => __( 'Blocking Mode', 'ultraguard-pro' ),
+                                        'label'   => __( 'Blocking Mode', 'ultraguard-security-suite' ),
                                         'options' => [
-                                            'none'      => __( 'Disabled', 'ultraguard-pro' ),
-                                            'blacklist' => __( 'Blacklist (block listed countries)', 'ultraguard-pro' ),
-                                            'whitelist' => __( 'Whitelist (only allow listed countries)', 'ultraguard-pro' ),
+                                            'none'      => __( 'Disabled', 'ultraguard-security-suite' ),
+                                            'blacklist' => __( 'Blacklist (block listed countries)', 'ultraguard-security-suite' ),
+                                            'whitelist' => __( 'Whitelist (only allow listed countries)', 'ultraguard-security-suite' ),
                                         ],
                                         'default' => $mode,
                                     ],
                                     [
                                         'type'        => 'country-selector',
                                         'name'        => 'countries',
-                                        'label'       => __( 'Countries', 'ultraguard-pro' ),
-                                        'description' => __( 'Select countries to block or allow depending on the mode above.', 'ultraguard-pro' ),
+                                        'label'       => __( 'Countries', 'ultraguard-security-suite' ),
+                                        'description' => __( 'Select countries to block or allow depending on the mode above.', 'ultraguard-security-suite' ),
                                         'default'     => $countries,
                                         'multiple'    => true,
                                         'size'        => 10,
@@ -144,7 +144,7 @@ class FirewallCountryBlocking extends BasePage {
                                     'alignment' => 'right',
                                     'buttons'   => [
                                         $this->create_ajax_button(
-                                            __( 'Save Country Settings', 'ultraguard-pro' ),
+                                            __( 'Save Country Settings', 'ultraguard-security-suite' ),
                                             'ultraguard_save_country_settings',
                                             [ 'module' => 'country' ],
                                             'primary',
@@ -158,43 +158,43 @@ class FirewallCountryBlocking extends BasePage {
                             'span'      => 5,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Bulk Add by Region', 'ultraguard-pro' ),
+                                'title' => __( 'Bulk Add by Region', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-admin-site',
                                 'data'  => [ [
                                     'type'      => 'button-group',
                                     'alignment' => 'center',
                                     'buttons'   => [
                                         $this->create_ajax_button(
-                                            __( 'Add Europe', 'ultraguard-pro' ),
+                                            __( 'Add Europe', 'ultraguard-security-suite' ),
                                             'ultraguard_bulk_add_countries',
                                             [ 'region' => 'eu' ],
                                             'secondary',
                                             'dashicons-location',
-                                            __( 'Add all EU countries to the list?', 'ultraguard-pro' )
+                                            __( 'Add all EU countries to the list?', 'ultraguard-security-suite' )
                                         ),
                                         $this->create_ajax_button(
-                                            __( 'Add APAC', 'ultraguard-pro' ),
+                                            __( 'Add APAC', 'ultraguard-security-suite' ),
                                             'ultraguard_bulk_add_countries',
                                             [ 'region' => 'apac' ],
                                             'secondary',
                                             'dashicons-location',
-                                            __( 'Add all APAC countries to the list?', 'ultraguard-pro' )
+                                            __( 'Add all APAC countries to the list?', 'ultraguard-security-suite' )
                                         ),
                                         $this->create_ajax_button(
-                                            __( 'Add Americas', 'ultraguard-pro' ),
+                                            __( 'Add Americas', 'ultraguard-security-suite' ),
                                             'ultraguard_bulk_add_countries',
                                             [ 'region' => 'americas' ],
                                             'secondary',
                                             'dashicons-location',
-                                            __( 'Add all Americas countries to the list?', 'ultraguard-pro' )
+                                            __( 'Add all Americas countries to the list?', 'ultraguard-security-suite' )
                                         ),
                                         $this->create_ajax_button(
-                                            __( 'Add Africa', 'ultraguard-pro' ),
+                                            __( 'Add Africa', 'ultraguard-security-suite' ),
                                             'ultraguard_bulk_add_countries',
                                             [ 'region' => 'africa' ],
                                             'secondary',
                                             'dashicons-location',
-                                            __( 'Add all Africa countries to the list?', 'ultraguard-pro' )
+                                            __( 'Add all Africa countries to the list?', 'ultraguard-security-suite' )
                                         ),
                                     ],
                                 ] ],
@@ -213,7 +213,7 @@ class FirewallCountryBlocking extends BasePage {
                             'span'      => 12,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Blocked / Listed Countries', 'ultraguard-pro' ),
+                                'title' => __( 'Blocked / Listed Countries', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-shield-alt',
                                 'data'  => [ $this->blocked_countries_table( $country_rows ) ],
                             ],
@@ -242,17 +242,17 @@ class FirewallCountryBlocking extends BasePage {
             'type'       => 'data-table',
             'id'         => 'blocked-countries-table',
             'columns'    => [
-                'country_code' => [ 'title' => __( 'Code',    'ultraguard-pro' ), 'sortable' => true  ],
-                'country_name' => [ 'title' => __( 'Country', 'ultraguard-pro' ), 'sortable' => true  ],
-                'status'       => [ 'title' => __( 'Status',  'ultraguard-pro' ), 'sortable' => false ],
-                'actions'      => [ 'title' => __( 'Actions', 'ultraguard-pro' ), 'width'    => '160px' ],
+                'country_code' => [ 'title' => __( 'Code',    'ultraguard-security-suite' ), 'sortable' => true  ],
+                'country_name' => [ 'title' => __( 'Country', 'ultraguard-security-suite' ), 'sortable' => true  ],
+                'status'       => [ 'title' => __( 'Status',  'ultraguard-security-suite' ), 'sortable' => false ],
+                'actions'      => [ 'title' => __( 'Actions', 'ultraguard-security-suite' ), 'width'    => '160px' ],
             ],
             'data'       => $rows,
             'searchable' => true,
             'pagination' => [ 'enabled' => true, 'page_size' => 20 ],
             'empty_state' => [
-                'title'       => __( 'No countries listed', 'ultraguard-pro' ),
-                'description' => __( 'Use the configuration above to add countries, then save.', 'ultraguard-pro' ),
+                'title'       => __( 'No countries listed', 'ultraguard-security-suite' ),
+                'description' => __( 'Use the configuration above to add countries, then save.', 'ultraguard-security-suite' ),
             ],
         ];
     }
@@ -276,8 +276,8 @@ class FirewallCountryBlocking extends BasePage {
                 'country_code' => $code,
                 'country_name' => $country_names[ $code ] ?? $code,
                 'status'       => $is_active
-                    ? __( 'Active',   'ultraguard-pro' )
-                    : __( 'Disabled', 'ultraguard-pro' ),
+                    ? __( 'Active',   'ultraguard-security-suite' )
+                    : __( 'Disabled', 'ultraguard-security-suite' ),
                 'is_active'    => $is_active,
                 'actions'      => $this->row_actions( ['code'=>$code,'toggle'=>$is_active] ),
             ];
@@ -297,19 +297,19 @@ class FirewallCountryBlocking extends BasePage {
         $code = $data['code'];
         $toggle_btn = $data['toggle']
             ? $this->create_ajax_button(
-                __( 'Disable', 'ultraguard-pro' ),
+                __( 'Disable', 'ultraguard-security-suite' ),
                 'ultraguard_toggle_country_status',
                 [ 'country_code' => $code, 'set_active' => 0 ],
                 'secondary',
                 'dashicons-hidden',
                 sprintf(
                     /* translators: Placeholder values are inserted into this string. */
-                    __( 'Temporarily disable %s? It stays in the list but will not be enforced.', 'ultraguard-pro' ),
+                    __( 'Temporarily disable %s? It stays in the list but will not be enforced.', 'ultraguard-security-suite' ),
                     $code
                 )
               )
             : $this->create_ajax_button(
-                __( 'Enable', 'ultraguard-pro' ),
+                __( 'Enable', 'ultraguard-security-suite' ),
                 'ultraguard_toggle_country_status',
                 [ 'country_code' => $code, 'set_active' => 1 ],
                 'success',
@@ -317,13 +317,13 @@ class FirewallCountryBlocking extends BasePage {
               );
 
         $delete_btn = $this->create_ajax_button(
-            __( 'Delete', 'ultraguard-pro' ),
+            __( 'Delete', 'ultraguard-security-suite' ),
             'ultraguard_unblock_country',
             [ 'country_code' => $code ],
             'danger',
             'dashicons-trash',
             /* translators: %s: string */
-            sprintf( __( 'Permanently remove %s from the list?', 'ultraguard-pro' ), $code )
+            sprintf( __( 'Permanently remove %s from the list?', 'ultraguard-security-suite' ), $code )
         );
 
         return parent::row_actions( [ $toggle_btn, $delete_btn ] );

@@ -60,14 +60,14 @@ class LoginLimiterDashboardContributor {
         // ── Stat: Failed logins ────────────────────────────────────────────────
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'             => 'stat-failed-logins',
-            'title'          => __( 'Failed Logins', 'ultraguard-pro' ),
+            'title'          => __( 'Failed Logins', 'ultraguard-security-suite' ),
             'value'          => $failed_logins,
             'format'         => 'number',
             'icon'           => 'dashicons-admin-users',
             'class'          => $failed_logins > 50 ? 'danger' : ( $failed_logins > 10 ? 'warning' : 'success' ),
             'animated'       => true,
             'trend'          => $failed_today > 0
-                ? [ 'direction' => 'up', 'value' => $failed_today, 'text' => __( 'today', 'ultraguard-pro' ) ]
+                ? [ 'direction' => 'up', 'value' => $failed_today, 'text' => __( 'today', 'ultraguard-security-suite' ) ]
                 : [],
             'priority'       => 20,
             'span'           => 3,
@@ -77,7 +77,7 @@ class LoginLimiterDashboardContributor {
         // ── Stat: Active lockouts ──────────────────────────────────────────────
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'             => 'stat-active-lockouts',
-            'title'          => __( 'Active Lockouts', 'ultraguard-pro' ),
+            'title'          => __( 'Active Lockouts', 'ultraguard-security-suite' ),
             'value'          => $lockouts,
             'format'         => 'number',
             'icon'           => 'dashicons-dismiss',
@@ -92,18 +92,18 @@ class LoginLimiterDashboardContributor {
         do_action( 'ultraguard_dashboard_register_status', [
             'id'       => 'status-login-limiter',
             'icon'     => 'dashicons-lock',
-            'text'     => __( 'Login Limiter', 'ultraguard-pro' ),
+            'text'     => __( 'Login Limiter', 'ultraguard-security-suite' ),
             'badge'    => [
-                'text'       => $enabled ? __( 'Active', 'ultraguard-pro' ) : __( 'Off', 'ultraguard-pro' ),
+                'text'       => $enabled ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Off', 'ultraguard-security-suite' ),
                 'badge_type' => $enabled ? 'success' : 'secondary',
             ],
             'actions'  => [
                 [
                     'type'         => 'button',
-                    'text'         => __( 'Manage', 'ultraguard-pro' ),
+                    'text'         => __( 'Manage', 'ultraguard-security-suite' ),
                     'button_style' => 'secondary',
                     'size'=> 'small',
-                    'url'          => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=login-limiter' ),
+                    'url'          => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=login-limiter' ),
                 ],
             ],
             'priority' => 20,
@@ -120,7 +120,7 @@ class LoginLimiterDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_coverage', [
             'id'       => 'coverage-login',
-            'title'    => __( 'Login Security', 'ultraguard-pro' ),
+            'title'    => __( 'Login Security', 'ultraguard-security-suite' ),
             'value'    => $coverage_value,
             'max'      => 100,
             'status'   => match ( true ) {
@@ -130,30 +130,30 @@ class LoginLimiterDashboardContributor {
             },
             'label'    => $lockouts > 0
                 /* translators: %d: number */
-                ? sprintf( _n( '%d active lockout', '%d active lockouts', $lockouts, 'ultraguard-pro' ), $lockouts )
+                ? sprintf( _n( '%d active lockout', '%d active lockouts', $lockouts, 'ultraguard-security-suite' ), $lockouts )
                 : ( $blocked > 0
                     /* translators: %d: number */
-                    ? sprintf( _n( '%d IP blocked', '%d IPs blocked', $blocked, 'ultraguard-pro' ), $blocked )
-                    : __( 'No active threats', 'ultraguard-pro' ) ),
+                    ? sprintf( _n( '%d IP blocked', '%d IPs blocked', $blocked, 'ultraguard-security-suite' ), $blocked )
+                    : __( 'No active threats', 'ultraguard-security-suite' ) ),
             'priority' => 20,
         ] );
 
         // ── Quick tile ─────────────────────────────────────────────────────────
         do_action( 'ultraguard_dashboard_register_tile', [
-            'title'    => __( 'Login', 'ultraguard-pro' ),
+            'title'    => __( 'Login', 'ultraguard-security-suite' ),
             'icon'     => 'dashicons-lock',
             'content'  => $enabled
                 /* translators: %d: number of locked out users */
-                ? ( $lockouts > 0 ? sprintf( _n( '%1$d locked out', '%1$d locked out', $lockouts, 'ultraguard-pro' ), $lockouts ) : __( 'Protected', 'ultraguard-pro' ) )
-                : __( 'Inactive', 'ultraguard-pro' ),
+                ? ( $lockouts > 0 ? sprintf( _n( '%1$d locked out', '%1$d locked out', $lockouts, 'ultraguard-security-suite' ), $lockouts ) : __( 'Protected', 'ultraguard-security-suite' ) )
+                : __( 'Inactive', 'ultraguard-security-suite' ),
             'badge'    => $lockouts > 0
                 ? [ 'text' => (string) $lockouts, 'badge_type' => 'warning' ]
                 : [],
             'footer'   => [
                 'type'         => 'button',
-                'text'         => __( 'Open', 'ultraguard-pro' ),
+                'text'         => __( 'Open', 'ultraguard-security-suite' ),
                 'button_style' => 'secondary',
-                'url'          => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=login-limiter' ),
+                'url'          => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=login-limiter' ),
             ],
             'priority' => 20,
         ] );
@@ -163,19 +163,19 @@ class LoginLimiterDashboardContributor {
             do_action( 'ultraguard_dashboard_register_recommendation', [
                 'title'    => sprintf(
                     /* translators: Placeholder values are inserted into this string. */
-                    __( '%d IPs are currently locked out — consider reviewing and clearing expired lockouts.', 'ultraguard-pro' ),
+                    __( '%d IPs are currently locked out — consider reviewing and clearing expired lockouts.', 'ultraguard-security-suite' ),
                     $lockouts
                 ),
                 'priority' => 'medium',
-                'url'      => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=lockouts' ),
+                'url'      => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=lockouts' ),
             ] );
         }
 
         if ( ! $two_fa && $enabled ) {
             do_action( 'ultraguard_dashboard_register_recommendation', [
-                'title'    => __( 'Two-factor authentication is not enabled — consider enabling it for admin accounts.', 'ultraguard-pro' ),
+                'title'    => __( 'Two-factor authentication is not enabled — consider enabling it for admin accounts.', 'ultraguard-security-suite' ),
                 'priority' => 'low',
-                'url'      => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=login-limiter-settings' ),
+                'url'      => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=login-limiter-settings' ),
             ] );
         }
     }

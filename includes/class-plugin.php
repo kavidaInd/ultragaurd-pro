@@ -258,8 +258,8 @@ final class Plugin {
         if ( ! current_user_can( $this->get_capability() ) ) { return $links; }
         $link = sprintf(
             '<a href="%s">%s</a>',
-            esc_url( self_admin_url( 'admin.php?page=ultraguard-pro-dashboard' ) ),
-            esc_html__( 'Settings', 'ultraguard-pro' )
+            esc_url( self_admin_url( 'admin.php?page=ultraguard-security-suite-dashboard' ) ),
+            esc_html__( 'Settings', 'ultraguard-security-suite' )
         );
         array_unshift( $links, $link );
         return $links;
@@ -271,12 +271,12 @@ final class Plugin {
             'docs'    => sprintf(
                 '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
                 esc_url( 'https://ultraguard.net/docs/' ),
-                esc_html__( 'Documentation', 'ultraguard-pro' )
+                esc_html__( 'Documentation', 'ultraguard-security-suite' )
             ),
             'support' => sprintf(
                 '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
                 esc_url( 'https://ultraguard.net/contact' ),
-                esc_html__( 'Support', 'ultraguard-pro' )
+                esc_html__( 'Support', 'ultraguard-security-suite' )
             ),
         ] );
     }
@@ -287,7 +287,7 @@ final class Plugin {
         printf(
             '<div class="notice notice-error"><p>%s</p></div>',
             /* translators: Placeholder values are inserted into this string. */
-            esc_html__( 'Ultraguard Pro requires PHP %1$s or higher. Current: %2$s.', 'ultraguard-pro' ),
+            esc_html__( 'Ultraguard Pro requires PHP %1$s or higher. Current: %2$s.', 'ultraguard-security-suite' ),
             esc_html( ULTRAGUARD_PRO_MIN_PHP ),
             esc_html( PHP_VERSION )
         );
@@ -299,7 +299,7 @@ final class Plugin {
         printf(
             '<div class="notice notice-error"><p>%s</p></div>',
             /* translators: Placeholder values are inserted into this string. */
-            esc_html__( 'Ultraguard Pro requires WordPress %1$s or higher. Current: %2$s.', 'ultraguard-pro' ),
+            esc_html__( 'Ultraguard Pro requires WordPress %1$s or higher. Current: %2$s.', 'ultraguard-security-suite' ),
             esc_html( ULTRAGUARD_PRO_MIN_WP ),
             esc_html( $wp_version )
         );
@@ -310,7 +310,7 @@ final class Plugin {
         printf(
             '<div class="notice notice-error"><p>%s</p></div>',
             /* translators: Placeholder values are inserted into this string. */
-            esc_html__( 'Ultraguard Pro requires PHP extensions: %s', 'ultraguard-pro' ),
+            esc_html__( 'Ultraguard Pro requires PHP extensions: %s', 'ultraguard-security-suite' ),
             esc_html( implode( ', ', $extensions ) )
         );
     }

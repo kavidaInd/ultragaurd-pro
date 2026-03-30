@@ -392,7 +392,7 @@ class RealtimeManager {
     public function handle_realtime_updates(): void {
         // Early validation
         if ( ! $this->is_valid_request() ) {
-            $this->send_error( __( 'Invalid request', 'ultraguard-pro' ), 400 );
+            $this->send_error( __( 'Invalid request', 'ultraguard-security-suite' ), 400 );
         }
 
         // Get and validate parameters
@@ -405,14 +405,14 @@ class RealtimeManager {
 
         // Check channel registration
         if ( ! $channel || ! isset( self::$updates[ $channel ] ) ) {
-            $this->send_error( __( 'Invalid channel', 'ultraguard-pro' ), 404 );
+            $this->send_error( __( 'Invalid channel', 'ultraguard-security-suite' ), 404 );
         }
 
         $update_config = self::$updates[ $channel ];
 
         // Check rate limiting
         if ( ! $this->check_rate_limit( $channel, $client_id ) ) {
-            $this->send_error( __( 'Rate limit exceeded', 'ultraguard-pro' ), 429 );
+            $this->send_error( __( 'Rate limit exceeded', 'ultraguard-security-suite' ), 429 );
         }
 
         // Check capability
@@ -422,7 +422,7 @@ class RealtimeManager {
             : current_user_can( $capability );
 
         if ( ! $can_manage ) {
-            $this->send_error( __( 'Insufficient permissions', 'ultraguard-pro' ), 403 );
+            $this->send_error( __( 'Insufficient permissions', 'ultraguard-security-suite' ), 403 );
         }
 
         // Update client activity
@@ -447,7 +447,7 @@ class RealtimeManager {
 
         } catch ( \Exception $e ) {
             $this->log_error( 'update', $e );
-            $this->send_error( __( 'Error processing update', 'ultraguard-pro' ), 500 );
+            $this->send_error( __( 'Error processing update', 'ultraguard-security-suite' ), 500 );
         }
 
         $this->send_success( array(
@@ -474,7 +474,7 @@ class RealtimeManager {
      */
     public function handle_subscription(): void {
         if ( ! $this->is_valid_request() ) {
-            $this->send_error( __( 'Invalid request', 'ultraguard-pro' ), 400 );
+            $this->send_error( __( 'Invalid request', 'ultraguard-security-suite' ), 400 );
         }
 
         $channel = $this->get_sanitized_post_param( 'channel' );
@@ -484,11 +484,11 @@ class RealtimeManager {
         $this->verify_nonce( $nonce, 'ultraguard_admin_nonce' );
 
         if ( ! $channel || ! $client_id ) {
-            $this->send_error( __( 'Invalid subscription request', 'ultraguard-pro' ), 400 );
+            $this->send_error( __( 'Invalid subscription request', 'ultraguard-security-suite' ), 400 );
         }
 
         if ( ! isset( self::$updates[ $channel ] ) ) {
-            $this->send_error( __( 'Channel not registered', 'ultraguard-pro' ), 404 );
+            $this->send_error( __( 'Channel not registered', 'ultraguard-security-suite' ), 404 );
         }
 
         // Initialize connections array if needed
@@ -499,7 +499,7 @@ class RealtimeManager {
         // Check max clients
         $max_clients = self::$updates[ $channel ]['config']['max_clients'] ?? 100;
         if ( count( self::$connections[ $channel ] ) >= $max_clients ) {
-            $this->send_error( __( 'Maximum clients reached', 'ultraguard-pro' ), 429 );
+            $this->send_error( __( 'Maximum clients reached', 'ultraguard-security-suite' ), 429 );
         }
 
         $current_time = time();
@@ -515,7 +515,7 @@ class RealtimeManager {
         do_action( 'ultraguard_realtime_client_subscribed', $channel, $client_id, self::$connections[ $channel ][ $client_id ] );
 
         $this->send_success( array(
-            'message'   => __( 'Subscribed successfully', 'ultraguard-pro' ),
+            'message'   => __( 'Subscribed successfully', 'ultraguard-security-suite' ),
             'channel'   => $channel,
             'client_id' => $client_id,
             'config'    => $this->get_polling_config( $channel ),
@@ -537,7 +537,7 @@ class RealtimeManager {
      */
     public function handle_unsubscription(): void {
         if ( ! $this->is_valid_request() ) {
-            $this->send_error( __( 'Invalid request', 'ultraguard-pro' ), 400 );
+            $this->send_error( __( 'Invalid request', 'ultraguard-security-suite' ), 400 );
         }
 
         $channel = $this->get_sanitized_post_param( 'channel' );
@@ -565,7 +565,7 @@ class RealtimeManager {
         }
 
         $this->send_success( array(
-            'message'      => __( 'Unsubscribed successfully', 'ultraguard-pro' ),
+            'message'      => __( 'Unsubscribed successfully', 'ultraguard-security-suite' ),
             'channel'      => $channel,
             'client_id'    => $client_id,
             'unsubscribed' => $unsubscribed,
@@ -587,7 +587,7 @@ class RealtimeManager {
      */
     public function handle_cleanup(): void {
         if ( ! $this->is_valid_request() ) {
-            $this->send_error( __( 'Invalid request', 'ultraguard-pro' ), 400 );
+            $this->send_error( __( 'Invalid request', 'ultraguard-security-suite' ), 400 );
         }
 
         $nonce = $this->get_sanitized_post_param( 'nonce' );
@@ -596,13 +596,13 @@ class RealtimeManager {
         $this->verify_nonce( $nonce, 'ultraguard_admin_nonce' );
 
         if ( ! $this->current_user_can_manage() ) {
-            $this->send_error( __( 'Insufficient permissions for cleanup', 'ultraguard-pro' ), 403 );
+            $this->send_error( __( 'Insufficient permissions for cleanup', 'ultraguard-security-suite' ), 403 );
         }
 
         $cleaned_count = $this->cleanup_connections( $force );
 
         $this->send_success( array(
-            'message'               => __( 'Cleanup completed', 'ultraguard-pro' ),
+            'message'               => __( 'Cleanup completed', 'ultraguard-security-suite' ),
             'cleaned_count'         => $cleaned_count,
             'remaining_connections' => $this->get_connection_stats(),
         ) );
@@ -1030,7 +1030,7 @@ class RealtimeManager {
      */
     private function verify_nonce( string $nonce, string $nonce_key ): void {
         if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, $nonce_key ) ) {
-            $this->send_error( __( 'Security verification failed', 'ultraguard-pro' ), 403 );
+            $this->send_error( __( 'Security verification failed', 'ultraguard-security-suite' ), 403 );
         }
     }
 
@@ -1180,6 +1180,6 @@ class RealtimeManager {
      * @see    _doing_it_wrong()
      */
     public function __wakeup() {
-        _doing_it_wrong( __FUNCTION__, esc_html__( 'RealtimeManager cannot be unserialized.', 'ultraguard-pro' ), '1.0.0' );
+        _doing_it_wrong( __FUNCTION__, esc_html__( 'RealtimeManager cannot be unserialized.', 'ultraguard-security-suite' ), '1.0.0' );
     }
 }

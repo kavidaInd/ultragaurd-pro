@@ -24,9 +24,9 @@ class WooSecurityAjax extends AbstractAjaxHandler {
     }
 
     public function handle_run_skimmer_scan(): void {
-        $this->require_pro_feature( 'woo_security', __( 'run a WooCommerce skimmer scan', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'woo_security', __( 'run a WooCommerce skimmer scan', 'ultraguard-security-suite' ) );
         $results = $this->engine()->scan_for_skimmers();
-        $results['message'] = __( 'WooCommerce skimmer scan complete.', 'ultraguard-pro' );
+        $results['message'] = __( 'WooCommerce skimmer scan complete.', 'ultraguard-security-suite' );
         $this->send_success( $results );
     }
 
@@ -55,7 +55,7 @@ class WooSecurityAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
-        $this->require_pro_feature( 'woo_security', __( 'save WooCommerce Security settings', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'woo_security', __( 'save WooCommerce Security settings', 'ultraguard-security-suite' ) );
 
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [ // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Ajax action registered through the shared protected handler stack.
             'woo_security_enabled'                 => [ 'type' => 'bool', 'default' => true ],
@@ -71,7 +71,7 @@ class WooSecurityAjax extends AbstractAjaxHandler {
 
         $ok = $this->plugin->settings->save_module_settings( 'woo_security', $data );
         if ( ! $ok ) {
-            $this->send_error( __( 'Failed to save WooCommerce Security settings.', 'ultraguard-pro' ), 500, 'save_failed' );
+            $this->send_error( __( 'Failed to save WooCommerce Security settings.', 'ultraguard-security-suite' ), 500, 'save_failed' );
         }
 
         $module = $this->plugin->modules->get( 'woo_security' );
@@ -79,7 +79,7 @@ class WooSecurityAjax extends AbstractAjaxHandler {
             $module->maybe_setup_schedule();
         }
 
-        $this->send_success( [ 'message' => __( 'WooCommerce Security settings saved.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'WooCommerce Security settings saved.', 'ultraguard-security-suite' ) ] );
     }
 
     private function engine(): SkimmerDetectionEngine {

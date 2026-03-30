@@ -30,22 +30,22 @@ class AutoUpdaterNotifications {
             return;
         }
 
-        $subject = __( 'UltraGuard Auto Updater summary', 'ultraguard-pro' );
+        $subject = __( 'UltraGuard Auto Updater summary', 'ultraguard-security-suite' );
         MailManager::notification( [
             'to'        => $email,
             'subject'   => $subject,
-            'title'     => __( 'Automatic update batch completed', 'ultraguard-pro' ),
-            'message'   => __( 'UltraGuard finished an automatic update run for your site.', 'ultraguard-pro' ),
+            'title'     => __( 'Automatic update batch completed', 'ultraguard-security-suite' ),
+            'message'   => __( 'UltraGuard finished an automatic update run for your site.', 'ultraguard-security-suite' ),
             'tone'      => 'success',
             'details'   => [
-                __( 'Applied', 'ultraguard-pro' )   => (int) ( $summary['applied'] ?? 0 ),
-                __( 'Failed', 'ultraguard-pro' )    => (int) ( $summary['failed'] ?? 0 ),
-                __( 'Skipped', 'ultraguard-pro' )   => (int) ( $summary['skipped'] ?? 0 ),
-                __( 'Run type', 'ultraguard-pro' )  => (string) ( $summary['trigger_type'] ?? 'auto' ),
-                __( 'Completed', 'ultraguard-pro' ) => current_time( 'mysql', true ),
+                __( 'Applied', 'ultraguard-security-suite' )   => (int) ( $summary['applied'] ?? 0 ),
+                __( 'Failed', 'ultraguard-security-suite' )    => (int) ( $summary['failed'] ?? 0 ),
+                __( 'Skipped', 'ultraguard-security-suite' )   => (int) ( $summary['skipped'] ?? 0 ),
+                __( 'Run type', 'ultraguard-security-suite' )  => (string) ( $summary['trigger_type'] ?? 'auto' ),
+                __( 'Completed', 'ultraguard-security-suite' ) => current_time( 'mysql', true ),
             ],
-            'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=auto-updater' ),
-            'cta_label' => __( 'Review Update History', 'ultraguard-pro' ),
+            'cta_url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=auto-updater' ),
+            'cta_label' => __( 'Review Update History', 'ultraguard-security-suite' ),
         ] );
     }
 
@@ -60,22 +60,22 @@ class AutoUpdaterNotifications {
         }
 
         /* translators: %s: string */
-        $subject = sprintf( __( 'UltraGuard update failed: %s', 'ultraguard-pro' ), (string) ( $entry['component_name'] ?? $entry['component_slug'] ?? '' ) );
+        $subject = sprintf( __( 'UltraGuard update failed: %s', 'ultraguard-security-suite' ), (string) ( $entry['component_name'] ?? $entry['component_slug'] ?? '' ) );
         MailManager::notification( [
             'to'        => $email,
             'subject'   => $subject,
-            'title'     => __( 'Automatic update failed', 'ultraguard-pro' ),
-            'message'   => __( 'UltraGuard could not complete one of the requested updates.', 'ultraguard-pro' ),
+            'title'     => __( 'Automatic update failed', 'ultraguard-security-suite' ),
+            'message'   => __( 'UltraGuard could not complete one of the requested updates.', 'ultraguard-security-suite' ),
             'tone'      => 'danger',
             'details'   => [
-                __( 'Component', 'ultraguard-pro' ) => (string) ( $entry['component_name'] ?? '' ),
-                __( 'Type', 'ultraguard-pro' )      => (string) ( $entry['component_type'] ?? '' ),
-                __( 'From', 'ultraguard-pro' )      => (string) ( $entry['old_version'] ?? '' ),
-                __( 'To', 'ultraguard-pro' )        => (string) ( $entry['new_version'] ?? '' ),
-                __( 'Error', 'ultraguard-pro' )     => (string) ( $entry['error_message'] ?? __( 'Unknown error', 'ultraguard-pro' ) ),
+                __( 'Component', 'ultraguard-security-suite' ) => (string) ( $entry['component_name'] ?? '' ),
+                __( 'Type', 'ultraguard-security-suite' )      => (string) ( $entry['component_type'] ?? '' ),
+                __( 'From', 'ultraguard-security-suite' )      => (string) ( $entry['old_version'] ?? '' ),
+                __( 'To', 'ultraguard-security-suite' )        => (string) ( $entry['new_version'] ?? '' ),
+                __( 'Error', 'ultraguard-security-suite' )     => (string) ( $entry['error_message'] ?? __( 'Unknown error', 'ultraguard-security-suite' ) ),
             ],
-            'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=auto-updater' ),
-            'cta_label' => __( 'Open Auto Updater', 'ultraguard-pro' ),
+            'cta_url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=auto-updater' ),
+            'cta_label' => __( 'Open Auto Updater', 'ultraguard-security-suite' ),
         ] );
     }
 }

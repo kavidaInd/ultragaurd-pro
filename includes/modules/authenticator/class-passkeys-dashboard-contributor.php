@@ -41,7 +41,7 @@ class PasskeysDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'              => 'stat-passkeys-enrolled',
-            'title'           => __( 'Passkey Users', 'ultraguard-pro' ),
+            'title'           => __( 'Passkey Users', 'ultraguard-security-suite' ),
             'value'           => $enrolled_users,
             'format'          => 'number',
             'icon'            => 'dashicons-fingerprint',
@@ -50,10 +50,10 @@ class PasskeysDashboardContributor {
             'priority'        => 22,
             'span'            => 3,
             'hide_when_empty' => true,
-            'link'            => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=passkeys' ),
+            'link'            => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=passkeys' ),
             'tooltip'         => sprintf(
                 /* translators: %d enrolled users, %d percent */
-                __( '%1$d of %2$d users enrolled (%3$d%%)', 'ultraguard-pro' ),
+                __( '%1$d of %2$d users enrolled (%3$d%%)', 'ultraguard-security-suite' ),
                 $enrolled_users, $total_users, $pct
             ),
         ] );
@@ -62,17 +62,17 @@ class PasskeysDashboardContributor {
         $enforced_roles = (array) $this->plugin->settings->get_option( 'passkey_required_roles', [] );
         do_action( 'ultraguard_dashboard_register_status', [
             'id'       => 'status-passkeys',
-            'label'    => __( 'Passkeys', 'ultraguard-pro' ),
+            'label'    => __( 'Passkeys', 'ultraguard-security-suite' ),
             'status'   => $enrolled_users > 0 ? 'active' : 'warning',
             'detail'   => empty( $enforced_roles )
-                ? __( 'Optional - not enforced for any role', 'ultraguard-pro' )
+                ? __( 'Optional - not enforced for any role', 'ultraguard-security-suite' )
                 /* translators: %s: string */
-                : sprintf( __( 'Required for: %s', 'ultraguard-pro' ), implode( ', ', $enforced_roles ) ),
+                : sprintf( __( 'Required for: %s', 'ultraguard-security-suite' ), implode( ', ', $enforced_roles ) ),
             'icon'     => 'dashicons-fingerprint',
             'priority' => 35,
             'button_style' => 'secondary',
             'size'  => 'small',
-            'link'     => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=passkeys' ),
+            'link'     => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=passkeys' ),
         ] );
     }
 }

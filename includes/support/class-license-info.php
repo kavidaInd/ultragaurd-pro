@@ -808,7 +808,7 @@ final class LicenseInfo {
                     add_query_arg( 'ultraguard_ack_message', $message_key ),
                     'ultraguard_ack_message_' . $message_key
                 );
-                echo '<p><a href="' . esc_url( $dismiss_url ) . '">' . esc_html__( 'Dismiss this message', 'ultraguard-pro' ) . '</a></p>';
+                echo '<p><a href="' . esc_url( $dismiss_url ) . '">' . esc_html__( 'Dismiss this message', 'ultraguard-security-suite' ) . '</a></p>';
             }
 
             echo '</div>';
@@ -1201,7 +1201,7 @@ final class LicenseInfo {
                 'status'  => 'free',
                 'plan'    => 'free',
                 'is_pro'  => false,
-                'message' => __( 'No Pro license is configured. UltraGuard is running in Free mode.', 'ultraguard-pro' ),
+                'message' => __( 'No Pro license is configured. UltraGuard is running in Free mode.', 'ultraguard-security-suite' ),
             ] );
 
             return $this;
@@ -1291,7 +1291,7 @@ final class LicenseInfo {
                 'status'  => 'free',
                 'plan'    => 'free',
                 'is_pro'  => false,
-                'message' => __( 'No active Pro license is configured. UltraGuard is already running in Free mode.', 'ultraguard-pro' ),
+                'message' => __( 'No active Pro license is configured. UltraGuard is already running in Free mode.', 'ultraguard-security-suite' ),
             ] );
 
             return $this;
@@ -1307,7 +1307,7 @@ final class LicenseInfo {
             return $this->handleError(
                 new \WP_Error(
                     'deactivation_failed',
-                    (string) ( $result['message'] ?? __( 'Unable to deactivate the license. The local Pro state was kept so you can retry safely.', 'ultraguard-pro' ) )
+                    (string) ( $result['message'] ?? __( 'Unable to deactivate the license. The local Pro state was kept so you can retry safely.', 'ultraguard-security-suite' ) )
                 )
             );
         }
@@ -1318,7 +1318,7 @@ final class LicenseInfo {
             'status'  => 'free',
             'plan'    => 'free',
             'is_pro'  => false,
-            'message' => __( 'License deactivated.', 'ultraguard-pro' ),
+            'message' => __( 'License deactivated.', 'ultraguard-security-suite' ),
         ] );
 
         return $this;

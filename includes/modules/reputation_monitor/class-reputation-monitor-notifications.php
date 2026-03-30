@@ -48,7 +48,7 @@ class ReputationMonitorNotifications {
 
         $subject = sprintf(
             /* translators: Placeholder values are inserted into this string. */
-            __( 'UltraGuard Alert: %1$s blacklisted on %2$d source(s)', 'ultraguard-pro' ),
+            __( 'UltraGuard Alert: %1$s blacklisted on %2$d source(s)', 'ultraguard-security-suite' ),
             wp_parse_url( home_url(), PHP_URL_HOST ),
             count( (array) $summary['blacklisted_sources'] )
         );
@@ -56,23 +56,23 @@ class ReputationMonitorNotifications {
         MailManager::notification( [
             'to'        => $recipients,
             'subject'   => $subject,
-            'title'     => __( 'Blacklist activity detected', 'ultraguard-pro' ),
-            'message'   => __( 'UltraGuard Reputation Monitor found one or more blacklist hits for this site.', 'ultraguard-pro' ),
+            'title'     => __( 'Blacklist activity detected', 'ultraguard-security-suite' ),
+            'message'   => __( 'UltraGuard Reputation Monitor found one or more blacklist hits for this site.', 'ultraguard-security-suite' ),
             'tone'      => 'danger',
             'details'   => [
-                __( 'Overall status', 'ultraguard-pro' ) => (string) $summary['overall_status'],
-                __( 'Checked at', 'ultraguard-pro' )     => (string) $summary['checked_at'],
-                __( 'Sources', 'ultraguard-pro' )        => array_map( static function ( $source ) {
+                __( 'Overall status', 'ultraguard-security-suite' ) => (string) $summary['overall_status'],
+                __( 'Checked at', 'ultraguard-security-suite' )     => (string) $summary['checked_at'],
+                __( 'Sources', 'ultraguard-security-suite' )        => array_map( static function ( $source ) {
                     return sprintf(
                         '%1$s (%2$s) [%3$s]',
-                        (string) ( $source['source_name'] ?? $source['source_id'] ?? __( 'Unknown source', 'ultraguard-pro' ) ),
+                        (string) ( $source['source_name'] ?? $source['source_id'] ?? __( 'Unknown source', 'ultraguard-security-suite' ) ),
                         (string) ( $source['target'] ?? '' ),
                         (string) ( $source['status'] ?? 'blacklisted' )
                     );
                 }, (array) $summary['blacklisted_sources'] ),
             ],
-            'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=reputation-monitor' ),
-            'cta_label' => __( 'Open Reputation Monitor', 'ultraguard-pro' ),
+            'cta_url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=reputation-monitor' ),
+            'cta_label' => __( 'Open Reputation Monitor', 'ultraguard-security-suite' ),
         ] );
     }
 

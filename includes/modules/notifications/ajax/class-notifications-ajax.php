@@ -103,7 +103,7 @@ class NotificationsAjax {
 
         // Free plan: only email channel is allowed
         if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() && $channel !== 'email' ) {
-            $this->require_pro_feature( 'slack_notifications', __( 'add Slack or webhook notification channels', 'ultraguard-pro' ) );
+            $this->require_pro_feature( 'slack_notifications', __( 'add Slack or webhook notification channels', 'ultraguard-security-suite' ) );
             return;
         }
 
@@ -121,7 +121,7 @@ class NotificationsAjax {
         ];
 
         if ( empty( $data['name'] ) || empty( $data['event_type'] ) || empty( $data['recipient'] ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Name, event type and recipient are required.', 'ultraguard-pro' ) )->addNotification( __( 'Name, event type and recipient are required.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Name, event type and recipient are required.', 'ultraguard-security-suite' ) )->addNotification( __( 'Name, event type and recipient are required.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -135,15 +135,15 @@ class NotificationsAjax {
 
         if ( $result ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Rule saved.', 'ultraguard-pro' ) )
+                ->success( __( 'Rule saved.', 'ultraguard-security-suite' ) )
                 ->addData( 'id', $result )
-                ->addNotification( __( 'Rule saved!', 'ultraguard-pro' ), 'success' )
+                ->addNotification( __( 'Rule saved!', 'ultraguard-security-suite' ), 'success' )
                 ->closeModal( 'ultraguard-notif-rule-modal' )
                 ->send();
         } else {
             AjaxResponseBuilder::make()
-                ->error( __( 'Failed to save rule.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Failed to save rule.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Failed to save rule.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Failed to save rule.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
         }
     }
@@ -154,14 +154,14 @@ class NotificationsAjax {
         $t  = $this->t( 'notification_rules' );
         if ( $t && $t->delete( $id ) ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Rule deleted.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Rule deleted.', 'ultraguard-pro' ), 'info' )
+                ->success( __( 'Rule deleted.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Rule deleted.', 'ultraguard-security-suite' ), 'info' )
                 ->addRemove( '#ug-notif-rule-row-' . $id, true, 300 )
                 ->send();
         } else {
             AjaxResponseBuilder::make()
-                ->error( __( 'Failed to delete rule.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Failed to delete rule.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Failed to delete rule.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Failed to delete rule.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
         }
     }
@@ -172,17 +172,17 @@ class NotificationsAjax {
         $t    = $this->t( 'notification_rules' );
         $rule = $t ? $t->get( $id ) : null;
         if ( ! $rule || empty( $rule['id'] ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Rule not found.', 'ultraguard-pro' ) )->addNotification( __( 'Rule not found.', 'ultraguard-pro' ), 'error' )->send(); return;
+            AjaxResponseBuilder::make()->error( __( 'Rule not found.', 'ultraguard-security-suite' ) )->addNotification( __( 'Rule not found.', 'ultraguard-security-suite' ), 'error' )->send(); return;
         }
         $new = $rule['is_active'] ? 0 : 1;
         $t->update( $id, [ 'is_active' => $new ] );
-        $msg = $new ? __( 'Rule enabled.', 'ultraguard-pro' ) : __( 'Rule paused.', 'ultraguard-pro' );
+        $msg = $new ? __( 'Rule enabled.', 'ultraguard-security-suite' ) : __( 'Rule paused.', 'ultraguard-security-suite' );
         $row_sel = '#ug-notif-rule-row-' . $id;
         $builder = AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'is_active', $new )
             ->addNotification( $msg, $new ? 'success' : 'info' )
-            ->updateText( $row_sel . ' .ultraguard-rule-status', $new ? __( 'Active', 'ultraguard-pro' ) : __( 'Paused', 'ultraguard-pro' ) )
+            ->updateText( $row_sel . ' .ultraguard-rule-status', $new ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Paused', 'ultraguard-security-suite' ) )
             ->updateAttribute( $row_sel . ' .ultraguard-rule-toggle', 'data-active', (string) $new );
         if ( $new ) {
             $builder->removeClass( $row_sel, 'rule-paused' )->addClass( $row_sel, 'rule-active' );
@@ -199,7 +199,7 @@ class NotificationsAjax {
         $rule    = $t ? $t->get( $rule_id ) : null;
 
         if ( ! $rule || empty( $rule['id'] ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Rule not found.', 'ultraguard-pro' ) )->addNotification( __( 'Rule not found.', 'ultraguard-pro' ), 'error' )->send(); return;
+            AjaxResponseBuilder::make()->error( __( 'Rule not found.', 'ultraguard-security-suite' ) )->addNotification( __( 'Rule not found.', 'ultraguard-security-suite' ), 'error' )->send(); return;
         }
 
         $context = [
@@ -211,7 +211,7 @@ class NotificationsAjax {
             'username'    => wp_get_current_user()->user_login ?? 'test_user',
             'site_name'   => get_bloginfo( 'name' ),
             'site_url'    => home_url(),
-            'admin_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications' ),
+            'admin_url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications' ),
         ];
 
         $sent = $this->dispatcher()->dispatch( $rule, $context, '[TEST] ' );
@@ -219,14 +219,14 @@ class NotificationsAjax {
         if ( $sent ) {
             AjaxResponseBuilder::make()
                 /* translators: %s: string */
-                ->success( sprintf( __( 'Test notification sent to %s.', 'ultraguard-pro' ), esc_html( $rule['recipient'] ) ) )
+                ->success( sprintf( __( 'Test notification sent to %s.', 'ultraguard-security-suite' ), esc_html( $rule['recipient'] ) ) )
                 /* translators: %s: string */
-                ->addNotification( sprintf( __( 'Test sent to %s.', 'ultraguard-pro' ), esc_html( $rule['recipient'] ) ), 'success' )
+                ->addNotification( sprintf( __( 'Test sent to %s.', 'ultraguard-security-suite' ), esc_html( $rule['recipient'] ) ), 'success' )
                 ->send();
         } else {
             AjaxResponseBuilder::make()
-                ->error( __( 'Failed to send test notification. Check channel settings.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Test failed. Check channel settings.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Failed to send test notification. Check channel settings.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Test failed. Check channel settings.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
         }
     }
@@ -243,7 +243,7 @@ class NotificationsAjax {
             }
         }
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d rule toggled.', '%d rules toggled.', $count, 'ultraguard-pro' ), $count );
+        $msg = sprintf( _n( '%d rule toggled.', '%d rules toggled.', $count, 'ultraguard-security-suite' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'toggled', $count )
@@ -259,7 +259,7 @@ class NotificationsAjax {
         $count = 0;
         if ( $t ) { foreach ( $ids as $id ) { if ( $t->delete( $id ) ) { $count++; } } }
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d rule deleted.', '%d rules deleted.', $count, 'ultraguard-pro' ), $count );
+        $msg = sprintf( _n( '%d rule deleted.', '%d rules deleted.', $count, 'ultraguard-security-suite' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'deleted', $count )
@@ -291,7 +291,7 @@ class NotificationsAjax {
         ];
 
         if ( empty( $data['name'] ) || empty( $data['address'] ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Name and address are required.', 'ultraguard-pro' ) )->addNotification( __( 'Name and address are required.', 'ultraguard-pro' ), 'error' )->send(); return;
+            AjaxResponseBuilder::make()->error( __( 'Name and address are required.', 'ultraguard-security-suite' ) )->addNotification( __( 'Name and address are required.', 'ultraguard-security-suite' ), 'error' )->send(); return;
         }
 
         if ( $id ) {
@@ -304,15 +304,15 @@ class NotificationsAjax {
 
         if ( $result ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Channel saved.', 'ultraguard-pro' ) )
+                ->success( __( 'Channel saved.', 'ultraguard-security-suite' ) )
                 ->addData( 'id', $result )
-                ->addNotification( __( 'Channel saved!', 'ultraguard-pro' ), 'success' )
+                ->addNotification( __( 'Channel saved!', 'ultraguard-security-suite' ), 'success' )
                 ->closeModal( 'ultraguard-notif-channel-modal' )
                 ->send();
         } else {
             AjaxResponseBuilder::make()
-                ->error( __( 'Failed to save channel.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Failed to save channel.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Failed to save channel.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Failed to save channel.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
         }
     }
@@ -323,14 +323,14 @@ class NotificationsAjax {
         $t  = $this->t( 'notification_channels' );
         if ( $t && $t->delete( $id ) ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Channel deleted.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Channel deleted.', 'ultraguard-pro' ), 'info' )
+                ->success( __( 'Channel deleted.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Channel deleted.', 'ultraguard-security-suite' ), 'info' )
                 ->addRemove( '#ug-notif-channel-row-' . $id, true, 300 )
                 ->send();
         } else {
             AjaxResponseBuilder::make()
-                ->error( __( 'Failed to delete channel.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Failed to delete channel.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Failed to delete channel.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Failed to delete channel.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
         }
     }
@@ -342,7 +342,7 @@ class NotificationsAjax {
         $channel = $t ? $t->get( $id ) : null;
 
         if ( ! $channel || empty( $channel['id'] ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Channel not found.', 'ultraguard-pro' ) )->addNotification( __( 'Channel not found.', 'ultraguard-pro' ), 'error' )->send(); return;
+            AjaxResponseBuilder::make()->error( __( 'Channel not found.', 'ultraguard-security-suite' ) )->addNotification( __( 'Channel not found.', 'ultraguard-security-suite' ), 'error' )->send(); return;
         }
 
         $sent = $this->dispatcher()->send_test( $channel['channel_type'], $channel['address'] );
@@ -352,14 +352,14 @@ class NotificationsAjax {
         if ( $sent ) {
             AjaxResponseBuilder::make()
                 /* translators: %s: string */
-                ->success( sprintf( __( 'Test sent to %s.', 'ultraguard-pro' ), esc_html( $channel['address'] ) ) )
+                ->success( sprintf( __( 'Test sent to %s.', 'ultraguard-security-suite' ), esc_html( $channel['address'] ) ) )
                 /* translators: %s: string */
-                ->addNotification( sprintf( __( 'Test sent to %s.', 'ultraguard-pro' ), esc_html( $channel['address'] ) ), 'success' )
+                ->addNotification( sprintf( __( 'Test sent to %s.', 'ultraguard-security-suite' ), esc_html( $channel['address'] ) ), 'success' )
                 ->send();
         } else {
             AjaxResponseBuilder::make()
-                ->error( __( 'Test failed. Check the channel address and settings.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Test failed. Check channel address and settings.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Test failed. Check the channel address and settings.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Test failed. Check channel address and settings.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
         }
     }
@@ -387,7 +387,7 @@ class NotificationsAjax {
             100000
         ) : '';
         $url = $this->save_export( 'notification-log-' . gmdate( 'Y-m-d-His' ) . '.csv', $csv );
-        AjaxResponseBuilder::make()->success( __( 'Log exported.', 'ultraguard-pro' ) )->addData( 'download_url', $url )->addNotification( __( 'Log exported.', 'ultraguard-pro' ), 'success' )->download( $url )->send();
+        AjaxResponseBuilder::make()->success( __( 'Log exported.', 'ultraguard-security-suite' ) )->addData( 'download_url', $url )->addNotification( __( 'Log exported.', 'ultraguard-security-suite' ), 'success' )->download( $url )->send();
     }
 
     public function handle_clear_log(): void {
@@ -395,8 +395,8 @@ class NotificationsAjax {
         $t = $this->t( 'notification_log' );
         if ( $t ) { $t->truncate(); }
         AjaxResponseBuilder::make()
-            ->success( __( 'Notification log cleared.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Log cleared!', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Notification log cleared.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Log cleared!', 'ultraguard-security-suite' ), 'success' )
             ->emptyElement( '#ultraguard-notif-log-table tbody' )
             ->updateText( '#ultraguard-notif-log-count', '0' )
             ->send();
@@ -432,7 +432,7 @@ class NotificationsAjax {
         }
 
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d notification queued for retry.', '%d notifications queued for retry.', $retried, 'ultraguard-pro' ), $retried );
+        $msg = sprintf( _n( '%d notification queued for retry.', '%d notifications queued for retry.', $retried, 'ultraguard-security-suite' ), $retried );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'count', $retried )
@@ -446,14 +446,14 @@ class NotificationsAjax {
         $t  = $this->t( 'notification_log' );
         if ( $t && $t->delete( $id ) ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Log entry deleted.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Log entry deleted.', 'ultraguard-pro' ), 'info' )
+                ->success( __( 'Log entry deleted.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Log entry deleted.', 'ultraguard-security-suite' ), 'info' )
                 ->addRemove( '#ug-notif-log-row-' . $id, true, 300 )
                 ->send();
         } else {
             AjaxResponseBuilder::make()
-                ->error( __( 'Failed to delete log entry.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Failed to delete log entry.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Failed to delete log entry.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Failed to delete log entry.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
         }
     }
@@ -473,7 +473,7 @@ class NotificationsAjax {
         $total_rules  = $rules_t ? $rules_t->count()                                                  : 0;
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Stats refreshed.', 'ultraguard-pro' ) )
+            ->success( __( 'Stats refreshed.', 'ultraguard-security-suite' ) )
             ->mergeData( array_merge( $summary, [
                 'sent_today'   => $sent_today,
                 'active_rules' => $active_rules,
@@ -520,7 +520,7 @@ class NotificationsAjax {
         $ok   = $this->plugin->settings->save_module_settings( 'notifications', $data );
 
         if ( ! $ok ) {
-            AjaxResponseBuilder::make()->error( __( 'Failed to save notification settings.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to save notification settings.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Failed to save notification settings.', 'ultraguard-security-suite' ) )->addNotification( __( 'Failed to save notification settings.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -533,9 +533,9 @@ class NotificationsAjax {
         }
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Notification settings saved.', 'ultraguard-pro' ) )
+            ->success( __( 'Notification settings saved.', 'ultraguard-security-suite' ) )
             ->addData( 'saved_values', $saved_values )
-            ->addNotification( __( 'Settings saved!', 'ultraguard-pro' ), 'success' )
+            ->addNotification( __( 'Settings saved!', 'ultraguard-security-suite' ), 'success' )
             ->send();
     }
 
@@ -549,14 +549,14 @@ class NotificationsAjax {
         if ( $sent ) {
             AjaxResponseBuilder::make()
                 /* translators: %1$s: string, %2$s: string */
-                ->success( sprintf( __( 'Test %1$s notification sent to %2$s.', 'ultraguard-pro' ), $channel, esc_html( $recipient ) ) )
+                ->success( sprintf( __( 'Test %1$s notification sent to %2$s.', 'ultraguard-security-suite' ), $channel, esc_html( $recipient ) ) )
                 /* translators: %1$s: string, %2$s: string */
-                ->addNotification( sprintf( __( 'Test %1$s sent to %2$s.', 'ultraguard-pro' ), $channel, esc_html( $recipient ) ), 'success' )
+                ->addNotification( sprintf( __( 'Test %1$s sent to %2$s.', 'ultraguard-security-suite' ), $channel, esc_html( $recipient ) ), 'success' )
                 ->send();
         } else {
             AjaxResponseBuilder::make()
-                ->error( __( 'Test failed. Verify channel settings.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Test failed. Verify channel settings.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Test failed. Verify channel settings.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Test failed. Verify channel settings.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
         }
     }
@@ -565,8 +565,8 @@ class NotificationsAjax {
         $this->verify();
         do_action( 'ultraguard_notifications_digest' );
         AjaxResponseBuilder::make()
-            ->success( __( 'Digest email dispatch triggered.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Digest queued for dispatch.', 'ultraguard-pro' ), 'info' )
+            ->success( __( 'Digest email dispatch triggered.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Digest queued for dispatch.', 'ultraguard-security-suite' ), 'info' )
             ->send();
     }
 
@@ -578,18 +578,18 @@ class NotificationsAjax {
     private function verify(): void {
         if ( ! check_ajax_referer( self::NONCE, 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()
-                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->permissionError( __( 'Permission denied.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
         if ( ! LicenseInfo::instance()->isPro() ) {
             \UltraguardPro\support\UpgradeManager::soft_gate_response(
                 'notification_rules',
-                __( 'manage custom notification rules', 'ultraguard-pro' )
+                __( 'manage custom notification rules', 'ultraguard-security-suite' )
             );
         }
     }
@@ -621,13 +621,13 @@ class NotificationsAjax {
      */
     private function save_export( string $filename, string $content ): string {
         $upload = wp_upload_dir();
-        $dir    = trailingslashit( $upload['basedir'] ) . 'ultraguard-pro/exports/';
+        $dir    = trailingslashit( $upload['basedir'] ) . 'ultraguard-security-suite/exports/';
         wp_mkdir_p( $dir );
         if ( ! file_exists( $dir . 'index.php' ) ) {
             file_put_contents( $dir . 'index.php', '<?php // silence' );
         }
         file_put_contents( $dir . $filename, $content );
-        return trailingslashit( $upload['baseurl'] ) . 'ultraguard-pro/exports/' . $filename;
+        return trailingslashit( $upload['baseurl'] ) . 'ultraguard-security-suite/exports/' . $filename;
     }
 }
 

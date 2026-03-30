@@ -51,15 +51,15 @@ class NotificationsStatistics extends BasePage {
             'class'     => 'ultraguard-notifications-statistics-page',
 
             'header' => [
-                'title'    => __( 'Notification Statistics', 'ultraguard-pro' ),
-                'subtitle' => __( 'Analytics on notification delivery, channels and event types.', 'ultraguard-pro' ),
+                'title'    => __( 'Notification Statistics', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Analytics on notification delivery, channels and event types.', 'ultraguard-security-suite' ),
                 'badge'    => [
-                    'text'       => $rate . '% ' . __( 'delivery rate', 'ultraguard-pro' ),
+                    'text'       => $rate . '% ' . __( 'delivery rate', 'ultraguard-security-suite' ),
                     'badge_type' => $rate >= 95 ? 'success' : ( $rate >= 80 ? 'warning' : 'danger' ),
                 ],
                 'actions' => [
-                    $this->create_ajax_button( __( 'Refresh',    'ultraguard-pro' ), 'ultraguard_notif_refresh_stats', [], 'secondary', 'dashicons-update'   ),
-                    $this->create_ajax_button( __( 'Export Log', 'ultraguard-pro' ), 'ultraguard_notif_export_log',    [], 'secondary', 'dashicons-download' ),
+                    $this->create_ajax_button( __( 'Refresh',    'ultraguard-security-suite' ), 'ultraguard_notif_refresh_stats', [], 'secondary', 'dashicons-update'   ),
+                    $this->create_ajax_button( __( 'Export Log', 'ultraguard-security-suite' ), 'ultraguard_notif_export_log',    [], 'secondary', 'dashicons-download' ),
                 ],
             ],
 
@@ -68,17 +68,17 @@ class NotificationsStatistics extends BasePage {
                 [
                     'type'    => 'grid', 'columns' => 12, 'gap' => '16px',
                     'items'   => [
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Sent',   'ultraguard-pro' ), 'value' => $sent,   'format' => 'number',     'icon' => 'dashicons-yes-alt',  'class' => 'success' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Failed', 'ultraguard-pro' ), 'value' => $failed, 'format' => 'number',     'icon' => 'dashicons-no-alt',   'class' => $failed > 0 ? 'danger' : 'success' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Sent (24h)',   'ultraguard-pro' ), 'value' => (int) ( $summary['total_sent_24h'] ?? 0 ), 'format' => 'number', 'icon' => 'dashicons-clock', 'class' => 'info' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Delivery Rate','ultraguard-pro' ), 'value' => $rate,   'format' => 'percentage', 'icon' => 'dashicons-chart-bar','class' => $rate >= 95 ? 'success' : 'warning' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Sent',   'ultraguard-security-suite' ), 'value' => $sent,   'format' => 'number',     'icon' => 'dashicons-yes-alt',  'class' => 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Failed', 'ultraguard-security-suite' ), 'value' => $failed, 'format' => 'number',     'icon' => 'dashicons-no-alt',   'class' => $failed > 0 ? 'danger' : 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Sent (24h)',   'ultraguard-security-suite' ), 'value' => (int) ( $summary['total_sent_24h'] ?? 0 ), 'format' => 'number', 'icon' => 'dashicons-clock', 'class' => 'info' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Delivery Rate','ultraguard-security-suite' ), 'value' => $rate,   'format' => 'percentage', 'icon' => 'dashicons-chart-bar','class' => $rate >= 95 ? 'success' : 'warning' ] ],
                     ],
                 ],
 
                 // 7-day volume trend
                 [
                     'type'  => 'card',
-                    'title' => __( 'Notification Volume — Last 7 Days', 'ultraguard-pro' ),
+                    'title' => __( 'Notification Volume — Last 7 Days', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-chart-line',
                     'data'  => [ [
                         'type'       => 'chart',
@@ -86,8 +86,8 @@ class NotificationsStatistics extends BasePage {
                         'height'     => '240px',
                         'labels'     => $sent_7d['labels'],
                         'datasets'   => [
-                            [ 'label' => __( 'Sent',   'ultraguard-pro' ), 'data' => $sent_7d['data'],   'borderColor' => '#22c55e', 'backgroundColor' => 'rgba(34,197,94,0.1)',  'tension' => 0.4, 'fill' => true ],
-                            [ 'label' => __( 'Failed', 'ultraguard-pro' ), 'data' => $failed_7d['data'], 'borderColor' => '#dc2626', 'backgroundColor' => 'rgba(220,38,38,0.1)',  'tension' => 0.4, 'fill' => true ],
+                            [ 'label' => __( 'Sent',   'ultraguard-security-suite' ), 'data' => $sent_7d['data'],   'borderColor' => '#22c55e', 'backgroundColor' => 'rgba(34,197,94,0.1)',  'tension' => 0.4, 'fill' => true ],
+                            [ 'label' => __( 'Failed', 'ultraguard-security-suite' ), 'data' => $failed_7d['data'], 'borderColor' => '#dc2626', 'backgroundColor' => 'rgba(220,38,38,0.1)',  'tension' => 0.4, 'fill' => true ],
                         ],
                         'security_theme' => true,
                     ] ],
@@ -101,7 +101,7 @@ class NotificationsStatistics extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Breakdown by Channel', 'ultraguard-pro' ),
+                                'title' => __( 'Breakdown by Channel', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-chart-pie',
                                 'data'  => [ [
                                     'type'       => 'chart', 'chart_type' => 'doughnut', 'height' => '220px',
@@ -115,11 +115,11 @@ class NotificationsStatistics extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Delivery Status', 'ultraguard-pro' ),
+                                'title' => __( 'Delivery Status', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-chart-bar',
                                 'data'  => [ [
                                     'type'       => 'chart', 'chart_type' => 'pie', 'height' => '220px',
-                                    'labels'     => [ __( 'Sent', 'ultraguard-pro' ), __( 'Failed', 'ultraguard-pro' ) ],
+                                    'labels'     => [ __( 'Sent', 'ultraguard-security-suite' ), __( 'Failed', 'ultraguard-security-suite' ) ],
                                     'datasets'   => [ [ 'data' => [ $sent, $failed ], 'backgroundColor' => [ '#22c55e', '#dc2626' ] ] ],
                                     'security_theme' => true,
                                 ] ],
@@ -129,12 +129,12 @@ class NotificationsStatistics extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Top Event Types', 'ultraguard-pro' ),
+                                'title' => __( 'Top Event Types', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-filter',
                                 'data'  => [ [
                                     'type'       => 'chart', 'chart_type' => 'bar', 'height' => '220px',
                                     'labels'     => $event_labels,
-                                    'datasets'   => [ [ 'label' => __( 'Notifications', 'ultraguard-pro' ), 'data' => $event_counts, 'backgroundColor' => 'rgba(59,130,246,0.7)', 'borderColor' => '#3b82f6' ] ],
+                                    'datasets'   => [ [ 'label' => __( 'Notifications', 'ultraguard-security-suite' ), 'data' => $event_counts, 'backgroundColor' => 'rgba(59,130,246,0.7)', 'borderColor' => '#3b82f6' ] ],
                                     'security_theme' => true,
                                 ] ],
                             ],

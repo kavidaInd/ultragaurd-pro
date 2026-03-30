@@ -83,11 +83,11 @@ class ReputationCheckEngine extends BaseController {
 
     public function check_google_safe_browsing( string $api_key, string $url ): array {
         if ( empty( $api_key ) ) {
-            return $this->make_result( 'google_safebrowsing', 'domain', $url, 'error', 'config', __( 'Google Safe Browsing API key not configured.', 'ultraguard-pro' ) );
+            return $this->make_result( 'google_safebrowsing', 'domain', $url, 'error', 'config', __( 'Google Safe Browsing API key not configured.', 'ultraguard-security-suite' ) );
         }
 
         $payload = [
-            'client'     => [ 'clientId' => 'ultraguard-pro', 'clientVersion' => defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0.0' ],
+            'client'     => [ 'clientId' => 'ultraguard-security-suite', 'clientVersion' => defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0.0' ],
             'threatInfo' => [
                 'threatTypes'      => [ 'MALWARE', 'SOCIAL_ENGINEERING', 'UNWANTED_SOFTWARE' ],
                 'platformTypes'    => [ 'ANY_PLATFORM' ],
@@ -117,11 +117,11 @@ class ReputationCheckEngine extends BaseController {
                 $url,
                 'blacklisted',
                 sanitize_text_field( (string) $body['matches'][0]['threatType'] ),
-                __( 'Google Safe Browsing reported a threat match for this URL.', 'ultraguard-pro' )
+                __( 'Google Safe Browsing reported a threat match for this URL.', 'ultraguard-security-suite' )
             );
         }
 
-        return $this->make_result( 'google_safebrowsing', 'domain', $url, 'clean', '', __( 'No Google Safe Browsing matches detected.', 'ultraguard-pro' ) );
+        return $this->make_result( 'google_safebrowsing', 'domain', $url, 'clean', '', __( 'No Google Safe Browsing matches detected.', 'ultraguard-security-suite' ) );
     }
 
     public function check_spamhaus_dnsbl( string $domain_or_ip ): array {
@@ -130,8 +130,8 @@ class ReputationCheckEngine extends BaseController {
             $listed = checkdnsrr( $lookup, 'A' );
 
             return $listed
-                ? $this->make_result( 'spamhaus', 'ip', $domain_or_ip, 'blacklisted', 'dnsbl', __( 'Spamhaus DNSBL returned a positive listing for this IP.', 'ultraguard-pro' ) )
-                : $this->make_result( 'spamhaus', 'ip', $domain_or_ip, 'clean', '', __( 'No Spamhaus DNSBL listing detected for this IP.', 'ultraguard-pro' ) );
+                ? $this->make_result( 'spamhaus', 'ip', $domain_or_ip, 'blacklisted', 'dnsbl', __( 'Spamhaus DNSBL returned a positive listing for this IP.', 'ultraguard-security-suite' ) )
+                : $this->make_result( 'spamhaus', 'ip', $domain_or_ip, 'clean', '', __( 'No Spamhaus DNSBL listing detected for this IP.', 'ultraguard-security-suite' ) );
         }
 
         $host = wp_parse_url( $domain_or_ip, PHP_URL_HOST );
@@ -139,7 +139,7 @@ class ReputationCheckEngine extends BaseController {
         $ip   = gethostbyname( $host );
 
         if ( empty( $ip ) || $ip === $host ) {
-            return $this->make_result( 'spamhaus', 'domain', $host, 'error', 'resolve_failed', __( 'Unable to resolve domain to an IPv4 address for Spamhaus lookup.', 'ultraguard-pro' ) );
+            return $this->make_result( 'spamhaus', 'domain', $host, 'error', 'resolve_failed', __( 'Unable to resolve domain to an IPv4 address for Spamhaus lookup.', 'ultraguard-security-suite' ) );
         }
 
         $result               = $this->check_spamhaus_dnsbl( $ip );
@@ -152,7 +152,7 @@ class ReputationCheckEngine extends BaseController {
     public function check_mxtoolbox( string $domain ): array {
         $api_key = trim( (string) $this->plugin->settings->get_option( 'reputation_monitor_mxtoolbox_api_key', '' ) );
         if ( empty( $api_key ) ) {
-            return $this->make_result( 'mxtoolbox', 'domain', $domain, 'error', 'config', __( 'MXToolBox API key not configured.', 'ultraguard-pro' ) );
+            return $this->make_result( 'mxtoolbox', 'domain', $domain, 'error', 'config', __( 'MXToolBox API key not configured.', 'ultraguard-security-suite' ) );
         }
 
         $response = wp_remote_get(
@@ -174,8 +174,8 @@ class ReputationCheckEngine extends BaseController {
         }
 
         return $found
-            ? $this->make_result( 'mxtoolbox', 'domain', $domain, 'blacklisted', 'blacklist', __( 'MXToolBox reported this domain or IP on one or more blocklists.', 'ultraguard-pro' ) )
-            : $this->make_result( 'mxtoolbox', 'domain', $domain, 'clean', '', __( 'MXToolBox did not report any active blacklist listing.', 'ultraguard-pro' ) );
+            ? $this->make_result( 'mxtoolbox', 'domain', $domain, 'blacklisted', 'blacklist', __( 'MXToolBox reported this domain or IP on one or more blocklists.', 'ultraguard-security-suite' ) )
+            : $this->make_result( 'mxtoolbox', 'domain', $domain, 'clean', '', __( 'MXToolBox did not report any active blacklist listing.', 'ultraguard-security-suite' ) );
     }
 
     public function check_site_clean_api( string $site_url ): array {
@@ -190,10 +190,10 @@ class ReputationCheckEngine extends BaseController {
 
         $code = (int) wp_remote_retrieve_response_code( $response );
         if ( $code >= 400 ) {
-            return $this->make_result( 'ultraguard_network', 'domain', $site_url, 'suspicious', 'unreachable', __( 'The remote reputation fallback endpoint could not validate this site right now.', 'ultraguard-pro' ) );
+            return $this->make_result( 'ultraguard_network', 'domain', $site_url, 'suspicious', 'unreachable', __( 'The remote reputation fallback endpoint could not validate this site right now.', 'ultraguard-security-suite' ) );
         }
 
-        return $this->make_result( 'ultraguard_network', 'domain', $site_url, 'clean', '', __( 'No blacklist signal detected by the reputation fallback check.', 'ultraguard-pro' ) );
+        return $this->make_result( 'ultraguard_network', 'domain', $site_url, 'clean', '', __( 'No blacklist signal detected by the reputation fallback check.', 'ultraguard-security-suite' ) );
     }
 
     public function get_overall_status(): string {
@@ -223,10 +223,10 @@ class ReputationCheckEngine extends BaseController {
             'norton'              => 'https://submit.norton.com/?type=URL',
             'bing'                => 'https://www.bing.com/webmasters/help/webpage-malware-reexamination-cb51d7a7',
             'mxtoolbox'           => 'https://mxtoolbox.com/problem/blacklist.aspx',
-            'ultraguard_network'  => self_admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=support' ),
+            'ultraguard_network'  => self_admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=support' ),
         ];
 
-        return esc_url_raw( $map[ $source_id ] ?? self_admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=support' ) );
+        return esc_url_raw( $map[ $source_id ] ?? self_admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=support' ) );
     }
 
     public function get_check_summary(): array {
@@ -345,7 +345,7 @@ class ReputationCheckEngine extends BaseController {
                 'blacklisted' => [ 'unsafe', 'dangerous', 'malware', 'phishing', 'poor reputation', 'risky' ],
                 'clean'       => [ 'minimal risk', 'safe', 'no known issues', 'appears safe', 'trusted' ],
             ],
-            __( 'McAfee TrustedSource lookup did not return a clear blacklist verdict for this target.', 'ultraguard-pro' )
+            __( 'McAfee TrustedSource lookup did not return a clear blacklist verdict for this target.', 'ultraguard-security-suite' )
         );
     }
 
@@ -359,7 +359,7 @@ class ReputationCheckEngine extends BaseController {
                 'blacklisted' => [ 'warning', 'unsafe', 'malicious', 'threat', 'caution', 'suspicious' ],
                 'clean'       => [ 'no threats detected', 'safe', 'ok', 'no unsafe content found', 'currently safe' ],
             ],
-            __( 'Norton Safe Web returned an inconclusive response for this target.', 'ultraguard-pro' )
+            __( 'Norton Safe Web returned an inconclusive response for this target.', 'ultraguard-security-suite' )
         );
     }
 
@@ -373,7 +373,7 @@ class ReputationCheckEngine extends BaseController {
                 'blacklisted' => [ 'unsafe', 'malware', 'phishing', 'blocked', 'issue found', 'security issue' ],
                 'clean'       => [ 'no issues found', 'safe', 'passed', 'accessible', 'healthy' ],
             ],
-            __( 'Bing safety inspection did not expose a public blacklist verdict for this target.', 'ultraguard-pro' )
+            __( 'Bing safety inspection did not expose a public blacklist verdict for this target.', 'ultraguard-security-suite' )
         );
     }
 
@@ -399,7 +399,7 @@ class ReputationCheckEngine extends BaseController {
                 'error',
                 'http_' . $code,
                 /* translators: %d: integer */
-                sprintf( __( 'The remote source returned HTTP %d during the reputation lookup.', 'ultraguard-pro' ), $code )
+                sprintf( __( 'The remote source returned HTTP %d during the reputation lookup.', 'ultraguard-security-suite' ), $code )
             );
         }
 
@@ -413,7 +413,7 @@ class ReputationCheckEngine extends BaseController {
                     $target,
                     'blacklisted',
                     'vendor_listing',
-                    __( 'The vendor reputation page reported a blacklist or security warning for this target.', 'ultraguard-pro' )
+                    __( 'The vendor reputation page reported a blacklist or security warning for this target.', 'ultraguard-security-suite' )
                 );
             }
         }
@@ -426,7 +426,7 @@ class ReputationCheckEngine extends BaseController {
                     $target,
                     'clean',
                     '',
-                    __( 'The vendor reputation page did not report an active blacklist or safety issue for this target.', 'ultraguard-pro' )
+                    __( 'The vendor reputation page did not report an active blacklist or safety issue for this target.', 'ultraguard-security-suite' )
                 );
             }
         }

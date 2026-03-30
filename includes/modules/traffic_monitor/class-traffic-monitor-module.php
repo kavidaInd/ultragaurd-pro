@@ -66,8 +66,8 @@ class TrafficMonitorModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'traffic-monitor',
-            'page_title'      => __( 'Live Traffic Monitor', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Traffic Monitor', 'ultraguard-pro' ),
+            'page_title'      => __( 'Live Traffic Monitor', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Traffic Monitor', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\TrafficMonitorDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'       => '',
@@ -78,8 +78,8 @@ class TrafficMonitorModule extends AbstractModule {
 
         $admin->register_page( [
             'id'              => 'traffic-monitor-settings',
-            'page_title'      => __( 'Traffic Monitor Settings', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Settings', 'ultraguard-pro' ),
+            'page_title'      => __( 'Traffic Monitor Settings', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Settings', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\TrafficMonitorSettings( $this->plugin ), 'get_scheme' ],
             'parent_id'       => 'traffic-monitor',
@@ -117,8 +117,8 @@ class TrafficMonitorModule extends AbstractModule {
             'ajaxUrl'       => self_admin_url( 'admin-ajax.php' ),
             'refreshEvery'  => 10000,
             'i18n'          => [
-                'blocked'     => __( 'IP blocked.', 'ultraguard-pro' ),
-                'whitelisted' => __( 'IP whitelisted.', 'ultraguard-pro' ),
+                'blocked'     => __( 'IP blocked.', 'ultraguard-security-suite' ),
+                'whitelisted' => __( 'IP whitelisted.', 'ultraguard-security-suite' ),
             ],
         ] );
     }

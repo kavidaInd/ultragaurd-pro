@@ -32,11 +32,11 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
     public function handle_create_key(): void {
         $this->verify();
         $this->verify_cap( 'manage_options' );
-        $this->require_pro_feature( 'api_security', __( 'generate managed API keys', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'api_security', __( 'generate managed API keys', 'ultraguard-security-suite' ) );
 
         $table = $this->t( 'api_keys' );
         if ( ! $table ) {
-            $this->send_error( __( 'API key storage is unavailable.', 'ultraguard-pro' ), 500, 'table_missing' );
+            $this->send_error( __( 'API key storage is unavailable.', 'ultraguard-security-suite' ), 500, 'table_missing' );
         }
 
         $generated       = $this->engine()->generate_api_key();
@@ -45,7 +45,7 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
         $expires_at      = sanitize_text_field( wp_unslash( $_POST['expires_at'] ?? '' ) );
 
         $inserted = $table->insert( [
-            'key_name'        => sanitize_text_field( wp_unslash( $_POST['key_name'] ?? __( 'New API Key', 'ultraguard-pro' ) ) ),
+            'key_name'        => sanitize_text_field( wp_unslash( $_POST['key_name'] ?? __( 'New API Key', 'ultraguard-security-suite' ) ) ),
             'api_key'         => $generated['hash'],
             'key_prefix'      => $generated['prefix'],
             'user_id'         => absint( $_POST['user_id'] ?? get_current_user_id() ),
@@ -57,11 +57,11 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
         ] );
 
         if ( ! $inserted ) {
-            $this->send_error( __( 'Failed to create the API key.', 'ultraguard-pro' ), 500, 'create_failed' );
+            $this->send_error( __( 'Failed to create the API key.', 'ultraguard-security-suite' ), 500, 'create_failed' );
         }
 
         $this->send_success( [
-            'message'       => __( 'API key created. Copy it now because it will only be shown once.', 'ultraguard-pro' ),
+            'message'       => __( 'API key created. Copy it now because it will only be shown once.', 'ultraguard-security-suite' ),
             'generated_key' => $generated['key'],
             'key_prefix'    => $generated['prefix'],
         ] );
@@ -70,19 +70,19 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
     public function handle_revoke_key(): void {
         $this->verify();
         $this->verify_cap( 'manage_options' );
-        $this->require_pro_feature( 'api_security', __( 'revoke managed API keys', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'api_security', __( 'revoke managed API keys', 'ultraguard-security-suite' ) );
 
         $table = $this->t( 'api_keys' );
         if ( ! $table ) {
-            $this->send_error( __( 'API key storage is unavailable.', 'ultraguard-pro' ), 500, 'table_missing' );
+            $this->send_error( __( 'API key storage is unavailable.', 'ultraguard-security-suite' ), 500, 'table_missing' );
         }
 
         $id = absint( $_POST['id'] ?? 0 );
         if ( $id <= 0 || ! $table->delete( $id ) ) {
-            $this->send_error( __( 'Unable to revoke that API key.', 'ultraguard-pro' ), 400, 'revoke_failed' );
+            $this->send_error( __( 'Unable to revoke that API key.', 'ultraguard-security-suite' ), 400, 'revoke_failed' );
         }
 
-        $this->send_success( [ 'message' => __( 'API key revoked.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'API key revoked.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_list_keys(): void {
@@ -138,7 +138,7 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
 
         if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
             $this->send_success( [
-                'message' => __( 'Preview mode: this sample API key passes a read-only validation check. Upgrade to test live API routes and managed credentials.', 'ultraguard-pro' ),
+                'message' => __( 'Preview mode: this sample API key passes a read-only validation check. Upgrade to test live API routes and managed credentials.', 'ultraguard-security-suite' ),
                 'preview' => true,
             ] );
         }
@@ -153,23 +153,23 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
             $this->send_error( $valid->get_error_message(), $status, (string) $valid->get_error_code() );
         }
 
-        $this->send_success( [ 'message' => __( 'API key is valid for this route.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'API key is valid for this route.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_clear_log(): void {
         $this->verify();
         $this->verify_cap( 'manage_options' );
-        $this->require_pro_feature( 'api_security', __( 'clear the API request log', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'api_security', __( 'clear the API request log', 'ultraguard-security-suite' ) );
 
         DatabaseCrud::delete_all( 'ultraguard_api_request_log' );
 
-        $this->send_success( [ 'message' => __( 'API request log cleared.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'API request log cleared.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_save_settings(): void {
         $this->verify();
         $this->verify_cap( 'manage_options' );
-        $this->require_pro_feature( 'api_security', __( 'save API security settings', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'api_security', __( 'save API security settings', 'ultraguard-security-suite' ) );
 
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'api_security_enabled'            => [ 'type' => 'bool', 'default' => true ],
@@ -187,10 +187,10 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
         ] );
 
         if ( ! $this->plugin->settings->save_module_settings( 'api_security', $data ) ) {
-            $this->send_error( __( 'Failed to save API security settings.', 'ultraguard-pro' ), 500, 'save_failed' );
+            $this->send_error( __( 'Failed to save API security settings.', 'ultraguard-security-suite' ), 500, 'save_failed' );
         }
 
-        $this->send_success( [ 'message' => __( 'API security settings saved.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'API security settings saved.', 'ultraguard-security-suite' ) ] );
     }
 
     private function engine(): ApiSecurityEngine {

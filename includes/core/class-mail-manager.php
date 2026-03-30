@@ -651,7 +651,7 @@ class MailManager {
         if (!$this->mail_transport_available()) {
             $this->last_error = new \WP_Error(
                 'mail_transport_unavailable',
-                __('Local mail transport is not configured on this server.', 'ultraguard-pro')
+                __('Local mail transport is not configured on this server.', 'ultraguard-security-suite')
             );
             $this->update_stats(false);
             if ($this->debug_mode) {
@@ -993,7 +993,7 @@ class MailManager {
         $args['tone']        = (string) ($args['tone'] ?? 'info');
 
         if (empty($args['cta_label']) && !empty($args['cta_url'])) {
-            $args['cta_label'] = __('Open Report', 'ultraguard-pro');
+            $args['cta_label'] = __('Open Report', 'ultraguard-security-suite');
         }
 
         return self::notification($args);
@@ -1476,7 +1476,7 @@ class MailManager {
         $slug = preg_replace('/[^a-z0-9\-_]/i', '', $template);
 
         // Check theme
-        $theme_path = get_stylesheet_directory() . '/ultraguard-pro/emails/' . $slug . '.php';
+        $theme_path = get_stylesheet_directory() . '/ultraguard-security-suite/emails/' . $slug . '.php';
         if (file_exists($theme_path)) {
             return $theme_path;
         }
@@ -1731,7 +1731,7 @@ HTML;
                 '<div style="margin-top:24px;"><a href="%s" style="display:inline-block;background:%s;color:#ffffff;font-size:13px;font-weight:700;padding:12px 20px;border-radius:999px;text-decoration:none;letter-spacing:.02em;">%s</a></div>',
                 esc_url($cta_url),
                 esc_attr($accent),
-                esc_html($cta_label ?: __('Open UltraGuard Dashboard', 'ultraguard-pro'))
+                esc_html($cta_label ?: __('Open UltraGuard Dashboard', 'ultraguard-security-suite'))
             );
         }
 
@@ -1803,7 +1803,7 @@ HTML;
 
         if ('' !== $cta_url) {
             $lines[] = '';
-            $lines[] = trim(($cta_label ?: __('Open UltraGuard Dashboard', 'ultraguard-pro')) . ': ' . $cta_url);
+            $lines[] = trim(($cta_label ?: __('Open UltraGuard Dashboard', 'ultraguard-security-suite')) . ': ' . $cta_url);
         }
 
         if ('' !== $footer_note) {

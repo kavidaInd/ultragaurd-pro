@@ -69,8 +69,8 @@ class UptimeMonitorModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'uptime-monitor',
-            'page_title'      => __( 'Uptime & SSL Monitor', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Uptime Monitor', 'ultraguard-pro' ),
+            'page_title'      => __( 'Uptime & SSL Monitor', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Uptime Monitor', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\UptimeMonitorDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'       => '',
@@ -81,8 +81,8 @@ class UptimeMonitorModule extends AbstractModule {
 
         $admin->register_page( [
             'id'              => 'uptime-monitor-settings',
-            'page_title'      => __( 'Uptime Monitor Settings', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Settings', 'ultraguard-pro' ),
+            'page_title'      => __( 'Uptime Monitor Settings', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Settings', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\UptimeMonitorSettings( $this->plugin ), 'get_scheme' ],
             'parent_id'       => 'uptime-monitor',
@@ -95,24 +95,24 @@ class UptimeMonitorModule extends AbstractModule {
     public function register_cron_schedules( array $schedules ): array {
         $schedules['every_minute'] = [
             'interval' => MINUTE_IN_SECONDS,
-            'display'  => __( 'Every Minute', 'ultraguard-pro' ),
+            'display'  => __( 'Every Minute', 'ultraguard-security-suite' ),
         ];
         $schedules['every_5_minutes'] = [
             'interval' => 5 * MINUTE_IN_SECONDS,
-            'display'  => __( 'Every 5 Minutes', 'ultraguard-pro' ),
+            'display'  => __( 'Every 5 Minutes', 'ultraguard-security-suite' ),
         ];
         $schedules['every_15_minutes'] = [
             'interval' => 15 * MINUTE_IN_SECONDS,
-            'display'  => __( 'Every 15 Minutes', 'ultraguard-pro' ),
+            'display'  => __( 'Every 15 Minutes', 'ultraguard-security-suite' ),
         ];
         $schedules['every_30_minutes'] = [
             'interval' => 30 * MINUTE_IN_SECONDS,
-            'display'  => __( 'Every 30 Minutes', 'ultraguard-pro' ),
+            'display'  => __( 'Every 30 Minutes', 'ultraguard-security-suite' ),
         ];
         if ( ! isset( $schedules['weekly'] ) ) {
             $schedules['weekly'] = [
                 'interval' => WEEK_IN_SECONDS,
-                'display'  => __( 'Once Weekly', 'ultraguard-pro' ),
+                'display'  => __( 'Once Weekly', 'ultraguard-security-suite' ),
             ];
         }
 
@@ -203,21 +203,21 @@ class UptimeMonitorModule extends AbstractModule {
 
         MailManager::notification( [
             'to'        => $email,
-            'subject'   => __( 'UltraGuard Weekly Uptime Report', 'ultraguard-pro' ),
-            'title'     => __( 'Weekly Uptime Summary', 'ultraguard-pro' ),
-            'message'   => __( 'Here is your weekly uptime and SSL health summary from UltraGuard.', 'ultraguard-pro' ),
+            'subject'   => __( 'UltraGuard Weekly Uptime Report', 'ultraguard-security-suite' ),
+            'title'     => __( 'Weekly Uptime Summary', 'ultraguard-security-suite' ),
+            'message'   => __( 'Here is your weekly uptime and SSL health summary from UltraGuard.', 'ultraguard-security-suite' ),
             'tone'      => 'info',
             'details'   => [
-                __( 'Current status', 'ultraguard-pro' )        => strtoupper( $engine->get_current_status() ),
-                __( 'Uptime 24h', 'ultraguard-pro' )            => round( $engine->get_uptime_percentage( 24 ), 2 ) . '%',
-                __( 'Uptime 7d', 'ultraguard-pro' )             => round( $engine->get_uptime_percentage( 24 * 7 ), 2 ) . '%',
-                __( 'Uptime 30d', 'ultraguard-pro' )            => round( $engine->get_uptime_percentage( 24 * 30 ), 2 ) . '%',
-                __( 'Average response', 'ultraguard-pro' )      => round( $engine->get_average_response_time( 24 * 7 ), 2 ) . ' ms',
-                __( 'SSL expires in', 'ultraguard-pro' )        => isset( $ssl['days_remaining'] ) ? ( (int) $ssl['days_remaining'] . ' days' ) : __( 'Unknown', 'ultraguard-pro' ),
-                __( 'Monitored URL', 'ultraguard-pro' )         => (string) $this->option( 'uptime_monitor_check_url', home_url() ),
+                __( 'Current status', 'ultraguard-security-suite' )        => strtoupper( $engine->get_current_status() ),
+                __( 'Uptime 24h', 'ultraguard-security-suite' )            => round( $engine->get_uptime_percentage( 24 ), 2 ) . '%',
+                __( 'Uptime 7d', 'ultraguard-security-suite' )             => round( $engine->get_uptime_percentage( 24 * 7 ), 2 ) . '%',
+                __( 'Uptime 30d', 'ultraguard-security-suite' )            => round( $engine->get_uptime_percentage( 24 * 30 ), 2 ) . '%',
+                __( 'Average response', 'ultraguard-security-suite' )      => round( $engine->get_average_response_time( 24 * 7 ), 2 ) . ' ms',
+                __( 'SSL expires in', 'ultraguard-security-suite' )        => isset( $ssl['days_remaining'] ) ? ( (int) $ssl['days_remaining'] . ' days' ) : __( 'Unknown', 'ultraguard-security-suite' ),
+                __( 'Monitored URL', 'ultraguard-security-suite' )         => (string) $this->option( 'uptime_monitor_check_url', home_url() ),
             ],
-            'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=uptime-monitor' ),
-            'cta_label' => __( 'Open Uptime Monitor', 'ultraguard-pro' ),
+            'cta_url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=uptime-monitor' ),
+            'cta_label' => __( 'Open Uptime Monitor', 'ultraguard-security-suite' ),
         ] );
     }
 
@@ -250,8 +250,8 @@ class UptimeMonitorModule extends AbstractModule {
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
             'ajaxUrl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
-                'checking' => __( 'Running uptime and SSL checks...', 'ultraguard-pro' ),
-                'failed'   => __( 'Unable to complete the uptime monitor request.', 'ultraguard-pro' ),
+                'checking' => __( 'Running uptime and SSL checks...', 'ultraguard-security-suite' ),
+                'failed'   => __( 'Unable to complete the uptime monitor request.', 'ultraguard-security-suite' ),
             ],
         ] );
     }

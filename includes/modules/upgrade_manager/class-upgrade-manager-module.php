@@ -42,8 +42,8 @@ class UpgradeManagerModule extends AbstractModule {
 
         $admin->register_page( [
             'id'               => 'upgrade-manager',
-            'page_title'       => __( 'License & Upgrade Center', 'ultraguard-pro' ),
-            'menu_title'       => $is_pro ? __( 'License', 'ultraguard-pro' ) : __( 'License & Upgrade', 'ultraguard-pro' ),
+            'page_title'       => __( 'License & Upgrade Center', 'ultraguard-security-suite' ),
+            'menu_title'       => $is_pro ? __( 'License', 'ultraguard-security-suite' ) : __( 'License & Upgrade', 'ultraguard-security-suite' ),
             'capability'       => 'manage_options',
             'scheme_callback'  => [ new pages\UpgradeManagerDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'        => '',
@@ -55,8 +55,8 @@ class UpgradeManagerModule extends AbstractModule {
 
         $admin->register_page( [
             'id'               => 'upgrade-manager-free',
-            'page_title'       => __( 'Activation', 'ultraguard-pro' ),
-            'menu_title'       => __( 'Activation', 'ultraguard-pro' ),
+            'page_title'       => __( 'Activation', 'ultraguard-security-suite' ),
+            'menu_title'       => __( 'Activation', 'ultraguard-security-suite' ),
             'capability'       => 'manage_options',
             'scheme_callback'  => [ new pages\UpgradeManagerFree( $this->plugin ), 'get_scheme' ],
             'parent_id'        => 'upgrade-manager',
@@ -69,8 +69,8 @@ class UpgradeManagerModule extends AbstractModule {
 
         $admin->register_page( [
             'id'               => 'upgrade-manager-paid',
-            'page_title'       => __( 'Subscription & Entitlements', 'ultraguard-pro' ),
-            'menu_title'       => __( 'Subscription', 'ultraguard-pro' ),
+            'page_title'       => __( 'Subscription & Entitlements', 'ultraguard-security-suite' ),
+            'menu_title'       => __( 'Subscription', 'ultraguard-security-suite' ),
             'capability'       => 'manage_options',
             'scheme_callback'  => [ new pages\UpgradeManagerPaid( $this->plugin ), 'get_scheme' ],
             'parent_id'        => 'upgrade-manager',
@@ -82,8 +82,8 @@ class UpgradeManagerModule extends AbstractModule {
 
         $admin->register_page( [
             'id'               => 'upgrade-manager-settings',
-            'page_title'       => __( 'License & Upgrade Settings', 'ultraguard-pro' ),
-            'menu_title'       => __( 'Settings', 'ultraguard-pro' ),
+            'page_title'       => __( 'License & Upgrade Settings', 'ultraguard-security-suite' ),
+            'menu_title'       => __( 'Settings', 'ultraguard-security-suite' ),
             'capability'       => 'manage_options',
             'scheme_callback'  => [ new pages\UpgradeManagerSettings( $this->plugin ), 'get_scheme' ],
             'parent_id'        => 'upgrade-manager',
@@ -95,8 +95,8 @@ class UpgradeManagerModule extends AbstractModule {
 
         $admin->register_page( [
             'id'               => 'upgrade',
-            'page_title'       => __( 'Upgrade to Pro', 'ultraguard-pro' ),
-            'menu_title'       => __( 'Upgrade to Pro', 'ultraguard-pro' ),
+            'page_title'       => __( 'Upgrade to Pro', 'ultraguard-security-suite' ),
+            'menu_title'       => __( 'Upgrade to Pro', 'ultraguard-security-suite' ),
             'capability'       => 'manage_options',
             'scheme_callback'  => [ new pages\UpgradeManagerDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'        => 'upgrade-manager',

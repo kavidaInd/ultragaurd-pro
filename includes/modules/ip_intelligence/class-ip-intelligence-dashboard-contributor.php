@@ -25,7 +25,7 @@ class IpIntelligenceDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-ip-intel-feed-total',
-            'title'    => __( 'Threat Feed IPs', 'ultraguard-pro' ),
+            'title'    => __( 'Threat Feed IPs', 'ultraguard-security-suite' ),
             'value'    => $stats['feed_total'],
             'format'   => 'number',
             'icon'     => 'dashicons-shield-alt',
@@ -39,9 +39,9 @@ class IpIntelligenceDashboardContributor {
         do_action( 'ultraguard_dashboard_register_status', [
             'id'      => 'status-ip-intelligence',
             'icon'    => 'dashicons-shield-alt',
-            'text'    => __( 'IP Intelligence', 'ultraguard-pro' ),
-            'badge'   => [ 'text' => __( 'Pro', 'ultraguard-pro' ), 'badge_type' => 'info' ],
-            'actions' => [ [ 'type' => 'button', 'text' => __( 'Manage', 'ultraguard-pro' ),'size'  => 'small', 'button_style' => 'secondary','url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=ip-intelligence' ) ] ],
+            'text'    => __( 'IP Intelligence', 'ultraguard-security-suite' ),
+            'badge'   => [ 'text' => __( 'Pro', 'ultraguard-security-suite' ), 'badge_type' => 'info' ],
+            'actions' => [ [ 'type' => 'button', 'text' => __( 'Manage', 'ultraguard-security-suite' ),'size'  => 'small', 'button_style' => 'secondary','url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=ip-intelligence' ) ] ],
         ] );
     }
 }

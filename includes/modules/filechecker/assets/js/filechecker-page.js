@@ -7,7 +7,7 @@
  *     .ultraguard-card-title
  *       .ultraguard-badge              ← status badge (no fc-scan-badge class)
  *     #fc-scan-progress-bar            ← render_wrapper outer div
- *       .ultraguard-progress-bar       ← actual CSS fill bar (set width here)
+ *       .ultraguard-security-suitegress-bar       ← actual CSS fill bar (set width here)
  *       [data-rt-progress-label]       ← percentage text span
  *   .fc-live-stats-row                 ← renderer list wrapper
  *     .ultraguard-list-item            ← Files / Changes / Elapsed rows
@@ -71,7 +71,7 @@
     function progressWrap() { return $('#fc-scan-progress-bar'); }
 
     // Actual CSS fill bar nested inside
-    function progressBar()  { return $('#fc-scan-progress-bar .ultraguard-progress-bar'); }
+    function progressBar()  { return $('#fc-scan-progress-bar .ultraguard-security-suitegress-bar'); }
 
     // Percentage text — PHP outputs [data-rt-progress-label], not .fc-progress-pct
     function progressPct()  { return $('#fc-scan-progress-bar [data-rt-progress-label]'); }
@@ -259,7 +259,7 @@
         }
         state.lastPercent = pct;
 
-        // Update actual CSS fill bar (class .ultraguard-progress-bar)
+        // Update actual CSS fill bar (class .ultraguard-security-suitegress-bar)
         progressBar().css('width', pct + '%').attr('aria-valuenow', pct);
 
         // Update percentage text ([data-rt-progress-label])
@@ -391,7 +391,7 @@
         var css =
             /* Animated striped fill bar */
             '.fc-animated{transition:width .4s ease!important}' +
-            '.fc-striped.ultraguard-progress-bar{' +
+            '.fc-striped.ultraguard-security-suitegress-bar{' +
                 'background-image:linear-gradient(45deg,rgba(255,255,255,.18) 25%,transparent 25%,' +
                 'transparent 50%,rgba(255,255,255,.18) 50%,rgba(255,255,255,.18) 75%,transparent 75%)!important;' +
                 'background-size:28px 28px!important;' +

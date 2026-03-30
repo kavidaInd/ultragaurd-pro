@@ -240,7 +240,7 @@ class DataRenderer extends BaseRenderer {
             } catch ( \Exception $e ) {
                 $content = $instance->handle_render_error(
                     /* translators: %s: string */
-                    sprintf( __( 'Template callback error: %s', 'ultraguard-pro'), $e->getMessage() ),
+                    sprintf( __( 'Template callback error: %s', 'ultraguard-security-suite'), $e->getMessage() ),
                     $scheme
                 );
             }
@@ -287,7 +287,7 @@ class DataRenderer extends BaseRenderer {
 
         if ( empty( $scheme['ajax_action'] ) ) {
             return $instance->handle_render_error(
-                __( 'AJAX action is required', 'ultraguard-pro' ),
+                __( 'AJAX action is required', 'ultraguard-security-suite' ),
                 $scheme
             );
         }
@@ -357,7 +357,7 @@ class DataRenderer extends BaseRenderer {
 
         if ( empty( $template_path ) ) {
             return $instance->handle_render_error(
-                __( 'Template path is required', 'ultraguard-pro'),
+                __( 'Template path is required', 'ultraguard-security-suite'),
                 $scheme
             );
         }
@@ -365,7 +365,7 @@ class DataRenderer extends BaseRenderer {
         $real_path = realpath( $template_path );
         if ( false === $real_path ) {
             return $instance->handle_render_error(
-                __( 'Invalid template path', 'ultraguard-pro'),
+                __( 'Invalid template path', 'ultraguard-security-suite'),
                 $scheme
             );
         }
@@ -373,7 +373,7 @@ class DataRenderer extends BaseRenderer {
         if ( ! is_readable( $real_path ) ) {
             return $instance->handle_render_error(
                 /* translators: %s: string */
-                sprintf( __( 'Template file not readable: %s', 'ultraguard-pro'), esc_html( $template_path ) ),
+                sprintf( __( 'Template file not readable: %s', 'ultraguard-security-suite'), esc_html( $template_path ) ),
                 $scheme
             );
         }
@@ -397,7 +397,7 @@ class DataRenderer extends BaseRenderer {
 
         if ( ! $is_allowed ) {
             return $instance->handle_render_error(
-                __( 'Template path is not allowed', 'ultraguard-pro'),
+                __( 'Template path is not allowed', 'ultraguard-security-suite'),
                 $scheme
             );
         }
@@ -427,7 +427,7 @@ class DataRenderer extends BaseRenderer {
         } catch ( \Exception $e ) {
             $content = $instance->handle_render_error(
                 /* translators: %s: string */
-                sprintf( __( 'Template rendering error: %s', 'ultraguard-pro'), $e->getMessage() ),
+                sprintf( __( 'Template rendering error: %s', 'ultraguard-security-suite'), $e->getMessage() ),
                 $scheme
             );
         }
@@ -479,7 +479,7 @@ class DataRenderer extends BaseRenderer {
 
         if ( empty( $shortcode ) ) {
             return $instance->handle_render_error(
-                __( 'Shortcode name is required', 'ultraguard-pro'),
+                __( 'Shortcode name is required', 'ultraguard-security-suite'),
                 $scheme
             );
         }
@@ -564,7 +564,7 @@ class DataRenderer extends BaseRenderer {
 
         if ( empty( $sidebar_id ) ) {
             return $instance->handle_render_error(
-                __( 'Sidebar ID is required', 'ultraguard-pro'),
+                __( 'Sidebar ID is required', 'ultraguard-security-suite'),
                 $scheme
             );
         }
@@ -575,7 +575,7 @@ class DataRenderer extends BaseRenderer {
             } else {
                 return $instance->handle_render_error(
                     /* translators: %s: string */
-                    sprintf( __( 'Widget area not active: %s', 'ultraguard-pro'), esc_html( $sidebar_id ) ),
+                    sprintf( __( 'Widget area not active: %s', 'ultraguard-security-suite'), esc_html( $sidebar_id ) ),
                     $scheme
                 );
             }
@@ -629,7 +629,7 @@ class DataRenderer extends BaseRenderer {
 
         if ( empty( $menu_id ) ) {
             return $instance->handle_render_error(
-                __( 'Menu ID is required', 'ultraguard-pro'),
+                __( 'Menu ID is required', 'ultraguard-security-suite'),
                 $scheme
             );
         }
@@ -653,7 +653,7 @@ class DataRenderer extends BaseRenderer {
             } else {
                 return $instance->handle_render_error(
                     /* translators: %s: string */
-                    sprintf( __( 'Menu not found: %s', 'ultraguard-pro'), esc_html( $menu_id ) ),
+                    sprintf( __( 'Menu not found: %s', 'ultraguard-security-suite'), esc_html( $menu_id ) ),
                     $scheme
                 );
             }
@@ -772,7 +772,7 @@ class DataRenderer extends BaseRenderer {
                 $headers_html .= sprintf( '<th scope="col">%s</th>', esc_html( $header ) );
             }
         } else {
-            $headers_html = '<th scope="col">' . esc_html__( 'Value', 'ultraguard-pro') . '</th>';
+            $headers_html = '<th scope="col">' . esc_html__( 'Value', 'ultraguard-security-suite') . '</th>';
         }
 
         $rows_html = '';
@@ -826,7 +826,7 @@ class DataRenderer extends BaseRenderer {
         foreach ( $data as $card_data ) {
             $card_data = wp_parse_args( $card_data, array(
                 /* translators: %d: integer */
-                'title'   => sprintf( __( 'Item %d', 'ultraguard-pro'), ++$index ),
+                'title'   => sprintf( __( 'Item %d', 'ultraguard-security-suite'), ++$index ),
                 'content' => '',
                 'footer'  => '',
                 'class'   => 'ultraguard-data-card',
@@ -865,7 +865,7 @@ class DataRenderer extends BaseRenderer {
         $json_string = wp_json_encode( $data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE );
 
         if ( false === $json_string ) {
-            $json_string = __( 'Unable to encode data as JSON', 'ultraguard-pro');
+            $json_string = __( 'Unable to encode data as JSON', 'ultraguard-security-suite');
         }
 
         return sprintf(
@@ -937,8 +937,8 @@ class DataRenderer extends BaseRenderer {
             'style="font-size:24px;width:24px;height:24px;display:block;margin:0 auto 8px;'.
             'animation:ultraguard-spin 1.5s linear infinite;"></span>'.
             '<p style="font-size:13px;font-weight:600;margin:0 0 4px;color:#64748b;">'.
-            esc_html( $msg ?: __( 'Gathering data…', 'ultraguard-pro') ).'</p>'.
-            '<p style="font-size:12px;margin:0;color:#94a3b8;">'.esc_html__( 'Data is being collected. Check back shortly.', 'ultraguard-pro').'</p>'.
+            esc_html( $msg ?: __( 'Gathering data…', 'ultraguard-security-suite') ).'</p>'.
+            '<p style="font-size:12px;margin:0;color:#94a3b8;">'.esc_html__( 'Data is being collected. Check back shortly.', 'ultraguard-security-suite').'</p>'.
             '</div></div>';
     }
     protected function flatten_data( $data ) {
@@ -948,10 +948,10 @@ class DataRenderer extends BaseRenderer {
 
         if ( is_array( $data ) || is_object( $data ) ) {
             $json = wp_json_encode( $data );
-            return $json ?: '<code class="ultraguard-cell-json">' . esc_html__( '[complex data]', 'ultraguard-pro' ) . '</code>';
+            return $json ?: '<code class="ultraguard-cell-json">' . esc_html__( '[complex data]', 'ultraguard-security-suite' ) . '</code>';
         }
 
-        return __( '[Unknown Data Type]', 'ultraguard-pro');
+        return __( '[Unknown Data Type]', 'ultraguard-security-suite');
     }
 
     /**

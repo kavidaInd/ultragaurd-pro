@@ -41,7 +41,7 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
             return;
         }
 
-        $this->send_error( __( 'Insufficient permissions.', 'ultraguard-pro' ), 403, 'permission_denied' );
+        $this->send_error( __( 'Insufficient permissions.', 'ultraguard-security-suite' ), 403, 'permission_denied' );
     }
 
     public function handle_activate_license(): void {
@@ -51,7 +51,7 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
         $email       = sanitize_email( wp_unslash( $_POST['license_email'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Permission helper validates nonce/capability before reading request data.
 
         if ( '' === $license_key ) {
-            $this->send_error( __( 'Enter your license key to activate Pro.', 'ultraguard-pro' ), 400, 'missing_license_key' );
+            $this->send_error( __( 'Enter your license key to activate Pro.', 'ultraguard-security-suite' ), 400, 'missing_license_key' );
         }
 
         $license = LicenseInfo::make()
@@ -62,7 +62,7 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
         if ( $license->failed() ) {
             $error = $license->getError();
             $this->send_error(
-                $error ? $error->get_error_message() : __( 'License activation failed.', 'ultraguard-pro' ),
+                $error ? $error->get_error_message() : __( 'License activation failed.', 'ultraguard-security-suite' ),
                 400,
                 $error ? (string) $error->get_error_code() : 'activation_failed'
             );
@@ -71,9 +71,9 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
         $status = LicenseInfo::make()->force( true )->getStatus();
 
         $this->send_success( [
-            'message'  => __( 'License activated successfully. Paid features are now available.', 'ultraguard-pro' ),
+            'message'  => __( 'License activated successfully. Paid features are now available.', 'ultraguard-security-suite' ),
             'status'   => $status,
-            'redirect' => self_admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade-manager-paid' ),
+            'redirect' => self_admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=upgrade-manager-paid' ),
         ] );
     }
 
@@ -91,7 +91,7 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
         if ( $license->failed() ) {
             $error = $license->getError();
             $this->send_error(
-                $error ? $error->get_error_message() : __( 'Unable to sync this site with the license server.', 'ultraguard-pro' ),
+                $error ? $error->get_error_message() : __( 'Unable to sync this site with the license server.', 'ultraguard-security-suite' ),
                 400,
                 $error ? (string) $error->get_error_code() : 'sync_failed'
             );
@@ -103,7 +103,7 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
             if ( $license->failed() ) {
                 $error = $license->getError();
                 $this->send_error(
-                    $error ? $error->get_error_message() : __( 'Unable to refresh license status.', 'ultraguard-pro' ),
+                    $error ? $error->get_error_message() : __( 'Unable to refresh license status.', 'ultraguard-security-suite' ),
                     400,
                     $error ? (string) $error->get_error_code() : 'refresh_failed'
                 );
@@ -113,7 +113,7 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
         $status = LicenseInfo::make()->force( true )->getStatus();
 
         $this->send_success( [
-            'message' => __( 'License status refreshed and server registration synced.', 'ultraguard-pro' ),
+            'message' => __( 'License status refreshed and server registration synced.', 'ultraguard-security-suite' ),
             'status'  => $status,
         ] );
     }
@@ -123,7 +123,7 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
 
         $stored_key = (string) get_option( LicenseInfo::OPTION_KEY, '' );
         if ( '' === $stored_key ) {
-            $this->send_error( __( 'No active license was found to deactivate.', 'ultraguard-pro' ), 400, 'missing_license' );
+            $this->send_error( __( 'No active license was found to deactivate.', 'ultraguard-security-suite' ), 400, 'missing_license' );
         }
 
         $license = LicenseInfo::make()
@@ -134,15 +134,15 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
         if ( $license->failed() ) {
             $error = $license->getError();
             $this->send_error(
-                $error ? $error->get_error_message() : __( 'Unable to deactivate the license.', 'ultraguard-pro' ),
+                $error ? $error->get_error_message() : __( 'Unable to deactivate the license.', 'ultraguard-security-suite' ),
                 400,
                 $error ? (string) $error->get_error_code() : 'deactivate_failed'
             );
         }
 
         $this->send_success( [
-            'message'  => __( 'License deactivated. UltraGuard is now on the Free plan.', 'ultraguard-pro' ),
-            'redirect' => self_admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade-manager-free' ),
+            'message'  => __( 'License deactivated. UltraGuard is now on the Free plan.', 'ultraguard-security-suite' ),
+            'redirect' => self_admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=upgrade-manager-free' ),
         ] );
     }
 
@@ -157,11 +157,11 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
         ] );
 
         if ( ! $this->plugin->settings->save_module_settings( 'upgrade_manager', $data ) ) {
-            $this->send_error( __( 'Failed to save license manager settings.', 'ultraguard-pro' ), 500, 'save_failed' );
+            $this->send_error( __( 'Failed to save license manager settings.', 'ultraguard-security-suite' ), 500, 'save_failed' );
         }
 
         $this->send_success( [
-            'message' => __( 'License manager settings saved.', 'ultraguard-pro' ),
+            'message' => __( 'License manager settings saved.', 'ultraguard-security-suite' ),
         ] );
     }
 }

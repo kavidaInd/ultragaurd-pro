@@ -38,7 +38,7 @@ class AntivirusDashboardContributor {
         // Stat: Malware found
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-malware-found',
-            'title'    => __( 'Malware Found', 'ultraguard-pro' ),
+            'title'    => __( 'Malware Found', 'ultraguard-security-suite' ),
             'value'    => $threats_found,
             'format'   => 'number',
             'icon'     => 'dashicons-warning',
@@ -53,14 +53,14 @@ class AntivirusDashboardContributor {
         do_action( 'ultraguard_dashboard_register_status', [
             'id'       => 'status-antivirus',
             'icon'     => 'dashicons-search',
-            'text'     => __( 'Antivirus', 'ultraguard-pro' ),
-            'badge'    => [ 'text' => $enabled ? __( 'Active', 'ultraguard-pro' ) : __( 'Off', 'ultraguard-pro' ), 'badge_type' => $enabled ? 'success' : 'secondary' ],
+            'text'     => __( 'Antivirus', 'ultraguard-security-suite' ),
+            'badge'    => [ 'text' => $enabled ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Off', 'ultraguard-security-suite' ), 'badge_type' => $enabled ? 'success' : 'secondary' ],
             'actions'  => [ [
                 'type' => 'button',
-                'text' => __( 'Manage', 'ultraguard-pro' ),
+                'text' => __( 'Manage', 'ultraguard-security-suite' ),
                 'size' => 'small',
                 'button_style' => 'secondary',
-                'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=antivirus' )
+                'url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=antivirus' )
                 ] ],
             'priority' => 30,
         ] );
@@ -68,30 +68,30 @@ class AntivirusDashboardContributor {
         // Coverage bar
         do_action( 'ultraguard_dashboard_register_coverage', [
             'id'       => 'coverage-antivirus',
-            'title'    => __( 'Antivirus', 'ultraguard-pro' ),
+            'title'    => __( 'Antivirus', 'ultraguard-security-suite' ),
             'value'    => $enabled ? ( $threats_found > 0 ? 60 : 100 ) : 0,
             'max'      => 100,
             'status'   => $threats_found > 0 ? 'danger' : ( $enabled ? 'success' : 'secondary' ),
             'label'    => $threats_found > 0
                 /* translators: %d: number */
-                ? sprintf( _n( '%d threat found', '%d threats found', $threats_found, 'ultraguard-pro' ), $threats_found )
-                : __( 'Clean', 'ultraguard-pro' ),
+                ? sprintf( _n( '%d threat found', '%d threats found', $threats_found, 'ultraguard-security-suite' ), $threats_found )
+                : __( 'Clean', 'ultraguard-security-suite' ),
             'priority' => 30,
         ] );
 
         // Quick tile
         do_action( 'ultraguard_dashboard_register_tile', [
-            'title'    => __( 'Antivirus', 'ultraguard-pro' ),
+            'title'    => __( 'Antivirus', 'ultraguard-security-suite' ),
             'icon'     => 'dashicons-search',
-            'content'  => $enabled ? __( 'Active', 'ultraguard-pro' ) : __( 'Inactive', 'ultraguard-pro' ),
-            'footer'   => [ 'type' => 'button', 'text' => __( 'Open', 'ultraguard-pro' ), 'button_style' => 'secondary', 'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=antivirus' ) ],
+            'content'  => $enabled ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Inactive', 'ultraguard-security-suite' ),
+            'footer'   => [ 'type' => 'button', 'text' => __( 'Open', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=antivirus' ) ],
             'priority' => 30,
         ] );
 
         if ( $threats_found > 0 ) {
             do_action( 'ultraguard_dashboard_register_recommendation', [
                 /* translators: %d: number */
-                'title'    => sprintf( _n( '%d malware threat detected — scan and quarantine immediately', '%d malware threats detected — scan and quarantine immediately', $threats_found, 'ultraguard-pro' ), $threats_found ),
+                'title'    => sprintf( _n( '%d malware threat detected — scan and quarantine immediately', '%d malware threats detected — scan and quarantine immediately', $threats_found, 'ultraguard-security-suite' ), $threats_found ),
                 'priority' => 'critical',
             ] );
         }

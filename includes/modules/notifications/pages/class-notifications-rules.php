@@ -41,24 +41,24 @@ class NotificationsRules extends BasePage {
             'class'     => 'ultraguard-notifications-rules-page',
 
             'header' => [
-                'title'    => __( 'Alert Rules', 'ultraguard-pro' ),
-                'subtitle' => __( 'Configure which security events trigger notifications and how they are delivered.', 'ultraguard-pro' ),
+                'title'    => __( 'Alert Rules', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Configure which security events trigger notifications and how they are delivered.', 'ultraguard-security-suite' ),
                 'badge'    => [
                     /* translators: %d: integer */
-                    'text'       => sprintf( __( '%d Active Rule(s)', 'ultraguard-pro' ), $active ),
+                    'text'       => sprintf( __( '%d Active Rule(s)', 'ultraguard-security-suite' ), $active ),
                     'badge_type' => $active > 0 ? 'success' : 'secondary',
                 ],
                 'actions' => [
-                    $this->create_ajax_button( __( 'Send Test Email', 'ultraguard-pro' ), 'ultraguard_notif_send_test',
+                    $this->create_ajax_button( __( 'Send Test Email', 'ultraguard-security-suite' ), 'ultraguard_notif_send_test',
                         [ 'channel' => 'email', 'recipient' => get_option( 'admin_email' ) ], 'secondary', 'dashicons-email-alt' ),
-                    $this->create_url_button(  __( 'Add Rule', 'ultraguard-pro' ), '#rule-form', 'primary', 'dashicons-plus-alt' ),
+                    $this->create_url_button(  __( 'Add Rule', 'ultraguard-security-suite' ), '#rule-form', 'primary', 'dashicons-plus-alt' ),
                 ],
             ],
 
             'data' => [
                 // ── Contextual Pro nudge (free users only) ────────
                 ...( UpgradeManager::should_show_nudge()
-                    ? [ UpgradeManager::inline_hint( 'notification_rules', __( 'Custom rules let you choose exactly which events trigger a notification and where it goes.', 'ultraguard-pro' ) ) ]
+                    ? [ UpgradeManager::inline_hint( 'notification_rules', __( 'Custom rules let you choose exactly which events trigger a notification and where it goes.', 'ultraguard-security-suite' ) ) ]
                     : [] ),
 
 
@@ -66,9 +66,9 @@ class NotificationsRules extends BasePage {
                 [
                     'type'    => 'grid', 'columns' => 12, 'gap' => '16px',
                     'items'   => [
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Rules',  'ultraguard-pro' ), 'value' => $total,          'format' => 'number', 'icon' => 'dashicons-filter',         'class' => 'info'      ] ],
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Active Rules', 'ultraguard-pro' ), 'value' => $active,         'format' => 'number', 'icon' => 'dashicons-yes-alt',        'class' => 'success'   ] ],
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Paused Rules', 'ultraguard-pro' ), 'value' => $total - $active,'format' => 'number', 'icon' => 'dashicons-controls-pause', 'class' => 'secondary' ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Rules',  'ultraguard-security-suite' ), 'value' => $total,          'format' => 'number', 'icon' => 'dashicons-filter',         'class' => 'info'      ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Active Rules', 'ultraguard-security-suite' ), 'value' => $active,         'format' => 'number', 'icon' => 'dashicons-yes-alt',        'class' => 'success'   ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Paused Rules', 'ultraguard-security-suite' ), 'value' => $total - $active,'format' => 'number', 'icon' => 'dashicons-controls-pause', 'class' => 'secondary' ] ],
                     ],
                 ],
 
@@ -77,28 +77,28 @@ class NotificationsRules extends BasePage {
                     'type'               => 'data-table',
                     'id'                 => 'notifications-rules-table',
                     'columns'            => [
-                        'name'               => [ 'title' => __( 'Rule Name',    'ultraguard-pro' ), 'sortable' => true ],
-                        'event_type'         => [ 'title' => __( 'Event',        'ultraguard-pro' ), 'sortable' => true ],
-                        'severity_threshold' => [ 'title' => __( 'Min Severity', 'ultraguard-pro' ) ],
-                        'channel'            => [ 'title' => __( 'Channel',      'ultraguard-pro' ) ],
-                        'recipient'          => [ 'title' => __( 'Recipient',    'ultraguard-pro' ) ],
-                        'cooldown'           => [ 'title' => __( 'Cooldown',     'ultraguard-pro' ) ],
-                        'triggers'           => [ 'title' => __( 'Triggers',     'ultraguard-pro' ), 'sortable' => true ],
-                        'last_fired'         => [ 'title' => __( 'Last Fired',   'ultraguard-pro' ) ],
-                        'status'             => [ 'title' => __( 'Status',       'ultraguard-pro' ) ],
-                        'actions'            => [ 'title' => __( 'Actions',      'ultraguard-pro' ), 'width' => '150px' ],
+                        'name'               => [ 'title' => __( 'Rule Name',    'ultraguard-security-suite' ), 'sortable' => true ],
+                        'event_type'         => [ 'title' => __( 'Event',        'ultraguard-security-suite' ), 'sortable' => true ],
+                        'severity_threshold' => [ 'title' => __( 'Min Severity', 'ultraguard-security-suite' ) ],
+                        'channel'            => [ 'title' => __( 'Channel',      'ultraguard-security-suite' ) ],
+                        'recipient'          => [ 'title' => __( 'Recipient',    'ultraguard-security-suite' ) ],
+                        'cooldown'           => [ 'title' => __( 'Cooldown',     'ultraguard-security-suite' ) ],
+                        'triggers'           => [ 'title' => __( 'Triggers',     'ultraguard-security-suite' ), 'sortable' => true ],
+                        'last_fired'         => [ 'title' => __( 'Last Fired',   'ultraguard-security-suite' ) ],
+                        'status'             => [ 'title' => __( 'Status',       'ultraguard-security-suite' ) ],
+                        'actions'            => [ 'title' => __( 'Actions',      'ultraguard-security-suite' ), 'width' => '150px' ],
                     ],
                     'data'               => $data,
                     'searchable'         => true,
-                    'search_placeholder' => __( 'Search rules…', 'ultraguard-pro' ),
+                    'search_placeholder' => __( 'Search rules…', 'ultraguard-security-suite' ),
                     'bulk_actions'       => [
-                        'bulk_toggle' => __( 'Toggle Active',   'ultraguard-pro' ),
-                        'bulk_delete' => __( 'Delete Selected', 'ultraguard-pro' ),
+                        'bulk_toggle' => __( 'Toggle Active',   'ultraguard-security-suite' ),
+                        'bulk_delete' => __( 'Delete Selected', 'ultraguard-security-suite' ),
                     ],
                     'pagination'         => [ 'enabled' => true, 'page_size' => 20 ],
                     'empty_state'        => [
-                        'title'       => __( 'No alert rules configured', 'ultraguard-pro' ),
-                        'description' => __( 'Use the form below to create your first notification rule.', 'ultraguard-pro' ),
+                        'title'       => __( 'No alert rules configured', 'ultraguard-security-suite' ),
+                        'description' => __( 'Use the form below to create your first notification rule.', 'ultraguard-security-suite' ),
                     ],
                 ],
 
@@ -106,54 +106,54 @@ class NotificationsRules extends BasePage {
                 [
                     'type'  => 'card',
                     'id'    => 'rule-form',
-                    'title' => __( 'Add / Edit Alert Rule', 'ultraguard-pro' ),
+                    'title' => __( 'Add / Edit Alert Rule', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-plus-alt',
                     'data'  => [
-                        [ 'type' => 'text',   'name' => 'name',               'label' => __( 'Rule Name',            'ultraguard-pro' ), 'required' => true, 'placeholder' => __( 'e.g. Email me on malware detection', 'ultraguard-pro' ) ],
+                        [ 'type' => 'text',   'name' => 'name',               'label' => __( 'Rule Name',            'ultraguard-security-suite' ), 'required' => true, 'placeholder' => __( 'e.g. Email me on malware detection', 'ultraguard-security-suite' ) ],
                         [
                             'type'    => 'select',
                             'name'    => 'event_type',
-                            'label'   => __( 'Event Type', 'ultraguard-pro' ),
+                            'label'   => __( 'Event Type', 'ultraguard-security-suite' ),
                             'options' => $this->get_event_type_options(),
                         ],
                         [
                             'type'    => 'select',
                             'name'    => 'severity_threshold',
-                            'label'   => __( 'Minimum Severity', 'ultraguard-pro' ),
+                            'label'   => __( 'Minimum Severity', 'ultraguard-security-suite' ),
                             'options' => [
-                                'info'     => __( 'Info (everything)',    'ultraguard-pro' ),
-                                'low'      => __( 'Low',                  'ultraguard-pro' ),
-                                'medium'   => __( 'Medium',               'ultraguard-pro' ),
-                                'high'     => __( 'High',                 'ultraguard-pro' ),
-                                'critical' => __( 'Critical (urgent only)','ultraguard-pro' ),
+                                'info'     => __( 'Info (everything)',    'ultraguard-security-suite' ),
+                                'low'      => __( 'Low',                  'ultraguard-security-suite' ),
+                                'medium'   => __( 'Medium',               'ultraguard-security-suite' ),
+                                'high'     => __( 'High',                 'ultraguard-security-suite' ),
+                                'critical' => __( 'Critical (urgent only)','ultraguard-security-suite' ),
                             ],
                             'default' => 'medium',
                         ],
                         [
                             'type'    => 'select',
                             'name'    => 'channel',
-                            'label'   => __( 'Notification Channel', 'ultraguard-pro' ),
+                            'label'   => __( 'Notification Channel', 'ultraguard-security-suite' ),
                             'options' => [
-                                'email'        => __( 'Email',          'ultraguard-pro' ),
-                                'admin_notice' => __( 'Admin Notice',   'ultraguard-pro' ),
-                                'webhook'      => __( 'Webhook',        'ultraguard-pro' ),
-                                'slack'        => __( 'Slack',          'ultraguard-pro' ),
+                                'email'        => __( 'Email',          'ultraguard-security-suite' ),
+                                'admin_notice' => __( 'Admin Notice',   'ultraguard-security-suite' ),
+                                'webhook'      => __( 'Webhook',        'ultraguard-security-suite' ),
+                                'slack'        => __( 'Slack',          'ultraguard-security-suite' ),
                             ],
                             'default' => 'email',
                         ],
-                        [ 'type' => 'text',     'name' => 'recipient',        'label' => __( 'Recipient',              'ultraguard-pro' ), 'placeholder' => get_option( 'admin_email' ), 'description' => __( 'Email address, Slack webhook URL, or HTTP endpoint URL.', 'ultraguard-pro' ) ],
-                        [ 'type' => 'text',     'name' => 'subject_template', 'label' => __( 'Subject Template',       'ultraguard-pro' ), 'placeholder' => '[{site_name}] Security Alert: {event_type}', 'description' => __( 'Supports {placeholders}: {event_type}, {severity}, {ip}, {time}, {site_name}, {site_url}, {count}, {username}.', 'ultraguard-pro' ) ],
-                        [ 'type' => 'textarea', 'name' => 'message_template', 'label' => __( 'Message Template',       'ultraguard-pro' ), 'rows' => 6, 'placeholder' => "Security event detected on {site_name}.\n\nEvent: {event_type}\nSeverity: {severity}\nIP: {ip}\nTime: {time}" ],
-                        [ 'type' => 'text',     'name' => 'webhook_secret',   'label' => __( 'Webhook HMAC Secret',    'ultraguard-pro' ), 'description' => __( 'Optional: sign webhook payloads with HMAC-SHA256.', 'ultraguard-pro' ), 'placeholder' => __( 'Leave blank to disable signing', 'ultraguard-pro' ) ],
-                        [ 'type' => 'number',   'name' => 'cooldown_minutes', 'label' => __( 'Cooldown (minutes)',     'ultraguard-pro' ), 'min' => 0, 'max' => 1440, 'default' => 60, 'description' => __( 'Minimum time between repeated alerts of this type.', 'ultraguard-pro' ) ],
-                        [ 'type' => 'toggle',   'name' => 'is_active',        'label' => __( 'Enable Rule',            'ultraguard-pro' ), 'default' => true ],
+                        [ 'type' => 'text',     'name' => 'recipient',        'label' => __( 'Recipient',              'ultraguard-security-suite' ), 'placeholder' => get_option( 'admin_email' ), 'description' => __( 'Email address, Slack webhook URL, or HTTP endpoint URL.', 'ultraguard-security-suite' ) ],
+                        [ 'type' => 'text',     'name' => 'subject_template', 'label' => __( 'Subject Template',       'ultraguard-security-suite' ), 'placeholder' => '[{site_name}] Security Alert: {event_type}', 'description' => __( 'Supports {placeholders}: {event_type}, {severity}, {ip}, {time}, {site_name}, {site_url}, {count}, {username}.', 'ultraguard-security-suite' ) ],
+                        [ 'type' => 'textarea', 'name' => 'message_template', 'label' => __( 'Message Template',       'ultraguard-security-suite' ), 'rows' => 6, 'placeholder' => "Security event detected on {site_name}.\n\nEvent: {event_type}\nSeverity: {severity}\nIP: {ip}\nTime: {time}" ],
+                        [ 'type' => 'text',     'name' => 'webhook_secret',   'label' => __( 'Webhook HMAC Secret',    'ultraguard-security-suite' ), 'description' => __( 'Optional: sign webhook payloads with HMAC-SHA256.', 'ultraguard-security-suite' ), 'placeholder' => __( 'Leave blank to disable signing', 'ultraguard-security-suite' ) ],
+                        [ 'type' => 'number',   'name' => 'cooldown_minutes', 'label' => __( 'Cooldown (minutes)',     'ultraguard-security-suite' ), 'min' => 0, 'max' => 1440, 'default' => 60, 'description' => __( 'Minimum time between repeated alerts of this type.', 'ultraguard-security-suite' ) ],
+                        [ 'type' => 'toggle',   'name' => 'is_active',        'label' => __( 'Enable Rule',            'ultraguard-security-suite' ), 'default' => true ],
                     ],
                     'footer' => [
                         'type'      => 'button-group',
                         'alignment' => 'right',
                         'buttons'   => [
-                            $this->create_ajax_button( __( 'Test Rule', 'ultraguard-pro' ), 'ultraguard_notif_test_rule', [], 'secondary', 'dashicons-email-alt' ),
-                            $this->create_ajax_button( __( 'Save Rule', 'ultraguard-pro' ), 'ultraguard_notif_save_rule', [], 'primary',   'dashicons-saved'     ),
+                            $this->create_ajax_button( __( 'Test Rule', 'ultraguard-security-suite' ), 'ultraguard_notif_test_rule', [], 'secondary', 'dashicons-email-alt' ),
+                            $this->create_ajax_button( __( 'Save Rule', 'ultraguard-security-suite' ), 'ultraguard_notif_save_rule', [], 'primary',   'dashicons-saved'     ),
                         ],
                     ],
                 ],
@@ -176,17 +176,17 @@ class NotificationsRules extends BasePage {
         $nonce         = $this->create_nonce();
         $event_opts    = $this->get_event_type_options();
         $sev_opts      = [
-            'info'     => __( 'Info (everything)',     'ultraguard-pro' ),
-            'low'      => __( 'Low',                   'ultraguard-pro' ),
-            'medium'   => __( 'Medium',                'ultraguard-pro' ),
-            'high'     => __( 'High',                  'ultraguard-pro' ),
-            'critical' => __( 'Critical (urgent only)','ultraguard-pro' ),
+            'info'     => __( 'Info (everything)',     'ultraguard-security-suite' ),
+            'low'      => __( 'Low',                   'ultraguard-security-suite' ),
+            'medium'   => __( 'Medium',                'ultraguard-security-suite' ),
+            'high'     => __( 'High',                  'ultraguard-security-suite' ),
+            'critical' => __( 'Critical (urgent only)','ultraguard-security-suite' ),
         ];
         $channel_opts  = [
-            'email'        => __( 'Email',        'ultraguard-pro' ),
-            'admin_notice' => __( 'Admin Notice', 'ultraguard-pro' ),
-            'webhook'      => __( 'Webhook',      'ultraguard-pro' ),
-            'slack'        => __( 'Slack',        'ultraguard-pro' ),
+            'email'        => __( 'Email',        'ultraguard-security-suite' ),
+            'admin_notice' => __( 'Admin Notice', 'ultraguard-security-suite' ),
+            'webhook'      => __( 'Webhook',      'ultraguard-security-suite' ),
+            'slack'        => __( 'Slack',        'ultraguard-security-suite' ),
         ];
 
         foreach ( $rows as $r ) {
@@ -199,19 +199,19 @@ class NotificationsRules extends BasePage {
             $view_modal = [
                 'id'      => 'notif-rule-view-' . $id,
                 /* translators: %s: string */
-                'title'   => sprintf( __( 'Rule: %s', 'ultraguard-pro' ), esc_html( $r['name'] ?? '' ) ),
+                'title'   => sprintf( __( 'Rule: %s', 'ultraguard-security-suite' ), esc_html( $r['name'] ?? '' ) ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [
-                    [ 'type' => 'text',     'name' => 'vrn',  'label' => __( 'Rule Name',        'ultraguard-pro' ), 'value' => esc_html( $r['name']               ?? '' ),                                    'readonly' => true ],
-                    [ 'type' => 'select',   'name' => 'vret', 'label' => __( 'Event Type',        'ultraguard-pro' ), 'value' => esc_attr( $r['event_type']         ?? '*' ),     'options' => $event_opts,   'readonly' => true ],
-                    [ 'type' => 'select',   'name' => 'vrst', 'label' => __( 'Min Severity',      'ultraguard-pro' ), 'value' => esc_attr( $severity ),              'options' => $sev_opts,                   'readonly' => true ],
-                    [ 'type' => 'select',   'name' => 'vrch', 'label' => __( 'Channel',           'ultraguard-pro' ), 'value' => esc_attr( $channel ),               'options' => $channel_opts,               'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vrrc', 'label' => __( 'Recipient',         'ultraguard-pro' ), 'value' => esc_html( $r['recipient']           ?? '' ),                                    'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vrcd', 'label' => __( 'Cooldown (min)',    'ultraguard-pro' ), 'value' => (string) (int) ( $r['cooldown_minutes'] ?? 60 ),                               'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vrtc', 'label' => __( 'Total Triggers',   'ultraguard-pro' ), 'value' => number_format_i18n( (int) ( $r['trigger_count'] ?? 0 ) ),                       'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vrlf', 'label' => __( 'Last Fired',       'ultraguard-pro' ), 'value' => $r['last_triggered_at'] ? esc_html( $this->format_time_ago( $r['last_triggered_at'] ) ) : __( 'Never', 'ultraguard-pro' ), 'readonly' => true ],
-                    [ 'type' => 'textarea', 'name' => 'vrst', 'label' => __( 'Subject Template', 'ultraguard-pro' ), 'value' => esc_html( $r['subject_template']    ?? '' ), 'rows' => 2,                      'readonly' => true ],
-                    [ 'type' => 'textarea', 'name' => 'vrmt', 'label' => __( 'Message Template', 'ultraguard-pro' ), 'value' => esc_html( $r['message_template']   ?? '' ), 'rows' => 4,                      'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vrn',  'label' => __( 'Rule Name',        'ultraguard-security-suite' ), 'value' => esc_html( $r['name']               ?? '' ),                                    'readonly' => true ],
+                    [ 'type' => 'select',   'name' => 'vret', 'label' => __( 'Event Type',        'ultraguard-security-suite' ), 'value' => esc_attr( $r['event_type']         ?? '*' ),     'options' => $event_opts,   'readonly' => true ],
+                    [ 'type' => 'select',   'name' => 'vrst', 'label' => __( 'Min Severity',      'ultraguard-security-suite' ), 'value' => esc_attr( $severity ),              'options' => $sev_opts,                   'readonly' => true ],
+                    [ 'type' => 'select',   'name' => 'vrch', 'label' => __( 'Channel',           'ultraguard-security-suite' ), 'value' => esc_attr( $channel ),               'options' => $channel_opts,               'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vrrc', 'label' => __( 'Recipient',         'ultraguard-security-suite' ), 'value' => esc_html( $r['recipient']           ?? '' ),                                    'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vrcd', 'label' => __( 'Cooldown (min)',    'ultraguard-security-suite' ), 'value' => (string) (int) ( $r['cooldown_minutes'] ?? 60 ),                               'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vrtc', 'label' => __( 'Total Triggers',   'ultraguard-security-suite' ), 'value' => number_format_i18n( (int) ( $r['trigger_count'] ?? 0 ) ),                       'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vrlf', 'label' => __( 'Last Fired',       'ultraguard-security-suite' ), 'value' => $r['last_triggered_at'] ? esc_html( $this->format_time_ago( $r['last_triggered_at'] ) ) : __( 'Never', 'ultraguard-security-suite' ), 'readonly' => true ],
+                    [ 'type' => 'textarea', 'name' => 'vrst', 'label' => __( 'Subject Template', 'ultraguard-security-suite' ), 'value' => esc_html( $r['subject_template']    ?? '' ), 'rows' => 2,                      'readonly' => true ],
+                    [ 'type' => 'textarea', 'name' => 'vrmt', 'label' => __( 'Message Template', 'ultraguard-security-suite' ), 'value' => esc_html( $r['message_template']   ?? '' ), 'rows' => 4,                      'readonly' => true ],
                 ] ),
             ];
 
@@ -219,17 +219,17 @@ class NotificationsRules extends BasePage {
             $edit_modal = [
                 'id'      => 'notif-rule-edit-' . $id,
                 /* translators: %s: string */
-                'title'   => sprintf( __( 'Edit Rule: %s', 'ultraguard-pro' ), esc_html( $r['name'] ?? '' ) ),
+                'title'   => sprintf( __( 'Edit Rule: %s', 'ultraguard-security-suite' ), esc_html( $r['name'] ?? '' ) ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [
-                    [ 'type' => 'text',     'name' => 'name',               'label' => __( 'Rule Name',           'ultraguard-pro' ), 'value' => esc_html( $r['name']             ?? '' ), 'required' => true ],
-                    [ 'type' => 'select',   'name' => 'event_type',         'label' => __( 'Event Type',           'ultraguard-pro' ), 'value' => esc_attr( $r['event_type']       ?? '*' ),     'options' => $event_opts ],
-                    [ 'type' => 'select',   'name' => 'severity_threshold', 'label' => __( 'Minimum Severity',    'ultraguard-pro' ), 'value' => esc_attr( $severity ),             'options' => $sev_opts ],
-                    [ 'type' => 'select',   'name' => 'channel',            'label' => __( 'Channel',             'ultraguard-pro' ), 'value' => esc_attr( $channel ),              'options' => $channel_opts ],
-                    [ 'type' => 'text',     'name' => 'recipient',          'label' => __( 'Recipient',           'ultraguard-pro' ), 'value' => esc_html( $r['recipient']          ?? '' ) ],
-                    [ 'type' => 'text',     'name' => 'subject_template',   'label' => __( 'Subject Template',    'ultraguard-pro' ), 'value' => esc_html( $r['subject_template']   ?? '' ) ],
-                    [ 'type' => 'number',   'name' => 'cooldown_minutes',   'label' => __( 'Cooldown (minutes)',  'ultraguard-pro' ), 'value' => (string) (int) ( $r['cooldown_minutes'] ?? 60 ), 'min' => 0, 'max' => 1440 ],
-                    [ 'type' => 'toggle',   'name' => 'is_active',          'label' => __( 'Enable Rule',         'ultraguard-pro' ), 'value' => $active ? '1' : '0' ],
+                    [ 'type' => 'text',     'name' => 'name',               'label' => __( 'Rule Name',           'ultraguard-security-suite' ), 'value' => esc_html( $r['name']             ?? '' ), 'required' => true ],
+                    [ 'type' => 'select',   'name' => 'event_type',         'label' => __( 'Event Type',           'ultraguard-security-suite' ), 'value' => esc_attr( $r['event_type']       ?? '*' ),     'options' => $event_opts ],
+                    [ 'type' => 'select',   'name' => 'severity_threshold', 'label' => __( 'Minimum Severity',    'ultraguard-security-suite' ), 'value' => esc_attr( $severity ),             'options' => $sev_opts ],
+                    [ 'type' => 'select',   'name' => 'channel',            'label' => __( 'Channel',             'ultraguard-security-suite' ), 'value' => esc_attr( $channel ),              'options' => $channel_opts ],
+                    [ 'type' => 'text',     'name' => 'recipient',          'label' => __( 'Recipient',           'ultraguard-security-suite' ), 'value' => esc_html( $r['recipient']          ?? '' ) ],
+                    [ 'type' => 'text',     'name' => 'subject_template',   'label' => __( 'Subject Template',    'ultraguard-security-suite' ), 'value' => esc_html( $r['subject_template']   ?? '' ) ],
+                    [ 'type' => 'number',   'name' => 'cooldown_minutes',   'label' => __( 'Cooldown (minutes)',  'ultraguard-security-suite' ), 'value' => (string) (int) ( $r['cooldown_minutes'] ?? 60 ), 'min' => 0, 'max' => 1440 ],
+                    [ 'type' => 'toggle',   'name' => 'is_active',          'label' => __( 'Enable Rule',         'ultraguard-security-suite' ), 'value' => $active ? '1' : '0' ],
                 ] ),
                 'footer' => $this->modal_footer_save( 'ultraguard_notif_save_rule', [ 'rule_id' => $id ] ),
             ];
@@ -245,26 +245,26 @@ class NotificationsRules extends BasePage {
                 ],
                 'channel'    => [ 'content' => ucfirst( $channel ), 'class' => 'info' ],
                 'recipient'  => esc_html( substr( $r['recipient'] ?? '', 0, 40 ) . ( strlen( $r['recipient'] ?? '' ) > 40 ? '…' : '' ) ),
-                'cooldown'   => ( (int) ( $r['cooldown_minutes'] ?? 60 ) ) . __( ' min', 'ultraguard-pro' ),
+                'cooldown'   => ( (int) ( $r['cooldown_minutes'] ?? 60 ) ) . __( ' min', 'ultraguard-security-suite' ),
                 'triggers'   => number_format_i18n( (int) ( $r['trigger_count'] ?? 0 ) ),
                 'last_fired' => $r['last_triggered_at']
                     ? esc_html( $this->format_time_ago( $r['last_triggered_at'] ) )
-                    : __( 'Never', 'ultraguard-pro' ),
+                    : __( 'Never', 'ultraguard-security-suite' ),
                 'status' => [
-                    'content' => $active ? __( 'Active', 'ultraguard-pro' ) : __( 'Paused', 'ultraguard-pro' ),
+                    'content' => $active ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Paused', 'ultraguard-security-suite' ),
                     'class'   => $active ? 'success' : 'secondary',
                 ],
                 'actions' => $this->row_actions( [
-                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-visibility',       'button_style' => 'secondary', 'title' => __( 'View details',  'ultraguard-pro' ), 'modal' => $view_modal ],
-                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-edit',             'button_style' => 'primary',   'title' => __( 'Edit rule',     'ultraguard-pro' ), 'modal' => $edit_modal ],
-                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-email-alt',        'button_style' => 'secondary', 'title' => __( 'Send test',     'ultraguard-pro' ),
+                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-visibility',       'button_style' => 'secondary', 'title' => __( 'View details',  'ultraguard-security-suite' ), 'modal' => $view_modal ],
+                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-edit',             'button_style' => 'primary',   'title' => __( 'Edit rule',     'ultraguard-security-suite' ), 'modal' => $edit_modal ],
+                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-email-alt',        'button_style' => 'secondary', 'title' => __( 'Send test',     'ultraguard-security-suite' ),
                       'ajax' => [ 'action' => 'ultraguard_notif_test_rule', 'nonce' => $nonce, 'data' => [ 'rule_id' => $id ] ] ],
                     [ 'type' => 'button', 'text' => '', 'icon' => $active ? 'dashicons-controls-pause' : 'dashicons-controls-play', 'button_style' => $active ? 'warning' : 'success',
-                      'title' => $active ? __( 'Pause rule', 'ultraguard-pro' ) : __( 'Enable rule', 'ultraguard-pro' ),
+                      'title' => $active ? __( 'Pause rule', 'ultraguard-security-suite' ) : __( 'Enable rule', 'ultraguard-security-suite' ),
                       'ajax' => [ 'action' => 'ultraguard_notif_toggle_rule', 'nonce' => $nonce, 'data' => [ 'rule_id' => $id ] ] ],
-                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-trash', 'button_style' => 'danger', 'title' => __( 'Delete rule', 'ultraguard-pro' ),
+                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-trash', 'button_style' => 'danger', 'title' => __( 'Delete rule', 'ultraguard-security-suite' ),
                       /* translators: %s: string */
-                      'ajax' => [ 'action' => 'ultraguard_notif_delete_rule', 'nonce' => $nonce, 'data' => [ 'rule_id' => $id ], 'confirm' => sprintf( __( 'Delete rule "%s"?', 'ultraguard-pro' ), esc_js( $r['name'] ?? '' ) ) ] ],
+                      'ajax' => [ 'action' => 'ultraguard_notif_delete_rule', 'nonce' => $nonce, 'data' => [ 'rule_id' => $id ], 'confirm' => sprintf( __( 'Delete rule "%s"?', 'ultraguard-security-suite' ), esc_js( $r['name'] ?? '' ) ) ] ],
                 ] ),
             ];
         }
@@ -293,15 +293,15 @@ class NotificationsRules extends BasePage {
      */
     private function get_event_type_options(): array {
         return apply_filters( 'ultraguard_notification_event_types', [
-            '*'                   => __( '* Any Event',                  'ultraguard-pro' ),
-            'request_blocked'     => __( 'Request Blocked (Firewall)',    'ultraguard-pro' ),
-            'rate_limit_exceeded' => __( 'Brute Force / Rate Limit',     'ultraguard-pro' ),
-            'malware_detected'    => __( 'Malware Detected (Antivirus)', 'ultraguard-pro' ),
-            'file_modified'       => __( 'File Modified (File Checker)', 'ultraguard-pro' ),
-            'ip_locked_out'       => __( 'IP Locked Out',                'ultraguard-pro' ),
-            'admin_login'         => __( 'Admin Login',                  'ultraguard-pro' ),
-            'vulnerability_found' => __( 'Vulnerability Found',          'ultraguard-pro' ),
-            'scan_completed'      => __( 'Scan Completed',               'ultraguard-pro' ),
+            '*'                   => __( '* Any Event',                  'ultraguard-security-suite' ),
+            'request_blocked'     => __( 'Request Blocked (Firewall)',    'ultraguard-security-suite' ),
+            'rate_limit_exceeded' => __( 'Brute Force / Rate Limit',     'ultraguard-security-suite' ),
+            'malware_detected'    => __( 'Malware Detected (Antivirus)', 'ultraguard-security-suite' ),
+            'file_modified'       => __( 'File Modified (File Checker)', 'ultraguard-security-suite' ),
+            'ip_locked_out'       => __( 'IP Locked Out',                'ultraguard-security-suite' ),
+            'admin_login'         => __( 'Admin Login',                  'ultraguard-security-suite' ),
+            'vulnerability_found' => __( 'Vulnerability Found',          'ultraguard-security-suite' ),
+            'scan_completed'      => __( 'Scan Completed',               'ultraguard-security-suite' ),
         ] );
     }
 }

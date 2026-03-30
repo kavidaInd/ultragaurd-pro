@@ -80,8 +80,8 @@ class LoginProtectModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'login-protect',
-            'page_title'      => __( 'Login URL Protection', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Login Protect', 'ultraguard-pro' ),
+            'page_title'      => __( 'Login URL Protection', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Login Protect', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\LoginProtectDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'       => '',
@@ -92,8 +92,8 @@ class LoginProtectModule extends AbstractModule {
 
         $admin->register_page( [
             'id'              => 'login-protect-settings',
-            'page_title'      => __( 'Login Protect Settings', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Settings', 'ultraguard-pro' ),
+            'page_title'      => __( 'Login Protect Settings', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Settings', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\LoginProtectSettings( $this->plugin ), 'get_scheme' ],
             'parent_id'       => 'login-protect',

@@ -65,10 +65,10 @@ class DeactivationAjax {
         $removed_summary = $this->flatten_cleanup_summary( $cleanup_summary );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Thank you for your feedback. Deactivating now...', 'ultraguard-pro' ) )
+            ->success( __( 'Thank you for your feedback. Deactivating now...', 'ultraguard-security-suite' ) )
             ->addData( 'removed', $removed_summary )
             ->addData( 'redirect', $this->deactivation_url() )
-            ->addNotification( __( 'Thank you for your feedback. Deactivating now...', 'ultraguard-pro' ), 'success' )
+            ->addNotification( __( 'Thank you for your feedback. Deactivating now...', 'ultraguard-security-suite' ), 'success' )
             ->addRedirect( $this->deactivation_url(), 400 )
             ->send();
     }
@@ -83,9 +83,9 @@ class DeactivationAjax {
         \UltraguardPro\ultraguard_pro_cleanup_runtime();
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Deactivating...', 'ultraguard-pro' ) )
+            ->success( __( 'Deactivating...', 'ultraguard-security-suite' ) )
             ->addData( 'redirect', $this->deactivation_url() )
-            ->addNotification( __( 'Deactivating...', 'ultraguard-pro' ), 'info' )
+            ->addNotification( __( 'Deactivating...', 'ultraguard-security-suite' ), 'info' )
             ->addRedirect( $this->deactivation_url(), 250 )
             ->send();
     }
@@ -111,7 +111,7 @@ class DeactivationAjax {
     // -------------------------------------------------------------------------
 
     private function deactivation_url(): string {
-        $basename = defined( 'ULTRAGUARD_PRO_BASENAME' ) ? ULTRAGUARD_PRO_BASENAME : 'ultraguard-pro/ultraguard-pro.php';
+        $basename = defined( 'ULTRAGUARD_PRO_BASENAME' ) ? ULTRAGUARD_PRO_BASENAME : 'ultraguard-security-suite/ultraguard-security-suite.php';
 
         return add_query_arg(
             [
@@ -126,12 +126,12 @@ class DeactivationAjax {
     private function verify(): void {
         if ( ! check_ajax_referer( OnboardingModule::NONCE_ACTION, 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
         if ( ! current_user_can( 'activate_plugins' ) ) {
             AjaxResponseBuilder::make()
-                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->permissionError( __( 'Permission denied.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
     }

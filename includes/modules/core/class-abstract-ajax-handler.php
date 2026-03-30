@@ -177,12 +177,12 @@ abstract class AbstractAjaxHandler {
     protected function verify(): void {
         if ( ! check_ajax_referer( static::NONCE, 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
         if ( ! is_user_logged_in() ) {
             AjaxResponseBuilder::make()
-                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->permissionError( __( 'Permission denied.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
     }
@@ -194,7 +194,7 @@ abstract class AbstractAjaxHandler {
     protected function verify_nonce_only(): void {
         if ( ! check_ajax_referer( static::NONCE, 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
     }
@@ -213,7 +213,7 @@ abstract class AbstractAjaxHandler {
 
         if ( ! $has_capability ) {
             AjaxResponseBuilder::make()
-                ->permissionError( __( 'Insufficient permissions.', 'ultraguard-pro' ) )
+                ->permissionError( __( 'Insufficient permissions.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
     }
@@ -298,7 +298,7 @@ abstract class AbstractAjaxHandler {
      */
     protected function save_export( string $filename, string $content ): string {
         $upload  = wp_upload_dir();
-        $dir     = trailingslashit( $upload['basedir'] ) . 'ultraguard-pro/exports/';
+        $dir     = trailingslashit( $upload['basedir'] ) . 'ultraguard-security-suite/exports/';
         wp_mkdir_p( $dir );
 
         if ( ! file_exists( $dir . 'index.php' ) ) {
@@ -317,6 +317,6 @@ abstract class AbstractAjaxHandler {
 
         file_put_contents( $dir . sanitize_file_name( $filename ), $content );
 
-        return trailingslashit( $upload['baseurl'] ) . 'ultraguard-pro/exports/' . sanitize_file_name( $filename );
+        return trailingslashit( $upload['baseurl'] ) . 'ultraguard-security-suite/exports/' . sanitize_file_name( $filename );
     }
 }

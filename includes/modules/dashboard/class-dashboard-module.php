@@ -71,8 +71,8 @@ class DashboardModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'dashboard',
-            'page_title'      => __( 'Security Dashboard', 'ultraguard-pro' ),
-            'menu_title'      => __( 'UltraGuard', 'ultraguard-pro' ),
+            'page_title'      => __( 'Security Dashboard', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'UltraGuard', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ $this->get_dashboard_page(), 'get_scheme' ],
             'is_parent'       => true,
@@ -83,8 +83,8 @@ class DashboardModule extends AbstractModule {
 
         $admin->register_page( [
             'id'              => 'modules-manager',
-            'page_title'      => __( 'Module Manager', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Modules', 'ultraguard-pro' ),
+            'page_title'      => __( 'Module Manager', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Modules', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ pages\ModulesManagerPage::class, $this->plugin ],
             'parent_id'       => 'dashboard',
@@ -104,13 +104,13 @@ class DashboardModule extends AbstractModule {
         // Verify nonce first, then capability — same order as wp_die() semantics
         if ( ! check_ajax_referer( 'ultraguard_dashboard_refresh', 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
 
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()
-                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->permissionError( __( 'Permission denied.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
 
@@ -125,9 +125,9 @@ class DashboardModule extends AbstractModule {
         delete_transient( 'ultraguard_dashboard_overview' );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Dashboard refreshed.', 'ultraguard-pro' ) )
+            ->success( __( 'Dashboard refreshed.', 'ultraguard-security-suite' ) )
             ->addData( 'timestamp', current_time( 'mysql', true ) )
-            ->addNotification( __( 'Dashboard data refreshed successfully.', 'ultraguard-pro' ), 'success' )
+            ->addNotification( __( 'Dashboard data refreshed successfully.', 'ultraguard-security-suite' ), 'success' )
             ->addAction( [
                 'type'  => 'trigger',
                 'event' => 'ultraguard:dashboard:refreshed',

@@ -38,8 +38,8 @@ class DashboardSettings extends BasePage {
             'class'     => 'ultraguard-settings-page',
             'header'    => [
                 'id'       => 'settings-header',
-                'title'    => __( 'UltraGuard Pro Settings', 'ultraguard-pro' ),
-                'subtitle' => __( 'Global configuration options for the UltraGuard Pro plugin.', 'ultraguard-pro' ),
+                'title'    => __( 'UltraGuard Pro Settings', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Global configuration options for the UltraGuard Pro plugin.', 'ultraguard-security-suite' ),
                 'icon'     => 'dashicons-admin-settings',
             ],
             'data' => [ [
@@ -54,7 +54,7 @@ class DashboardSettings extends BasePage {
                 'action' => 'ultraguard_save_consolidated_settings',
                 'nonce'  => $nonce,
                 'submit' => [
-                    'text'         => __( 'Save Settings', 'ultraguard-pro' ),
+                    'text'         => __( 'Save Settings', 'ultraguard-security-suite' ),
                     'button_style' => 'primary',
                 ],
             ],
@@ -73,13 +73,13 @@ class DashboardSettings extends BasePage {
         return [
             [
                 'id'    => 'general',
-                'title' => __( 'General', 'ultraguard-pro' ),
+                'title' => __( 'General', 'ultraguard-security-suite' ),
                 'icon'  => 'dashicons-admin-generic',
                 'data'  => $this->build_general_tab(),
             ],
             [
                 'id'    => 'advanced',
-                'title' => __( 'Advanced', 'ultraguard-pro' ),
+                'title' => __( 'Advanced', 'ultraguard-security-suite' ),
                 'icon'  => 'dashicons-admin-tools',
                 'data'  => $this->build_advanced_tab(),
             ],
@@ -101,19 +101,19 @@ class DashboardSettings extends BasePage {
             'items' => [
                 [ 'span' => 6, 'component' => [
                     'type'  => 'card',
-                    'title' => __( 'Plugin Status', 'ultraguard-pro' ),
+                    'title' => __( 'Plugin Status', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-shield-alt',
                     'data'  => [
-                        [ 'type' => 'toggle', 'name' => 'plugin_enabled', 'label' => __( 'Enable UltraGuard Pro', 'ultraguard-pro' ), 'description' => __( 'Master switch. Disabling this deactivates all security modules.', 'ultraguard-pro' ), 'default' => (bool) $s( 'plugin_enabled', true ) ],
+                        [ 'type' => 'toggle', 'name' => 'plugin_enabled', 'label' => __( 'Enable UltraGuard Pro', 'ultraguard-security-suite' ), 'description' => __( 'Master switch. Disabling this deactivates all security modules.', 'ultraguard-security-suite' ), 'default' => (bool) $s( 'plugin_enabled', true ) ],
                     ],
                 ] ],
                 [ 'span' => 6, 'component' => [
                     'type'  => 'card',
-                    'title' => __( 'Contact & Notifications', 'ultraguard-pro' ),
+                    'title' => __( 'Contact & Notifications', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-email',
                     'data'  => [
-                        [ 'type' => 'text',   'name' => 'admin_email',              'label' => __( 'Admin Email',           'ultraguard-pro' ), 'placeholder' => get_option( 'admin_email' ), 'description' => __( 'Used as the fallback for all security alerts.', 'ultraguard-pro' ), 'default' => $s( 'admin_email', get_option( 'admin_email' ) ) ],
-                        [ 'type' => 'toggle', 'name' => 'is_email_notifications',   'label' => __( 'Global Email Alerts',   'ultraguard-pro' ), 'description' => __( 'Allow modules to send email notifications.', 'ultraguard-pro' ), 'default' => (bool) $s( 'is_email_notifications', false ) ],
+                        [ 'type' => 'text',   'name' => 'admin_email',              'label' => __( 'Admin Email',           'ultraguard-security-suite' ), 'placeholder' => get_option( 'admin_email' ), 'description' => __( 'Used as the fallback for all security alerts.', 'ultraguard-security-suite' ), 'default' => $s( 'admin_email', get_option( 'admin_email' ) ) ],
+                        [ 'type' => 'toggle', 'name' => 'is_email_notifications',   'label' => __( 'Global Email Alerts',   'ultraguard-security-suite' ), 'description' => __( 'Allow modules to send email notifications.', 'ultraguard-security-suite' ), 'default' => (bool) $s( 'is_email_notifications', false ) ],
                     ],
                 ] ],
             ],
@@ -133,13 +133,13 @@ class DashboardSettings extends BasePage {
             'items' => [
                 [ 'span' => 12, 'component' => [
                     'type'  => 'card',
-                    'title' => __( 'Data Management', 'ultraguard-pro' ),
+                    'title' => __( 'Data Management', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-database',
                     'data'  => [
                         [
                             'type'    => 'alert-box',
                             'alert_type' => 'warning',
-                            'message' => __( 'Resetting settings or exporting data affects all security modules. Use caution.', 'ultraguard-pro' ),
+                            'message' => __( 'Resetting settings or exporting data affects all security modules. Use caution.', 'ultraguard-security-suite' ),
                         ],
                     ],
                     'footer' => [
@@ -148,7 +148,7 @@ class DashboardSettings extends BasePage {
                         'buttons'   => [
                             [
                                 'type'         => 'button',
-                                'text'         => __( 'Export All Settings', 'ultraguard-pro' ),
+                                'text'         => __( 'Export All Settings', 'ultraguard-security-suite' ),
                                 'button_style' => 'secondary',
                                 'icon'         => 'dashicons-download',
                                 'ajax'         => [
@@ -158,13 +158,13 @@ class DashboardSettings extends BasePage {
                             ],
                             [
                                 'type'         => 'button',
-                                'text'         => __( 'Reset to Defaults', 'ultraguard-pro' ),
+                                'text'         => __( 'Reset to Defaults', 'ultraguard-security-suite' ),
                                 'button_style' => 'danger',
                                 'icon'         => 'dashicons-trash',
                                 'ajax'         => [
                                     'action'  => 'ultraguard_reset_all_settings',
                                     'nonce'   => $this->create_nonce( 'ultraguard_admin_nonce' ),
-                                    'confirm' => __( 'Are you sure you want to reset all settings to their defaults? This cannot be undone.', 'ultraguard-pro' ),
+                                    'confirm' => __( 'Are you sure you want to reset all settings to their defaults? This cannot be undone.', 'ultraguard-security-suite' ),
                                 ],
                             ],
                         ],

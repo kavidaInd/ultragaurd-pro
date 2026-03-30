@@ -149,7 +149,7 @@ class DatabaseCrud {
 
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '') {
-            self::handle_database_error(__('Invalid table key', 'ultraguard-pro'));
+            self::handle_database_error(__('Invalid table key', 'ultraguard-security-suite'));
             return false;
         }
 
@@ -158,7 +158,7 @@ class DatabaseCrud {
 
         // Security: capability check — skipped for trusted internal callers ($internal = true).
         if ( ! $internal && ! self::check_capabilities() ) {
-            self::handle_database_error(__('Insufficient permissions for database insert operation', 'ultraguard-pro'));
+            self::handle_database_error(__('Insufficient permissions for database insert operation', 'ultraguard-security-suite'));
             return false;
         }
 
@@ -171,14 +171,14 @@ class DatabaseCrud {
             // Get table name with caching
             $table_name = self::get_validated_table_name($table_key);
             if (!$table_name) {
-                self::handle_database_error(__('Invalid table name', 'ultraguard-pro'));
+                self::handle_database_error(__('Invalid table name', 'ultraguard-security-suite'));
                 return false;
             }
 
             // SECURE: Enhanced data sanitization with early validation
             $data = self::sanitize_data($table_key, $data);
             if (empty($data)) {
-                self::handle_database_error(__('No valid data to insert', 'ultraguard-pro'));
+                self::handle_database_error(__('No valid data to insert', 'ultraguard-security-suite'));
                 return false;
             }
 
@@ -187,7 +187,7 @@ class DatabaseCrud {
 
             // Security: Validate required fields
             if (!self::validate_required_fields($table_key, $data)) {
-                self::handle_database_error(__('Required fields missing', 'ultraguard-pro'));
+                self::handle_database_error(__('Required fields missing', 'ultraguard-security-suite'));
                 return false;
             }
 
@@ -199,9 +199,9 @@ class DatabaseCrud {
             $result = $wpdb->insert($table_name, $data, $format);
 
             if ($result === false) {
-                $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-pro');
+                $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-security-suite');
                 /* translators: %s: string */
-                throw new \Exception(sprintf(__('Database insert operation failed: %s', 'ultraguard-pro'), $error_message));
+                throw new \Exception(sprintf(__('Database insert operation failed: %s', 'ultraguard-security-suite'), $error_message));
             }
 
             $insert_id = !empty($wpdb->insert_id) ? $wpdb->insert_id : false;
@@ -257,7 +257,7 @@ class DatabaseCrud {
 
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '') {
-            self::handle_database_error(__('Invalid table key', 'ultraguard-pro'));
+            self::handle_database_error(__('Invalid table key', 'ultraguard-security-suite'));
             return false;
         }
 
@@ -265,13 +265,13 @@ class DatabaseCrud {
         $data_array = is_array($data_array) ? $data_array : [];
 
         if (empty($data_array)) {
-            self::handle_database_error(__('No data provided for bulk insert', 'ultraguard-pro'));
+            self::handle_database_error(__('No data provided for bulk insert', 'ultraguard-security-suite'));
             return false;
         }
 
         // Security: Verify user capabilities
         if ( ! $internal && ! self::check_capabilities() ) {
-            self::handle_database_error(__('Insufficient permissions for database bulk insert operation', 'ultraguard-pro'));
+            self::handle_database_error(__('Insufficient permissions for database bulk insert operation', 'ultraguard-security-suite'));
             return false;
         }
 
@@ -287,7 +287,7 @@ class DatabaseCrud {
             // Get table name with caching
             $table_name = self::get_validated_table_name($table_key);
             if (!$table_name) {
-                throw new \Exception(__('Invalid table name', 'ultraguard-pro'));
+                throw new \Exception(__('Invalid table name', 'ultraguard-security-suite'));
             }
 
             // Optimized: Use WordPress transaction methods
@@ -308,7 +308,7 @@ class DatabaseCrud {
                 // Security: Enhanced data sanitization
                 $data = self::sanitize_data($table_key, $data);
                 if (empty($data)) {
-                    self::handle_database_error(__('Invalid data in bulk insert at index: ', 'ultraguard-pro') . $index, false);
+                    self::handle_database_error(__('Invalid data in bulk insert at index: ', 'ultraguard-security-suite') . $index, false);
                     $success = false;
                     continue;
                 }
@@ -318,7 +318,7 @@ class DatabaseCrud {
 
                 // Security: Validate required fields
                 if (!self::validate_required_fields($table_key, $data)) {
-                    self::handle_database_error(__('Required fields missing in bulk insert at index: ', 'ultraguard-pro') . $index, false);
+                    self::handle_database_error(__('Required fields missing in bulk insert at index: ', 'ultraguard-security-suite') . $index, false);
                     $success = false;
                     continue;
                 }
@@ -332,9 +332,9 @@ class DatabaseCrud {
                 $result = $wpdb->insert($table_name, $data, $current_format);
 
                 if ($result === false) {
-                    $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-pro');
+                    $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-security-suite');
                     /* translators: %1$d: integer, %2$s: string */
-                    self::handle_database_error(sprintf(__('Bulk insert operation failed at index %1$d: %2$s', 'ultraguard-pro'), $index, $error_message), false);
+                    self::handle_database_error(sprintf(__('Bulk insert operation failed at index %1$d: %2$s', 'ultraguard-security-suite'), $index, $error_message), false);
                     $success = false;
                     continue;
                 }
@@ -403,7 +403,7 @@ class DatabaseCrud {
 
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '') {
-            self::handle_database_error(__('Invalid table key', 'ultraguard-pro'));
+            self::handle_database_error(__('Invalid table key', 'ultraguard-security-suite'));
             return false;
         }
 
@@ -412,13 +412,13 @@ class DatabaseCrud {
         $where = is_array($where) ? $where : [];
 
         if (empty($data) || empty($where)) {
-            self::handle_database_error(__('Update requires data and where conditions', 'ultraguard-pro'));
+            self::handle_database_error(__('Update requires data and where conditions', 'ultraguard-security-suite'));
             return false;
         }
 
         // Security: Verify user capabilities
         if ( ! $internal && ! self::check_capabilities() ) {
-            self::handle_database_error(__('Insufficient permissions for database update operation', 'ultraguard-pro'));
+            self::handle_database_error(__('Insufficient permissions for database update operation', 'ultraguard-security-suite'));
             return false;
         }
 
@@ -431,7 +431,7 @@ class DatabaseCrud {
             // Get table name with caching
             $table_name = self::get_validated_table_name($table_key);
             if (!$table_name) {
-                self::handle_database_error(__('Invalid table name', 'ultraguard-pro'));
+                self::handle_database_error(__('Invalid table name', 'ultraguard-security-suite'));
                 return false;
             }
 
@@ -453,9 +453,9 @@ class DatabaseCrud {
             $result = $wpdb->update($table_name, $data, $where, $format, $where_format);
 
             if ($result === false) {
-                $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-pro');
+                $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-security-suite');
                 /* translators: %s: string */
-                throw new \Exception(sprintf(__('Database update operation failed: %s', 'ultraguard-pro'), $error_message));
+                throw new \Exception(sprintf(__('Database update operation failed: %s', 'ultraguard-security-suite'), $error_message));
             }
 
             // Clear table cache on successful update
@@ -526,7 +526,7 @@ class DatabaseCrud {
 
         // SECURE: Safe parameter validation with early returns
         if (!is_string($table_key) || $table_key === '') {
-            self::handle_database_error(__('Invalid table key', 'ultraguard-pro'));
+            self::handle_database_error(__('Invalid table key', 'ultraguard-security-suite'));
             return false;
         }
 
@@ -534,13 +534,13 @@ class DatabaseCrud {
         $where = is_array($where) ? $where : [];
 
         if (empty($where)) {
-            self::handle_database_error(__('Delete requires where conditions', 'ultraguard-pro'));
+            self::handle_database_error(__('Delete requires where conditions', 'ultraguard-security-suite'));
             return false;
         }
 
         // Security: Verify user capabilities
         if ( ! $internal && ! self::check_capabilities() ) {
-            self::handle_database_error(__('Insufficient permissions for database delete operation', 'ultraguard-pro'));
+            self::handle_database_error(__('Insufficient permissions for database delete operation', 'ultraguard-security-suite'));
             return false;
         }
 
@@ -553,7 +553,7 @@ class DatabaseCrud {
             // Get table name with caching
             $table_name = self::get_validated_table_name($table_key);
             if (!$table_name) {
-                self::handle_database_error(__('Invalid table name', 'ultraguard-pro'));
+                self::handle_database_error(__('Invalid table name', 'ultraguard-security-suite'));
                 return false;
             }
 
@@ -567,9 +567,9 @@ class DatabaseCrud {
             $result = $wpdb->delete($table_name, $where, $where_format);
 
             if ($result === false) {
-                $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-pro');
+                $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-security-suite');
                 /* translators: %s: string */
-                throw new \Exception(sprintf(__('Database delete operation failed: %s', 'ultraguard-pro'), $error_message));
+                throw new \Exception(sprintf(__('Database delete operation failed: %s', 'ultraguard-security-suite'), $error_message));
             }
 
             // Clear table cache on successful delete
@@ -1807,7 +1807,7 @@ class DatabaseCrud {
         global $wpdb;
 
         // SECURE: Safe parameter validation
-        $message = is_string($message) ? $message : __('Unknown database error', 'ultraguard-pro');
+        $message = is_string($message) ? $message : __('Unknown database error', 'ultraguard-security-suite');
 
         $full_message = 'Ultraguard Pro Database Error: ' . $message;
 
@@ -1831,7 +1831,7 @@ class DatabaseCrud {
 
         // Log to security log file if enabled
         if ($log_to_file && defined('ULTRAGUARD_PRO_LOG_DB_ERRORS') && ULTRAGUARD_PRO_LOG_DB_ERRORS) {
-            $log_file = WP_CONTENT_DIR . '/ultraguard-pro-db-errors.log';
+            $log_file = WP_CONTENT_DIR . '/ultraguard-security-suite-db-errors.log';
             $timestamp = current_time('mysql');
             // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- lightweight writability probe for optional debug logging.
             if (is_writable(dirname($log_file))) {
@@ -1874,7 +1874,7 @@ class DatabaseCrud {
      */
     private static function end_batch() {
         if (!empty(self::$batch_errors)) {
-            self::$errors[] = __('Batch operation errors: ', 'ultraguard-pro') . implode('; ', self::$batch_errors);
+            self::$errors[] = __('Batch operation errors: ', 'ultraguard-security-suite') . implode('; ', self::$batch_errors);
         }
         self::$batch_mode = false;
         self::$batch_errors = [];
@@ -2066,11 +2066,11 @@ class DatabaseCrud {
         try {
             $table_name = self::get_validated_table_name($table_key);
             if (!$table_name) {
-                throw new \Exception(__('Invalid table name', 'ultraguard-pro'));
+                throw new \Exception(__('Invalid table name', 'ultraguard-security-suite'));
             }
 
             if (!self::column_exists($table_key, $field)) {
-                throw new \Exception(__('Invalid field specified', 'ultraguard-pro'));
+                throw new \Exception(__('Invalid field specified', 'ultraguard-security-suite'));
             }
 
             $where_clause = '';
@@ -2103,9 +2103,9 @@ class DatabaseCrud {
             ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- identifiers and SQL fragments are validated before assembly.
 
             if ($result === false) {
-                $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-pro');
+                $error_message = !empty($wpdb->last_error) ? $wpdb->last_error : __('Unknown database error', 'ultraguard-security-suite');
                 /* translators: %s: string */
-                throw new \Exception(sprintf(__('Increment field operation failed: %s', 'ultraguard-pro'), $error_message));
+                throw new \Exception(sprintf(__('Increment field operation failed: %s', 'ultraguard-security-suite'), $error_message));
             }
 
             // Clear relevant caches
@@ -3062,7 +3062,7 @@ class DatabaseCrud {
         $days = max( 1, $days );
 
         if ( ! $internal && ! self::check_capabilities() ) {
-            self::handle_database_error( __( 'Insufficient permissions for delete_old_records', 'ultraguard-pro' ) );
+            self::handle_database_error( __( 'Insufficient permissions for delete_old_records', 'ultraguard-security-suite' ) );
             return false;
         }
 
@@ -3082,7 +3082,7 @@ class DatabaseCrud {
         ) );
 
         if ( false === $result ) {
-            self::handle_database_error( $wpdb->last_error ?: __( 'delete_old_records failed', 'ultraguard-pro' ) );
+            self::handle_database_error( $wpdb->last_error ?: __( 'delete_old_records failed', 'ultraguard-security-suite' ) );
             return false;
         }
 
@@ -3106,7 +3106,7 @@ class DatabaseCrud {
         $table_key = sanitize_key( $table_key );
 
         if ( ! $internal && ! self::check_capabilities() ) {
-            self::handle_database_error( __( 'Insufficient permissions for delete_all', 'ultraguard-pro' ) );
+            self::handle_database_error( __( 'Insufficient permissions for delete_all', 'ultraguard-security-suite' ) );
             return false;
         }
 
@@ -3117,7 +3117,7 @@ class DatabaseCrud {
 
         $result = $wpdb->query( "DELETE FROM `{$table}`" );  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
         if ( false === $result ) {
-            self::handle_database_error( $wpdb->last_error ?: __( 'delete_all failed', 'ultraguard-pro' ) );
+            self::handle_database_error( $wpdb->last_error ?: __( 'delete_all failed', 'ultraguard-security-suite' ) );
             return false;
         }
 
@@ -3148,7 +3148,7 @@ class DatabaseCrud {
         $date_field = sanitize_key( $date_field );
 
         if ( ! $internal && ! self::check_capabilities() ) {
-            self::handle_database_error( __( 'Insufficient permissions for delete_before_datetime', 'ultraguard-pro' ) );
+            self::handle_database_error( __( 'Insufficient permissions for delete_before_datetime', 'ultraguard-security-suite' ) );
             return false;
         }
 
@@ -3163,7 +3163,7 @@ class DatabaseCrud {
 
         $result = $wpdb->query( $wpdb->prepare( $sql, $cutoff ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); identifiers are validated before SQL assembly.
         if ( false === $result ) {
-            self::handle_database_error( $wpdb->last_error ?: __( 'delete_before_datetime failed', 'ultraguard-pro' ) );
+            self::handle_database_error( $wpdb->last_error ?: __( 'delete_before_datetime failed', 'ultraguard-security-suite' ) );
             return false;
         }
 
@@ -3204,18 +3204,18 @@ class DatabaseCrud {
         $table_key = sanitize_key( $table_key );
 
         if ( ! $internal && ! self::check_capabilities() ) {
-            self::handle_database_error( __( 'Insufficient permissions for insert_raw', 'ultraguard-pro' ) );
+            self::handle_database_error( __( 'Insufficient permissions for insert_raw', 'ultraguard-security-suite' ) );
             return false;
         }
 
         $table = self::get_validated_table_name( $table_key );
         if ( ! $table ) {
-            self::handle_database_error( __( 'Invalid table name', 'ultraguard-pro' ) );
+            self::handle_database_error( __( 'Invalid table name', 'ultraguard-security-suite' ) );
             return false;
         }
 
         if ( empty( $data ) ) {
-            self::handle_database_error( __( 'No data provided to insert_raw', 'ultraguard-pro' ) );
+            self::handle_database_error( __( 'No data provided to insert_raw', 'ultraguard-security-suite' ) );
             return false;
         }
 
@@ -3227,7 +3227,7 @@ class DatabaseCrud {
 
         if ( false === $result ) {
             self::handle_database_error(
-                $wpdb->last_error ?: __( 'insert_raw failed', 'ultraguard-pro' )
+                $wpdb->last_error ?: __( 'insert_raw failed', 'ultraguard-security-suite' )
             );
             return false;
         }

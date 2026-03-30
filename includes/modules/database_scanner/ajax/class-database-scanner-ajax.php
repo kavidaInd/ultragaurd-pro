@@ -71,14 +71,14 @@ class DatabaseScannerAjax {
         if ( ! LicenseInfo::instance()->isPro() ) {
             UpgradeManager::soft_gate_response(
                 'database_scan',
-                __( 'run a database scan', 'ultraguard-pro' )
+                __( 'run a database scan', 'ultraguard-security-suite' )
             );
             return;
         }
 
         if ( get_transient( self::RUNNING_TRANSIENT ) ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'A database scan is already in progress.', 'ultraguard-pro' ) )
+                ->error( __( 'A database scan is already in progress.', 'ultraguard-security-suite' ) )
                 ->send();
             return;
         }
@@ -91,7 +91,7 @@ class DatabaseScannerAjax {
             'status'   => 'queued',
             'progress' => 0,
             'cursor'   => $cursor,
-            'phase'    => __( 'Queued — waiting for cron…', 'ultraguard-pro' ),
+            'phase'    => __( 'Queued — waiting for cron…', 'ultraguard-security-suite' ),
             'started'  => gmdate( 'Y-m-d H:i:s' ),
         ], HOUR_IN_SECONDS );
 
@@ -100,8 +100,8 @@ class DatabaseScannerAjax {
         if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Database scan queued. Results will appear shortly.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Database scan started.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Database scan queued. Results will appear shortly.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Database scan started.', 'ultraguard-security-suite' ), 'success' )
             ->send( 200, [ 'scan_id' => $scan_id, 'cursor' => $cursor ] );
     }
 
@@ -122,8 +122,8 @@ class DatabaseScannerAjax {
         }
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Database scan stopped.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Scan cancelled.', 'ultraguard-pro' ), 'info' )
+            ->success( __( 'Database scan stopped.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Scan cancelled.', 'ultraguard-security-suite' ), 'info' )
             ->send();
     }
 
@@ -162,7 +162,7 @@ class DatabaseScannerAjax {
         if ( ! LicenseInfo::instance()->isPro() ) {
             UpgradeManager::soft_gate_response(
                 'database_scan',
-                __( 'clean a database injection', 'ultraguard-pro' )
+                __( 'clean a database injection', 'ultraguard-security-suite' )
             );
             return;
         }
@@ -171,13 +171,13 @@ class DatabaseScannerAjax {
         $clean_val = sanitize_textarea_field( wp_unslash( $_POST['clean_value'] ?? '' ) );
 
         if ( ! $result_id ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid result ID.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid result ID.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
         $result = DatabaseCrud::get_by_id( 'ultraguard_db_scan_results', $result_id );
         if ( ! $result ) {
-            AjaxResponseBuilder::make()->error( __( 'Scan result not found.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Scan result not found.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
@@ -192,8 +192,8 @@ class DatabaseScannerAjax {
 
         if ( ! $success ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Could not clean the injection. Check server error log for details.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'DB injection clean failed.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Could not clean the injection. Check server error log for details.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'DB injection clean failed.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
             return;
         }
@@ -201,11 +201,11 @@ class DatabaseScannerAjax {
         $row_sel = '#ug-db-row-' . $result_id;
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Injection cleaned successfully.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Database injection removed.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Injection cleaned successfully.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Database injection removed.', 'ultraguard-security-suite' ), 'success' )
             ->addUpdate(
                 $row_sel . ' .ultraguard-cell-status',
-                '<span class="ultraguard-cell-inner success">' . esc_html__( 'Cleaned', 'ultraguard-pro' ) . '</span>'
+                '<span class="ultraguard-cell-inner success">' . esc_html__( 'Cleaned', 'ultraguard-security-suite' ) . '</span>'
             )
             ->emptyElement( $row_sel . ' .ultraguard-cell-actions' )
             ->send();
@@ -222,7 +222,7 @@ class DatabaseScannerAjax {
         if ( ! LicenseInfo::instance()->isPro() ) {
             UpgradeManager::soft_gate_response(
                 'database_scan',
-                __( 'mark database findings as false positives', 'ultraguard-pro' )
+                __( 'mark database findings as false positives', 'ultraguard-security-suite' )
             );
             return;
         }
@@ -230,7 +230,7 @@ class DatabaseScannerAjax {
         $result_id = absint( $_POST['result_id'] ?? 0 );
 
         if ( ! $result_id ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid result ID.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid result ID.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
@@ -243,11 +243,11 @@ class DatabaseScannerAjax {
         $row_sel = '#ug-db-row-' . $result_id;
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Result marked as false positive.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Marked as false positive.', 'ultraguard-pro' ), 'info' )
+            ->success( __( 'Result marked as false positive.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Marked as false positive.', 'ultraguard-security-suite' ), 'info' )
             ->addUpdate(
                 $row_sel . ' .ultraguard-cell-status',
-                '<span class="ultraguard-cell-inner secondary">' . esc_html__( 'False Positive', 'ultraguard-pro' ) . '</span>'
+                '<span class="ultraguard-cell-inner secondary">' . esc_html__( 'False Positive', 'ultraguard-security-suite' ) . '</span>'
             )
             ->emptyElement( $row_sel . ' .ultraguard-cell-actions' )
             ->send();
@@ -262,13 +262,13 @@ class DatabaseScannerAjax {
         if ( ! LicenseInfo::instance()->isPro() ) {
             UpgradeManager::soft_gate_response(
                 'database_scan',
-                __( 'export database scan results', 'ultraguard-pro' )
+                __( 'export database scan results', 'ultraguard-security-suite' )
             );
             return;
         }
 
         $upload_dir = wp_upload_dir();
-        $export_dir = trailingslashit( $upload_dir['basedir'] ) . 'ultraguard-pro/exports/';
+        $export_dir = trailingslashit( $upload_dir['basedir'] ) . 'ultraguard-security-suite/exports/';
         wp_mkdir_p( $export_dir );
 
         $htaccess = $export_dir . '.htaccess';
@@ -288,7 +288,7 @@ class DatabaseScannerAjax {
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- streaming CSV export to a plugin-owned temporary file.
         $fp = fopen( $filepath, 'w' );
         if ( ! $fp ) {
-            AjaxResponseBuilder::make()->error( __( 'Could not create export file.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Could not create export file.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
@@ -315,10 +315,10 @@ class DatabaseScannerAjax {
         fclose( $fp );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Export ready.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'DB scan results exported.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Export ready.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'DB scan results exported.', 'ultraguard-security-suite' ), 'success' )
             ->send( 200, [
-                'download_url' => trailingslashit( $upload_dir['baseurl'] ) . 'ultraguard-pro/exports/' . $filename,
+                'download_url' => trailingslashit( $upload_dir['baseurl'] ) . 'ultraguard-security-suite/exports/' . $filename,
                 'records'      => count( $rows ),
             ] );
     }
@@ -332,7 +332,7 @@ class DatabaseScannerAjax {
         if ( ! LicenseInfo::instance()->isPro() ) {
             UpgradeManager::soft_gate_response(
                 'database_scan',
-                __( 'save database scanner settings', 'ultraguard-pro' )
+                __( 'save database scanner settings', 'ultraguard-security-suite' )
             );
             return;
         }
@@ -344,13 +344,13 @@ class DatabaseScannerAjax {
         ] );
 
         if ( ! $ok ) {
-            AjaxResponseBuilder::make()->error( __( 'Failed to save settings.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Failed to save settings.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Database scanner settings saved.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Settings saved.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Database scanner settings saved.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Settings saved.', 'ultraguard-security-suite' ), 'success' )
             ->send();
     }
 
@@ -369,7 +369,7 @@ class DatabaseScannerAjax {
 
         if ( ! $result_id ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Invalid result ID.', 'ultraguard-pro' ) )
+                ->error( __( 'Invalid result ID.', 'ultraguard-security-suite' ) )
                 ->send();
             return;
         }
@@ -378,12 +378,12 @@ class DatabaseScannerAjax {
 
         if ( $table && $table->delete( $result_id ) ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Scan result deleted.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Result deleted.', 'ultraguard-pro' ), 'success' )
+                ->success( __( 'Scan result deleted.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Result deleted.', 'ultraguard-security-suite' ), 'success' )
                 ->send();
         } else {
             AjaxResponseBuilder::make()
-                ->error( __( 'Could not delete scan result.', 'ultraguard-pro' ) )
+                ->error( __( 'Could not delete scan result.', 'ultraguard-security-suite' ) )
                 ->send();
         }
     }
@@ -403,7 +403,7 @@ class DatabaseScannerAjax {
             delete_transient( self::RUNNING_TRANSIENT );
             $status['status']   = 'error';
             $status['progress'] = 0;
-            $status['error']    = __( 'Scan timed out. This usually means WP-Cron is not running. Check your cron configuration.', 'ultraguard-pro' );
+            $status['error']    = __( 'Scan timed out. This usually means WP-Cron is not running. Check your cron configuration.', 'ultraguard-security-suite' );
             set_transient( self::STATUS_TRANSIENT, $status, HOUR_IN_SECONDS );
         }
 
@@ -415,13 +415,13 @@ class DatabaseScannerAjax {
     private function cap(): void {
         if ( ! check_ajax_referer( self::NONCE_ACTION, 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
 
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()
-                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->permissionError( __( 'Permission denied.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
     }
@@ -435,12 +435,12 @@ class DatabaseScannerAjax {
     public function handle_rt_db_scan_status(): void {
         if ( ! check_ajax_referer( 'ultraguard_admin_nonce', 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()
-                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->permissionError( __( 'Permission denied.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
             return;
         }

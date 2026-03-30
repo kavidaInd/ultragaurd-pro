@@ -83,8 +83,8 @@ class WooSecurityModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'woo-security',
-            'page_title'      => __( 'WooCommerce Security Mode', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Woo Security', 'ultraguard-pro' ),
+            'page_title'      => __( 'WooCommerce Security Mode', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Woo Security', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\WooSecurityDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'       => '',
@@ -95,8 +95,8 @@ class WooSecurityModule extends AbstractModule {
 
         $admin->register_page( [
             'id'              => 'woo-security-settings',
-            'page_title'      => __( 'WooCommerce Security Settings', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Settings', 'ultraguard-pro' ),
+            'page_title'      => __( 'WooCommerce Security Settings', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Settings', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\WooSecuritySettings( $this->plugin ), 'get_scheme' ],
             'parent_id'       => 'woo-security',
@@ -152,7 +152,7 @@ class WooSecurityModule extends AbstractModule {
 
         $fields['billing']['woo_security_honey_field'] = [
             'type'        => 'text',
-            'label'       => __( 'Leave this field empty', 'ultraguard-pro' ),
+            'label'       => __( 'Leave this field empty', 'ultraguard-security-suite' ),
             'required'    => false,
             'class'       => [ 'woo-security-honeypot-field' ],
             'input_class' => [ 'woo-security-honeypot-input' ],
@@ -181,7 +181,7 @@ class WooSecurityModule extends AbstractModule {
         $started = absint( wp_unslash( $_POST['woo_security_checkout_started'] ?? 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Timestamp is read in the same guarded checkout verification flow.
 
         if ( ! wp_verify_nonce( $token, 'woo_security_checkout' ) ) {
-            wc_add_notice( __( 'Checkout verification failed. Please refresh and try again.', 'ultraguard-pro' ), 'error' );
+            wc_add_notice( __( 'Checkout verification failed. Please refresh and try again.', 'ultraguard-security-suite' ), 'error' );
             return;
         }
 
@@ -195,7 +195,7 @@ class WooSecurityModule extends AbstractModule {
 
             if ( $this->option_enabled( 'woo_security_block_honeypot_order' ) ) {
                 $this->increment_honeypot_block_counter();
-                wc_add_notice( __( 'Your order could not be processed. Please contact support.', 'ultraguard-pro' ), 'error' );
+                wc_add_notice( __( 'Your order could not be processed. Please contact support.', 'ultraguard-security-suite' ), 'error' );
             }
         }
     }
@@ -246,8 +246,8 @@ class WooSecurityModule extends AbstractModule {
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
             'ajaxUrl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
-                'scanning' => __( 'Scanning checkout scripts...', 'ultraguard-pro' ),
-                'failed'   => __( 'Unable to complete the requested WooCommerce security action.', 'ultraguard-pro' ),
+                'scanning' => __( 'Scanning checkout scripts...', 'ultraguard-security-suite' ),
+                'failed'   => __( 'Unable to complete the requested WooCommerce security action.', 'ultraguard-security-suite' ),
             ],
         ] );
     }

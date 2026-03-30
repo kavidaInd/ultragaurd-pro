@@ -59,7 +59,7 @@ class AntivirusDashboard extends BasePage {
             }
         }
         $is_running     = ( $active_scan['status'] ?? '' ) === 'running';
-        $last_scan_at   = $scan_t ? ( $scan_t->get_last()['created_at'] ?? __( 'Never', 'ultraguard-pro' ) ) : __( 'Never', 'ultraguard-pro' );
+        $last_scan_at   = $scan_t ? ( $scan_t->get_last()['created_at'] ?? __( 'Never', 'ultraguard-security-suite' ) ) : __( 'Never', 'ultraguard-security-suite' );
 
         // Recent threats (last 5)
         $recent_threats = $scan_t ? $scan_t->get_by( [ 'status' => 'infected' ], 5, 'created_at', 'DESC' ) : [];
@@ -68,8 +68,8 @@ class AntivirusDashboard extends BasePage {
         $threat_badge_type = $threats > 0 ? ( $threats > 5 ? 'danger' : 'warning' ) : 'success';
         $threat_badge_text = $threats > 0
             /* translators: %d: number */
-            ? sprintf( _n( '%d threat', '%d threats', $threats, 'ultraguard-pro' ), $threats )
-            : __( 'Clean', 'ultraguard-pro' );
+            ? sprintf( _n( '%d threat', '%d threats', $threats, 'ultraguard-security-suite' ), $threats )
+            : __( 'Clean', 'ultraguard-security-suite' );
 
         $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
 
@@ -89,18 +89,18 @@ class AntivirusDashboard extends BasePage {
                     'alert_type' => 'warning',
                     'title'      => sprintf(
                         /* translators: Placeholder values are inserted into this string. */
-                        __( '⏱ Free Plan: Next scan available in %s', 'ultraguard-pro' ),
+                        __( '⏱ Free Plan: Next scan available in %s', 'ultraguard-security-suite' ),
                         $hours > 0
                             /* translators: %1$d: integer, %2$d: integer */
-                            ? sprintf( __( '%1$dh %2$dm', 'ultraguard-pro' ), $hours, $minutes )
+                            ? sprintf( __( '%1$dh %2$dm', 'ultraguard-security-suite' ), $hours, $minutes )
                             /* translators: %d: integer */
-                            : sprintf( __( '%dm', 'ultraguard-pro' ), $minutes )
+                            : sprintf( __( '%dm', 'ultraguard-security-suite' ), $minutes )
                     ),
-                    'message'    => __( 'Free plan scans are limited to once every 48 hours. Upgrade to Pro for unlimited scheduled scans.', 'ultraguard-pro' ),
+                    'message'    => __( 'Free plan scans are limited to once every 48 hours. Upgrade to Pro for unlimited scheduled scans.', 'ultraguard-security-suite' ),
                     'actions'    => [
                         [
                             'type'         => 'button',
-                            'text'         => __( 'Upgrade to Pro — Unlimited Scans →', 'ultraguard-pro' ),
+                            'text'         => __( 'Upgrade to Pro — Unlimited Scans →', 'ultraguard-security-suite' ),
                             'button_style' => 'secondary',
                             'url'          => \UltraguardPro\support\UpgradeManager::upgrade_page_url(),
                         ],
@@ -115,14 +115,14 @@ class AntivirusDashboard extends BasePage {
             'page_slug' => 'antivirus',
             'class'     => 'ultraguard-antivirus-dashboard-page ultraguard-page-no-sidebar',
             'header'    => [
-                'title'    => __( 'Antivirus Scanner', 'ultraguard-pro' ),
-                'subtitle' => __( 'Real-time malware scanning, quarantine management and vulnerability detection', 'ultraguard-pro' ),
+                'title'    => __( 'Antivirus Scanner', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Real-time malware scanning, quarantine management and vulnerability detection', 'ultraguard-security-suite' ),
                 'icon'     => 'dashicons-shield',
                 'badge'    => [ 'text' => $threat_badge_text, 'badge_type' => $threat_badge_type ],
                 'actions'  => [
-                    $this->create_ajax_button( __( 'Quick Scan', 'ultraguard-pro' ),    'ultraguard_antivirus_start_scan', [ 'scan_type' => 'quick', 'nonce' => $nonce ], 'primary',   'dashicons-search'     ),
-                    $this->create_ajax_button( __( 'Full Scan',  'ultraguard-pro' ),    'ultraguard_antivirus_start_scan', [ 'scan_type' => 'full',  'nonce' => $nonce ], 'secondary', 'dashicons-shield'     ),
-                    $this->create_ajax_button( __( 'Update Signatures', 'ultraguard-pro' ), 'ultraguard_antivirus_update_signatures', [ 'nonce' => $nonce ], 'secondary', 'dashicons-update' ),
+                    $this->create_ajax_button( __( 'Quick Scan', 'ultraguard-security-suite' ),    'ultraguard_antivirus_start_scan', [ 'scan_type' => 'quick', 'nonce' => $nonce ], 'primary',   'dashicons-search'     ),
+                    $this->create_ajax_button( __( 'Full Scan',  'ultraguard-security-suite' ),    'ultraguard_antivirus_start_scan', [ 'scan_type' => 'full',  'nonce' => $nonce ], 'secondary', 'dashicons-shield'     ),
+                    $this->create_ajax_button( __( 'Update Signatures', 'ultraguard-security-suite' ), 'ultraguard_antivirus_update_signatures', [ 'nonce' => $nonce ], 'secondary', 'dashicons-update' ),
                 ],
             ],
             'data' => array_values( array_filter( [
@@ -134,9 +134,9 @@ class AntivirusDashboard extends BasePage {
                 $is_running ? [
                     'type'       => 'alert-box',
                     'alert_type' => 'info',
-                    'title'      => __( 'Scan in Progress', 'ultraguard-pro' ),
+                    'title'      => __( 'Scan in Progress', 'ultraguard-security-suite' ),
                     /* translators: %s: string */
-                    'message'    => sprintf( __( 'Scan ID: %s — The scan is running in the background. This page will update automatically.', 'ultraguard-pro' ), $active_scan['scan_id'] ?? '' ),
+                    'message'    => sprintf( __( 'Scan ID: %s — The scan is running in the background. This page will update automatically.', 'ultraguard-security-suite' ), $active_scan['scan_id'] ?? '' ),
                 ] : [],
 
                 // Stat cards
@@ -145,12 +145,12 @@ class AntivirusDashboard extends BasePage {
                     'columns' => 12,
                     'gap'     => '16px',
                     'items'   => [
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Files Scanned',  'ultraguard-pro' ), 'value' => $total_scanned,  'format' => 'number', 'icon' => 'dashicons-media-code',       'class' => 'info',    'id' => 'stat-files-scanned','hide_when_empty' => true, ] ],
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Threats Found',  'ultraguard-pro' ), 'value' => $threats,         'format' => 'number', 'icon' => 'dashicons-warning',          'class' => $threats > 0 ? 'warning' : 'success', 'id' => 'stat-threats','hide_when_empty' => true, ] ],
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Quarantined',    'ultraguard-pro' ), 'value' => $quarantined,     'format' => 'number', 'icon' => 'dashicons-lock',             'class' => $quarantined > 0 ? 'warning' : 'success', 'id' => 'stat-quarantined','hide_when_empty' => true, ] ],
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Signatures',     'ultraguard-pro' ), 'value' => $signatures,      'format' => 'number', 'icon' => 'dashicons-admin-network',    'class' => 'info',    'id' => 'stat-signatures','hide_when_empty' => true, ] ],
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Open Vulns',     'ultraguard-pro' ), 'value' => $open_vulns,      'format' => 'number', 'icon' => 'dashicons-unlock',           'class' => $open_vulns > 0 ? 'warning' : 'success','hide_when_empty' => true, ] ],
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Critical Vulns', 'ultraguard-pro' ), 'value' => $critical_vulns,  'format' => 'number', 'icon' => 'dashicons-warning',          'class' => $critical_vulns > 0 ? 'error' : 'success','hide_when_empty' => true, ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Files Scanned',  'ultraguard-security-suite' ), 'value' => $total_scanned,  'format' => 'number', 'icon' => 'dashicons-media-code',       'class' => 'info',    'id' => 'stat-files-scanned','hide_when_empty' => true, ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Threats Found',  'ultraguard-security-suite' ), 'value' => $threats,         'format' => 'number', 'icon' => 'dashicons-warning',          'class' => $threats > 0 ? 'warning' : 'success', 'id' => 'stat-threats','hide_when_empty' => true, ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Quarantined',    'ultraguard-security-suite' ), 'value' => $quarantined,     'format' => 'number', 'icon' => 'dashicons-lock',             'class' => $quarantined > 0 ? 'warning' : 'success', 'id' => 'stat-quarantined','hide_when_empty' => true, ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Signatures',     'ultraguard-security-suite' ), 'value' => $signatures,      'format' => 'number', 'icon' => 'dashicons-admin-network',    'class' => 'info',    'id' => 'stat-signatures','hide_when_empty' => true, ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Open Vulns',     'ultraguard-security-suite' ), 'value' => $open_vulns,      'format' => 'number', 'icon' => 'dashicons-unlock',           'class' => $open_vulns > 0 ? 'warning' : 'success','hide_when_empty' => true, ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Critical Vulns', 'ultraguard-security-suite' ), 'value' => $critical_vulns,  'format' => 'number', 'icon' => 'dashicons-warning',          'class' => $critical_vulns > 0 ? 'error' : 'success','hide_when_empty' => true, ] ],
                     ],
                 ],
 
@@ -167,7 +167,7 @@ class AntivirusDashboard extends BasePage {
                             'span'      => 8,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Threats Detected — Last 30 Days', 'ultraguard-pro' ),
+                                'title' => __( 'Threats Detected — Last 30 Days', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-chart-line',
                                 'data'  => [
                                     [
@@ -177,7 +177,7 @@ class AntivirusDashboard extends BasePage {
                                         'labels'         => $threat_trend['labels'],
                                         'datasets'       => [
                                             [
-                                                'label'           => __( 'Threats', 'ultraguard-pro' ),
+                                                'label'           => __( 'Threats', 'ultraguard-security-suite' ),
                                                 'data'            => $threat_trend['data'],
                                                 'borderColor'     => '#ef4444',
                                                 'backgroundColor' => 'rgba(239,68,68,0.12)',
@@ -186,8 +186,8 @@ class AntivirusDashboard extends BasePage {
                                                 'pointRadius'     => 3,
                                             ],
                                         ],
-                                        'x_axis_title'   => __( 'Date', 'ultraguard-pro' ),
-                                        'y_axis_title'   => __( 'Threats', 'ultraguard-pro' ),
+                                        'x_axis_title'   => __( 'Date', 'ultraguard-security-suite' ),
+                                        'y_axis_title'   => __( 'Threats', 'ultraguard-security-suite' ),
                                         'security_theme' => true,
                                     ],
                                 ],
@@ -197,10 +197,10 @@ class AntivirusDashboard extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Scan Results by Status', 'ultraguard-pro' ),
+                                'title' => __( 'Scan Results by Status', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-chart-pie',
                                 'data'  => empty( $status_breakdown['data'] ) ? [
-                                    [ 'type' => 'paragraph', 'content' => __( 'No scan data yet. Run your first scan to see results here.', 'ultraguard-pro' ) ],
+                                    [ 'type' => 'paragraph', 'content' => __( 'No scan data yet. Run your first scan to see results here.', 'ultraguard-security-suite' ) ],
                                 ] : [
                                     [
                                         'type'           => 'chart',
@@ -232,7 +232,7 @@ class AntivirusDashboard extends BasePage {
                             'span'      => 12,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Top Threat Types', 'ultraguard-pro' ),
+                                'title' => __( 'Top Threat Types', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-chart-bar',
                                 'data'  => [
                                     [
@@ -242,7 +242,7 @@ class AntivirusDashboard extends BasePage {
                                         'labels'         => $threat_types['labels'],
                                         'datasets'       => [
                                             [
-                                                'label'           => __( 'Occurrences', 'ultraguard-pro' ),
+                                                'label'           => __( 'Occurrences', 'ultraguard-security-suite' ),
                                                 'data'            => $threat_types['data'],
                                                 'backgroundColor' => array_map(
                                                     fn( $c ) => str_replace( ')', ',0.75)', str_replace( 'rgb', 'rgba', $c ) ),
@@ -252,8 +252,8 @@ class AntivirusDashboard extends BasePage {
                                                 'borderWidth'     => 1,
                                             ],
                                         ],
-                                        'x_axis_title'   => __( 'Threat Type', 'ultraguard-pro' ),
-                                        'y_axis_title'   => __( 'Count', 'ultraguard-pro' ),
+                                        'x_axis_title'   => __( 'Threat Type', 'ultraguard-security-suite' ),
+                                        'y_axis_title'   => __( 'Count', 'ultraguard-security-suite' ),
                                         'security_theme' => true,
                                     ],
                                 ],
@@ -270,10 +270,10 @@ class AntivirusDashboard extends BasePage {
                             'span'      => 8,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Recent Threats', 'ultraguard-pro' ),
+                                'title' => __( 'Recent Threats', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-warning',
                                 'actions' => [
-                                    [ 'type' => 'button', 'text' => __( 'View All', 'ultraguard-pro' ), 'button_style' => 'secondary', 'size' => 'small', 'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=malware-detection' ) ],
+                                    [ 'type' => 'button', 'text' => __( 'View All', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'size' => 'small', 'url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=malware-detection' ) ],
                                 ],
                                 'data'  => $this->build_recent_threats( $recent_threats, $nonce ),
                             ],
@@ -282,7 +282,7 @@ class AntivirusDashboard extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Quick Actions', 'ultraguard-pro' ),
+                                'title' => __( 'Quick Actions', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-admin-tools',
                                 'data'  => [
                                     [
@@ -322,8 +322,8 @@ class AntivirusDashboard extends BasePage {
                 'striped'       => $running,
                 'label'         => $running
                     /* translators: %d: integer */
-                    ? sprintf( __( 'Scanning… %d%%', 'ultraguard-pro' ), $progress )
-                    : __( 'Scanning… 0%', 'ultraguard-pro' ),
+                    ? sprintf( __( 'Scanning… %d%%', 'ultraguard-security-suite' ), $progress )
+                    : __( 'Scanning… 0%', 'ultraguard-security-suite' ),
                 'show_value'    => true,
             ],
         ];
@@ -335,7 +335,7 @@ class AntivirusDashboard extends BasePage {
                 'items' => [
                     [
                         'icon'  => 'dashicons-media-code',
-                        'text'  => __( 'Files Scanned', 'ultraguard-pro' ),
+                        'text'  => __( 'Files Scanned', 'ultraguard-security-suite' ),
                         'badge' => [
                             'text'       => number_format_i18n( (int) ( $scan['files_scanned'] ?? 0 ) ),
                             'badge_type' => 'info',
@@ -343,7 +343,7 @@ class AntivirusDashboard extends BasePage {
                     ],
                     [
                         'icon'  => 'dashicons-warning',
-                        'text'  => __( 'Threats Found', 'ultraguard-pro' ),
+                        'text'  => __( 'Threats Found', 'ultraguard-security-suite' ),
                         'badge' => [
                             'text'       => number_format_i18n( (int) ( $scan['threats_found'] ?? 0 ) ),
                             'badge_type' => ( (int) ( $scan['threats_found'] ?? 0 ) > 0 ) ? 'danger' : 'success',
@@ -363,7 +363,7 @@ class AntivirusDashboard extends BasePage {
             $data[] = [
                 'type'    => 'paragraph',
                 'class'   => 'ug-scan-status-note',
-                'content' => __( 'No scan in progress. Run a scan to check your site.', 'ultraguard-pro' ),
+                'content' => __( 'No scan in progress. Run a scan to check your site.', 'ultraguard-security-suite' ),
             ];
         }
 
@@ -371,7 +371,7 @@ class AntivirusDashboard extends BasePage {
         if ( $running ) {
             $buttons[] = [
                 'type'         => 'button',
-                'text'         => __( 'Stop Scan', 'ultraguard-pro' ),
+                'text'         => __( 'Stop Scan', 'ultraguard-security-suite' ),
                 'button_style' => 'secondary',
                 'icon'         => 'dashicons-no-alt',
                 'id'           => 'ug-stop-scan-btn',
@@ -383,31 +383,31 @@ class AntivirusDashboard extends BasePage {
                 ],
             ];
         } else {
-            $buttons[] = [ 'type' => 'button', 'text' => __( 'Quick Scan', 'ultraguard-pro' ), 'button_style' => 'primary', 'icon' => 'dashicons-search', 'class' => 'ultraguard-start-scan-btn', 'attributes' => [ 'data-rt' => 'antivirus-scan-btn' ], 'ajax' => [ 'action' => 'ultraguard_antivirus_start_scan', 'nonce' => $nonce, 'data' => [ 'scan_type' => 'quick' ] ] ];
-            $buttons[] = [ 'type' => 'button', 'text' => __( 'Full Scan', 'ultraguard-pro' ), 'button_style' => 'secondary', 'icon' => 'dashicons-shield', 'class' => 'ultraguard-start-scan-btn', 'ajax' => [ 'action' => 'ultraguard_antivirus_start_scan', 'nonce' => $nonce, 'data' => [ 'scan_type' => 'full' ] ] ];
-            $buttons[] = [ 'type' => 'button', 'text' => __( 'Custom Path', 'ultraguard-pro' ), 'button_style' => 'secondary', 'icon' => 'dashicons-folder-open', 'class' => 'ultraguard-start-scan-btn', 'ajax' => [ 'action' => 'ultraguard_antivirus_start_scan', 'nonce' => $nonce, 'data' => [ 'scan_type' => 'custom' ] ], 'attributes' => [ 'data-custom-path-input' => 'ug-custom-path-input' ] ];
+            $buttons[] = [ 'type' => 'button', 'text' => __( 'Quick Scan', 'ultraguard-security-suite' ), 'button_style' => 'primary', 'icon' => 'dashicons-search', 'class' => 'ultraguard-start-scan-btn', 'attributes' => [ 'data-rt' => 'antivirus-scan-btn' ], 'ajax' => [ 'action' => 'ultraguard_antivirus_start_scan', 'nonce' => $nonce, 'data' => [ 'scan_type' => 'quick' ] ] ];
+            $buttons[] = [ 'type' => 'button', 'text' => __( 'Full Scan', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'icon' => 'dashicons-shield', 'class' => 'ultraguard-start-scan-btn', 'ajax' => [ 'action' => 'ultraguard_antivirus_start_scan', 'nonce' => $nonce, 'data' => [ 'scan_type' => 'full' ] ] ];
+            $buttons[] = [ 'type' => 'button', 'text' => __( 'Custom Path', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'icon' => 'dashicons-folder-open', 'class' => 'ultraguard-start-scan-btn', 'ajax' => [ 'action' => 'ultraguard_antivirus_start_scan', 'nonce' => $nonce, 'data' => [ 'scan_type' => 'custom' ] ], 'attributes' => [ 'data-custom-path-input' => 'ug-custom-path-input' ] ];
         }
         $data[] = [ 'type' => 'button-group', 'alignment' => 'left', 'id' => 'ug-scan-actions', 'buttons' => $buttons ];
 
         return [
             'type'       => 'card',
             'id'         => 'ug-scan-panel',
-            'title'      => __( 'Scan Status', 'ultraguard-pro' ),
+            'title'      => __( 'Scan Status', 'ultraguard-security-suite' ),
             'icon'       => 'dashicons-search',
             'badge'      => [
-                'text'       => $running ? ( $scan_type ? $scan_type . ' — ' . __( 'Running', 'ultraguard-pro' ) : __( 'Running', 'ultraguard-pro' ) ) : __( 'Idle', 'ultraguard-pro' ),
+                'text'       => $running ? ( $scan_type ? $scan_type . ' — ' . __( 'Running', 'ultraguard-security-suite' ) : __( 'Running', 'ultraguard-security-suite' ) ) : __( 'Idle', 'ultraguard-security-suite' ),
                 'badge_type' => $running ? 'warning' : 'secondary',
             ],
             'attributes' => [ 'data-scan-id' => $scan_id, 'data-nonce' => $nonce, 'data-running' => $running ? '1' : '0' ],
             'data'       => $data,
             'footer'     => /* translators: %1$s: label, %2$s: date/time value */
-            esc_html( sprintf( '%1$s %2$s', __( 'Last scan:', 'ultraguard-pro' ), $last_scan_at ) ),
+            esc_html( sprintf( '%1$s %2$s', __( 'Last scan:', 'ultraguard-security-suite' ), $last_scan_at ) ),
         ];
     }
 
     private function build_recent_threats( array $threats, string $nonce ): array {
         if ( empty( $threats ) ) {
-            return [ [ 'type' => 'paragraph', 'content' => __( '✓ No threats found. Your site appears clean.', 'ultraguard-pro' ) ] ];
+            return [ [ 'type' => 'paragraph', 'content' => __( '✓ No threats found. Your site appears clean.', 'ultraguard-security-suite' ) ] ];
         }
         $rows = array_map( function( $r ) use ( $nonce ) {
             $level_class = match ( $r['threat_level'] ?? 'medium' ) {
@@ -420,8 +420,8 @@ class AntivirusDashboard extends BasePage {
                 'level'   => [ 'content' => ucfirst( $r['threat_level'] ?? 'unknown' ), 'class' => $level_class ],
                 'found'   => $r['created_at'],
                 'actions' => [
-                    $this->create_ajax_button( __( 'Quarantine', 'ultraguard-pro' ), 'ultraguard_antivirus_quarantine_file', [ 'result_id' => $r['id'] ], 'warning', 'dashicons-lock', __( 'Move this file to quarantine?', 'ultraguard-pro' ) ),
-                    $this->create_ajax_button( __( 'False Positive', 'ultraguard-pro' ), 'ultraguard_antivirus_mark_false_positive', [ 'result_id' => $r['id'] ], 'secondary' ),
+                    $this->create_ajax_button( __( 'Quarantine', 'ultraguard-security-suite' ), 'ultraguard_antivirus_quarantine_file', [ 'result_id' => $r['id'] ], 'warning', 'dashicons-lock', __( 'Move this file to quarantine?', 'ultraguard-security-suite' ) ),
+                    $this->create_ajax_button( __( 'False Positive', 'ultraguard-security-suite' ), 'ultraguard_antivirus_mark_false_positive', [ 'result_id' => $r['id'] ], 'secondary' ),
                 ],
             ];
         }, $threats );
@@ -430,11 +430,11 @@ class AntivirusDashboard extends BasePage {
             'type'    => 'data-table',
             'id'      => 'recent-threats-table',
             'columns' => [
-                'file'   => [ 'title' => __( 'File',         'ultraguard-pro' ) ],
-                'threat' => [ 'title' => __( 'Threat',       'ultraguard-pro' ) ],
-                'level'  => [ 'title' => __( 'Severity',     'ultraguard-pro' ) ],
-                'found'  => [ 'title' => __( 'Detected At',  'ultraguard-pro' ), 'sortable' => true ],
-                'actions'=> [ 'title' => __( 'Actions',      'ultraguard-pro' ) ],
+                'file'   => [ 'title' => __( 'File',         'ultraguard-security-suite' ) ],
+                'threat' => [ 'title' => __( 'Threat',       'ultraguard-security-suite' ) ],
+                'level'  => [ 'title' => __( 'Severity',     'ultraguard-security-suite' ) ],
+                'found'  => [ 'title' => __( 'Detected At',  'ultraguard-security-suite' ), 'sortable' => true ],
+                'actions'=> [ 'title' => __( 'Actions',      'ultraguard-security-suite' ) ],
             ],
             'data'    => $rows,
         ] ];
@@ -442,11 +442,11 @@ class AntivirusDashboard extends BasePage {
 
     private function build_quick_actions( string $nonce ): string {
         $links = [
-            [ 'icon' => 'dashicons-search',       'label' => __( 'File Scanner',      'ultraguard-pro' ), 'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=file-scanner' ) ],
-            [ 'icon' => 'dashicons-warning',      'label' => __( 'Detections',        'ultraguard-pro' ), 'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=malware-detection' ) ],
-            [ 'icon' => 'dashicons-unlock',       'label' => __( 'Vulnerabilities',   'ultraguard-pro' ), 'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=vulnerability-scanner' ) ],
-            [ 'icon' => 'dashicons-lock',         'label' => __( 'Quarantine',        'ultraguard-pro' ), 'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=quarantine' ) ],
-            [ 'icon' => 'dashicons-admin-settings','label' => __( 'Settings',         'ultraguard-pro' ), 'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=scanner-settings' ) ],
+            [ 'icon' => 'dashicons-search',       'label' => __( 'File Scanner',      'ultraguard-security-suite' ), 'url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=file-scanner' ) ],
+            [ 'icon' => 'dashicons-warning',      'label' => __( 'Detections',        'ultraguard-security-suite' ), 'url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=malware-detection' ) ],
+            [ 'icon' => 'dashicons-unlock',       'label' => __( 'Vulnerabilities',   'ultraguard-security-suite' ), 'url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=vulnerability-scanner' ) ],
+            [ 'icon' => 'dashicons-lock',         'label' => __( 'Quarantine',        'ultraguard-security-suite' ), 'url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=quarantine' ) ],
+            [ 'icon' => 'dashicons-admin-settings','label' => __( 'Settings',         'ultraguard-security-suite' ), 'url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=scanner-settings' ) ],
         ];
         $out = '<div class="ug-quick-action-list">';
         foreach ( $links as $l ) {

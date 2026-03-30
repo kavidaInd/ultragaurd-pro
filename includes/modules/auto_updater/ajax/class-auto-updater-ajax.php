@@ -46,10 +46,10 @@ class AutoUpdaterAjax extends AbstractAjaxHandler {
         }
 
         if ( ! $ok ) {
-            $this->send_error( __( 'Update could not be applied.', 'ultraguard-pro' ), 500, 'apply_failed' );
+            $this->send_error( __( 'Update could not be applied.', 'ultraguard-security-suite' ), 500, 'apply_failed' );
         }
 
-        $this->send_success( [ 'message' => __( 'Update applied successfully.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Update applied successfully.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_apply_all(): void {
@@ -59,10 +59,10 @@ class AutoUpdaterAjax extends AbstractAjaxHandler {
     public function handle_rollback(): void {
         $log_id = absint( $_POST['log_id'] ?? 0 );
         if ( ! $this->engine()->rollback_update( $log_id ) ) {
-            $this->send_error( __( 'Rollback failed or no snapshot was available.', 'ultraguard-pro' ), 400, 'rollback_failed' );
+            $this->send_error( __( 'Rollback failed or no snapshot was available.', 'ultraguard-security-suite' ), 400, 'rollback_failed' );
         }
 
-        $this->send_success( [ 'message' => __( 'Rollback completed.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Rollback completed.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_skip(): void {
@@ -75,7 +75,7 @@ class AutoUpdaterAjax extends AbstractAjaxHandler {
 
         $this->plugin->settings->update_option( $key, implode( "\n", $list ) );
 
-        $this->send_success( [ 'message' => __( 'Update excluded from auto-update.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Update excluded from auto-update.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_get_log(): void {
@@ -103,7 +103,7 @@ class AutoUpdaterAjax extends AbstractAjaxHandler {
 
         $ok = $this->plugin->settings->save_module_settings( 'auto_updater', $data );
         if ( ! $ok ) {
-            $this->send_error( __( 'Failed to save Auto Updater settings.', 'ultraguard-pro' ), 500, 'save_failed' );
+            $this->send_error( __( 'Failed to save Auto Updater settings.', 'ultraguard-security-suite' ), 500, 'save_failed' );
         }
 
         $module = $this->plugin->modules->get( 'auto_updater' );
@@ -111,7 +111,7 @@ class AutoUpdaterAjax extends AbstractAjaxHandler {
             $module->maybe_setup_schedule();
         }
 
-        $this->send_success( [ 'message' => __( 'Auto Updater settings saved.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Auto Updater settings saved.', 'ultraguard-security-suite' ) ] );
     }
 
     private function engine(): UpdateEngine {

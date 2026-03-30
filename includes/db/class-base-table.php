@@ -200,14 +200,14 @@ abstract class BaseTable
     {
         if (empty($this->table_name) || !is_string($this->table_name)) {
             throw new \Exception(
-                esc_html__('Table name must be defined as a non-empty string in child class', 'ultraguard-pro')
+                esc_html__('Table name must be defined as a non-empty string in child class', 'ultraguard-security-suite')
             );
         }
 
         // Validate table name format
         if (!preg_match('/^[a-z_][a-z0-9_]*$/', $this->table_name)) {
             throw new \Exception(
-                esc_html__('Table name must contain only lowercase letters, numbers, and underscores', 'ultraguard-pro')
+                esc_html__('Table name must contain only lowercase letters, numbers, and underscores', 'ultraguard-security-suite')
             );
         }
 
@@ -2469,7 +2469,7 @@ abstract class BaseTable
     protected function format_period_label(string $period, string $group_by)
     {
         if (empty($period)) {
-            return __('Unknown', 'ultraguard-pro');
+            return __('Unknown', 'ultraguard-security-suite');
         }
 
         try {
@@ -2487,7 +2487,7 @@ abstract class BaseTable
                 case 'week':
                     $week_number = (int) substr($period, -2);
                     /* translators: %d: integer */
-                    return sprintf(__('Week %d', 'ultraguard-pro'), $week_number);
+                    return sprintf(__('Week %d', 'ultraguard-security-suite'), $week_number);
                 case 'month':
                     return date_i18n('M Y', $timestamp);
                 case 'year':
@@ -2513,7 +2513,7 @@ abstract class BaseTable
     protected function format_category_label(string $category)
     {
         if (empty($category)) {
-            return __('Unknown', 'ultraguard-pro');
+            return __('Unknown', 'ultraguard-security-suite');
         }
 
         return ucwords(str_replace(['_', '-'], ' ', $category));
@@ -5092,12 +5092,12 @@ abstract class BaseTable
     public function get_severity_levels()
     {
         return [
-            'debug'    => __('Debug',    'ultraguard-pro'),
-            'info'     => __('Info',     'ultraguard-pro'),
-            'low'      => __('Low',      'ultraguard-pro'),
-            'medium'   => __('Medium',   'ultraguard-pro'),
-            'high'     => __('High',     'ultraguard-pro'),
-            'critical' => __('Critical', 'ultraguard-pro'),
+            'debug'    => __('Debug',    'ultraguard-security-suite'),
+            'info'     => __('Info',     'ultraguard-security-suite'),
+            'low'      => __('Low',      'ultraguard-security-suite'),
+            'medium'   => __('Medium',   'ultraguard-security-suite'),
+            'high'     => __('High',     'ultraguard-security-suite'),
+            'critical' => __('Critical', 'ultraguard-security-suite'),
         ];
     }
 
@@ -5109,11 +5109,11 @@ abstract class BaseTable
     public function get_threat_levels()
     {
         return [
-            'none'     => __('None',     'ultraguard-pro'),
-            'low'      => __('Low',      'ultraguard-pro'),
-            'medium'   => __('Medium',   'ultraguard-pro'),
-            'high'     => __('High',     'ultraguard-pro'),
-            'critical' => __('Critical', 'ultraguard-pro'),
+            'none'     => __('None',     'ultraguard-security-suite'),
+            'low'      => __('Low',      'ultraguard-security-suite'),
+            'medium'   => __('Medium',   'ultraguard-security-suite'),
+            'high'     => __('High',     'ultraguard-security-suite'),
+            'critical' => __('Critical', 'ultraguard-security-suite'),
         ];
     }
 

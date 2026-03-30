@@ -62,14 +62,14 @@ class FilecheckerDashboardContributor {
         // ── Stat-card ──────────────────────────────────────────────────────────
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-files-monitored',
-            'title'    => __( 'Files Monitored', 'ultraguard-pro' ),
+            'title'    => __( 'Files Monitored', 'ultraguard-security-suite' ),
             'value'    => $total_files,
             'format'   => 'number',
             'icon'     => 'dashicons-media-document',
             'class'    => $changed_files > 0 ? 'warning' : ( $enabled ? 'success' : 'secondary' ),
             'animated' => true,
             'trend'    => $changed_files > 0
-                ? [ 'direction' => 'up', 'value' => $changed_files, 'text' => __( 'changed', 'ultraguard-pro' ) ]
+                ? [ 'direction' => 'up', 'value' => $changed_files, 'text' => __( 'changed', 'ultraguard-security-suite' ) ]
                 : [],
             'priority' => 40,
             'span'     => 3,
@@ -81,18 +81,18 @@ class FilecheckerDashboardContributor {
         do_action( 'ultraguard_dashboard_register_status', [
             'id'       => 'status-filechecker',
             'icon'     => 'dashicons-media-code',
-            'text'     => __( 'File Checker', 'ultraguard-pro' ),
+            'text'     => __( 'File Checker', 'ultraguard-security-suite' ),
             'badge'    => [
-                'text'       => $enabled ? __( 'Active', 'ultraguard-pro' ) : __( 'Off', 'ultraguard-pro' ),
+                'text'       => $enabled ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Off', 'ultraguard-security-suite' ),
                 'badge_type' => $enabled ? 'success' : 'secondary',
             ],
             'actions'  => [
                 [
                     'type'         => 'button',
-                    'text'         => __( 'Manage', 'ultraguard-pro' ),
+                    'text'         => __( 'Manage', 'ultraguard-security-suite' ),
                     'size'         => 'small',
                     'button_style' => 'secondary',
-                    'url'          => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=filechecker' ),
+                    'url'          => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=filechecker' ),
                 ],
             ],
             'priority' => 40,
@@ -107,20 +107,20 @@ class FilecheckerDashboardContributor {
         };
 
         $coverage_label = match ( true ) {
-            ! $enabled           => __( 'Monitoring disabled', 'ultraguard-pro' ),
+            ! $enabled           => __( 'Monitoring disabled', 'ultraguard-security-suite' ),
             /* translators: %d: number */
-            $suspicious > 0      => sprintf( _n( '%d suspicious file', '%d suspicious files', $suspicious, 'ultraguard-pro' ), $suspicious ),
+            $suspicious > 0      => sprintf( _n( '%d suspicious file', '%d suspicious files', $suspicious, 'ultraguard-security-suite' ), $suspicious ),
             /* translators: %d: number */
-            $changed_files > 0   => sprintf( _n( '%d file changed', '%d files changed', $changed_files, 'ultraguard-pro' ), $changed_files ),
+            $changed_files > 0   => sprintf( _n( '%d file changed', '%d files changed', $changed_files, 'ultraguard-security-suite' ), $changed_files ),
             /* translators: %d: number */
-            $quarantined > 0     => sprintf( _n( '%d file quarantined', '%d files quarantined', $quarantined, 'ultraguard-pro' ), $quarantined ),
+            $quarantined > 0     => sprintf( _n( '%d file quarantined', '%d files quarantined', $quarantined, 'ultraguard-security-suite' ), $quarantined ),
             /* translators: %d: number */
-            default              => sprintf( _n( '%d file monitored', '%d files monitored', $total_files, 'ultraguard-pro' ), $total_files ),
+            default              => sprintf( _n( '%d file monitored', '%d files monitored', $total_files, 'ultraguard-security-suite' ), $total_files ),
         };
 
         do_action( 'ultraguard_dashboard_register_coverage', [
             'id'       => 'coverage-files',
-            'title'    => __( 'File Integrity', 'ultraguard-pro' ),
+            'title'    => __( 'File Integrity', 'ultraguard-security-suite' ),
             'value'    => $coverage_value,
             'max'      => 100,
             'status'   => match ( true ) {
@@ -135,19 +135,19 @@ class FilecheckerDashboardContributor {
 
         // ── Quick tile ─────────────────────────────────────────────────────────
         do_action( 'ultraguard_dashboard_register_tile', [
-            'title'    => __( 'File Checker', 'ultraguard-pro' ),
+            'title'    => __( 'File Checker', 'ultraguard-security-suite' ),
             'icon'     => 'dashicons-media-code',
             'content'  => $enabled
-                ? ( $is_healthy ? __( 'All files clean', 'ultraguard-pro' ) : __( 'Changes detected', 'ultraguard-pro' ) )
-                : __( 'Inactive', 'ultraguard-pro' ),
+                ? ( $is_healthy ? __( 'All files clean', 'ultraguard-security-suite' ) : __( 'Changes detected', 'ultraguard-security-suite' ) )
+                : __( 'Inactive', 'ultraguard-security-suite' ),
             'badge'    => $changed_files > 0
                 ? [ 'text' => (string) $changed_files, 'badge_type' => 'warning' ]
                 : [],
             'footer'   => [
                 'type'         => 'button',
-                'text'         => __( 'Open', 'ultraguard-pro' ),
+                'text'         => __( 'Open', 'ultraguard-security-suite' ),
                 'button_style' => 'secondary',
-                'url'          => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=filechecker' ),
+                'url'          => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=filechecker' ),
             ],
             'priority' => 40,
         ] );
@@ -161,12 +161,12 @@ class FilecheckerDashboardContributor {
                         '%d suspicious file detected — review the File Checker quarantine.',
                         '%d suspicious files detected — review the File Checker quarantine.',
                         $suspicious,
-                        'ultraguard-pro'
+                        'ultraguard-security-suite'
                     ),
                     $suspicious
                 ),
                 'priority' => 'critical',
-                'url'      => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=filechecker-quarantine' ),
+                'url'      => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=filechecker-quarantine' ),
             ] );
         } elseif ( $changed_files > 0 ) {
             do_action( 'ultraguard_dashboard_register_recommendation', [
@@ -176,12 +176,12 @@ class FilecheckerDashboardContributor {
                         '%d file has been modified since the last baseline scan.',
                         '%d files have been modified since the last baseline scan.',
                         $changed_files,
-                        'ultraguard-pro'
+                        'ultraguard-security-suite'
                     ),
                     $changed_files
                 ),
                 'priority' => $changed_files > 5 ? 'high' : 'medium',
-                'url'      => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=filechecker-changes' ),
+                'url'      => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=filechecker-changes' ),
             ] );
         }
     }

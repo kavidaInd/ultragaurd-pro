@@ -107,7 +107,7 @@ class FilecheckerAjax {
 
         // Guard: refuse if a scan is already in progress
         if ( get_transient( 'ultraguard_fc_scan_in_progress' ) ) {
-            AjaxResponseBuilder::make()->error( __( 'A scan is already in progress. Please wait for it to complete.', 'ultraguard-pro' ) )->addNotification( __( 'A scan is already in progress.', 'ultraguard-pro' ), 'warning' )->send();
+            AjaxResponseBuilder::make()->error( __( 'A scan is already in progress. Please wait for it to complete.', 'ultraguard-security-suite' ) )->addNotification( __( 'A scan is already in progress.', 'ultraguard-security-suite' ), 'warning' )->send();
             return;
         }
 
@@ -125,9 +125,9 @@ class FilecheckerAjax {
         if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Full scan queued — it will begin in a few seconds.', 'ultraguard-pro' ) )
+            ->success( __( 'Full scan queued — it will begin in a few seconds.', 'ultraguard-security-suite' ) )
             ->addData( 'scan_id', $scan_id )
-            ->addNotification( __( 'Full scan started.', 'ultraguard-pro' ), 'info' )
+            ->addNotification( __( 'Full scan started.', 'ultraguard-security-suite' ), 'info' )
             ->send();
     }
 
@@ -139,7 +139,7 @@ class FilecheckerAjax {
         $this->require_pro( 'file_integrity_scan', 'run a quick file scan' );
 
         if ( get_transient( 'ultraguard_fc_scan_in_progress' ) ) {
-            AjaxResponseBuilder::make()->error( __( 'A scan is already in progress. Please wait for it to complete.', 'ultraguard-pro' ) )->addNotification( __( 'A scan is already in progress.', 'ultraguard-pro' ), 'warning' )->send();
+            AjaxResponseBuilder::make()->error( __( 'A scan is already in progress. Please wait for it to complete.', 'ultraguard-security-suite' ) )->addNotification( __( 'A scan is already in progress.', 'ultraguard-security-suite' ), 'warning' )->send();
             return;
         }
 
@@ -156,9 +156,9 @@ class FilecheckerAjax {
         if ( function_exists( 'spawn_cron' ) ) { spawn_cron(); }
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Quick scan queued.', 'ultraguard-pro' ) )
+            ->success( __( 'Quick scan queued.', 'ultraguard-security-suite' ) )
             ->addData( 'scan_id', $scan_id )
-            ->addNotification( __( 'Quick scan started.', 'ultraguard-pro' ), 'info' )
+            ->addNotification( __( 'Quick scan started.', 'ultraguard-security-suite' ), 'info' )
             ->send();
     }
 
@@ -169,8 +169,8 @@ class FilecheckerAjax {
         $this->verify();
         delete_transient( 'ultraguard_fc_scan_in_progress' );
         AjaxResponseBuilder::make()
-            ->success( __( 'Scan cancelled.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Scan cancelled.', 'ultraguard-pro' ), 'warning' )
+            ->success( __( 'Scan cancelled.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Scan cancelled.', 'ultraguard-security-suite' ), 'warning' )
             ->send();
     }
 
@@ -198,7 +198,7 @@ class FilecheckerAjax {
         $last    = $this->sessions_table()  ? $this->sessions_table()->get_scan_statistics()   : [];
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Stats refreshed.', 'ultraguard-pro' ) )
+            ->success( __( 'Stats refreshed.', 'ultraguard-security-suite' ) )
             ->mergeData( array_merge( (array) $summary, (array) $last ) )
             ->send();
     }
@@ -214,8 +214,8 @@ class FilecheckerAjax {
         $table = $this->integrity_table();
         if ( $table && $id ) { $table->approve_change( $id ); }
         AjaxResponseBuilder::make()
-            ->success( __( 'File change approved.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'File change approved.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'File change approved.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'File change approved.', 'ultraguard-security-suite' ), 'success' )
             ->addRemove( '#ug-fc-row-' . $id, true, 300 )
             ->send();
     }
@@ -235,7 +235,7 @@ class FilecheckerAjax {
             }
         }
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d change approved.', '%d changes approved.', $count, 'ultraguard-pro' ), $count );
+        $msg = sprintf( _n( '%d change approved.', '%d changes approved.', $count, 'ultraguard-security-suite' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'approved', $count )
@@ -257,14 +257,14 @@ class FilecheckerAjax {
         $row   = $table ? $table->get( $id ) : null;
 
         if ( ! $row || empty( $row['file_path'] ) ) {
-            AjaxResponseBuilder::make()->error( __( 'File record not found.', 'ultraguard-pro' ) )->addNotification( __( 'File record not found.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'File record not found.', 'ultraguard-security-suite' ) )->addNotification( __( 'File record not found.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
         $dest = $this->engine()->quarantine_file( $row['file_path'], 'manual' );
 
         if ( ! $dest ) {
-            AjaxResponseBuilder::make()->error( __( 'Quarantine failed — file may no longer exist.', 'ultraguard-pro' ) )->addNotification( __( 'Quarantine failed.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Quarantine failed — file may no longer exist.', 'ultraguard-security-suite' ) )->addNotification( __( 'Quarantine failed.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -273,8 +273,8 @@ class FilecheckerAjax {
         $this->quarantine_table()?->clear_all_caches();
 
         AjaxResponseBuilder::make()
-            ->success( __( 'File quarantined successfully.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'File quarantined successfully.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'File quarantined successfully.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'File quarantined successfully.', 'ultraguard-security-suite' ), 'success' )
             ->addRemove( '#ug-fc-row-' . $id, true, 300 )
             ->send();
     }
@@ -297,7 +297,7 @@ class FilecheckerAjax {
         }
 
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d suspicious file quarantined.', '%d suspicious files quarantined.', $success, 'ultraguard-pro' ), $success );
+        $msg = sprintf( _n( '%d suspicious file quarantined.', '%d suspicious files quarantined.', $success, 'ultraguard-security-suite' ), $success );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'quarantined', $success )
@@ -316,7 +316,7 @@ class FilecheckerAjax {
         $row   = $table ? $table->get( $id ) : null;
 
         if ( ! $row || empty( $row['id'] ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Record not found.', 'ultraguard-pro' ) )->addNotification( __( 'Record not found.', 'ultraguard-pro' ), 'error' )->send( 404 );
+            AjaxResponseBuilder::make()->error( __( 'Record not found.', 'ultraguard-security-suite' ) )->addNotification( __( 'Record not found.', 'ultraguard-security-suite' ), 'error' )->send( 404 );
             return;
         }
 
@@ -341,7 +341,7 @@ class FilecheckerAjax {
         $row   = $table ? $table->get( $id ) : null;
 
         if ( ! $row ) {
-            AjaxResponseBuilder::make()->error( __( 'Record not found.', 'ultraguard-pro' ) )->addNotification( __( 'Record not found.', 'ultraguard-pro' ), 'error' )->send( 404 );
+            AjaxResponseBuilder::make()->error( __( 'Record not found.', 'ultraguard-security-suite' ) )->addNotification( __( 'Record not found.', 'ultraguard-security-suite' ), 'error' )->send( 404 );
             return;
         }
 
@@ -355,7 +355,7 @@ class FilecheckerAjax {
             ->addData( 'current_hash', $current_hash )
             ->addData( 'file_path',    esc_html( $path ) )
             ->addData( 'changed',      $changed )
-            ->addNotification( $changed ? __( 'File has been modified!', 'ultraguard-pro' ) : __( 'File hash matches.', 'ultraguard-pro' ), $changed ? 'warning' : 'success' )
+            ->addNotification( $changed ? __( 'File has been modified!', 'ultraguard-security-suite' ) : __( 'File hash matches.', 'ultraguard-security-suite' ), $changed ? 'warning' : 'success' )
             ->send();
     }
 
@@ -369,7 +369,7 @@ class FilecheckerAjax {
         $added      = $table ? $table->count( [ 'status' => 'added' ] )      : 0;
         $suspicious = $table ? $table->count( [ 'status' => 'suspicious' ] ) : 0;
         AjaxResponseBuilder::make()
-            ->success( __( 'Changes refreshed.', 'ultraguard-pro' ) )
+            ->success( __( 'Changes refreshed.', 'ultraguard-security-suite' ) )
             ->addData( 'modified',   $modified )
             ->addData( 'added',      $added )
             ->addData( 'suspicious', $suspicious )
@@ -389,7 +389,7 @@ class FilecheckerAjax {
 
         $path = sanitize_text_field( wp_unslash( $_POST['directory'] ?? '' ) );
         if ( ! $path || ! is_dir( $path ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Directory not found or not readable.', 'ultraguard-pro' ) )->addNotification( __( 'Directory not found or not readable.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Directory not found or not readable.', 'ultraguard-security-suite' ) )->addNotification( __( 'Directory not found or not readable.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -401,9 +401,9 @@ class FilecheckerAjax {
         ] );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Directory added to monitoring.', 'ultraguard-pro' ) )
+            ->success( __( 'Directory added to monitoring.', 'ultraguard-security-suite' ) )
             ->addData( 'directory', esc_html( $path ) )
-            ->addNotification( __( 'Directory added to monitoring.', 'ultraguard-pro' ), 'success' )
+            ->addNotification( __( 'Directory added to monitoring.', 'ultraguard-security-suite' ), 'success' )
             ->addAppend( '#ultraguard-fc-directory-list', '<li class="ultraguard-directory-item" data-path="' . esc_js( $path ) . '">' . esc_html( $path ) . ' <button class="ultraguard-remove-dir button-link" data-path="' . esc_js( $path ) . '">&times;</button></li>' )
             ->send();
     }
@@ -424,8 +424,8 @@ class FilecheckerAjax {
             'filechecker_extra_dirs' => $dirs,
         ] );
         AjaxResponseBuilder::make()
-            ->success( __( 'Directory removed.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Directory removed.', 'ultraguard-pro' ), 'info' )
+            ->success( __( 'Directory removed.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Directory removed.', 'ultraguard-security-suite' ), 'info' )
             ->addRemove( '.ultraguard-directory-item[data-path="' . esc_js( $path ) . '"]', true, 200 )
             ->send();
     }
@@ -442,8 +442,8 @@ class FilecheckerAjax {
         ] );
 
         $msg = $enabled
-            ? __( 'File monitoring enabled.', 'ultraguard-pro' )
-            : __( 'File monitoring disabled.', 'ultraguard-pro' );
+            ? __( 'File monitoring enabled.', 'ultraguard-security-suite' )
+            : __( 'File monitoring disabled.', 'ultraguard-security-suite' );
         $builder = AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'enabled', $enabled )
@@ -470,7 +470,7 @@ class FilecheckerAjax {
         $modified = $table ? $table->count( [ 'status' => 'modified' ] ) : 0;
         $added    = $table ? $table->count( [ 'status' => 'added' ] )    : 0;
         AjaxResponseBuilder::make()
-            ->success( __( 'Monitoring stats refreshed.', 'ultraguard-pro' ) )
+            ->success( __( 'Monitoring stats refreshed.', 'ultraguard-security-suite' ) )
             ->addData( 'total',    $total )
             ->addData( 'clean',    $clean )
             ->addData( 'modified', $modified )
@@ -501,8 +501,8 @@ class FilecheckerAjax {
         $this->plugin->settings->save_module_settings( 'filechecker', $data );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Monitoring settings saved.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Saved!', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Monitoring settings saved.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Saved!', 'ultraguard-security-suite' ), 'success' )
             ->send();
     }
 
@@ -518,7 +518,7 @@ class FilecheckerAjax {
         $id = absint( $_POST['file_id'] ?? 0 );
 
         if ( ! $id || ! $this->engine()->restore_file( $id ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Restore failed — quarantine file may be missing.', 'ultraguard-pro' ) )->addNotification( __( 'Restore failed.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Restore failed — quarantine file may be missing.', 'ultraguard-security-suite' ) )->addNotification( __( 'Restore failed.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -526,8 +526,8 @@ class FilecheckerAjax {
         $this->quarantine_table()?->clear_all_caches();
 
         AjaxResponseBuilder::make()
-            ->success( __( 'File restored to original location.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'File restored to original location.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'File restored to original location.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'File restored to original location.', 'ultraguard-security-suite' ), 'success' )
             ->addRemove( '#ug-fc-quarantine-row-' . $id, true, 300 )
             ->send();
     }
@@ -544,7 +544,7 @@ class FilecheckerAjax {
         $row      = $q_table ? $q_table->get( $id ) : null;
 
         if ( ! $row ) {
-            AjaxResponseBuilder::make()->error( __( 'Record not found.', 'ultraguard-pro' ) )->addNotification( __( 'Record not found.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Record not found.', 'ultraguard-security-suite' ) )->addNotification( __( 'Record not found.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -556,8 +556,8 @@ class FilecheckerAjax {
         if ( $q_table ) { $q_table->mark_deleted( $id ); }
 
         AjaxResponseBuilder::make()
-            ->success( __( 'File permanently deleted.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'File permanently deleted.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'File permanently deleted.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'File permanently deleted.', 'ultraguard-security-suite' ), 'success' )
             ->addRemove( '#ug-fc-quarantine-row-' . $id, true, 300 )
             ->send();
     }
@@ -578,7 +578,7 @@ class FilecheckerAjax {
         }
 
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d file restored.', '%d files restored.', $success, 'ultraguard-pro' ), $success );
+        $msg = sprintf( _n( '%d file restored.', '%d files restored.', $success, 'ultraguard-security-suite' ), $success );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'restored', $success )
@@ -606,7 +606,7 @@ class FilecheckerAjax {
         }
 
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d file permanently deleted.', '%d files permanently deleted.', $deleted, 'ultraguard-pro' ), $deleted );
+        $msg = sprintf( _n( '%d file permanently deleted.', '%d files permanently deleted.', $deleted, 'ultraguard-security-suite' ), $deleted );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'deleted', $deleted )
@@ -622,7 +622,7 @@ class FilecheckerAjax {
         $this->verify();
         $q_table = $this->quarantine_table();
         $summary = $q_table ? $q_table->get_quarantine_summary() : [ 'active' => 0 ];
-        AjaxResponseBuilder::make()->success( __( 'Quarantine list refreshed.', 'ultraguard-pro' ) )->mergeData( (array) $summary )->send();
+        AjaxResponseBuilder::make()->success( __( 'Quarantine list refreshed.', 'ultraguard-security-suite' ) )->mergeData( (array) $summary )->send();
     }
 
     // ── History ────────────────────────────────────────────────────────────────
@@ -641,7 +641,7 @@ class FilecheckerAjax {
             50000
         ) : '';
 
-        $dir  = trailingslashit( wp_upload_dir()['basedir'] ) . 'ultraguard-pro/exports/';
+        $dir  = trailingslashit( wp_upload_dir()['basedir'] ) . 'ultraguard-security-suite/exports/';
         wp_mkdir_p( $dir );
 
         // Prevent direct listing
@@ -652,11 +652,11 @@ class FilecheckerAjax {
         $filename = 'filechecker-export-' . gmdate( 'Y-m-d-His' ) . '.csv';
         file_put_contents( $dir . $filename, $csv );
 
-        $url = trailingslashit( wp_upload_dir()['baseurl'] ) . 'ultraguard-pro/exports/' . $filename;
+        $url = trailingslashit( wp_upload_dir()['baseurl'] ) . 'ultraguard-security-suite/exports/' . $filename;
         AjaxResponseBuilder::make()
-            ->success( __( 'Export ready.', 'ultraguard-pro' ) )
+            ->success( __( 'Export ready.', 'ultraguard-security-suite' ) )
             ->addData( 'download_url', $url )
-            ->addNotification( __( 'Export ready.', 'ultraguard-pro' ), 'success' )
+            ->addNotification( __( 'Export ready.', 'ultraguard-security-suite' ), 'success' )
             ->download( $url )
             ->send();
     }
@@ -669,8 +669,8 @@ class FilecheckerAjax {
         $table = $this->integrity_table();
         if ( $table ) { $table->truncate(); }
         AjaxResponseBuilder::make()
-            ->success( __( 'File integrity history cleared.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'History cleared.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'File integrity history cleared.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'History cleared.', 'ultraguard-security-suite' ), 'success' )
             ->emptyElement( '#ultraguard-fc-history-table tbody' )
             ->updateText( '#ultraguard-fc-history-count', '0' )
             ->send();
@@ -688,8 +688,8 @@ class FilecheckerAjax {
         }
 
         AjaxResponseBuilder::make()
-            ->success( __( 'File integrity record deleted.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'File integrity record deleted.', 'ultraguard-pro' ), 'info' )
+            ->success( __( 'File integrity record deleted.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'File integrity record deleted.', 'ultraguard-security-suite' ), 'info' )
             ->addRemove( '#ug-fc-record-row-' . $id, true, 300 )
             ->send();
     }
@@ -703,8 +703,8 @@ class FilecheckerAjax {
         $table = $this->sessions_table();
         if ( $table && $id ) { $table->delete( $id ); }
         AjaxResponseBuilder::make()
-            ->success( __( 'Session record deleted.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Session record deleted.', 'ultraguard-pro' ), 'info' )
+            ->success( __( 'Session record deleted.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Session record deleted.', 'ultraguard-security-suite' ), 'info' )
             ->addRemove( '#ug-fc-session-row-' . $id, true, 300 )
             ->send();
     }
@@ -718,7 +718,7 @@ class FilecheckerAjax {
         $table = $this->sessions_table();
         $count = $table ? $table->prune_old_sessions( $days ) : 0;
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d session pruned.', '%d sessions pruned.', $count, 'ultraguard-pro' ), $count );
+        $msg = sprintf( _n( '%d session pruned.', '%d sessions pruned.', $count, 'ultraguard-security-suite' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'pruned', $count )
@@ -758,13 +758,13 @@ class FilecheckerAjax {
         $ok   = $this->plugin->settings->save_module_settings( 'filechecker', $data );
 
         if ( ! $ok ) {
-            AjaxResponseBuilder::make()->error( __( 'Failed to save File Checker settings.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to save File Checker settings.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Failed to save File Checker settings.', 'ultraguard-security-suite' ) )->addNotification( __( 'Failed to save File Checker settings.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
         AjaxResponseBuilder::make()
-            ->success( __( 'File Checker settings saved.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Settings saved!', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'File Checker settings saved.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Settings saved!', 'ultraguard-security-suite' ), 'success' )
             ->send();
     }
 
@@ -776,8 +776,8 @@ class FilecheckerAjax {
         $this->require_pro( 'file_integrity_scan', 'run an integrity check' );
         wp_schedule_single_event( time() + 3, 'ultraguard_filechecker_run' );
         AjaxResponseBuilder::make()
-            ->success( __( 'Full integrity check scheduled — it will begin in a few seconds.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Scan queued!', 'ultraguard-pro' ), 'info' )
+            ->success( __( 'Full integrity check scheduled — it will begin in a few seconds.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Scan queued!', 'ultraguard-security-suite' ), 'info' )
             ->send();
     }
 
@@ -792,9 +792,9 @@ class FilecheckerAjax {
         $count = $table ? $table->reset_baseline() : 0;
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Baseline reset — all files are now considered trusted.', 'ultraguard-pro' ) )
+            ->success( __( 'Baseline reset — all files are now considered trusted.', 'ultraguard-security-suite' ) )
             ->addData( 'reset', $count )
-            ->addNotification( __( 'Baseline reset!', 'ultraguard-pro' ), 'success' )
+            ->addNotification( __( 'Baseline reset!', 'ultraguard-security-suite' ), 'success' )
             ->send();
     }
 
@@ -813,12 +813,12 @@ class FilecheckerAjax {
     private function verify(): void {
         if ( ! check_ajax_referer( self::NONCE, 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()
-                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->permissionError( __( 'Permission denied.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
     }

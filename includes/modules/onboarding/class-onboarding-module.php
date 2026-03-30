@@ -131,8 +131,8 @@ class OnboardingModule extends AbstractModule {
     public function register_wizard_page(): void {
         add_submenu_page(
             '',   // empty string = hidden page (no parent menu item rendered)
-            __( 'UltraGuard Setup Wizard', 'ultraguard-pro' ),
-            __( 'Setup Wizard', 'ultraguard-pro' ),
+            __( 'UltraGuard Setup Wizard', 'ultraguard-security-suite' ),
+            __( 'Setup Wizard', 'ultraguard-security-suite' ),
             'manage_options',
             self::PAGE_SLUG,
             [ $this, 'render_wizard' ]
@@ -197,7 +197,7 @@ class OnboardingModule extends AbstractModule {
      */
     public function render_wizard(): void {
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
-            wp_die( esc_html__( 'You do not have permission to access this page.', 'ultraguard-pro' ) );
+            wp_die( esc_html__( 'You do not have permission to access this page.', 'ultraguard-security-suite' ) );
         }
 
         $page = new pages\OnboardingPage( $this->plugin );

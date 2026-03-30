@@ -34,7 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 final class UpgradeManager {
 
     /** URL of the dedicated upgrade page inside the plugin. */
-    public const UPGRADE_PAGE_URL_PATTERN = 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade-manager';
+    public const UPGRADE_PAGE_URL_PATTERN = 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=upgrade-manager';
 
     /** External website URL — pricing/subscription decided later. */
     public const EXTERNAL_UPGRADE_URL = 'https://ultraguard.net/pricing';
@@ -69,313 +69,313 @@ final class UpgradeManager {
 
             // ── File Checker ──────────────────────────────────────────────────
             'file_integrity_scan' => [
-                'label'       => __( 'File Integrity Scanner', 'ultraguard-pro' ),
-                'headline'    => __( 'Know the instant any file on your site changes.', 'ultraguard-pro' ),
-                'description' => __( 'Pro scans every file in your WordPress install and alerts you the moment something is added, modified, or deleted — so you catch hackers before they do damage.', 'ultraguard-pro' ),
+                'label'       => __( 'File Integrity Scanner', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Know the instant any file on your site changes.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro scans every file in your WordPress install and alerts you the moment something is added, modified, or deleted — so you catch hackers before they do damage.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-search',
                 'module'      => 'filechecker',
                 'benefits'    => [
-                    __( 'Detects malware injected into PHP, JS and HTML files', 'ultraguard-pro' ),
-                    __( 'Verifies WordPress core files against official checksums', 'ultraguard-pro' ),
-                    __( 'Scheduled automatic scans — daily, weekly, or on upgrade', 'ultraguard-pro' ),
-                    __( 'Quarantine suspicious files with one click', 'ultraguard-pro' ),
+                    __( 'Detects malware injected into PHP, JS and HTML files', 'ultraguard-security-suite' ),
+                    __( 'Verifies WordPress core files against official checksums', 'ultraguard-security-suite' ),
+                    __( 'Scheduled automatic scans — daily, weekly, or on upgrade', 'ultraguard-security-suite' ),
+                    __( 'Quarantine suspicious files with one click', 'ultraguard-security-suite' ),
                 ],
             ],
             'file_quarantine' => [
-                'label'       => __( 'File Quarantine', 'ultraguard-pro' ),
-                'headline'    => __( 'Isolate infected files without deleting them.', 'ultraguard-pro' ),
-                'description' => __( 'Move suspicious files to a protected quarantine directory so they can\'t execute while you review them. Restore with one click if it\'s a false positive.', 'ultraguard-pro' ),
+                'label'       => __( 'File Quarantine', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Isolate infected files without deleting them.', 'ultraguard-security-suite' ),
+                'description' => __( 'Move suspicious files to a protected quarantine directory so they can\'t execute while you review them. Restore with one click if it\'s a false positive.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-lock',
                 'module'      => 'filechecker',
                 'benefits'    => [
-                    __( 'Safe isolation — file moved, not deleted', 'ultraguard-pro' ),
-                    __( 'One-click restore if it\'s a false positive', 'ultraguard-pro' ),
-                    __( 'Complete audit trail of every quarantine event', 'ultraguard-pro' ),
+                    __( 'Safe isolation — file moved, not deleted', 'ultraguard-security-suite' ),
+                    __( 'One-click restore if it\'s a false positive', 'ultraguard-security-suite' ),
+                    __( 'Complete audit trail of every quarantine event', 'ultraguard-security-suite' ),
                 ],
             ],
             'file_restore' => [
-                'label'       => __( 'File Restore', 'ultraguard-pro' ),
-                'headline'    => __( 'Restore any file from quarantine in seconds.', 'ultraguard-pro' ),
-                'description' => __( 'Review quarantined files and restore them to their original location when safe, with a full audit trail of who restored what and why.', 'ultraguard-pro' ),
+                'label'       => __( 'File Restore', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Restore any file from quarantine in seconds.', 'ultraguard-security-suite' ),
+                'description' => __( 'Review quarantined files and restore them to their original location when safe, with a full audit trail of who restored what and why.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-image-rotate',
                 'module'      => 'filechecker',
                 'benefits'    => [
-                    __( 'Restore from quarantine with a reason note', 'ultraguard-pro' ),
-                    __( 'Admin audit trail: user, timestamp, reason', 'ultraguard-pro' ),
-                    __( 'Permanently delete files you\'re sure are malicious', 'ultraguard-pro' ),
+                    __( 'Restore from quarantine with a reason note', 'ultraguard-security-suite' ),
+                    __( 'Admin audit trail: user, timestamp, reason', 'ultraguard-security-suite' ),
+                    __( 'Permanently delete files you\'re sure are malicious', 'ultraguard-security-suite' ),
                 ],
             ],
             'baseline_reset' => [
-                'label'       => __( 'Baseline Reset', 'ultraguard-pro' ),
-                'headline'    => __( 'Set a new trusted file baseline after an update.', 'ultraguard-pro' ),
-                'description' => __( 'After a legitimate update or deploy, tell UltraGuard "this is the new normal" so future scans compare against your updated files, not the old ones.', 'ultraguard-pro' ),
+                'label'       => __( 'Baseline Reset', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Set a new trusted file baseline after an update.', 'ultraguard-security-suite' ),
+                'description' => __( 'After a legitimate update or deploy, tell UltraGuard "this is the new normal" so future scans compare against your updated files, not the old ones.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-image-rotate',
                 'module'      => 'filechecker',
                 'benefits'    => [
-                    __( 'Zero false positives after intentional updates', 'ultraguard-pro' ),
-                    __( 'Mark individual files or the entire install as trusted', 'ultraguard-pro' ),
-                    __( 'Keeps the changelog of every baseline change', 'ultraguard-pro' ),
+                    __( 'Zero false positives after intentional updates', 'ultraguard-security-suite' ),
+                    __( 'Mark individual files or the entire install as trusted', 'ultraguard-security-suite' ),
+                    __( 'Keeps the changelog of every baseline change', 'ultraguard-security-suite' ),
                 ],
             ],
 
             // ── Notifications ─────────────────────────────────────────────────
             'notification_rules' => [
-                'label'       => __( 'Notification Rules', 'ultraguard-pro' ),
-                'headline'    => __( 'Get alerted on the threats that matter to you.', 'ultraguard-pro' ),
-                'description' => __( 'Create custom notification rules: choose the event type, severity threshold, channel (email, Slack, webhook), and a cooldown period. Never miss a real threat.', 'ultraguard-pro' ),
+                'label'       => __( 'Notification Rules', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Get alerted on the threats that matter to you.', 'ultraguard-security-suite' ),
+                'description' => __( 'Create custom notification rules: choose the event type, severity threshold, channel (email, Slack, webhook), and a cooldown period. Never miss a real threat.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-bell',
                 'module'      => 'notifications',
                 'benefits'    => [
-                    __( 'Email, Slack, and webhook delivery channels', 'ultraguard-pro' ),
-                    __( 'Per-event severity thresholds — only alert when it matters', 'ultraguard-pro' ),
-                    __( 'Cooldown periods to prevent alert fatigue', 'ultraguard-pro' ),
-                    __( 'Wildcard rules — catch any event type with one rule', 'ultraguard-pro' ),
+                    __( 'Email, Slack, and webhook delivery channels', 'ultraguard-security-suite' ),
+                    __( 'Per-event severity thresholds — only alert when it matters', 'ultraguard-security-suite' ),
+                    __( 'Cooldown periods to prevent alert fatigue', 'ultraguard-security-suite' ),
+                    __( 'Wildcard rules — catch any event type with one rule', 'ultraguard-security-suite' ),
                 ],
             ],
             'notification_channels' => [
-                'label'       => __( 'Notification Channels', 'ultraguard-pro' ),
-                'headline'    => __( 'Send alerts to Slack, webhooks, or any endpoint.', 'ultraguard-pro' ),
-                'description' => __( 'Save reusable delivery destinations — a Slack workspace, a PagerDuty webhook, a team email alias — and use them across multiple notification rules.', 'ultraguard-pro' ),
+                'label'       => __( 'Notification Channels', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Send alerts to Slack, webhooks, or any endpoint.', 'ultraguard-security-suite' ),
+                'description' => __( 'Save reusable delivery destinations — a Slack workspace, a PagerDuty webhook, a team email alias — and use them across multiple notification rules.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-share',
                 'module'      => 'notifications',
                 'benefits'    => [
-                    __( 'Named, reusable channel configurations', 'ultraguard-pro' ),
-                    __( 'Test any channel with one click before saving', 'ultraguard-pro' ),
-                    __( 'HMAC-signed webhook payloads for secure delivery', 'ultraguard-pro' ),
+                    __( 'Named, reusable channel configurations', 'ultraguard-security-suite' ),
+                    __( 'Test any channel with one click before saving', 'ultraguard-security-suite' ),
+                    __( 'HMAC-signed webhook payloads for secure delivery', 'ultraguard-security-suite' ),
                 ],
             ],
 
             // ── Server Intelligence ───────────────────────────────────────────
             'intelligence_sync' => [
-                'label'       => __( 'Real-Time Intelligence', 'ultraguard-pro' ),
-                'headline'    => __( 'Get threat updates the moment they\'re published.', 'ultraguard-pro' ),
-                'description' => __( 'Pro users receive new malware signatures, threat IP lists, firewall rules, and vulnerability DB entries immediately. Free users receive the same updates within 24 hours.', 'ultraguard-pro' ),
+                'label'       => __( 'Real-Time Intelligence', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Get threat updates the moment they\'re published.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro users receive new malware signatures, threat IP lists, firewall rules, and vulnerability DB entries immediately. Free users receive the same updates within 24 hours.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-cloud',
                 'module'      => 'server_intelligence',
                 'benefits'    => [
-                    __( 'Zero-day threat signatures — no delay', 'ultraguard-pro' ),
-                    __( 'Global threat IP blacklist updated hourly', 'ultraguard-pro' ),
-                    __( 'Cloud firewall rules pushed instantly', 'ultraguard-pro' ),
-                    __( 'Push events always real-time on both tiers', 'ultraguard-pro' ),
+                    __( 'Zero-day threat signatures — no delay', 'ultraguard-security-suite' ),
+                    __( 'Global threat IP blacklist updated hourly', 'ultraguard-security-suite' ),
+                    __( 'Cloud firewall rules pushed instantly', 'ultraguard-security-suite' ),
+                    __( 'Push events always real-time on both tiers', 'ultraguard-security-suite' ),
                 ],
             ],
             'ip_intelligence' => [
-                'label'       => __( 'IP Intelligence Feed', 'ultraguard-pro' ),
-                'headline'    => __( 'Check and sync malicious IP reputation before attackers reach your site.', 'ultraguard-pro' ),
-                'description' => __( 'Pro connects your site to AbuseIPDB, Spamhaus, and UltraGuard network intelligence so you can block hostile IPs faster and investigate reputation live from the dashboard.', 'ultraguard-pro' ),
+                'label'       => __( 'IP Intelligence Feed', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Check and sync malicious IP reputation before attackers reach your site.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro connects your site to AbuseIPDB, Spamhaus, and UltraGuard network intelligence so you can block hostile IPs faster and investigate reputation live from the dashboard.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-shield-alt',
                 'module'      => 'ip_intelligence',
                 'benefits'    => [
-                    __( 'Live IP reputation lookups from the dashboard', 'ultraguard-pro' ),
-                    __( 'Automatic sync from cloud threat feeds', 'ultraguard-pro' ),
-                    __( 'High-confidence IP auto-blocking workflows', 'ultraguard-pro' ),
+                    __( 'Live IP reputation lookups from the dashboard', 'ultraguard-security-suite' ),
+                    __( 'Automatic sync from cloud threat feeds', 'ultraguard-security-suite' ),
+                    __( 'High-confidence IP auto-blocking workflows', 'ultraguard-security-suite' ),
                 ],
             ],
             'reputation_monitor' => [
-                'label'       => __( 'Blacklist & Reputation Monitor', 'ultraguard-pro' ),
-                'headline'    => __( 'Know when your domain or IP appears on public blacklists.', 'ultraguard-pro' ),
-                'description' => __( 'Pro monitors major reputation sources and alerts you when your site is flagged, helping you respond before customers and search engines are affected.', 'ultraguard-pro' ),
+                'label'       => __( 'Blacklist & Reputation Monitor', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Know when your domain or IP appears on public blacklists.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro monitors major reputation sources and alerts you when your site is flagged, helping you respond before customers and search engines are affected.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-search',
                 'module'      => 'reputation_monitor',
                 'benefits'    => [
-                    __( 'Automated blacklist checks across multiple sources', 'ultraguard-pro' ),
-                    __( 'History tracking for status changes over time', 'ultraguard-pro' ),
-                    __( 'Immediate alerting when your site reputation drops', 'ultraguard-pro' ),
+                    __( 'Automated blacklist checks across multiple sources', 'ultraguard-security-suite' ),
+                    __( 'History tracking for status changes over time', 'ultraguard-security-suite' ),
+                    __( 'Immediate alerting when your site reputation drops', 'ultraguard-security-suite' ),
                 ],
             ],
             'uptime_monitor' => [
-                'label'       => __( 'Uptime & SSL Monitor', 'ultraguard-pro' ),
-                'headline'    => __( 'Track site uptime and certificate health from one security dashboard.', 'ultraguard-pro' ),
-                'description' => __( 'Pro performs recurring uptime and SSL checks so you know when the site goes down, slows down, or approaches certificate expiry.', 'ultraguard-pro' ),
+                'label'       => __( 'Uptime & SSL Monitor', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Track site uptime and certificate health from one security dashboard.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro performs recurring uptime and SSL checks so you know when the site goes down, slows down, or approaches certificate expiry.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-clock',
                 'module'      => 'uptime_monitor',
                 'benefits'    => [
-                    __( 'Scheduled uptime checks throughout the day', 'ultraguard-pro' ),
-                    __( 'SSL expiry monitoring and alerts', 'ultraguard-pro' ),
-                    __( 'Incident history and response-time charts', 'ultraguard-pro' ),
+                    __( 'Scheduled uptime checks throughout the day', 'ultraguard-security-suite' ),
+                    __( 'SSL expiry monitoring and alerts', 'ultraguard-security-suite' ),
+                    __( 'Incident history and response-time charts', 'ultraguard-security-suite' ),
                 ],
             ],
             'compliance_reports' => [
-                'label'       => __( 'Compliance Reports', 'ultraguard-pro' ),
-                'headline'    => __( 'Generate audit-ready security evidence in shareable reports.', 'ultraguard-pro' ),
-                'description' => __( 'Pro builds HTML and PDF compliance reports using data from across UltraGuard so you can show what protections are active and what incidents were handled.', 'ultraguard-pro' ),
+                'label'       => __( 'Compliance Reports', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Generate audit-ready security evidence in shareable reports.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro builds HTML and PDF compliance reports using data from across UltraGuard so you can show what protections are active and what incidents were handled.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-media-document',
                 'module'      => 'compliance_reports',
                 'benefits'    => [
-                    __( 'Generate GDPR, PCI-DSS, and security audit reports', 'ultraguard-pro' ),
-                    __( 'Collect evidence from multiple UltraGuard modules', 'ultraguard-pro' ),
-                    __( 'Email and archive reports for compliance workflows', 'ultraguard-pro' ),
+                    __( 'Generate GDPR, PCI-DSS, and security audit reports', 'ultraguard-security-suite' ),
+                    __( 'Collect evidence from multiple UltraGuard modules', 'ultraguard-security-suite' ),
+                    __( 'Email and archive reports for compliance workflows', 'ultraguard-security-suite' ),
                 ],
             ],
             'woo_security' => [
-                'label'       => __( 'WooCommerce Security Mode', 'ultraguard-pro' ),
-                'headline'    => __( 'Protect checkout flows with WooCommerce-specific security controls.', 'ultraguard-pro' ),
-                'description' => __( 'Pro adds skimmer scanning, checkout honeypots, CSP hardening, and security headers designed specifically for WooCommerce storefronts.', 'ultraguard-pro' ),
+                'label'       => __( 'WooCommerce Security Mode', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Protect checkout flows with WooCommerce-specific security controls.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro adds skimmer scanning, checkout honeypots, CSP hardening, and security headers designed specifically for WooCommerce storefronts.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-cart',
                 'module'      => 'woo_security',
                 'benefits'    => [
-                    __( 'Skimmer detection for checkout JavaScript files', 'ultraguard-pro' ),
-                    __( 'Checkout honeypot protection against bot orders', 'ultraguard-pro' ),
-                    __( 'PCI-conscious headers and CSP on sensitive store pages', 'ultraguard-pro' ),
+                    __( 'Skimmer detection for checkout JavaScript files', 'ultraguard-security-suite' ),
+                    __( 'Checkout honeypot protection against bot orders', 'ultraguard-security-suite' ),
+                    __( 'PCI-conscious headers and CSP on sensitive store pages', 'ultraguard-security-suite' ),
                 ],
             ],
 
             // ── Upload-module feature ─────────────────────────────────────────
             'module_upload' => [
-                'label'       => __( 'Third-Party Module Upload', 'ultraguard-pro' ),
-                'headline'    => __( 'Extend UltraGuard with custom security modules.', 'ultraguard-pro' ),
-                'description' => __( 'Upload ZIP modules built by third parties or your own development team to add custom security checks, integrations, or reports to your UltraGuard install.', 'ultraguard-pro' ),
+                'label'       => __( 'Third-Party Module Upload', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Extend UltraGuard with custom security modules.', 'ultraguard-security-suite' ),
+                'description' => __( 'Upload ZIP modules built by third parties or your own development team to add custom security checks, integrations, or reports to your UltraGuard install.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-upload',
                 'module'      => 'modules',
                 'benefits'    => [
-                    __( 'Upload any module as a ZIP file', 'ultraguard-pro' ),
-                    __( 'Automatic schema creation and lifecycle management', 'ultraguard-pro' ),
-                    __( 'Full module API with DB tables, AJAX, and admin pages', 'ultraguard-pro' ),
+                    __( 'Upload any module as a ZIP file', 'ultraguard-security-suite' ),
+                    __( 'Automatic schema creation and lifecycle management', 'ultraguard-security-suite' ),
+                    __( 'Full module API with DB tables, AJAX, and admin pages', 'ultraguard-security-suite' ),
                 ],
             ],
 
             // ── Vulnerability Scanner ─────────────────────────────────────────
             'vulnerability_scan' => [
-                'label'       => __( 'CVE Vulnerability Scan', 'ultraguard-pro' ),
-                'headline'    => __( 'Know exactly which of your plugins, themes, and core files have known exploits.', 'ultraguard-pro' ),
-                'description' => __( 'Pro runs automated daily scans against the WPScan and Patchstack CVE databases, assigns CVSS severity scores to every finding, and emails you when a critical vulnerability is discovered.', 'ultraguard-pro' ),
+                'label'       => __( 'CVE Vulnerability Scan', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Know exactly which of your plugins, themes, and core files have known exploits.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro runs automated daily scans against the WPScan and Patchstack CVE databases, assigns CVSS severity scores to every finding, and emails you when a critical vulnerability is discovered.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-shield-alt',
                 'module'      => 'vulnerability',
                 'benefits'    => [
-                    __( 'Checks every installed plugin, theme, and WordPress core', 'ultraguard-pro' ),
-                    __( 'CVSS 3.x scoring — Critical / High / Medium / Low', 'ultraguard-pro' ),
-                    __( 'Daily automatic scans via WP-Cron', 'ultraguard-pro' ),
-                    __( 'Email alerts when critical CVEs are discovered', 'ultraguard-pro' ),
+                    __( 'Checks every installed plugin, theme, and WordPress core', 'ultraguard-security-suite' ),
+                    __( 'CVSS 3.x scoring — Critical / High / Medium / Low', 'ultraguard-security-suite' ),
+                    __( 'Daily automatic scans via WP-Cron', 'ultraguard-security-suite' ),
+                    __( 'Email alerts when critical CVEs are discovered', 'ultraguard-security-suite' ),
                 ],
             ],
             'virtual_patching' => [
-                'label'       => __( 'Virtual Patching', 'ultraguard-pro' ),
-                'headline'    => __( 'Block exploit attempts before an official fix ships.', 'ultraguard-pro' ),
-                'description' => __( 'When a CVE has no patch yet, UltraGuard Pro instantly generates a WAF rule that intercepts known attack patterns targeting that vulnerability. The rule removes itself automatically once you install the official update.', 'ultraguard-pro' ),
+                'label'       => __( 'Virtual Patching', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Block exploit attempts before an official fix ships.', 'ultraguard-security-suite' ),
+                'description' => __( 'When a CVE has no patch yet, UltraGuard Pro instantly generates a WAF rule that intercepts known attack patterns targeting that vulnerability. The rule removes itself automatically once you install the official update.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-shield',
                 'module'      => 'vulnerability',
                 'benefits'    => [
-                    __( 'Zero-day protection — WAF rule active within seconds', 'ultraguard-pro' ),
-                    __( 'Auto-removes when the component is updated', 'ultraguard-pro' ),
-                    __( 'No manual configuration — one-click or fully automatic', 'ultraguard-pro' ),
-                    __( 'Full audit trail of every patch applied and removed', 'ultraguard-pro' ),
+                    __( 'Zero-day protection — WAF rule active within seconds', 'ultraguard-security-suite' ),
+                    __( 'Auto-removes when the component is updated', 'ultraguard-security-suite' ),
+                    __( 'No manual configuration — one-click or fully automatic', 'ultraguard-security-suite' ),
+                    __( 'Full audit trail of every patch applied and removed', 'ultraguard-security-suite' ),
                 ],
             ],
 
             // ── Database Scanner ──────────────────────────────────────────────
             'database_scan' => [
-                'label'       => __( 'Database Scanner', 'ultraguard-pro' ),
-                'headline'    => __( 'Find malware that hides inside your WordPress database, not just your files.', 'ultraguard-pro' ),
-                'description' => __( 'Pro scans every post, option, and user record for SEO spam links, pharma hack patterns, eval() injections, hidden iframes, and base64 payloads — then removes them with one click.', 'ultraguard-pro' ),
+                'label'       => __( 'Database Scanner', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Find malware that hides inside your WordPress database, not just your files.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro scans every post, option, and user record for SEO spam links, pharma hack patterns, eval() injections, hidden iframes, and base64 payloads — then removes them with one click.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-database',
                 'module'      => 'database_scanner',
                 'benefits'    => [
-                    __( 'Detects SEO spam, pharma hacks, and hidden links in posts', 'ultraguard-pro' ),
-                    __( 'Finds eval() and base64 payloads injected into options', 'ultraguard-pro' ),
-                    __( 'One-click injection removal with before/after preview', 'ultraguard-pro' ),
-                    __( 'Scheduled daily scan — runs automatically via WP-Cron', 'ultraguard-pro' ),
+                    __( 'Detects SEO spam, pharma hacks, and hidden links in posts', 'ultraguard-security-suite' ),
+                    __( 'Finds eval() and base64 payloads injected into options', 'ultraguard-security-suite' ),
+                    __( 'One-click injection removal with before/after preview', 'ultraguard-security-suite' ),
+                    __( 'Scheduled daily scan — runs automatically via WP-Cron', 'ultraguard-security-suite' ),
                 ],
             ],
 
             // ── Scheduled Antivirus ───────────────────────────────────────────
             'scheduled_av_scan' => [
-                'label'       => __( 'Scheduled Antivirus Scans', 'ultraguard-pro' ),
-                'headline'    => __( 'Malware waits — your scanner shouldn\'t. A hack discovered six days late costs six days of damage.', 'ultraguard-pro' ),
-                'description' => __( 'Pro runs automatic antivirus scans daily, weekly, or on every plugin update — so new infections are caught within hours, not when a visitor happens to notice something wrong.', 'ultraguard-pro' ),
+                'label'       => __( 'Scheduled Antivirus Scans', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Malware waits — your scanner shouldn\'t. A hack discovered six days late costs six days of damage.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro runs automatic antivirus scans daily, weekly, or on every plugin update — so new infections are caught within hours, not when a visitor happens to notice something wrong.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-clock',
                 'module'      => 'antivirus',
                 'benefits'    => [
-                    __( 'Automatic scheduled scans — daily, weekly, or on update', 'ultraguard-pro' ),
-                    __( 'Email alert the moment a threat is discovered', 'ultraguard-pro' ),
-                    __( 'No 48-hour cooldown — scan whenever you need to', 'ultraguard-pro' ),
-                    __( 'Full scan history with trend charts', 'ultraguard-pro' ),
+                    __( 'Automatic scheduled scans — daily, weekly, or on update', 'ultraguard-security-suite' ),
+                    __( 'Email alert the moment a threat is discovered', 'ultraguard-security-suite' ),
+                    __( 'No 48-hour cooldown — scan whenever you need to', 'ultraguard-security-suite' ),
+                    __( 'Full scan history with trend charts', 'ultraguard-security-suite' ),
                 ],
             ],
 
             // ── Antivirus Scan History ────────────────────────────────────────
             'av_scan_history' => [
-                'label'       => __( 'Antivirus Scan History & Export', 'ultraguard-pro' ),
-                'headline'    => __( 'Without scan history, you can\'t prove when your site was last clean — or when it wasn\'t.', 'ultraguard-pro' ),
-                'description' => __( 'Pro stores the full history of every scan run, every file checked, and every threat found. Export for audits, insurance claims, or client reporting.', 'ultraguard-pro' ),
+                'label'       => __( 'Antivirus Scan History & Export', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Without scan history, you can\'t prove when your site was last clean — or when it wasn\'t.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro stores the full history of every scan run, every file checked, and every threat found. Export for audits, insurance claims, or client reporting.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-backup',
                 'module'      => 'antivirus',
                 'benefits'    => [
-                    __( 'Complete scan run history with timestamps', 'ultraguard-pro' ),
-                    __( 'Trend chart — see if threats are increasing over time', 'ultraguard-pro' ),
-                    __( 'CSV export for client reports and insurance claims', 'ultraguard-pro' ),
+                    __( 'Complete scan run history with timestamps', 'ultraguard-security-suite' ),
+                    __( 'Trend chart — see if threats are increasing over time', 'ultraguard-security-suite' ),
+                    __( 'CSV export for client reports and insurance claims', 'ultraguard-security-suite' ),
                 ],
             ],
 
             // ── Audit Log Extended Retention ──────────────────────────────────
             'audit_log_retention' => [
-                'label'       => __( 'Extended Audit Log Retention', 'ultraguard-pro' ),
-                'headline'    => __( 'Most breaches are discovered weeks after they happen — but your free log only goes back 7 days.', 'ultraguard-pro' ),
-                'description' => __( 'Pro keeps 90 days of every admin action, login, file edit, and security event. When something goes wrong — and eventually it will — you will have the full picture.', 'ultraguard-pro' ),
+                'label'       => __( 'Extended Audit Log Retention', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Most breaches are discovered weeks after they happen — but your free log only goes back 7 days.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro keeps 90 days of every admin action, login, file edit, and security event. When something goes wrong — and eventually it will — you will have the full picture.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-backup',
                 'module'      => 'audit_log',
                 'benefits'    => [
-                    __( '90-day audit log retention vs 7-day on free plan', 'ultraguard-pro' ),
-                    __( 'Full history export to CSV for compliance audits', 'ultraguard-pro' ),
-                    __( 'Never lose evidence when you need it most', 'ultraguard-pro' ),
+                    __( '90-day audit log retention vs 7-day on free plan', 'ultraguard-security-suite' ),
+                    __( 'Full history export to CSV for compliance audits', 'ultraguard-security-suite' ),
+                    __( 'Never lose evidence when you need it most', 'ultraguard-security-suite' ),
                 ],
             ],
 
             // ── Traffic Monitor Full History ──────────────────────────────────
             'traffic_history' => [
-                'label'       => __( 'Full Traffic History & Export', 'ultraguard-pro' ),
-                'headline'    => __( 'Attackers don\'t stop after 200 requests — but your free traffic log does.', 'ultraguard-pro' ),
-                'description' => __( 'Pro stores your complete traffic history so you can investigate attack patterns, prove clean traffic to CDNs, and export logs for incident response reports.', 'ultraguard-pro' ),
+                'label'       => __( 'Full Traffic History & Export', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Attackers don\'t stop after 200 requests — but your free traffic log does.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro stores your complete traffic history so you can investigate attack patterns, prove clean traffic to CDNs, and export logs for incident response reports.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-chart-area',
                 'module'      => 'traffic_monitor',
                 'benefits'    => [
-                    __( 'Unlimited traffic log history (vs last 200 requests free)', 'ultraguard-pro' ),
-                    __( 'Full date-range filtering across all stored requests', 'ultraguard-pro' ),
-                    __( 'CSV export for incident response and compliance', 'ultraguard-pro' ),
+                    __( 'Unlimited traffic log history (vs last 200 requests free)', 'ultraguard-security-suite' ),
+                    __( 'Full date-range filtering across all stored requests', 'ultraguard-security-suite' ),
+                    __( 'CSV export for incident response and compliance', 'ultraguard-security-suite' ),
                 ],
             ],
 
             // ── Slack & Webhook Notifications ─────────────────────────────────
             'slack_notifications' => [
-                'label'       => __( 'Slack & Webhook Notifications', 'ultraguard-pro' ),
-                'headline'    => __( 'Email is too slow when your site is under attack — real-time alerts go to where your team already is.', 'ultraguard-pro' ),
-                'description' => __( 'Pro delivers security alerts to Slack, Discord, or any webhook endpoint. Set cooldown periods to prevent alert fatigue and get only the notifications that matter.', 'ultraguard-pro' ),
+                'label'       => __( 'Slack & Webhook Notifications', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Email is too slow when your site is under attack — real-time alerts go to where your team already is.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro delivers security alerts to Slack, Discord, or any webhook endpoint. Set cooldown periods to prevent alert fatigue and get only the notifications that matter.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-share',
                 'module'      => 'notifications',
                 'benefits'    => [
-                    __( 'Slack, Discord, and generic webhook delivery', 'ultraguard-pro' ),
-                    __( 'Configurable cooldown periods — no alert storms', 'ultraguard-pro' ),
-                    __( 'HMAC-signed payloads for secure webhook delivery', 'ultraguard-pro' ),
-                    __( 'Test any channel with one click before going live', 'ultraguard-pro' ),
+                    __( 'Slack, Discord, and generic webhook delivery', 'ultraguard-security-suite' ),
+                    __( 'Configurable cooldown periods — no alert storms', 'ultraguard-security-suite' ),
+                    __( 'HMAC-signed payloads for secure webhook delivery', 'ultraguard-security-suite' ),
+                    __( 'Test any channel with one click before going live', 'ultraguard-security-suite' ),
                 ],
             ],
 
             // ── 2FA for All Users ─────────────────────────────────────────────
             'all_users_2fa' => [
-                'label'       => __( '2FA for All Users + Enforcement', 'ultraguard-pro' ),
-                'headline'    => __( 'One compromised editor account can take down your site — protect every role, not just the admin.', 'ultraguard-pro' ),
-                'description' => __( 'Pro enables Two-Factor Authentication for every user account with role-based enforcement, grace periods, and passkeys. Free plan covers the admin account only.', 'ultraguard-pro' ),
+                'label'       => __( '2FA for All Users + Enforcement', 'ultraguard-security-suite' ),
+                'headline'    => __( 'One compromised editor account can take down your site — protect every role, not just the admin.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro enables Two-Factor Authentication for every user account with role-based enforcement, grace periods, and passkeys. Free plan covers the admin account only.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-admin-users',
                 'module'      => 'authenticator',
                 'benefits'    => [
-                    __( '2FA for every user role — editors, authors, shop managers', 'ultraguard-pro' ),
-                    __( 'Enforce 2FA by role with configurable grace periods', 'ultraguard-pro' ),
-                    __( 'Passkeys (WebAuthn) for passwordless login', 'ultraguard-pro' ),
-                    __( 'Backup codes with bcrypt-secure storage', 'ultraguard-pro' ),
+                    __( '2FA for every user role — editors, authors, shop managers', 'ultraguard-security-suite' ),
+                    __( 'Enforce 2FA by role with configurable grace periods', 'ultraguard-security-suite' ),
+                    __( 'Passkeys (WebAuthn) for passwordless login', 'ultraguard-security-suite' ),
+                    __( 'Backup codes with bcrypt-secure storage', 'ultraguard-security-suite' ),
                 ],
             ],
 
             // ── API Security ──────────────────────────────────────────────────
             'api_security' => [
-                'label'       => __( 'REST API & XML-RPC Security', 'ultraguard-pro' ),
-                'headline'    => __( 'Your REST API is a wide-open door that attackers use to bypass the login form entirely.', 'ultraguard-pro' ),
-                'description' => __( 'Pro locks down the WordPress REST API and XML-RPC with rate limiting, authentication requirements, endpoint whitelisting, and complete request logging.', 'ultraguard-pro' ),
+                'label'       => __( 'REST API & XML-RPC Security', 'ultraguard-security-suite' ),
+                'headline'    => __( 'Your REST API is a wide-open door that attackers use to bypass the login form entirely.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro locks down the WordPress REST API and XML-RPC with rate limiting, authentication requirements, endpoint whitelisting, and complete request logging.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-rest-api',
                 'module'      => 'api_security',
                 'benefits'    => [
-                    __( 'Require authentication for all REST API endpoints', 'ultraguard-pro' ),
-                    __( 'Disable XML-RPC entirely or whitelist specific methods', 'ultraguard-pro' ),
-                    __( 'Per-endpoint rate limiting and IP blocking', 'ultraguard-pro' ),
-                    __( 'Full API request log with threat classification', 'ultraguard-pro' ),
+                    __( 'Require authentication for all REST API endpoints', 'ultraguard-security-suite' ),
+                    __( 'Disable XML-RPC entirely or whitelist specific methods', 'ultraguard-security-suite' ),
+                    __( 'Per-endpoint rate limiting and IP blocking', 'ultraguard-security-suite' ),
+                    __( 'Full API request log with threat classification', 'ultraguard-security-suite' ),
                 ],
             ],
         ];
@@ -422,14 +422,14 @@ final class UpgradeManager {
             'alert_type' => 'info',
             'title'      => sprintf(
                 /* translators: %s: feature label */
-                __( '✨ %s — Pro Feature', 'ultraguard-pro' ),
+                __( '✨ %s — Pro Feature', 'ultraguard-security-suite' ),
                 $feature['label']
             ),
             'message'    => $message,
             'actions'    => [
                 [
                     'type'         => 'button',
-                    'text'         => __( 'See What\'s Included in Pro →', 'ultraguard-pro' ),
+                    'text'         => __( 'See What\'s Included in Pro →', 'ultraguard-security-suite' ),
                     'button_style' => 'secondary',
                     'url'          => $upgrade_url,
                 ],
@@ -455,12 +455,12 @@ final class UpgradeManager {
         if ( ! $feature ) {
             return [
                 'type'  => 'card',
-                'title' => __( 'Pro Feature', 'ultraguard-pro' ),
+                'title' => __( 'Pro Feature', 'ultraguard-security-suite' ),
                 'data'  => [
                     [
                         'type'       => 'alert-box',
                         'alert_type' => 'info',
-                        'title'      => __( 'Upgrade to Pro to unlock this feature.', 'ultraguard-pro' ),
+                        'title'      => __( 'Upgrade to Pro to unlock this feature.', 'ultraguard-security-suite' ),
                         'message'    => '',
                     ],
                 ],
@@ -489,7 +489,7 @@ final class UpgradeManager {
                 ],
                 [
                     'type'         => 'button',
-                    'text'         => __( 'Compare Free vs Pro →', 'ultraguard-pro' ),
+                    'text'         => __( 'Compare Free vs Pro →', 'ultraguard-security-suite' ),
                     'button_style' => 'primary',
                     'url'          => $upgrade_url,
                 ],
@@ -512,12 +512,12 @@ final class UpgradeManager {
 
         $headline = $feature
             ? $feature['headline']
-            : __( 'This action is available to Pro users.', 'ultraguard-pro' );
+            : __( 'This action is available to Pro users.', 'ultraguard-security-suite' );
 
         $msg = $action_description
             ? sprintf(
                 /* translators: 1: action e.g. "run a full scan", 2: headline */
-                __( 'To %1$s, you\'ll need UltraGuard Pro. %2$s', 'ultraguard-pro' ),
+                __( 'To %1$s, you\'ll need UltraGuard Pro. %2$s', 'ultraguard-security-suite' ),
                 $action_description,
                 $headline
               )
@@ -528,7 +528,7 @@ final class UpgradeManager {
             ->addData( 'upgrade_url', $upgrade_url )
             ->addData( 'feature', $feature_key )
             ->addNotification( $msg, 'warning', 7000 )
-            ->addNotification( __( 'Upgrade to Pro to unlock this action and the related dashboard tools.', 'ultraguard-pro' ), 'info', 7000 )
+            ->addNotification( __( 'Upgrade to Pro to unlock this action and the related dashboard tools.', 'ultraguard-security-suite' ), 'info', 7000 )
             ->send( 200 );
     }
 

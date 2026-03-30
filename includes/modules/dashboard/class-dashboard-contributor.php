@@ -55,7 +55,7 @@ class DashboardContributor {
         // ── Security score stat card (highest priority = leftmost) ────────
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-security-score',
-            'title'    => __( 'Security Score', 'ultraguard-pro' ),
+            'title'    => __( 'Security Score', 'ultraguard-security-suite' ),
             'value'    => $value,
             'format'   => 'percentage',
             'icon'     => 'dashicons-shield-alt',
@@ -69,8 +69,8 @@ class DashboardContributor {
         // ── SSL status stat card ──────────────────────────────────────────
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-ssl-status',
-            'title'    => __( 'HTTPS', 'ultraguard-pro' ),
-            'value'    => is_ssl() ? __( 'Enabled', 'ultraguard-pro' ) : __( 'Disabled', 'ultraguard-pro' ),
+            'title'    => __( 'HTTPS', 'ultraguard-security-suite' ),
+            'value'    => is_ssl() ? __( 'Enabled', 'ultraguard-security-suite' ) : __( 'Disabled', 'ultraguard-security-suite' ),
             'format'   => 'text',
             'icon'     => is_ssl() ? 'dashicons-lock' : 'dashicons-unlock',
             'class'    => is_ssl() ? 'success' : 'danger',
@@ -91,7 +91,7 @@ class DashboardContributor {
                 $wp_ok  = false;
                 $wp_val = sprintf(
                     /* translators: %s: latest WP version */
-                    __( 'Update to %s', 'ultraguard-pro' ),
+                    __( 'Update to %s', 'ultraguard-security-suite' ),
                     $latest
                 );
             }
@@ -99,7 +99,7 @@ class DashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-wp-version',
-            'title'    => __( 'WordPress', 'ultraguard-pro' ),
+            'title'    => __( 'WordPress', 'ultraguard-security-suite' ),
             'value'    => $wp_val,
             'format'   => 'text',
             'icon'     => 'dashicons-wordpress',
@@ -118,7 +118,7 @@ class DashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'             => 'stat-malware-found',
-            'title'          => __( 'Malware Found', 'ultraguard-pro' ),
+            'title'          => __( 'Malware Found', 'ultraguard-security-suite' ),
             'value'          => $malware_count,
             'format'         => 'number',
             'icon'           => 'dashicons-warning',
@@ -135,7 +135,7 @@ class DashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-php-version',
-            'title'    => __( 'PHP Version', 'ultraguard-pro' ),
+            'title'    => __( 'PHP Version', 'ultraguard-security-suite' ),
             'value'    => $php_ver,
             'format'   => 'text',
             'icon'     => 'dashicons-code-standards',
@@ -154,7 +154,7 @@ class DashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-threat-ips',
-            'title'    => __( 'Cloud Threat IPs', 'ultraguard-pro' ),
+            'title'    => __( 'Cloud Threat IPs', 'ultraguard-security-suite' ),
             'value'    => $threat_count,
             'format'   => 'number',
             'icon'     => 'dashicons-cloud',
@@ -162,8 +162,8 @@ class DashboardContributor {
             'animated' => true,
             'priority' => 11,
             'span'     => 3,
-            'link'     => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=server-intelligence' ),
-            'tooltip'  => __( 'Global threat IPs synced from UltraGuard server. Click to manage.', 'ultraguard-pro' ),
+            'link'     => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=server-intelligence' ),
+            'tooltip'  => __( 'Global threat IPs synced from UltraGuard server. Click to manage.', 'ultraguard-security-suite' ),
             'hide_when_empty'=> true,
         ] );
 
@@ -173,7 +173,7 @@ class DashboardContributor {
         if ( $queue_size > 0 ) {
             do_action( 'ultraguard_dashboard_register_stat', [
                 'id'             => 'stat-push-queue',
-                'title'          => __( 'Pending Push Events', 'ultraguard-pro' ),
+                'title'          => __( 'Pending Push Events', 'ultraguard-security-suite' ),
                 'value'          => $queue_size,
                 'format'         => 'number',
                 'icon'           => 'dashicons-upload',
@@ -181,7 +181,7 @@ class DashboardContributor {
                 'animated'       => true,
                 'priority'       => 12,
                 'span'           => 3,
-                'link'           => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=server-intelligence' ),
+                'link'           => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=server-intelligence' ),
                 'hide_when_empty'=> true,
             ] );
         }
@@ -192,17 +192,17 @@ class DashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_status', [
             'id'       => 'status-server-intelligence',
-            'label'    => __( 'Server Intelligence', 'ultraguard-pro' ),
+            'label'    => __( 'Server Intelligence', 'ultraguard-security-suite' ),
             'status'   => $si_ok ? 'active' : 'warning',
             'detail'   => $last_pull
                 /* translators: %s: string */
-                ? sprintf( __( 'Last pull: %s', 'ultraguard-pro' ), human_time_diff( $last_pull ) . ' ago' )
-                : __( 'Never synced', 'ultraguard-pro' ),
+                ? sprintf( __( 'Last pull: %s', 'ultraguard-security-suite' ), human_time_diff( $last_pull ) . ' ago' )
+                : __( 'Never synced', 'ultraguard-security-suite' ),
             'icon'     => 'dashicons-cloud',
             'priority' => 50,
             'button_style' => 'secondary',
             'size'  => 'small',
-            'link'     => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=server-intelligence' ),
+            'link'     => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=server-intelligence' ),
             'hide_when_empty'=> true,
         ] );
 
@@ -211,11 +211,11 @@ class DashboardContributor {
             do_action( 'ultraguard_dashboard_register_recommendation', [
                 'id'       => 'rec-upgrade-pro',
                 'icon'     => 'dashicons-awards',
-                'title'    => __( 'Upgrade to Pro for zero-day protection', 'ultraguard-pro' ),
-                'detail'   => __( 'Pro users get malware signatures, IP blacklists, and firewall rules the moment they\'re published — zero delay. Free users receive updates within 24 hours.', 'ultraguard-pro' ),
+                'title'    => __( 'Upgrade to Pro for zero-day protection', 'ultraguard-security-suite' ),
+                'detail'   => __( 'Pro users get malware signatures, IP blacklists, and firewall rules the moment they\'re published — zero delay. Free users receive updates within 24 hours.', 'ultraguard-security-suite' ),
                 'action'   => [
-                    'label' => __( 'Compare Free vs Pro →', 'ultraguard-pro' ),
-                    'url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade' ),
+                    'label' => __( 'Compare Free vs Pro →', 'ultraguard-security-suite' ),
+                    'url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=upgrade' ),
                 ],
                 'priority' => 1,
                 'severity' => 'warning',

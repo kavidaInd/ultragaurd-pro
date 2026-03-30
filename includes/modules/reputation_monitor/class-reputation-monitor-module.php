@@ -92,8 +92,8 @@ class ReputationMonitorModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'reputation-monitor',
-            'page_title'      => __( 'Blacklist & Reputation Monitor', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Reputation Monitor', 'ultraguard-pro' ),
+            'page_title'      => __( 'Blacklist & Reputation Monitor', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Reputation Monitor', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\ReputationMonitorDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'       => '',
@@ -104,8 +104,8 @@ class ReputationMonitorModule extends AbstractModule {
 
         $admin->register_page( [
             'id'              => 'reputation-monitor-settings',
-            'page_title'      => __( 'Reputation Monitor Settings', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Settings', 'ultraguard-pro' ),
+            'page_title'      => __( 'Reputation Monitor Settings', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Settings', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\ReputationMonitorSettings( $this->plugin ), 'get_scheme' ],
             'parent_id'       => 'reputation-monitor',
@@ -118,24 +118,24 @@ class ReputationMonitorModule extends AbstractModule {
     public function register_cron_schedules( array $schedules ): array {
         $schedules['every_30_minutes'] = [
             'interval' => 30 * MINUTE_IN_SECONDS,
-            'display'  => __( 'Every 30 Minutes', 'ultraguard-pro' ),
+            'display'  => __( 'Every 30 Minutes', 'ultraguard-security-suite' ),
         ];
         $schedules['every_3_hours'] = [
             'interval' => 3 * HOUR_IN_SECONDS,
-            'display'  => __( 'Every 3 Hours', 'ultraguard-pro' ),
+            'display'  => __( 'Every 3 Hours', 'ultraguard-security-suite' ),
         ];
         $schedules['every_6_hours'] = [
             'interval' => 6 * HOUR_IN_SECONDS,
-            'display'  => __( 'Every 6 Hours', 'ultraguard-pro' ),
+            'display'  => __( 'Every 6 Hours', 'ultraguard-security-suite' ),
         ];
         $schedules['every_12_hours'] = [
             'interval' => 12 * HOUR_IN_SECONDS,
-            'display'  => __( 'Every 12 Hours', 'ultraguard-pro' ),
+            'display'  => __( 'Every 12 Hours', 'ultraguard-security-suite' ),
         ];
         if ( ! isset( $schedules['weekly'] ) ) {
             $schedules['weekly'] = [
                 'interval' => WEEK_IN_SECONDS,
-                'display'  => __( 'Once Weekly', 'ultraguard-pro' ),
+                'display'  => __( 'Once Weekly', 'ultraguard-security-suite' ),
             ];
         }
 
@@ -210,19 +210,19 @@ class ReputationMonitorModule extends AbstractModule {
 
         MailManager::notification( [
             'to'        => $email,
-            'subject'   => __( 'UltraGuard Weekly Reputation Report', 'ultraguard-pro' ),
-            'title'     => __( 'Weekly Reputation Summary', 'ultraguard-pro' ),
-            'message'   => __( 'Here is your weekly domain and blacklist reputation summary from UltraGuard.', 'ultraguard-pro' ),
+            'subject'   => __( 'UltraGuard Weekly Reputation Report', 'ultraguard-security-suite' ),
+            'title'     => __( 'Weekly Reputation Summary', 'ultraguard-security-suite' ),
+            'message'   => __( 'Here is your weekly domain and blacklist reputation summary from UltraGuard.', 'ultraguard-security-suite' ),
             'tone'      => 'danger' === ( $summary['overall_status'] ?? 'clean' ) ? 'danger' : 'info',
             'details'   => [
-                __( 'Overall status', 'ultraguard-pro' )     => strtoupper( (string) ( $summary['overall_status'] ?? 'clean' ) ),
-                __( 'Sources monitoring', 'ultraguard-pro' ) => (int) ( $summary['sources_monitoring'] ?? 0 ),
-                __( 'Currently blacklisted', 'ultraguard-pro' ) => (int) ( $summary['currently_blacklisted'] ?? 0 ),
-                __( 'Clean since', 'ultraguard-pro' )        => (string) ( $summary['clean_since'] ?? __( 'Unknown', 'ultraguard-pro' ) ),
-                __( 'Total checks run', 'ultraguard-pro' )   => (int) ( $summary['total_checks_run'] ?? 0 ),
+                __( 'Overall status', 'ultraguard-security-suite' )     => strtoupper( (string) ( $summary['overall_status'] ?? 'clean' ) ),
+                __( 'Sources monitoring', 'ultraguard-security-suite' ) => (int) ( $summary['sources_monitoring'] ?? 0 ),
+                __( 'Currently blacklisted', 'ultraguard-security-suite' ) => (int) ( $summary['currently_blacklisted'] ?? 0 ),
+                __( 'Clean since', 'ultraguard-security-suite' )        => (string) ( $summary['clean_since'] ?? __( 'Unknown', 'ultraguard-security-suite' ) ),
+                __( 'Total checks run', 'ultraguard-security-suite' )   => (int) ( $summary['total_checks_run'] ?? 0 ),
             ],
-            'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=reputation-monitor' ),
-            'cta_label' => __( 'Open Reputation Monitor', 'ultraguard-pro' ),
+            'cta_url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=reputation-monitor' ),
+            'cta_label' => __( 'Open Reputation Monitor', 'ultraguard-security-suite' ),
         ] );
     }
 
@@ -255,9 +255,9 @@ class ReputationMonitorModule extends AbstractModule {
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
             'ajaxUrl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
-                'checking' => __( 'Running reputation checks...', 'ultraguard-pro' ),
-                'checked'  => __( 'Reputation check complete.', 'ultraguard-pro' ),
-                'failed'   => __( 'Unable to complete the requested reputation action.', 'ultraguard-pro' ),
+                'checking' => __( 'Running reputation checks...', 'ultraguard-security-suite' ),
+                'checked'  => __( 'Reputation check complete.', 'ultraguard-security-suite' ),
+                'failed'   => __( 'Unable to complete the requested reputation action.', 'ultraguard-security-suite' ),
             ],
         ] );
     }

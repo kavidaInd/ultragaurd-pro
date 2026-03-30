@@ -161,17 +161,17 @@ class LoginUrlEngine extends BaseController {
                 set_transient( 'ultraguard_login_protect_notice_sent', time(), 15 * MINUTE_IN_SECONDS );
                 MailManager::notification( [
                     'to'        => get_option( 'admin_email' ),
-                    'subject'   => __( 'UltraGuard Login Protect detected access to the old login URL', 'ultraguard-pro' ),
-                    'title'     => __( 'Protected login URL hit detected', 'ultraguard-pro' ),
-                    'message'   => __( 'Someone tried to access the old WordPress login URL and UltraGuard intercepted the request.', 'ultraguard-pro' ),
+                    'subject'   => __( 'UltraGuard Login Protect detected access to the old login URL', 'ultraguard-security-suite' ),
+                    'title'     => __( 'Protected login URL hit detected', 'ultraguard-security-suite' ),
+                    'message'   => __( 'Someone tried to access the old WordPress login URL and UltraGuard intercepted the request.', 'ultraguard-security-suite' ),
                     'tone'      => 'warning',
                     'details'   => [
-                        __( 'Attempted URL', 'ultraguard-pro' ) => $uri,
-                        __( 'IP Address', 'ultraguard-pro' )    => $ip,
-                        __( 'Time', 'ultraguard-pro' )          => current_time( 'mysql', true ),
+                        __( 'Attempted URL', 'ultraguard-security-suite' ) => $uri,
+                        __( 'IP Address', 'ultraguard-security-suite' )    => $ip,
+                        __( 'Time', 'ultraguard-security-suite' )          => current_time( 'mysql', true ),
                     ],
-                    'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=login-protect' ),
-                    'cta_label' => __( 'Open Hidden Login', 'ultraguard-pro' ),
+                    'cta_url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=login-protect' ),
+                    'cta_label' => __( 'Open Hidden Login', 'ultraguard-security-suite' ),
                 ] );
             }
         }

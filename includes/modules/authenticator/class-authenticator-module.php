@@ -100,8 +100,8 @@ class AuthenticatorModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'authenticator',
-            'page_title'      => __( 'Authenticator', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Authenticator', 'ultraguard-pro' ),
+            'page_title'      => __( 'Authenticator', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Authenticator', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\TwoFactorDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'       => '',
@@ -112,8 +112,8 @@ class AuthenticatorModule extends AbstractModule {
 
         $admin->register_page( [
             'id'              => 'two-factor-settings',
-            'page_title'      => __( 'Two-Factor Settings', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Two-Factor Settings', 'ultraguard-pro' ),
+            'page_title'      => __( 'Two-Factor Settings', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Two-Factor Settings', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\TwoFactorSettings( $this->plugin ), 'get_scheme' ],
             'parent_id'       => 'authenticator',
@@ -124,8 +124,8 @@ class AuthenticatorModule extends AbstractModule {
 
         $admin->register_page( [
             'id'              => 'passkeys',
-            'page_title'      => __( 'Passkeys', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Passkeys', 'ultraguard-pro' ),
+            'page_title'      => __( 'Passkeys', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Passkeys', 'ultraguard-security-suite' ),
             'capability'      => 'read',
             'scheme_callback' => [ new pages\PasskeysDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'       => 'authenticator',
@@ -136,8 +136,8 @@ class AuthenticatorModule extends AbstractModule {
 
         $admin->register_page( [
             'id'              => 'passkey-setting',
-            'page_title'      => __( 'Passkeys Settings', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Passkeys Settings', 'ultraguard-pro' ),
+            'page_title'      => __( 'Passkeys Settings', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Passkeys Settings', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\PasskeysSettings( $this->plugin ), 'get_scheme' ],
             'parent_id'       => 'authenticator',
@@ -148,7 +148,7 @@ class AuthenticatorModule extends AbstractModule {
     }
 
     public function add_compliance_sections( array $sections ): array {
-        $sections['authentication_events'] = __( 'Authentication Events', 'ultraguard-pro' );
+        $sections['authentication_events'] = __( 'Authentication Events', 'ultraguard-security-suite' );
         return $sections;
     }
 
@@ -162,7 +162,7 @@ class AuthenticatorModule extends AbstractModule {
         $passkeys_table = $this->plugin->modules->get_db_tables()->get_table( 'passkeys' );
 
         $section = $sections['authentication_events'] ?? [
-            'title'   => __( 'Authentication Events', 'ultraguard-pro' ),
+            'title'   => __( 'Authentication Events', 'ultraguard-security-suite' ),
             'content' => [],
         ];
         $content = is_array( $section['content'] ?? null ) ? $section['content'] : [];
@@ -223,7 +223,7 @@ class AuthenticatorModule extends AbstractModule {
 
         add_action( 'admin_notices', function() {
             echo '<div class="notice notice-warning"><p>'
-                . esc_html__( 'UltraGuard: 2FA encryption key has been upgraded. Existing 2FA users will need to re-enrol. Please notify your users.', 'ultraguard-pro' )
+                . esc_html__( 'UltraGuard: 2FA encryption key has been upgraded. Existing 2FA users will need to re-enrol. Please notify your users.', 'ultraguard-security-suite' )
                 . '</p></div>';
         } );
     }

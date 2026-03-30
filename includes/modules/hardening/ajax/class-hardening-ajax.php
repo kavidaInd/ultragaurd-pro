@@ -74,11 +74,11 @@ class HardeningAjax {
         $this->apply_hardening();
 
         /* translators: %d: integer */
-        $msg = sprintf( __( '%d hardening setting(s) saved and applied.', 'ultraguard-pro' ), count( $data ) );
+        $msg = sprintf( __( '%d hardening setting(s) saved and applied.', 'ultraguard-security-suite' ), count( $data ) );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'saved', count( $data ) )
-            ->addNotification( __( 'Settings saved!', 'ultraguard-pro' ), 'success' )
+            ->addNotification( __( 'Settings saved!', 'ultraguard-security-suite' ), 'success' )
             ->send();
     }
 
@@ -92,7 +92,7 @@ class HardeningAjax {
 
         $grade = $this->score_to_grade( $score );
         /* translators: %d: integer */
-        $msg   = sprintf( __( 'Hardening audit complete — score: %d/100', 'ultraguard-pro' ), $score );
+        $msg   = sprintf( __( 'Hardening audit complete — score: %d/100', 'ultraguard-security-suite' ), $score );
         $status = $score >= 75 ? 'success' : ( $score >= 50 ? 'warning' : 'error' );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -121,8 +121,8 @@ class HardeningAjax {
         $this->apply_hardening();
 
         AjaxResponseBuilder::make()
-            ->success( __( 'All hardening settings enabled and applied.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'All hardening settings enabled and applied.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'All hardening settings enabled and applied.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'All hardening settings enabled and applied.', 'ultraguard-security-suite' ), 'success' )
             ->addReload( 1000 )
             ->send();
     }
@@ -141,8 +141,8 @@ class HardeningAjax {
         $this->apply_hardening();
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Hardening settings reset to defaults.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Hardening settings reset to defaults.', 'ultraguard-pro' ), 'info' )
+            ->success( __( 'Hardening settings reset to defaults.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Hardening settings reset to defaults.', 'ultraguard-security-suite' ), 'info' )
             ->addReload( 1000 )
             ->send();
     }
@@ -209,7 +209,7 @@ class HardeningAjax {
                 'lost_password_errors',
                 static fn( $errors ) => new \WP_Error(
                     'invalidcombo',
-                    __( '<strong>Error:</strong> The email address entered does not match any account.', 'ultraguard-pro' )
+                    __( '<strong>Error:</strong> The email address entered does not match any account.', 'ultraguard-security-suite' )
                 ),
                 999
             );
@@ -228,7 +228,7 @@ class HardeningAjax {
         if ( ! is_user_logged_in() ) {
             return new \WP_Error(
                 'rest_not_logged_in',
-                __( 'REST API access requires authentication.', 'ultraguard-pro' ),
+                __( 'REST API access requires authentication.', 'ultraguard-security-suite' ),
                 [ 'status' => 401 ]
             );
         }
@@ -279,106 +279,106 @@ class HardeningAjax {
         // 1. XML-RPC
         $xmlrpc_enabled = apply_filters( 'xmlrpc_enabled', true );
         $checks['xmlrpc'] = [
-            'label'   => __( 'XML-RPC disabled', 'ultraguard-pro' ),
+            'label'   => __( 'XML-RPC disabled', 'ultraguard-security-suite' ),
             'pass'    => ! $xmlrpc_enabled,
             'fix_key' => 'disable_xmlrpc',
             'severity'=> 'high',
             'detail'  => $xmlrpc_enabled
-                ? __( 'XML-RPC is enabled — disable it unless you specifically need it.', 'ultraguard-pro' )
-                : __( 'XML-RPC is disabled.', 'ultraguard-pro' ),
+                ? __( 'XML-RPC is enabled — disable it unless you specifically need it.', 'ultraguard-security-suite' )
+                : __( 'XML-RPC is disabled.', 'ultraguard-security-suite' ),
         ];
 
         // 2. Default admin username
         $admin_exists = get_user_by( 'login', 'admin' ) !== false;
         $checks['admin_username'] = [
-            'label'   => __( 'No "admin" username', 'ultraguard-pro' ),
+            'label'   => __( 'No "admin" username', 'ultraguard-security-suite' ),
             'pass'    => ! $admin_exists,
             'severity'=> 'critical',
             'detail'  => $admin_exists
-                ? __( 'A user named "admin" exists — attackers target this username first. Rename it.', 'ultraguard-pro' )
-                : __( 'No user named "admin" found.', 'ultraguard-pro' ),
+                ? __( 'A user named "admin" exists — attackers target this username first. Rename it.', 'ultraguard-security-suite' )
+                : __( 'No user named "admin" found.', 'ultraguard-security-suite' ),
         ];
 
         // 3. WordPress version exposure
         $generator_in_head = has_action( 'wp_head', 'wp_generator' );
         $checks['wp_version'] = [
-            'label'   => __( 'WordPress version hidden', 'ultraguard-pro' ),
+            'label'   => __( 'WordPress version hidden', 'ultraguard-security-suite' ),
             'pass'    => ! $generator_in_head,
             'fix_key' => 'remove_wp_version',
             'severity'=> 'medium',
             'detail'  => $generator_in_head
-                ? __( 'WordPress version is visible in <head> and RSS feeds — hide it.', 'ultraguard-pro' )
-                : __( 'WordPress version is not exposed in <head>.', 'ultraguard-pro' ),
+                ? __( 'WordPress version is visible in <head> and RSS feeds — hide it.', 'ultraguard-security-suite' )
+                : __( 'WordPress version is not exposed in <head>.', 'ultraguard-security-suite' ),
         ];
 
         // 4. DISALLOW_FILE_EDIT
         $file_edit_disabled = defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT;
         $checks['file_edit'] = [
-            'label'   => __( 'File editing disabled', 'ultraguard-pro' ),
+            'label'   => __( 'File editing disabled', 'ultraguard-security-suite' ),
             'pass'    => $file_edit_disabled,
             'fix_key' => 'disallow_file_edit',
             'severity'=> 'high',
             'detail'  => ! $file_edit_disabled
-                ? __( 'DISALLOW_FILE_EDIT is not set — admins can edit plugin/theme files from wp-admin.', 'ultraguard-pro' )
-                : __( 'File editing is disabled via DISALLOW_FILE_EDIT.', 'ultraguard-pro' ),
+                ? __( 'DISALLOW_FILE_EDIT is not set — admins can edit plugin/theme files from wp-admin.', 'ultraguard-security-suite' )
+                : __( 'File editing is disabled via DISALLOW_FILE_EDIT.', 'ultraguard-security-suite' ),
         ];
 
         // 5. Debug mode
         $debug_on = defined( 'WP_DEBUG' ) && WP_DEBUG;
         $checks['debug_mode'] = [
-            'label'   => __( 'Debug mode off', 'ultraguard-pro' ),
+            'label'   => __( 'Debug mode off', 'ultraguard-security-suite' ),
             'pass'    => ! $debug_on,
             'severity'=> 'high',
             'detail'  => $debug_on
-                ? __( 'WP_DEBUG is true — this exposes error messages to visitors on production sites.', 'ultraguard-pro' )
-                : __( 'Debug mode is off.', 'ultraguard-pro' ),
+                ? __( 'WP_DEBUG is true — this exposes error messages to visitors on production sites.', 'ultraguard-security-suite' )
+                : __( 'Debug mode is off.', 'ultraguard-security-suite' ),
         ];
 
         // 6. wp-config.php location
         $config_in_root = file_exists( ABSPATH . 'wp-config.php' );
         $checks['wp_config_location'] = [
-            'label'   => __( 'wp-config.php not in web root', 'ultraguard-pro' ),
+            'label'   => __( 'wp-config.php not in web root', 'ultraguard-security-suite' ),
             'pass'    => ! $config_in_root,
             'severity'=> 'medium',
             'detail'  => $config_in_root
-                ? __( 'wp-config.php is in the web root — move it one level up or protect it via .htaccess.', 'ultraguard-pro' )
-                : __( 'wp-config.php is not directly in the web root.', 'ultraguard-pro' ),
+                ? __( 'wp-config.php is in the web root — move it one level up or protect it via .htaccess.', 'ultraguard-security-suite' )
+                : __( 'wp-config.php is not directly in the web root.', 'ultraguard-security-suite' ),
         ];
 
         // 7. SSL
         $ssl_on = is_ssl() || ( defined( 'FORCE_SSL_ADMIN' ) && FORCE_SSL_ADMIN );
         $checks['ssl'] = [
-            'label'   => __( 'SSL / HTTPS active', 'ultraguard-pro' ),
+            'label'   => __( 'SSL / HTTPS active', 'ultraguard-security-suite' ),
             'pass'    => $ssl_on,
             'fix_key' => 'force_ssl_admin',
             'severity'=> 'high',
             'detail'  => ! $ssl_on
-                ? __( 'The site is not served over HTTPS. Enable SSL immediately.', 'ultraguard-pro' )
-                : __( 'HTTPS is active.', 'ultraguard-pro' ),
+                ? __( 'The site is not served over HTTPS. Enable SSL immediately.', 'ultraguard-security-suite' )
+                : __( 'HTTPS is active.', 'ultraguard-security-suite' ),
         ];
 
         // 8. User enumeration
         $enum_check = $this->check_user_enumeration();
         $checks['user_enumeration'] = [
-            'label'   => __( 'User enumeration blocked', 'ultraguard-pro' ),
+            'label'   => __( 'User enumeration blocked', 'ultraguard-security-suite' ),
             'pass'    => $enum_check,
             'fix_key' => 'disable_user_enumeration',
             'severity'=> 'medium',
             'detail'  => ! $enum_check
-                ? __( '/?author=1 redirects to the author archive, leaking usernames.', 'ultraguard-pro' )
-                : __( 'User enumeration via ?author=N is blocked.', 'ultraguard-pro' ),
+                ? __( '/?author=1 redirects to the author archive, leaking usernames.', 'ultraguard-security-suite' )
+                : __( 'User enumeration via ?author=N is blocked.', 'ultraguard-security-suite' ),
         ];
 
         // 9. RSD/WLW meta tags
         $rsd_on = has_action( 'wp_head', 'rsd_link' );
         $checks['rsd_link'] = [
-            'label'   => __( 'RSD / WLW meta tags removed', 'ultraguard-pro' ),
+            'label'   => __( 'RSD / WLW meta tags removed', 'ultraguard-security-suite' ),
             'pass'    => ! $rsd_on,
             'fix_key' => 'remove_rsd_link',
             'severity'=> 'low',
             'detail'  => $rsd_on
-                ? __( 'Really Simple Discovery and Windows Live Writer meta tags expose service endpoints.', 'ultraguard-pro' )
-                : __( 'RSD / WLW meta tags are removed.', 'ultraguard-pro' ),
+                ? __( 'Really Simple Discovery and Windows Live Writer meta tags expose service endpoints.', 'ultraguard-security-suite' )
+                : __( 'RSD / WLW meta tags are removed.', 'ultraguard-security-suite' ),
         ];
 
         // 10. File permissions
@@ -387,14 +387,14 @@ class HardeningAjax {
             : '????';
         $perms_ok = in_array( $config_perms, [ '0400', '0440', '0600', '0640', '0644' ], true );
         $checks['file_permissions'] = [
-            'label'   => __( 'wp-config.php permissions secure', 'ultraguard-pro' ),
+            'label'   => __( 'wp-config.php permissions secure', 'ultraguard-security-suite' ),
             'pass'    => $perms_ok,
             'severity'=> 'high',
             'detail'  => ! $perms_ok
                 /* translators: %s: string */
-                ? sprintf( __( 'wp-config.php permissions are %s — should be 640 or 600.', 'ultraguard-pro' ), $config_perms )
+                ? sprintf( __( 'wp-config.php permissions are %s — should be 640 or 600.', 'ultraguard-security-suite' ), $config_perms )
                 /* translators: %s: string */
-                : sprintf( __( 'wp-config.php permissions are %s (OK).', 'ultraguard-pro' ), $config_perms ),
+                : sprintf( __( 'wp-config.php permissions are %s (OK).', 'ultraguard-security-suite' ), $config_perms ),
         ];
 
         return apply_filters( 'ultraguard_hardening_checks', $checks );

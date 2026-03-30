@@ -1444,7 +1444,7 @@ class AjaxResponseBuilder {
      */
     public function validationError($errors) {
         $message = is_array($errors)
-            ? __('Validation failed. Please check your input.', 'ultraguard-pro')
+            ? __('Validation failed. Please check your input.', 'ultraguard-security-suite')
             : $errors;
 
         $this->response['success'] = false;
@@ -1466,7 +1466,7 @@ class AjaxResponseBuilder {
      */
     public function permissionError($message = '') {
         if (empty($message)) {
-            $message = __('You do not have permission to perform this action.', 'ultraguard-pro');
+            $message = __('You do not have permission to perform this action.', 'ultraguard-security-suite');
         }
 
         return $this->error($message, 'permission_denied');
@@ -1480,7 +1480,7 @@ class AjaxResponseBuilder {
      */
     public function nonceError($message = '') {
         if (empty($message)) {
-            $message = __('Security verification failed. Please refresh and try again.', 'ultraguard-pro');
+            $message = __('Security verification failed. Please refresh and try again.', 'ultraguard-security-suite');
         }
 
         return $this->error($message, 'nonce_invalid');
@@ -1494,7 +1494,7 @@ class AjaxResponseBuilder {
      */
     public function notFoundError($message = '') {
         if (empty($message)) {
-            $message = __('The requested resource was not found.', 'ultraguard-pro');
+            $message = __('The requested resource was not found.', 'ultraguard-security-suite');
         }
 
         return $this->error($message, 'not_found');
@@ -1508,7 +1508,7 @@ class AjaxResponseBuilder {
      */
     public function databaseError($message = '') {
         if (empty($message)) {
-            $message = __('A database error occurred. Please try again.', 'ultraguard-pro');
+            $message = __('A database error occurred. Please try again.', 'ultraguard-security-suite');
         }
 
         return $this->error($message, 'database_error');
@@ -1526,7 +1526,7 @@ class AjaxResponseBuilder {
         return $this->error(
             sprintf(
                 /* translators: Placeholder values are inserted into this string. */
-                __('Too many requests. Please try again in %d seconds.', 'ultraguard-pro'),
+                __('Too many requests. Please try again in %d seconds.', 'ultraguard-security-suite'),
                 $retryAfter
             ),
             'rate_limit_exceeded'
@@ -1754,7 +1754,7 @@ class AjaxResponseBuilder {
                             /* translators: %1$s: field name */
                             $errors[$field][] = 
                             /* translators: %1$s: text */
-                            sprintf( __( '%1$s is required.', 'ultraguard-pro' ), $field );
+                            sprintf( __( '%1$s is required.', 'ultraguard-security-suite' ), $field );
                         }
                         break;
 
@@ -1763,7 +1763,7 @@ class AjaxResponseBuilder {
                             /* translators: %1$s: field name */
                             $errors[$field][] = 
                             /* translators: %1$s: text */
-                            sprintf( __( '%1$s must be a valid email.', 'ultraguard-pro' ), $field );
+                            sprintf( __( '%1$s must be a valid email.', 'ultraguard-security-suite' ), $field );
                         }
                         break;
 
@@ -1772,7 +1772,7 @@ class AjaxResponseBuilder {
                             /* translators: %1$s: field name */
                             $errors[$field][] = 
                             /* translators: %1$s: text */
-                            sprintf( __( '%1$s must be a valid URL.', 'ultraguard-pro' ), $field );
+                            sprintf( __( '%1$s must be a valid URL.', 'ultraguard-security-suite' ), $field );
                         }
                         break;
 
@@ -1781,7 +1781,7 @@ class AjaxResponseBuilder {
                             /* translators: %1$s: field name */
                             $errors[$field][] = 
                             /* translators: %1$s: text */
-                            sprintf( __( '%1$s must be numeric.', 'ultraguard-pro' ), $field );
+                            sprintf( __( '%1$s must be numeric.', 'ultraguard-security-suite' ), $field );
                         }
                         break;
 
@@ -1790,7 +1790,7 @@ class AjaxResponseBuilder {
                             /* translators: %1$s: field name, %2$s: minimum value */
                             $errors[$field][] = 
                             /* translators: %1$s: text, %2$s: text */
-                            sprintf( __( '%1$s must be at least %2$s.', 'ultraguard-pro' ), $field, $rule_param );
+                            sprintf( __( '%1$s must be at least %2$s.', 'ultraguard-security-suite' ), $field, $rule_param );
                         }
                         break;
 
@@ -1799,7 +1799,7 @@ class AjaxResponseBuilder {
                             /* translators: %1$s: field name, %2$s: maximum value */
                             $errors[$field][] = 
                             /* translators: %1$s: text, %2$s: text */
-                            sprintf( __( '%1$s must be at most %2$s.', 'ultraguard-pro' ), $field, $rule_param );
+                            sprintf( __( '%1$s must be at most %2$s.', 'ultraguard-security-suite' ), $field, $rule_param );
                         }
                         break;
                 }

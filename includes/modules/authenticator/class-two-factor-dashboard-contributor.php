@@ -33,7 +33,7 @@ class TwoFactorDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-2fa-users-enabled',
-            'title'    => __( '2FA Users', 'ultraguard-pro' ),
+            'title'    => __( '2FA Users', 'ultraguard-security-suite' ),
             'value'    => $enabled,
             'format'   => 'number',
             'icon'     => 'dashicons-shield-alt',
@@ -46,7 +46,7 @@ class TwoFactorDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-2fa-logins-verified-today',
-            'title'    => __( '2FA Blocks Today', 'ultraguard-pro' ),
+            'title'    => __( '2FA Blocks Today', 'ultraguard-security-suite' ),
             'value'    => $blocked,
             'format'   => 'number',
             'icon'     => 'dashicons-lock',
@@ -59,7 +59,7 @@ class TwoFactorDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-2fa-roles-enforced',
-            'title'    => __( 'Roles Enforced', 'ultraguard-pro' ),
+            'title'    => __( 'Roles Enforced', 'ultraguard-security-suite' ),
             'value'    => count( (array) $this->plugin->settings->get_option( 'two_factor_required_roles', [] ) ),
             'format'   => 'number',
             'icon'     => 'dashicons-admin-users',
@@ -73,9 +73,9 @@ class TwoFactorDashboardContributor {
         do_action( 'ultraguard_dashboard_register_status', [
             'id'      => 'status-two-factor',
             'icon'    => 'dashicons-shield-alt',
-            'text'    => __( 'Two-Factor Authentication', 'ultraguard-pro' ),
+            'text'    => __( 'Two-Factor Authentication', 'ultraguard-security-suite' ),
             'badge'   => [
-                'text'       => $this->plugin->settings->get_option( 'two_factor_enabled', true ) ? __( 'Active', 'ultraguard-pro' ) : __( 'Disabled', 'ultraguard-pro' ),
+                'text'       => $this->plugin->settings->get_option( 'two_factor_enabled', true ) ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Disabled', 'ultraguard-security-suite' ),
                 'badge_type' => $this->plugin->settings->get_option( 'two_factor_enabled', true ) ? 'success' : 'secondary',
             ],
             'actions' => [
@@ -83,8 +83,8 @@ class TwoFactorDashboardContributor {
                     'type' => 'button',
                     'button_style' => 'secondary',
                     'size'  => 'small',
-                    'text' => __( 'Manage', 'ultraguard-pro' ),
-                    'url'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=two-factor' ),
+                    'text' => __( 'Manage', 'ultraguard-security-suite' ),
+                    'url'  => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=two-factor' ),
                 ],
             ],
         ] );

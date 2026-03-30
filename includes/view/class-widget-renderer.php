@@ -166,7 +166,7 @@ class WidgetRenderer extends BaseRenderer {
                             'total_items' => 0
                         ],
                         'empty_state' => [
-                            'message' => __( 'No data available', 'ultraguard-pro' ),
+                            'message' => __( 'No data available', 'ultraguard-security-suite' ),
                             'icon' => 'dashicons-database',
                             'loading' => false
                         ]
@@ -179,7 +179,7 @@ class WidgetRenderer extends BaseRenderer {
                         'title' => '',
                         'items' => [],
                         'empty_state' => [
-                            'message' => __( 'No items available', 'ultraguard-pro' ),
+                            'message' => __( 'No items available', 'ultraguard-security-suite' ),
                             'icon' => 'dashicons-list-view',
                             'loading' => false
                         ]
@@ -207,7 +207,7 @@ class WidgetRenderer extends BaseRenderer {
                         'title' => '',
                         'date_format' => 'M j, Y',
                         'empty_state' => [
-                            'message' => __( 'No events available', 'ultraguard-pro' ),
+                            'message' => __( 'No events available', 'ultraguard-security-suite' ),
                             'icon' => 'dashicons-backup',
                             'loading' => false
                         ]
@@ -220,7 +220,7 @@ class WidgetRenderer extends BaseRenderer {
                         'columns' => 3,
                         'title' => '',
                         'empty_state' => [
-                            'message' => __( 'No cards available', 'ultraguard-pro' ),
+                            'message' => __( 'No cards available', 'ultraguard-security-suite' ),
                             'icon' => 'dashicons-grid-view',
                             'loading' => false
                         ]
@@ -232,7 +232,7 @@ class WidgetRenderer extends BaseRenderer {
                         'metrics' => [],
                         'title' => '',
                         'empty_state' => [
-                            'message' => __( 'No metrics available', 'ultraguard-pro' ),
+                            'message' => __( 'No metrics available', 'ultraguard-security-suite' ),
                             'icon' => 'dashicons-chart-bar',
                             'loading' => false
                         ]
@@ -284,7 +284,7 @@ class WidgetRenderer extends BaseRenderer {
                         'logs' => [],
                         'height' => '400px',
                         'empty_state' => [
-                            'message' => __( 'No logs available', 'ultraguard-pro' ),
+                            'message' => __( 'No logs available', 'ultraguard-security-suite' ),
                             'loading' => false
                         ]
                     ];
@@ -404,8 +404,8 @@ class WidgetRenderer extends BaseRenderer {
         string $sub_message = ''
     ): string {
         $instance = self::get_cached_instance();
-        $msg      = $message ?: __( 'Gathering data…', 'ultraguard-pro' );
-        $sub      = $sub_message ?: __( 'Data is being collected. Check back shortly.', 'ultraguard-pro' );
+        $msg      = $message ?: __( 'Gathering data…', 'ultraguard-security-suite' );
+        $sub      = $sub_message ?: __( 'Data is being collected. Check back shortly.', 'ultraguard-security-suite' );
         $classes  = trim( 'ultraguard-gathering-empty ' . $wrapper_class );
 
         return sprintf(
@@ -668,7 +668,7 @@ class WidgetRenderer extends BaseRenderer {
             // Validate columns
             if ( empty( $scheme['columns'] ) || ! is_array( $scheme['columns'] ) ) {
                 return $instance->render_error(
-                    __( 'Invalid table configuration: columns are required', 'ultraguard-pro' ),
+                    __( 'Invalid table configuration: columns are required', 'ultraguard-security-suite' ),
                     'invalid_columns'
                 );
             }
@@ -719,7 +719,7 @@ class WidgetRenderer extends BaseRenderer {
 
             // Start with base parameters
             $base_params = [
-                'page'    => isset( $_GET['page']    ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : 'ultraguard-pro-dashboard', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only URL state preservation.
+                'page'    => isset( $_GET['page']    ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : 'ultraguard-security-suite-dashboard', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only URL state preservation.
                 'ug_page' => isset( $_GET['ug_page'] ) ? sanitize_key( wp_unslash( $_GET['ug_page'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only URL state preservation.
             ];
 
@@ -954,7 +954,7 @@ class WidgetRenderer extends BaseRenderer {
                 // Use filtered column count to match actual rendered columns
                 $colspan = count( array_diff( array_keys( $scheme['columns'] ), [ 'empty_state', 'pagination', 'filters', 'bulk_actions', 'toolbar', 'search', 'footer', 'title', 'description' ] ) );
                 $empty_state = wp_parse_args( $scheme['empty_state'], [
-                    'title' => __( 'No data available', 'ultraguard-pro' ),
+                    'title' => __( 'No data available', 'ultraguard-security-suite' ),
                     'description' => '',
                     'icon' => 'dashicons-database',
                     'loading' => false
@@ -963,7 +963,7 @@ class WidgetRenderer extends BaseRenderer {
                 // Show gathering overlay if data is empty (respects custom message from empty_state)
                 $custom_title = $empty_state['title'] ?? '';
                 $custom_desc  = $empty_state['description'] ?? '';
-                $is_default_msg = ( $custom_title === __( 'No data available', 'ultraguard-pro' ) || empty( $custom_title ) );
+                $is_default_msg = ( $custom_title === __( 'No data available', 'ultraguard-security-suite' ) || empty( $custom_title ) );
                 $gathering_html = self::gathering_empty_html(
                     'ultraguard-table-gathering',
                     '120px',
@@ -977,7 +977,7 @@ class WidgetRenderer extends BaseRenderer {
             // Bulk actions
             $bulk_actions_html = '';
             if ( $has_data && ! empty( $scheme['bulk_actions'] ) && is_array( $scheme['bulk_actions'] ) ) {
-                $bulk_options = '<option value="">' . esc_html__( 'Bulk Actions', 'ultraguard-pro' ) . '</option>';
+                $bulk_options = '<option value="">' . esc_html__( 'Bulk Actions', 'ultraguard-security-suite' ) . '</option>';
                 foreach ( $scheme['bulk_actions'] as $action_value => $action_label ) {
                     // action_label may be a plain string or an array {'label':..., 'ajax':...}
                     $label_text = is_array( $action_label )
@@ -989,9 +989,9 @@ class WidgetRenderer extends BaseRenderer {
                 $bulk_actions_html = '<div class="ultraguard-bulk-actions">' .
                                     '<select class="ultraguard-bulk-action-select">' . $bulk_options . '</select>' .
                                     '<button type="button" class="button ultraguard-bulk-action-apply">' .
-                                    esc_html__( 'Apply', 'ultraguard-pro' ) . '</button>' .
+                                    esc_html__( 'Apply', 'ultraguard-security-suite' ) . '</button>' .
                                     '<button type="button" class="button ultraguard-bulk-action-select-all">' .
-                                    esc_html__( 'Select All', 'ultraguard-pro' ) . '</button>' .
+                                    esc_html__( 'Select All', 'ultraguard-security-suite' ) . '</button>' .
                                     '</div>';
             }
 
@@ -1000,7 +1000,7 @@ class WidgetRenderer extends BaseRenderer {
             if ( ! empty( $scheme['searchable'] ) ) {
                 $search_placeholder = ! empty( $scheme['search_placeholder'] ) ?
                     esc_attr( $scheme['search_placeholder'] ) :
-                    __( 'Search...', 'ultraguard-pro' );
+                    __( 'Search...', 'ultraguard-security-suite' );
 
                 $current_search = sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only search state from URL.
                 $search_value = esc_attr( $current_search );
@@ -1025,12 +1025,12 @@ class WidgetRenderer extends BaseRenderer {
                               'autocomplete="off" spellcheck="false" />' .
                               '<button type="submit" class="button ultraguard-search-button">' .
                               $instance->render_ui_icon( 'dashicons-search', '', [ 'style' => 'font-size:15px;width:15px;height:15px;margin:0;vertical-align:middle;' ] ) .
-                              ' ' . esc_html__( 'Search', 'ultraguard-pro' ) . '</button>';
+                              ' ' . esc_html__( 'Search', 'ultraguard-security-suite' ) . '</button>';
 
                 if ( $current_search ) {
-                    $search_html .= '<a href="' . esc_url( $clear_search_url ) . '" class="button ultraguard-search-clear" title="' . esc_attr__( 'Clear search', 'ultraguard-pro' ) . '">' .
+                    $search_html .= '<a href="' . esc_url( $clear_search_url ) . '" class="button ultraguard-search-clear" title="' . esc_attr__( 'Clear search', 'ultraguard-security-suite' ) . '">' .
                                    $instance->render_ui_icon( 'dashicons-no-alt', '', [ 'style' => 'font-size:15px;width:15px;height:15px;margin:0;' ] ) .
-                                   ' ' . esc_html__( 'Clear', 'ultraguard-pro' ) . '</a>';
+                                   ' ' . esc_html__( 'Clear', 'ultraguard-security-suite' ) . '</a>';
                 }
 
                 $search_html .= '</form></div>';
@@ -1051,7 +1051,7 @@ class WidgetRenderer extends BaseRenderer {
                 $page_info_html = '<div class="ultraguard-page-info">' .
                                  sprintf(
                                      /* translators: Placeholder values are inserted into this string. */
-                                     __( 'Showing %1$d-%2$d of %3$d items', 'ultraguard-pro' ),
+                                     __( 'Showing %1$d-%2$d of %3$d items', 'ultraguard-security-suite' ),
                                      $start_item,
                                      $end_item,
                                      $total_items
@@ -1110,10 +1110,10 @@ protected function render_server_side_pagination( $current_page, $total_pages, $
         $prev_params['paged'] = $current_page - 1;
                     $prev_url = add_query_arg( $prev_params, self_admin_url( 'admin.php' ) );
         $pagination_html .= '<a href="' . esc_url( $prev_url ) . '" class="ultraguard-pagination-prev button">' .
-                           '&laquo; ' . esc_html__( 'Previous', 'ultraguard-pro' ) . '</a>';
+                           '&laquo; ' . esc_html__( 'Previous', 'ultraguard-security-suite' ) . '</a>';
     } else {
         $pagination_html .= '<span class="ultraguard-pagination-prev button disabled">' .
-                           '&laquo; ' . esc_html__( 'Previous', 'ultraguard-pro' ) . '</span>';
+                           '&laquo; ' . esc_html__( 'Previous', 'ultraguard-security-suite' ) . '</span>';
     }
 
     // Page numbers
@@ -1132,7 +1132,7 @@ protected function render_server_side_pagination( $current_page, $total_pages, $
         $first_params['paged'] = 1;
                     $first_url = add_query_arg( $first_params, self_admin_url( 'admin.php' ) );
         $pagination_html .= '<a href="' . esc_url( $first_url ) . '" class="ultraguard-pagination-page button" title="' .
-                           esc_attr__( 'First page', 'ultraguard-pro' ) . '">1</a>';
+                           esc_attr__( 'First page', 'ultraguard-security-suite' ) . '">1</a>';
 
         if ( $start_page > 2 ) {
             $pagination_html .= '<span class="ultraguard-pagination-ellipsis">...</span>';
@@ -1148,7 +1148,7 @@ protected function render_server_side_pagination( $current_page, $total_pages, $
             $page_params['paged'] = $i;
                     $page_url = add_query_arg( $page_params, self_admin_url( 'admin.php' ) );
             $pagination_html .= '<a href="' . esc_url( $page_url ) . '" class="ultraguard-pagination-page button" title="' .
-                               esc_attr__( 'Page ', 'ultraguard-pro' ) . absint( $i ) . '">' . absint( $i ) . '</a>';
+                               esc_attr__( 'Page ', 'ultraguard-security-suite' ) . absint( $i ) . '">' . absint( $i ) . '</a>';
         }
     }
 
@@ -1162,7 +1162,7 @@ protected function render_server_side_pagination( $current_page, $total_pages, $
         $last_params['paged'] = $total_pages;
                     $last_url = add_query_arg( $last_params, self_admin_url( 'admin.php' ) );
         $pagination_html .= '<a href="' . esc_url( $last_url ) . '" class="ultraguard-pagination-page button" title="' .
-                           esc_attr__( 'Last page', 'ultraguard-pro' ) . '">' . absint( $total_pages ) . '</a>';
+                           esc_attr__( 'Last page', 'ultraguard-security-suite' ) . '">' . absint( $total_pages ) . '</a>';
     }
 
     // Next button
@@ -1171,10 +1171,10 @@ protected function render_server_side_pagination( $current_page, $total_pages, $
         $next_params['paged'] = $current_page + 1;
                     $next_url = add_query_arg( $next_params, self_admin_url( 'admin.php' ) );
         $pagination_html .= '<a href="' . esc_url( $next_url ) . '" class="ultraguard-pagination-next button">' .
-                           esc_html__( 'Next', 'ultraguard-pro' ) . ' &raquo;</a>';
+                           esc_html__( 'Next', 'ultraguard-security-suite' ) . ' &raquo;</a>';
     } else {
         $pagination_html .= '<span class="ultraguard-pagination-next button disabled">' .
-                           esc_html__( 'Next', 'ultraguard-pro' ) . ' &raquo;</span>';
+                           esc_html__( 'Next', 'ultraguard-security-suite' ) . ' &raquo;</span>';
     }
 
     $pagination_html .= '</div>';
@@ -1373,7 +1373,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
         // Handle empty state
         if ( ! $has_items ) {
             $empty_state = wp_parse_args( $scheme['empty_state'], [
-                'message' => __( 'No items available', 'ultraguard-pro' ),
+                'message' => __( 'No items available', 'ultraguard-security-suite' ),
                 'icon' => 'dashicons-list-view',
                 'loading' => false
             ] );
@@ -1442,9 +1442,9 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
         // Show gathering overlay when both value and max are 0 (no data yet)
         if ( $value === 0.0 && $max === 0.0 && empty( $scheme['force_zero'] ) ) {
             $prog_title = ! empty( $scheme['title'] )
-                ? '<div class="ultraguard-progress-title">' . esc_html( is_array( $scheme['title'] ) ? (string)( $scheme['title']['text'] ?? '' ) : (string) $scheme['title'] ) . '</div>'
+                ? '<div class="ultraguard-security-suitegress-title">' . esc_html( is_array( $scheme['title'] ) ? (string)( $scheme['title']['text'] ?? '' ) : (string) $scheme['title'] ) . '</div>'
                 : '';
-            return $prog_title . self::gathering_empty_html( 'ultraguard-progress-gathering', '60px' );
+            return $prog_title . self::gathering_empty_html( 'ultraguard-security-suitegress-gathering', '60px' );
         }
 
         $progress_type = sanitize_key( $scheme['progress_type'] );
@@ -1453,31 +1453,31 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
         $striped = (bool) $scheme['striped'];
 
         // Build CSS classes - optimized
-        $progress_classes = array( 'ultraguard-progress' );
-        $bar_classes = array( 'ultraguard-progress-bar' );
+        $progress_classes = array( 'ultraguard-security-suitegress' );
+        $bar_classes = array( 'ultraguard-security-suitegress-bar' );
 
         if ( $status ) {
-            $bar_classes[] = 'ultraguard-progress-' . $status;
+            $bar_classes[] = 'ultraguard-security-suitegress-' . $status;
         }
 
         if ( $animated && 'bar' === $progress_type ) {
-            $progress_classes[] = 'ultraguard-progress-animated';
+            $progress_classes[] = 'ultraguard-security-suitegress-animated';
         }
 
         if ( $striped && 'bar' === $progress_type ) {
-            $progress_classes[] = 'ultraguard-progress-striped';
+            $progress_classes[] = 'ultraguard-security-suitegress-striped';
         }
 
         $title_html = '';
         if ( ! empty( $scheme['title'] ) ) {
-            $title_html = '<div class="ultraguard-progress-header">' .
-                         '<h4 class="ultraguard-progress-title">' . esc_html( is_array( $scheme['title'] ) ? (string)( $scheme['title']['text'] ?? $scheme['title']['content'] ?? wp_json_encode( $scheme['title'] ) ) : (string)( $scheme['title'] ) ) . '</h4>' .
+            $title_html = '<div class="ultraguard-security-suitegress-header">' .
+                         '<h4 class="ultraguard-security-suitegress-title">' . esc_html( is_array( $scheme['title'] ) ? (string)( $scheme['title']['text'] ?? $scheme['title']['content'] ?? wp_json_encode( $scheme['title'] ) ) : (string)( $scheme['title'] ) ) . '</h4>' .
                          '</div>';
         }
 
         $label_html = '';
         if ( ! empty( $scheme['label'] ) ) {
-            $label_html = '<div class="ultraguard-progress-label">' . esc_html( is_array( $scheme['label'] ) ? (string)( $scheme['label']['text'] ?? $scheme['label']['content'] ?? wp_json_encode( $scheme['label'] ) ) : (string)( $scheme['label'] ) ) . '</div>';
+            $label_html = '<div class="ultraguard-security-suitegress-label">' . esc_html( is_array( $scheme['label'] ) ? (string)( $scheme['label']['text'] ?? $scheme['label']['content'] ?? wp_json_encode( $scheme['label'] ) ) : (string)( $scheme['label'] ) ) . '</div>';
         }
 
         $content = '';
@@ -1501,7 +1501,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
             }
 
             $content = $title_html .
-                      '<div class="ultraguard-progress-container"' . $rt_wrap_attr . '>' .
+                      '<div class="ultraguard-security-suitegress-container"' . $rt_wrap_attr . '>' .
                       $label_html .
                       '<div class="' . esc_attr( implode( ' ', $progress_classes ) ) . '">' . $bar_html . '</div>' .
                       $value_label_html .
@@ -1511,24 +1511,24 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
 
             $circle_value_html = '';
             if ( $scheme['show_value'] ) {
-                $circle_value_html = '<div class="ultraguard-progress-circle-value">' . esc_html( $percentage ) . '%</div>';
+                $circle_value_html = '<div class="ultraguard-security-suitegress-circle-value">' . esc_html( $percentage ) . '%</div>';
             }
 
             $circle_label_html = '';
             if ( ! empty( $scheme['label'] ) ) {
-                $circle_label_html = '<div class="ultraguard-progress-circle-label">' . esc_html( is_array( $scheme['label'] ) ? (string)( $scheme['label']['text'] ?? $scheme['label']['content'] ?? wp_json_encode( $scheme['label'] ) ) : (string)( $scheme['label'] ) ) . '</div>';
+                $circle_label_html = '<div class="ultraguard-security-suitegress-circle-label">' . esc_html( is_array( $scheme['label'] ) ? (string)( $scheme['label']['text'] ?? $scheme['label']['content'] ?? wp_json_encode( $scheme['label'] ) ) : (string)( $scheme['label'] ) ) . '</div>';
             }
 
-            $circle_content = '<div class="ultraguard-progress-circle-wrapper">' .
+            $circle_content = '<div class="ultraguard-security-suitegress-circle-wrapper">' .
                              $circle_progress .
-                             '<div class="ultraguard-progress-circle-content">' .
+                             '<div class="ultraguard-security-suitegress-circle-content">' .
                              $circle_value_html .
                              $circle_label_html .
                              '</div>' .
                              '</div>';
 
             $content = $title_html .
-                      '<div class="ultraguard-progress-container ultraguard-progress-circle-container">' .
+                      '<div class="ultraguard-security-suitegress-container ultraguard-security-suitegress-circle-container">' .
                       $circle_content .
                       '</div>';
         } else {
@@ -1538,7 +1538,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
                        esc_attr( $percentage ) . '"></div>';
 
             $content = $title_html .
-                      '<div class="ultraguard-progress-container">' .
+                      '<div class="ultraguard-security-suitegress-container">' .
                       $label_html .
                       '<div class="' . esc_attr( implode( ' ', $progress_classes ) ) . '">' . $bar_html . '</div>' .
                       '</div>';
@@ -1670,7 +1670,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
         // Handle empty state
         if ( ! $has_events ) {
             $empty_state = wp_parse_args( $scheme['empty_state'], [
-                'message' => __( 'No events available', 'ultraguard-pro' ),
+                'message' => __( 'No events available', 'ultraguard-security-suite' ),
                 'icon' => 'dashicons-backup',
                 'loading' => false
             ] );
@@ -1758,7 +1758,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
         // Handle empty state
         if ( ! $has_cards ) {
             $empty_state = wp_parse_args( $scheme['empty_state'], [
-                'message' => __( 'No cards available', 'ultraguard-pro' ),
+                'message' => __( 'No cards available', 'ultraguard-security-suite' ),
                 'icon' => 'dashicons-grid-view',
                 'loading' => false
             ] );
@@ -1876,7 +1876,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
         // Handle empty state
         if ( ! $has_metrics ) {
             $empty_state = wp_parse_args( $scheme['empty_state'], [
-                'message' => __( 'No metrics available', 'ultraguard-pro' ),
+                'message' => __( 'No metrics available', 'ultraguard-security-suite' ),
                 'icon' => 'dashicons-chart-bar',
                 'loading' => false
             ] );
@@ -2153,7 +2153,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
                   '<div class="ultraguard-modal ' . esc_attr( $size_class ) . '">' .
                   '<div class="ultraguard-modal-header">' .
                   '<h3 class="ultraguard-modal-title">' . esc_html( is_array( $scheme['title'] ) ? (string)( $scheme['title']['text'] ?? $scheme['title']['content'] ?? wp_json_encode( $scheme['title'] ) ) : (string)( $scheme['title'] ) ) . '</h3>' .
-                  '<button class="ultraguard-modal-close" aria-label="' . esc_attr__( 'Close', 'ultraguard-pro' ) . '">&times;</button>' .
+                  '<button class="ultraguard-modal-close" aria-label="' . esc_attr__( 'Close', 'ultraguard-security-suite' ) . '">&times;</button>' .
                   '</div>' .
                   '<div class="ultraguard-modal-body">' . $body_content . '</div>' .
                   $footer_html .
@@ -2288,7 +2288,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
         // Handle empty state
         if ( ! $has_logs ) {
             $empty_state = wp_parse_args( $scheme['empty_state'], [
-                'message' => __( 'No logs available', 'ultraguard-pro' ),
+                'message' => __( 'No logs available', 'ultraguard-security-suite' ),
                 'loading' => false
             ] );
             // Show gathering overlay when no terminal log data available
@@ -2573,7 +2573,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
 
             case 'time':
                 if ( is_numeric( $value ) && $value > 0 ) {
-                    return human_time_diff( $value ) . ' ' . esc_html__( 'ago', 'ultraguard-pro' );
+                    return human_time_diff( $value ) . ' ' . esc_html__( 'ago', 'ultraguard-security-suite' );
                 }
                 return $scheme['default_value'];
 
@@ -2617,10 +2617,10 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
         $stroke_dashoffset = $circumference - ( $percentage / 100 ) * $circumference;
 
         $status = sanitize_key( $scheme['status'] );
-        $fill_class = 'ultraguard-progress-circle-fill ultraguard-progress-' . $status;
+        $fill_class = 'ultraguard-security-suitegress-circle-fill ultraguard-security-suitegress-' . $status;
 
-        return '<svg class="ultraguard-progress-circle" viewBox="0 0 120 120">' .
-               '<circle class="ultraguard-progress-circle-bg" cx="60" cy="60" r="' . absint( $radius ) . '"></circle>' .
+        return '<svg class="ultraguard-security-suitegress-circle" viewBox="0 0 120 120">' .
+               '<circle class="ultraguard-security-suitegress-circle-bg" cx="60" cy="60" r="' . absint( $radius ) . '"></circle>' .
                '<circle class="' . esc_attr( $fill_class ) . '" cx="60" cy="60" r="' . absint( $radius ) . '" ' .
                'stroke-dasharray="' . esc_attr( $stroke_dasharray ) . '" stroke-dashoffset="' . esc_attr( $stroke_dashoffset ) . '"></circle>' .
                '</svg>';
@@ -2708,7 +2708,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
 
         // Previous button
         $pagination_html .= '<button class="ultraguard-pagination-prev" disabled>&laquo; ' .
-                           esc_html__( 'Previous', 'ultraguard-pro' ) . '</button>';
+                           esc_html__( 'Previous', 'ultraguard-security-suite' ) . '</button>';
 
         // Page numbers
         $max_pages_to_show = min( $total_pages, 5 );
@@ -2720,7 +2720,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
 
         // Next button
         $pagination_html .= '<button class="ultraguard-pagination-next">' .
-                           esc_html__( 'Next', 'ultraguard-pro' ) . ' &raquo;</button>';
+                           esc_html__( 'Next', 'ultraguard-security-suite' ) . ' &raquo;</button>';
 
         $pagination_html .= '</div>';
 
@@ -2875,7 +2875,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
                 '%s: %d %s',
                 date_i18n( 'M j, Y', strtotime( $date ) ),
                 $count,
-                _n( 'threat', 'threats', $count, 'ultraguard-pro' )
+                _n( 'threat', 'threats', $count, 'ultraguard-security-suite' )
             );
 
             $day_name = wp_date( 'D', strtotime( $date ) );
@@ -3079,9 +3079,9 @@ private function build_url( $parts ) {
         $scheme   = $instance->before_render( $scheme, $context );
 
         $scheme = wp_parse_args( $scheme, [
-            'title'        => __( 'SSL Certificate', 'ultraguard-pro' ),
+            'title'        => __( 'SSL Certificate', 'ultraguard-security-suite' ),
             'status'       => 'valid',
-            'status_label' => __( 'Valid', 'ultraguard-pro' ),
+            'status_label' => __( 'Valid', 'ultraguard-security-suite' ),
             'domain'       => '',
             'issuer'       => '',
             'expires'      => '',
@@ -3101,7 +3101,7 @@ private function build_url( $parts ) {
                 '<div class="ultraguard-ssl-days"><span class="ultraguard-badge ultraguard-badge-%s">%s</span></div>',
                 esc_attr( $days_class ),
                 /* translators: %1$d: number of days */
-                sprintf( esc_html__( '%1$d days remaining', 'ultraguard-pro' ), $days )
+                sprintf( esc_html__( '%1$d days remaining', 'ultraguard-security-suite' ), $days )
             );
         }
 
@@ -3115,9 +3115,9 @@ private function build_url( $parts ) {
             . '</div>'
             . '<div class="ultraguard-card-body">'
             . '<dl class="ultraguard-ssl-details">'
-            . ( $scheme['domain']  ? '<dt>' . esc_html__( 'Domain', 'ultraguard-pro' ) . '</dt><dd>' . esc_html( $scheme['domain'] )  . '</dd>' : '' )
-            . ( $scheme['issuer']  ? '<dt>' . esc_html__( 'Issuer', 'ultraguard-pro' ) . '</dt><dd>' . esc_html( $scheme['issuer'] )  . '</dd>' : '' )
-            . ( $scheme['expires'] ? '<dt>' . esc_html__( 'Expires', 'ultraguard-pro' ) . '</dt><dd>' . esc_html( $scheme['expires'] ) . '</dd>' : '' )
+            . ( $scheme['domain']  ? '<dt>' . esc_html__( 'Domain', 'ultraguard-security-suite' ) . '</dt><dd>' . esc_html( $scheme['domain'] )  . '</dd>' : '' )
+            . ( $scheme['issuer']  ? '<dt>' . esc_html__( 'Issuer', 'ultraguard-security-suite' ) . '</dt><dd>' . esc_html( $scheme['issuer'] )  . '</dd>' : '' )
+            . ( $scheme['expires'] ? '<dt>' . esc_html__( 'Expires', 'ultraguard-security-suite' ) . '</dt><dd>' . esc_html( $scheme['expires'] ) . '</dd>' : '' )
             . '</dl>'
             . $days_html
             . '</div>'
@@ -3144,9 +3144,9 @@ private function build_url( $parts ) {
         $scheme   = $instance->before_render( $scheme, $context );
 
         $scheme = wp_parse_args( $scheme, [
-            'title'           => __( 'File Integrity', 'ultraguard-pro' ),
+            'title'           => __( 'File Integrity', 'ultraguard-security-suite' ),
             'status'          => 'clean',
-            'status_label'    => __( 'Clean', 'ultraguard-pro' ),
+            'status_label'    => __( 'Clean', 'ultraguard-security-suite' ),
             'total_files'     => 0,
             'modified_files'  => 0,
             'added_files'     => 0,
@@ -3174,7 +3174,7 @@ private function build_url( $parts ) {
             . '<div class="ultraguard-integrity-stat"><strong class="ultraguard-integrity-value ultraguard-integrity-value-%s">%s</strong><small>%s</small></div>'
             . '</div>'
             /* translators: %s: text */
-            . ( $scheme['last_scan'] ? '<p class="ultraguard-last-scan">' . sprintf( esc_html__( 'Last scan: %s', 'ultraguard-pro' ), esc_html( $scheme['last_scan'] ) ) . '</p>' : '' )
+            . ( $scheme['last_scan'] ? '<p class="ultraguard-last-scan">' . sprintf( esc_html__( 'Last scan: %s', 'ultraguard-security-suite' ), esc_html( $scheme['last_scan'] ) ) . '</p>' : '' )
             . '</div>'
             . '</div>',
             $id_attr,
@@ -3184,13 +3184,13 @@ private function build_url( $parts ) {
             $status_class,
             esc_html( $scheme['status_label'] ),
             esc_html( number_format_i18n( (int) $scheme['total_files'] ) ),
-            esc_html__( 'Total Files', 'ultraguard-pro' ),
+            esc_html__( 'Total Files', 'ultraguard-security-suite' ),
             esc_attr( $has_changes ? 'warning' : 'success' ),
             esc_html( number_format_i18n( (int) $scheme['modified_files'] ) ),
-            esc_html__( 'Modified', 'ultraguard-pro' ),
+            esc_html__( 'Modified', 'ultraguard-security-suite' ),
             esc_attr( ( (int) $scheme['deleted_files'] > 0 ) ? 'danger' : 'success' ),
             esc_html( number_format_i18n( (int) $scheme['deleted_files'] + (int) $scheme['added_files'] ) ),
-            esc_html__( 'Added/Deleted', 'ultraguard-pro' )
+            esc_html__( 'Added/Deleted', 'ultraguard-security-suite' )
         );
     }
 
@@ -3207,9 +3207,9 @@ private function build_url( $parts ) {
         $scheme   = $instance->before_render( $scheme, $context );
 
         $scheme = wp_parse_args( $scheme, [
-            'title'        => __( 'Backup Status', 'ultraguard-pro' ),
+            'title'        => __( 'Backup Status', 'ultraguard-security-suite' ),
             'status'       => 'unknown',
-            'status_label' => __( 'Unknown', 'ultraguard-pro' ),
+            'status_label' => __( 'Unknown', 'ultraguard-security-suite' ),
             'last_backup'  => '',
             'backup_size'  => '',
             'backup_type'  => '',
@@ -3224,10 +3224,10 @@ private function build_url( $parts ) {
 
         $rows = '';
         $fields = [
-            'last_backup' => __( 'Last Backup', 'ultraguard-pro' ),
-            'backup_size' => __( 'Size', 'ultraguard-pro' ),
-            'backup_type' => __( 'Type', 'ultraguard-pro' ),
-            'next_backup' => __( 'Next Backup', 'ultraguard-pro' ),
+            'last_backup' => __( 'Last Backup', 'ultraguard-security-suite' ),
+            'backup_size' => __( 'Size', 'ultraguard-security-suite' ),
+            'backup_type' => __( 'Type', 'ultraguard-security-suite' ),
+            'next_backup' => __( 'Next Backup', 'ultraguard-security-suite' ),
         ];
         foreach ( $fields as $key => $label ) {
             if ( ! empty( $scheme[ $key ] ) ) {
@@ -3264,9 +3264,9 @@ private function build_url( $parts ) {
         $scheme   = $instance->before_render( $scheme, $context );
 
         $scheme = wp_parse_args( $scheme, [
-            'title'        => __( 'Performance Impact', 'ultraguard-pro' ),
+            'title'        => __( 'Performance Impact', 'ultraguard-security-suite' ),
             'rating'       => 'good',
-            'rating_label' => __( 'Low Impact', 'ultraguard-pro' ),
+            'rating_label' => __( 'Low Impact', 'ultraguard-security-suite' ),
             'memory_usage' => '',
             'query_count'  => '',
             'load_time'    => '',
@@ -3279,9 +3279,9 @@ private function build_url( $parts ) {
 
         // Build metrics grid
         $builtin_metrics = [];
-        if ( $scheme['memory_usage'] ) $builtin_metrics[] = [ 'label' => __( 'Memory', 'ultraguard-pro' ),     'value' => $scheme['memory_usage'] ];
-        if ( $scheme['query_count']  ) $builtin_metrics[] = [ 'label' => __( 'DB Queries', 'ultraguard-pro' ), 'value' => $scheme['query_count'] ];
-        if ( $scheme['load_time']    ) $builtin_metrics[] = [ 'label' => __( 'Load Time', 'ultraguard-pro' ),  'value' => $scheme['load_time'] ];
+        if ( $scheme['memory_usage'] ) $builtin_metrics[] = [ 'label' => __( 'Memory', 'ultraguard-security-suite' ),     'value' => $scheme['memory_usage'] ];
+        if ( $scheme['query_count']  ) $builtin_metrics[] = [ 'label' => __( 'DB Queries', 'ultraguard-security-suite' ), 'value' => $scheme['query_count'] ];
+        if ( $scheme['load_time']    ) $builtin_metrics[] = [ 'label' => __( 'Load Time', 'ultraguard-security-suite' ),  'value' => $scheme['load_time'] ];
 
         $all_metrics = array_merge( $builtin_metrics, is_array( $scheme['metrics'] ) ? $scheme['metrics'] : [] );
         $metrics_html = '';
@@ -3393,7 +3393,7 @@ private function build_url( $parts ) {
         if ( $scheme['scan_in_progress'] ) {
             $body = '<div class="ultraguard-card-body"><div class="ultraguard-scanner-progress">'
                 . $instance->render_ui_icon( 'dashicons-update', '', [ 'style' => 'animation:ultraguard-spin 1.5s linear infinite;display:inline-flex;' ] ) . ' '
-                . esc_html__( 'Scan in progress…', 'ultraguard-pro' )
+                . esc_html__( 'Scan in progress…', 'ultraguard-security-suite' )
                 . '</div></div>';
             $output = sprintf( '<div%s class="ultraguard-card %s">%s%s</div>', $id_attr, $cls, $header, $body );
             return $instance->after_render( $output, $scheme, $context );
@@ -3414,7 +3414,7 @@ private function build_url( $parts ) {
             $sev      = sanitize_key( $v['severity'] );
             $sev_cls  = $severity_classes[ $sev ] ?? $severity_classes['medium'];
             $fix_html = $v['fix_available']
-                ? '<span class="ultraguard-badge ultraguard-badge-success" style="margin-left:8px;">' . esc_html__( 'Fix Available', 'ultraguard-pro' ) . '</span>'
+                ? '<span class="ultraguard-badge ultraguard-badge-success" style="margin-left:8px;">' . esc_html__( 'Fix Available', 'ultraguard-security-suite' ) . '</span>'
                 : '';
             $items_html .= sprintf(
                 '<div class="ultraguard-vulnerability-item %s" style="padding:12px;border-left:3px solid currentColor;margin-bottom:8px;background:#fff;border-radius:0 4px 4px 0;">'
@@ -3429,7 +3429,7 @@ private function build_url( $parts ) {
         }
 
         if ( empty( $items_html ) ) {
-            $empty_msg = $scheme['empty_message'] ?: __( 'No threats detected', 'ultraguard-pro' );
+            $empty_msg = $scheme['empty_message'] ?: __( 'No threats detected', 'ultraguard-security-suite' );
             $items_html = '<div class="ultraguard-empty-state">' . $instance->render_ui_icon( 'dashicons-yes-alt', '', [ 'style' => 'color:#10b981;font-size:28px;width:28px;height:28px;' ] ) . '<p>' . esc_html( $empty_msg ) . '</p></div>';
         }
 

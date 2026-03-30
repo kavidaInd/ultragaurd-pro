@@ -95,7 +95,7 @@ class Admin{
      * @var string
      * @access private
      */
-    private $parent_menu_slug = 'ultraguard-pro';
+    private $parent_menu_slug = 'ultraguard-security-suite';
 
     /**
      * Logo configuration
@@ -329,7 +329,7 @@ class Admin{
                     __METHOD__,
                     sprintf(
                         /* translators: %s: field name */
-                        esc_html__( 'Missing required field: %s', 'ultraguard-pro' ),
+                        esc_html__( 'Missing required field: %s', 'ultraguard-security-suite' ),
                         esc_html( $field )
                     ),
                     '1.0.0'
@@ -346,7 +346,7 @@ class Admin{
                 __METHOD__,
                 sprintf(
                     /* translators: %s: page ID */
-                    esc_html__( 'Page with ID "%s" is already registered', 'ultraguard-pro' ),
+                    esc_html__( 'Page with ID "%s" is already registered', 'ultraguard-security-suite' ),
                     esc_html( $page_id )
                 ),
                 '1.0.0'
@@ -383,10 +383,10 @@ class Admin{
 
         // Generate menu slug if not provided
         if ( empty( $config['menu_slug'] ) ) {
-            $config['menu_slug'] = 'ultraguard-pro-' . $config['id'];
+            $config['menu_slug'] = 'ultraguard-security-suite-' . $config['id'];
         }
 
-        if ( $config['is_parent'] && $this->parent_menu_slug === 'ultraguard-pro' ) {
+        if ( $config['is_parent'] && $this->parent_menu_slug === 'ultraguard-security-suite' ) {
             $this->parent_menu_slug = $config['menu_slug'];
         }
 
@@ -406,7 +406,7 @@ class Admin{
         if ( ! $is_lazy_format && ! is_callable( $cb ) ) {
             _doing_it_wrong(
                 __METHOD__,
-                esc_html__( 'Scheme callback must be a valid callable', 'ultraguard-pro' ),
+                esc_html__( 'Scheme callback must be a valid callable', 'ultraguard-security-suite' ),
                 '1.0.0'
             );
             return false;
@@ -619,7 +619,7 @@ class Admin{
                 // If this parent page has children, add the parent itself as first child
                 if ( $this->has_children( $page_id ) ) {
                     $parent_as_child = $page_config;
-                    $parent_as_child['menu_title'] = __( 'Dashboard', 'ultraguard-pro' );
+                    $parent_as_child['menu_title'] = __( 'Dashboard', 'ultraguard-security-suite' );
                     $parent_as_child['is_parent_overview'] = true;
                     $hierarchy[ $page_id ]['children'][ $page_id ] = $parent_as_child;
                 }
@@ -636,7 +636,7 @@ class Admin{
                         // Add parent as first child if it has children
                         if ( $this->has_children( $parent_id ) ) {
                             $parent_as_child = $parent_page;
-                            $parent_as_child['menu_title'] = ( $parent_as_child['menu_title'] ?? '' ) . ' ' . __( 'Overview', 'ultraguard-pro' );
+                            $parent_as_child['menu_title'] = ( $parent_as_child['menu_title'] ?? '' ) . ' ' . __( 'Overview', 'ultraguard-security-suite' );
                             $parent_as_child['is_parent_overview'] = true;
                             $hierarchy[ $parent_id ]['children'][ $parent_id ] = $parent_as_child;
                         }
@@ -1044,10 +1044,10 @@ class Admin{
                     class="ultraguard-app-sidebar-toggle"
                     aria-expanded="false"
                     aria-controls="ultraguard-app-sidebar-nav"
-                    aria-label="<?php echo esc_attr__( 'Toggle navigation', 'ultraguard-pro' ); ?>"
+                    aria-label="<?php echo esc_attr__( 'Toggle navigation', 'ultraguard-security-suite' ); ?>"
                 >
                     <span class="dashicons dashicons-menu-alt3" aria-hidden="true"></span>
-                    <span class="screen-reader-text"><?php esc_html_e( 'Toggle navigation', 'ultraguard-pro' ); ?></span>
+                    <span class="screen-reader-text"><?php esc_html_e( 'Toggle navigation', 'ultraguard-security-suite' ); ?></span>
                 </button>
                 <div class="ultraguard-app-logo">
                     <?php $this->render_logo(); ?>
@@ -1065,7 +1065,7 @@ class Admin{
                              ( ! empty( $page['is_hidden'] ) ) ) {
                             continue;
                         }
-                        $group = $page['group'] ?? __( 'General', 'ultraguard-pro' );
+                        $group = $page['group'] ?? __( 'General', 'ultraguard-security-suite' );
                         if ( ! isset( $grouped_pages[ $group ] ) ) {
                             $grouped_pages[ $group ] = [];
                         }
@@ -1075,7 +1075,7 @@ class Admin{
                     foreach ( $grouped_pages as $group_name => $pages_data ) :
                     ?>
                         <div class="ultraguard-app-sidebar-group">
-                            <?php if ( __( 'General', 'ultraguard-pro' ) !== $group_name ) : ?>
+                            <?php if ( __( 'General', 'ultraguard-security-suite' ) !== $group_name ) : ?>
                                 <h4 class="ultraguard-app-sidebar-group-title"><?php echo esc_html( $group_name ); ?></h4>
                             <?php endif; ?>
 
@@ -1220,13 +1220,13 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         <div class="ultraguard-sidebar-upgrade-cta">
             <div class="ultraguard-sidebar-upgrade-content">
                 <span class="dashicons dashicons-awards ug-cta-icon" aria-hidden="true"></span>
-                <h4><?php esc_html_e( 'UltraGuard Pro', 'ultraguard-pro' ); ?></h4>
+                <h4><?php esc_html_e( 'UltraGuard Pro', 'ultraguard-security-suite' ); ?></h4>
                 <p>
                     <?php
                     echo esc_html(
                         sprintf(
                             /* translators: %d: number of days intelligence updates are delayed on the free plan. */
-                            esc_html__( 'Threat updates delayed %d days on Free. Pro gets them instantly.', 'ultraguard-pro' ),
+                            esc_html__( 'Threat updates delayed %d days on Free. Pro gets them instantly.', 'ultraguard-security-suite' ),
                             $delay_days
                         )
                     );
@@ -1234,10 +1234,10 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                 </p>
                 <div class="ug-cta-buttons">
                     <a href="<?php echo esc_url( $compare_url ); ?>" class="ug-cta-btn ug-cta-btn-primary">
-                        <?php esc_html_e( 'See What\'s in Pro', 'ultraguard-pro' ); ?>
+                        <?php esc_html_e( 'See What\'s in Pro', 'ultraguard-security-suite' ); ?>
                     </a>
                     <a href="<?php echo esc_url( $external_url ); ?>" target="_blank" rel="noopener noreferrer" class="ug-cta-btn ug-cta-btn-link">
-                        <?php esc_html_e( 'View pricing ↗', 'ultraguard-pro' ); ?>
+                        <?php esc_html_e( 'View pricing ↗', 'ultraguard-security-suite' ); ?>
                     </a>
                 </div>
             </div>
@@ -1269,7 +1269,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                 <div class="ultraguard-footer-warning">
                     <span class="dashicons dashicons-warning"></span>
                     <div class="ultraguard-footer-message">
-                        <strong><?php esc_html_e( 'Free Plan — Definition updates delivered within 24 hours.', 'ultraguard-pro' ); ?></strong>
+                        <strong><?php esc_html_e( 'Free Plan — Definition updates delivered within 24 hours.', 'ultraguard-security-suite' ); ?></strong>
                         <p>
                             <?php
                             echo esc_html(
@@ -1277,16 +1277,16 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                                     /* translators: %d: number of days malware, antivirus, and firewall updates are delayed on the free plan. */
                                     esc_html__(
                                     'Your malware signatures, antivirus database and firewall rules are pushed %d days after release. During that window your site is not protected against newly discovered threats.',
-                                    'ultraguard-pro'
+                                    'ultraguard-security-suite'
                                     ),
                                     $delay_days
                                 )
                             );
                             ?>
                             <a href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" class="ultraguard-upgrade-link">
-                                <?php esc_html_e( 'Upgrade to UltraGuard Pro', 'ultraguard-pro' ); ?>
+                                <?php esc_html_e( 'Upgrade to UltraGuard Pro', 'ultraguard-security-suite' ); ?>
                             </a>
-                            <?php esc_html_e( 'for real-time updates and priority threat response.', 'ultraguard-pro' ); ?>
+                            <?php esc_html_e( 'for real-time updates and priority threat response.', 'ultraguard-security-suite' ); ?>
                         </p>
                     </div>
                 </div>
@@ -1294,22 +1294,22 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                 <div class="ultraguard-footer-actions">
                     <a href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" class="button button-primary">
                         <span class="dashicons dashicons-arrow-up-alt"></span>
-                        <?php esc_html_e( 'Upgrade Now', 'ultraguard-pro' ); ?>
+                        <?php esc_html_e( 'Upgrade Now', 'ultraguard-security-suite' ); ?>
                     </a>
                     <button type="button" class="button button-link ultraguard-dismiss-footer" id="ultraguard-dismiss-footer">
                         <span class="dashicons dashicons-no-alt"></span>
-                        <span class="screen-reader-text"><?php esc_html_e( 'Dismiss for 7 days', 'ultraguard-pro' ); ?></span>
+                        <span class="screen-reader-text"><?php esc_html_e( 'Dismiss for 7 days', 'ultraguard-security-suite' ); ?></span>
                     </button>
                 </div>
             </div>
 
             <div class="ultraguard-footer-branding">
-                <strong><?php esc_html_e( 'UltraGuard', 'ultraguard-pro' ); ?></strong>
+                <strong><?php esc_html_e( 'UltraGuard', 'ultraguard-security-suite' ); ?></strong>
                 <?php
                 echo esc_html(
                     sprintf(
                         /* translators: 1: UltraGuard version string. 2: copyright year. */
-                        esc_html__( ' %1$s © %2$s All rights reserved.', 'ultraguard-pro' ),
+                        esc_html__( ' %1$s © %2$s All rights reserved.', 'ultraguard-security-suite' ),
                         $version,
                         $year
                     )
@@ -1409,7 +1409,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         $page_config = $this->pages[ $page_id ] ?? null;
 
         if ( ! $page_config ) {
-            wp_die( esc_html__( 'Page configuration not found', 'ultraguard-pro' ) );
+            wp_die( esc_html__( 'Page configuration not found', 'ultraguard-security-suite' ) );
         }
 
         // Check user capability
@@ -1419,7 +1419,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
             : current_user_can( $capability );
 
         if ( ! $can_access_page ) {
-            wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'ultraguard-pro' ) );
+            wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'ultraguard-security-suite' ) );
         }
 
         // Build context with license info
@@ -1468,14 +1468,14 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         }
 
         if ( ! is_callable( $scheme_callback ) ) {
-            wp_die( esc_html__( 'Invalid scheme callback', 'ultraguard-pro' ) );
+            wp_die( esc_html__( 'Invalid scheme callback', 'ultraguard-security-suite' ) );
         }
 
         $scheme = call_user_func( $scheme_callback, $context );
 
         // Validate scheme
         if ( ! is_array( $scheme ) ) {
-            wp_die( esc_html__( 'Invalid page scheme returned from callback', 'ultraguard-pro' ) );
+            wp_die( esc_html__( 'Invalid page scheme returned from callback', 'ultraguard-security-suite' ) );
         }
 
         /**
@@ -1574,26 +1574,26 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         ?>
         <div class="notice notice-warning is-dismissible ultraguard-admin-notice">
             <p>
-                <strong><?php esc_html_e( 'UltraGuard Free Plan:', 'ultraguard-pro' ); ?></strong>
+                <strong><?php esc_html_e( 'UltraGuard Free Plan:', 'ultraguard-security-suite' ); ?></strong>
                 <?php
                 echo esc_html(
                     sprintf(
                         /* translators: %d: number of days security definition updates are delayed. */
                         esc_html__(
                             'Security definition updates are delayed by %d days.',
-                            'ultraguard-pro'
+                            'ultraguard-security-suite'
                         ),
                         $delay_days
                     )
                 );
                 ?>
                 <a href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" style="font-weight:600;color:#b45309;">
-                    <?php esc_html_e( 'Upgrade to Pro', 'ultraguard-pro' ); ?>
+                    <?php esc_html_e( 'Upgrade to Pro', 'ultraguard-security-suite' ); ?>
                 </a>
-                <?php esc_html_e( 'for real-time protection.', 'ultraguard-pro' ); ?>
+                <?php esc_html_e( 'for real-time protection.', 'ultraguard-security-suite' ); ?>
             </p>
             <button type="button" class="notice-dismiss ultraguard-notice-dismiss" data-notice="free-footer">
-                <span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'ultraguard-pro' ); ?></span>
+                <span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'ultraguard-security-suite' ); ?></span>
             </button>
         </div>
 
@@ -1621,7 +1621,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
     public function ajax_dismiss_free_footer() {
         // Verify nonce
         if ( ! check_ajax_referer( 'ultraguard_dismiss_footer', 'nonce', false ) ) {
-            wp_die( esc_html__( 'Invalid nonce.', 'ultraguard-pro' ) );
+            wp_die( esc_html__( 'Invalid nonce.', 'ultraguard-security-suite' ) );
         }
 
         // Set transient for current user (7 days)
@@ -1841,14 +1841,14 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
                 'status'   => $this->get_license()->getStatus(),
             ],
             'i18n'    => [
-                'loading'  => __( 'Loading...', 'ultraguard-pro' ),
-                'error'    => __( 'An error occurred', 'ultraguard-pro' ),
-                'success'  => __( 'Success!', 'ultraguard-pro' ),
-                'upgrade'  => __( 'Upgrade to Pro', 'ultraguard-pro' ),
-                'dismiss'  => __( 'Dismiss for 7 days', 'ultraguard-pro' ),
-                'scanning' => __( 'Scanning…', 'ultraguard-pro' ),
-                'run_scan' => __( 'Run Scan', 'ultraguard-pro' ),
-                'never'    => __( 'Never', 'ultraguard-pro' ),
+                'loading'  => __( 'Loading...', 'ultraguard-security-suite' ),
+                'error'    => __( 'An error occurred', 'ultraguard-security-suite' ),
+                'success'  => __( 'Success!', 'ultraguard-security-suite' ),
+                'upgrade'  => __( 'Upgrade to Pro', 'ultraguard-security-suite' ),
+                'dismiss'  => __( 'Dismiss for 7 days', 'ultraguard-security-suite' ),
+                'scanning' => __( 'Scanning…', 'ultraguard-security-suite' ),
+                'run_scan' => __( 'Run Scan', 'ultraguard-security-suite' ),
+                'never'    => __( 'Never', 'ultraguard-security-suite' ),
             ],
         ];
 
@@ -1862,9 +1862,9 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         // Only subscribed channels are streamed — zero idle polling on unrelated pages
         // Keys match $_GET['ug_page'] values (short page IDs, not menu slugs)
         $page_channel_map = [
-            // Dashboard (also matched when ug_page is absent and page=ultraguard-pro-dashboard)
+            // Dashboard (also matched when ug_page is absent and page=ultraguard-security-suite-dashboard)
             'dashboard'              => [ 'security_score', 'threat_feed', 'firewall_status' ],
-            'ultraguard-pro'         => [ 'security_score', 'threat_feed', 'firewall_status' ],
+            'ultraguard-security-suite'         => [ 'security_score', 'threat_feed', 'firewall_status' ],
             // Antivirus
             'antivirus'              => [ 'antivirus_status', 'threat_feed' ],
             'file-scanner'           => [ 'antivirus_status' ],
@@ -1918,8 +1918,8 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         // Fallback: if no ug_page, use 'page' param for the root dashboard
         if ( empty( $current_page_slug ) ) {
             $current_page_slug = sanitize_key( isset( $_GET['page'] ) ? wp_unslash( $_GET['page'] ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only current page detection.
-            // Strip the 'ultraguard-pro-' prefix to match our map keys
-            $current_page_slug = preg_replace( '/^ultraguard-pro-/', '', $current_page_slug );
+            // Strip the 'ultraguard-security-suite-' prefix to match our map keys
+            $current_page_slug = preg_replace( '/^ultraguard-security-suite-/', '', $current_page_slug );
         }
         $rt_channels = $page_channel_map[ $current_page_slug ] ?? [];
 
@@ -2076,10 +2076,10 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         if ( wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || wp_doing_cron() ) {
             return false;
         }
-        // The parent menu slug is always 'ultraguard-pro-dashboard' (set by register_admin_pages)
+        // The parent menu slug is always 'ultraguard-security-suite-dashboard' (set by register_admin_pages)
         // $_GET['page'] matches toplevel_page_ hook
         $page = sanitize_key( wp_unslash( $_GET['page'] ?? ''  ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only plugin screen detection.
-        return str_starts_with( $page, 'ultraguard-pro' );
+        return str_starts_with( $page, 'ultraguard-security-suite' );
     }
 
     /**

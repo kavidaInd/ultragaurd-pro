@@ -883,7 +883,7 @@ class BaseRenderer {
      */
     protected function handle_render_error(string $error_message, array $scheme): string {
         if (!$error_message) {
-            $error_message = esc_html__('Unknown rendering error', 'ultraguard-pro');
+            $error_message = esc_html__('Unknown rendering error', 'ultraguard-security-suite');
         }
 
         $scheme = wp_parse_args($scheme, self::$default_error_scheme);
@@ -895,9 +895,9 @@ class BaseRenderer {
                 '<strong>%s</strong>: %s<br>' .
                 '<small>%s: %s</small>' .
                 '</div>',
-                esc_html__('Rendering Error', 'ultraguard-pro'),
+                esc_html__('Rendering Error', 'ultraguard-security-suite'),
                 esc_html($error_message),
-                esc_html__('Component', 'ultraguard-pro'),
+                esc_html__('Component', 'ultraguard-security-suite'),
                 esc_html($scheme['type'] . (!empty($scheme['id']) ? ' (' . $scheme['id'] . ')' : ''))
             );
         }

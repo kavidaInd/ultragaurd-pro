@@ -372,7 +372,7 @@ function ultraguard_pro_remove_upload_directories(): array {
     $removed = [];
     $upload  = wp_upload_dir();
     $dirs    = [
-        trailingslashit( $upload['basedir'] ) . 'ultraguard-pro',
+        trailingslashit( $upload['basedir'] ) . 'ultraguard-security-suite',
         trailingslashit( $upload['basedir'] ) . 'ultraguard-modules',
     ];
 
@@ -449,7 +449,7 @@ function ultraguard_pro_cleanup_data( string $mode ): array {
 
 function ultraguard_pro_activate( bool $network_wide = false ): void {
     if ( ! ultraguard_pro_current_user_can_lifecycle( 'activate_plugins', 'manage_network_plugins' ) ) {
-        wp_die( esc_html__( 'You do not have permission to activate plugins.', 'ultraguard-pro' ) );
+        wp_die( esc_html__( 'You do not have permission to activate plugins.', 'ultraguard-security-suite' ) );
     }
 
     do_action( 'ultraguard_pro/activation/before' );
@@ -478,8 +478,8 @@ function ultraguard_pro_activate( bool $network_wide = false ): void {
         \UltraguardPro\core\Logger::error( 'Ultraguard Pro activation failed', [ 'error' => $e->getMessage() ] );
         wp_die(
             /* translators: %1$s: error message */
-            sprintf( esc_html__( 'Ultraguard Pro activation failed: %s', 'ultraguard-pro' ), esc_html( $e->getMessage() ) ),
-            esc_html__( 'Plugin Activation Error', 'ultraguard-pro' ),
+            sprintf( esc_html__( 'Ultraguard Pro activation failed: %s', 'ultraguard-security-suite' ), esc_html( $e->getMessage() ) ),
+            esc_html__( 'Plugin Activation Error', 'ultraguard-security-suite' ),
             [ 'back_link' => true ]
         );
     }
@@ -523,7 +523,7 @@ function _ultraguard_single_site_activate(): void {
     }
 
     // Create upload directories
-    $base = trailingslashit( wp_upload_dir()['basedir'] ) . 'ultraguard-pro';
+    $base = trailingslashit( wp_upload_dir()['basedir'] ) . 'ultraguard-security-suite';
     $dirs = [ $base, "$base/logs", "$base/quarantine", "$base/backups", "$base/temp", "$base/scans" ];
 
     foreach ( $dirs as $dir ) {
@@ -626,7 +626,7 @@ function _ultraguard_single_site_activate(): void {
 
 function ultraguard_pro_deactivate( bool $network_wide = false ): void {
     if ( ! ultraguard_pro_current_user_can_lifecycle( 'activate_plugins', 'manage_network_plugins' ) ) {
-        wp_die( esc_html__( 'You do not have permission to deactivate plugins.', 'ultraguard-pro' ) );
+        wp_die( esc_html__( 'You do not have permission to deactivate plugins.', 'ultraguard-security-suite' ) );
     }
 
     do_action( 'ultraguard_pro/deactivation/before' );
@@ -637,7 +637,7 @@ function ultraguard_pro_deactivate( bool $network_wide = false ): void {
                 ultraguard_pro_cleanup_runtime();
 
                 // Clean temp files older than 1 hour
-                $temp_dir = trailingslashit( wp_upload_dir()['basedir'] ) . 'ultraguard-pro/temp';
+                $temp_dir = trailingslashit( wp_upload_dir()['basedir'] ) . 'ultraguard-security-suite/temp';
                 if ( is_dir( $temp_dir ) ) {
                     foreach ( glob( trailingslashit( $temp_dir ) . '*' ) ?: [] as $file ) {
                         if ( is_file( $file ) && filemtime( $file ) < strtotime( '-1 hour' ) ) {
@@ -674,7 +674,7 @@ function ultraguard_pro_deactivate( bool $network_wide = false ): void {
 
 function ultraguard_pro_uninstall(): void {
     if ( ! ultraguard_pro_current_user_can_lifecycle( 'delete_plugins', 'manage_network_plugins' ) ) {
-        wp_die( esc_html__( 'You do not have permission to delete plugins.', 'ultraguard-pro' ) );
+        wp_die( esc_html__( 'You do not have permission to delete plugins.', 'ultraguard-security-suite' ) );
     }
 
     do_action( 'ultraguard_pro/uninstall/before' );

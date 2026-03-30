@@ -27,11 +27,11 @@ abstract class ServerIntelligencePage extends BasePage {
 
     protected function get_resource_labels(): array {
         return [
-            'blacklist'  => __( 'Global Threat IPs', 'ultraguard-pro' ),
-            'signatures' => __( 'Malware Signatures', 'ultraguard-pro' ),
-            'vulndb'     => __( 'Vulnerability DB', 'ultraguard-pro' ),
-            'fw_rules'   => __( 'Firewall Rules', 'ultraguard-pro' ),
-            'htaccess'   => __( '.htaccess Templates', 'ultraguard-pro' ),
+            'blacklist'  => __( 'Global Threat IPs', 'ultraguard-security-suite' ),
+            'signatures' => __( 'Malware Signatures', 'ultraguard-security-suite' ),
+            'vulndb'     => __( 'Vulnerability DB', 'ultraguard-security-suite' ),
+            'fw_rules'   => __( 'Firewall Rules', 'ultraguard-security-suite' ),
+            'htaccess'   => __( '.htaccess Templates', 'ultraguard-security-suite' ),
         ];
     }
 
@@ -46,14 +46,14 @@ abstract class ServerIntelligencePage extends BasePage {
             if ( ! $next_ts ) {
                 $next_str = '-';
             } elseif ( $diff < 60 ) {
-                $next_str = __( '< 1 min', 'ultraguard-pro' );
+                $next_str = __( '< 1 min', 'ultraguard-security-suite' );
             } elseif ( $diff < 3600 ) {
                 /* translators: %d: integer */
-                $next_str = sprintf( __( '%d min', 'ultraguard-pro' ), floor( $diff / 60 ) );
+                $next_str = sprintf( __( '%d min', 'ultraguard-security-suite' ), floor( $diff / 60 ) );
             } elseif ( $diff < DAY_IN_SECONDS ) {
                 $next_str = sprintf(
                     /* translators: %1$d: hours, %2$d: minutes */
-__( '                        %1$dh %2$dm', 'ultraguard-pro' ),
+__( '                        %1$dh %2$dm', 'ultraguard-security-suite' ),
                     floor( $diff / HOUR_IN_SECONDS ),
                     floor( ( $diff % HOUR_IN_SECONDS ) / MINUTE_IN_SECONDS )
                 );
@@ -64,18 +64,18 @@ __( '                        %1$dh %2$dm', 'ultraguard-pro' ),
             $rows[] = [
                 'resource' => esc_html( $label ),
                 'enabled'  => [
-                    'content'    => ! empty( $config['enabled'] ) ? __( 'Enabled', 'ultraguard-pro' ) : __( 'Disabled', 'ultraguard-pro' ),
+                    'content'    => ! empty( $config['enabled'] ) ? __( 'Enabled', 'ultraguard-security-suite' ) : __( 'Disabled', 'ultraguard-security-suite' ),
                     'badge_type' => ! empty( $config['enabled'] ) ? 'success' : 'secondary',
                 ],
-                'interval' => esc_html( (string) ( $config['label'] ?? __( 'Custom', 'ultraguard-pro' ) ) ),
+                'interval' => esc_html( (string) ( $config['label'] ?? __( 'Custom', 'ultraguard-security-suite' ) ) ),
                 'next_run' => esc_html( $next_str ),
                 'status'   => [
-                    'content'    => ! empty( $config['enabled'] ) && $next_ts ? __( 'Scheduled', 'ultraguard-pro' ) : __( 'Paused', 'ultraguard-pro' ),
+                    'content'    => ! empty( $config['enabled'] ) && $next_ts ? __( 'Scheduled', 'ultraguard-security-suite' ) : __( 'Paused', 'ultraguard-security-suite' ),
                     'badge_type' => ! empty( $config['enabled'] ) && $next_ts ? 'success' : 'warning',
                 ],
                 'sync_now' => [
                     'type' => 'button',
-                    'text' => __( 'Sync Now', 'ultraguard-pro' ),
+                    'text' => __( 'Sync Now', 'ultraguard-security-suite' ),
                     'button_style' => 'secondary',
                     'size' => 'small',
                     'ajax' => [
@@ -113,7 +113,7 @@ __( '                        %1$dh %2$dm', 'ultraguard-pro' ),
                 'type'  => 'toggle',
                 'name'  => 'ultraguard_si_' . $key . '_enabled',
                 /* translators: %s: string */
-                'label' => sprintf( __( 'Auto-fetch %s', 'ultraguard-pro' ), $label ),
+                'label' => sprintf( __( 'Auto-fetch %s', 'ultraguard-security-suite' ), $label ),
                 'value' => ! empty( $config['enabled'] ),
             ];
 
@@ -121,10 +121,10 @@ __( '                        %1$dh %2$dm', 'ultraguard-pro' ),
                 'type'      => 'select',
                 'name'      => 'ultraguard_si_' . $key . '_interval',
                 /* translators: %s: string */
-                'label'     => sprintf( __( '%s fetch interval', 'ultraguard-pro' ), $label ),
+                'label'     => sprintf( __( '%s fetch interval', 'ultraguard-security-suite' ), $label ),
                 'value'     => (string) ( $config['interval'] ?? 'daily' ),
                 'options'   => $interval_options,
-                'help_text' => __( 'Controls how often UltraGuard checks the cloud for fresh data for this feed.', 'ultraguard-pro' ),
+                'help_text' => __( 'Controls how often UltraGuard checks the cloud for fresh data for this feed.', 'ultraguard-security-suite' ),
             ];
         }
 
@@ -139,8 +139,8 @@ __( '                        %1$dh %2$dm', 'ultraguard-pro' ),
                 [
                     'type'       => 'alert-box',
                     'alert_type' => 'success',
-                    'title'      => __( 'Queue Empty', 'ultraguard-pro' ),
-                    'message'    => __( 'All security events have been delivered to the UltraGuard server.', 'ultraguard-pro' ),
+                    'title'      => __( 'Queue Empty', 'ultraguard-security-suite' ),
+                    'message'    => __( 'All security events have been delivered to the UltraGuard server.', 'ultraguard-security-suite' ),
                 ],
             ];
         }
@@ -171,9 +171,9 @@ __( '                        %1$dh %2$dm', 'ultraguard-pro' ),
                 'type'       => 'alert-box',
                 'alert_type' => $age_sec > HOUR_IN_SECONDS ? 'warning' : 'info',
                 /* translators: %d: number */
-                'title'      => sprintf( _n( '%d event pending', '%d events pending', $count, 'ultraguard-pro' ), $count ),
+                'title'      => sprintf( _n( '%d event pending', '%d events pending', $count, 'ultraguard-security-suite' ), $count ),
                 /* translators: %s: string */
-                'message'    => sprintf( __( 'Oldest: %s ago. Events flush automatically on shutdown.', 'ultraguard-pro' ), human_time_diff( $oldest ) ),
+                'message'    => sprintf( __( 'Oldest: %s ago. Events flush automatically on shutdown.', 'ultraguard-security-suite' ), human_time_diff( $oldest ) ),
             ],
             [
                 'type'  => 'list',
@@ -190,8 +190,8 @@ __( '                        %1$dh %2$dm', 'ultraguard-pro' ),
                 [
                     'type'       => 'alert-box',
                     'alert_type' => 'warning',
-                    'title'      => __( 'No threat IPs loaded', 'ultraguard-pro' ),
-                    'message'    => __( 'Click "Sync Blacklist Now" to download global threat intelligence.', 'ultraguard-pro' ),
+                    'title'      => __( 'No threat IPs loaded', 'ultraguard-security-suite' ),
+                    'message'    => __( 'Click "Sync Blacklist Now" to download global threat intelligence.', 'ultraguard-security-suite' ),
                 ],
             ];
         }
@@ -208,15 +208,15 @@ __( '                        %1$dh %2$dm', 'ultraguard-pro' ),
                 'type'       => 'data-table',
                 'id'         => 'si-threat-table',
                 'columns'    => [
-                    'source' => [ 'title' => __( 'Source', 'ultraguard-pro' ) ],
-                    'count'  => [ 'title' => __( 'IPs', 'ultraguard-pro' ), 'width' => '110px' ],
-                    'pct'    => [ 'title' => __( 'Share', 'ultraguard-pro' ), 'width' => '80px' ],
+                    'source' => [ 'title' => __( 'Source', 'ultraguard-security-suite' ) ],
+                    'count'  => [ 'title' => __( 'IPs', 'ultraguard-security-suite' ), 'width' => '110px' ],
+                    'pct'    => [ 'title' => __( 'Share', 'ultraguard-security-suite' ), 'width' => '80px' ],
                 ],
                 'data'       => [
-                    [ 'source' => __( 'Cloud Blacklist (server-synced)', 'ultraguard-pro' ), 'count' => number_format_i18n( $cloud ), 'pct' => $pct( $cloud ) ],
-                    [ 'source' => __( 'Crowd Reports (other sites)', 'ultraguard-pro' ), 'count' => number_format_i18n( $crowd ), 'pct' => $pct( $crowd ) ],
-                    [ 'source' => __( 'Manual (admin-added)', 'ultraguard-pro' ), 'count' => number_format_i18n( $manual ), 'pct' => $pct( $manual ) ],
-                    [ 'source' => '<strong>' . __( 'Total Active', 'ultraguard-pro' ) . '</strong>', 'count' => '<strong>' . number_format_i18n( $active ) . '</strong>', 'pct' => '<strong>100%</strong>' ],
+                    [ 'source' => __( 'Cloud Blacklist (server-synced)', 'ultraguard-security-suite' ), 'count' => number_format_i18n( $cloud ), 'pct' => $pct( $cloud ) ],
+                    [ 'source' => __( 'Crowd Reports (other sites)', 'ultraguard-security-suite' ), 'count' => number_format_i18n( $crowd ), 'pct' => $pct( $crowd ) ],
+                    [ 'source' => __( 'Manual (admin-added)', 'ultraguard-security-suite' ), 'count' => number_format_i18n( $manual ), 'pct' => $pct( $manual ) ],
+                    [ 'source' => '<strong>' . __( 'Total Active', 'ultraguard-security-suite' ) . '</strong>', 'count' => '<strong>' . number_format_i18n( $active ) . '</strong>', 'pct' => '<strong>100%</strong>' ],
                 ],
                 'searchable' => false,
                 'pagination' => [ 'enabled' => false ],
@@ -227,23 +227,23 @@ __( '                        %1$dh %2$dm', 'ultraguard-pro' ),
 
     protected function build_tier_card( bool $is_pro, int $last_pull ): array {
         /* translators: %s: string */
-        $last_str = $last_pull ? sprintf( __( 'Last pull: %s ago', 'ultraguard-pro' ), human_time_diff( $last_pull ) ) : __( 'Never synced', 'ultraguard-pro' );
+        $last_str = $last_pull ? sprintf( __( 'Last pull: %s ago', 'ultraguard-security-suite' ), human_time_diff( $last_pull ) ) : __( 'Never synced', 'ultraguard-security-suite' );
 
         if ( $is_pro ) {
             return [
                 'type'  => 'card',
-                'title' => __( 'Pro - Immediate Sync', 'ultraguard-pro' ),
+                'title' => __( 'Pro - Immediate Sync', 'ultraguard-security-suite' ),
                 'icon'  => 'dashicons-awards',
                 'data'  => [
-                    [ 'type' => 'alert-box', 'alert_type' => 'success', 'title' => __( 'Pro license active', 'ultraguard-pro' ), 'message' => $last_str ],
+                    [ 'type' => 'alert-box', 'alert_type' => 'success', 'title' => __( 'Pro license active', 'ultraguard-security-suite' ), 'message' => $last_str ],
                     [
                         'type'  => 'list',
                         'items' => [
-                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Threat IP blacklist: hourly', 'ultraguard-pro' ) ],
-                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Malware signatures: 0-day', 'ultraguard-pro' ) ],
-                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Vulnerability DB: 0-day', 'ultraguard-pro' ) ],
-                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Cloud firewall rules: instant', 'ultraguard-pro' ) ],
-                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Push events: real-time', 'ultraguard-pro' ) ],
+                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Threat IP blacklist: hourly', 'ultraguard-security-suite' ) ],
+                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Malware signatures: 0-day', 'ultraguard-security-suite' ) ],
+                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Vulnerability DB: 0-day', 'ultraguard-security-suite' ) ],
+                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Cloud firewall rules: instant', 'ultraguard-security-suite' ) ],
+                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Push events: real-time', 'ultraguard-security-suite' ) ],
                         ],
                     ],
                 ],
@@ -252,23 +252,23 @@ __( '                        %1$dh %2$dm', 'ultraguard-pro' ),
 
         return [
             'type'  => 'card',
-            'title' => __( 'Free — 24-Hour Delay', 'ultraguard-pro' ),
+            'title' => __( 'Free — 24-Hour Delay', 'ultraguard-security-suite' ),
             'icon'  => 'dashicons-clock',
             'data'  => [
-                [ 'type' => 'alert-box', 'alert_type' => 'warning', 'title' => __( 'Pull updates delivered within 24 hours', 'ultraguard-pro' ), 'message' => $last_str ],
+                [ 'type' => 'alert-box', 'alert_type' => 'warning', 'title' => __( 'Pull updates delivered within 24 hours', 'ultraguard-security-suite' ), 'message' => $last_str ],
                 [
                     'type'  => 'list',
                     'items' => [
-                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Push events: real-time', 'ultraguard-pro' ) ],
-                        [ 'icon' => 'dashicons-clock', 'text' => __( 'Threat blacklist: within 24h', 'ultraguard-pro' ) ],
-                        [ 'icon' => 'dashicons-clock', 'text' => __( 'Malware signatures: within 24h', 'ultraguard-pro' ) ],
-                        [ 'icon' => 'dashicons-clock', 'text' => __( 'Vulnerability DB: within 24h', 'ultraguard-pro' ) ],
-                        [ 'icon' => 'dashicons-clock', 'text' => __( 'Firewall rules: within 24h', 'ultraguard-pro' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Push events: real-time', 'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-clock', 'text' => __( 'Threat blacklist: within 24h', 'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-clock', 'text' => __( 'Malware signatures: within 24h', 'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-clock', 'text' => __( 'Vulnerability DB: within 24h', 'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-clock', 'text' => __( 'Firewall rules: within 24h', 'ultraguard-security-suite' ) ],
                     ],
                 ],
                 [
                     'type'         => 'button',
-                    'text'         => __( 'Upgrade to Pro', 'ultraguard-pro' ),
+                    'text'         => __( 'Upgrade to Pro', 'ultraguard-security-suite' ),
                     'button_style' => 'primary',
                     'icon'         => 'dashicons-awards',
                                     'url'          => 'https://ultraguard.net/pricing',

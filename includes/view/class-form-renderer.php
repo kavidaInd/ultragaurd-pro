@@ -1027,9 +1027,9 @@ class FormRenderer extends BaseRenderer {
             $instance->escape( $scheme['file_types'], 'attribute' ),
             absint( $scheme['max_files'] ),
             absint( $scheme['max_file_size'] ),
-            esc_html__( 'Select File', 'ultraguard-pro' ),
+            esc_html__( 'Select File', 'ultraguard-security-suite' ),
             $value ? '' : 'display: none;',
-            esc_html__( 'Remove', 'ultraguard-pro' )
+            esc_html__( 'Remove', 'ultraguard-security-suite' )
         );
 
         $output = $instance->render_field_wrapper( $content, $scheme, $context );
@@ -1107,7 +1107,7 @@ class FormRenderer extends BaseRenderer {
         }
 
         $search_html = $scheme['searchable'] ?
-            '<div class="ultraguard-icon-search"><input type="text" placeholder="' . esc_attr__( 'Search icons...', 'ultraguard-pro' ) . '" class="ultraguard-icon-search-input"></div>' : '';
+            '<div class="ultraguard-icon-search"><input type="text" placeholder="' . esc_attr__( 'Search icons...', 'ultraguard-security-suite' ) . '" class="ultraguard-icon-search-input"></div>' : '';
 
         $content = sprintf(
             '<div class="ultraguard-icon-selector">' .
@@ -1197,7 +1197,7 @@ class FormRenderer extends BaseRenderer {
             CacheManager::get_instance()->set( $cache_key, $pages, 'asset' );
         }
 
-        $options = array( '' => esc_html__( 'Select a page', 'ultraguard-pro' ) );
+        $options = array( '' => esc_html__( 'Select a page', 'ultraguard-security-suite' ) );
         foreach ( $pages as $page ) {
             $options[ $page->ID ] = $page->post_title;
         }
@@ -1645,7 +1645,7 @@ class FormRenderer extends BaseRenderer {
             absint( $scheme['max_rows'] ),
             $rows_html,
             $scheme['max_rows'] && count( $value ) >= $scheme['max_rows'] ? 'disabled' : '',
-            esc_html__( 'Add Row', 'ultraguard-pro' )
+            esc_html__( 'Add Row', 'ultraguard-security-suite' )
         );
 
         $output = $instance->render_field_wrapper( $content, $scheme, $context );
@@ -1715,20 +1715,20 @@ class FormRenderer extends BaseRenderer {
         $attributes = $instance->get_field_attributes( $scheme );
 
         $placeholder = $scheme['allow_range'] ?
-            esc_attr__( 'e.g., 192.168.1.1 or 192.168.1.0/24', 'ultraguard-pro' ) :
-            esc_attr__( 'e.g., 192.168.1.1', 'ultraguard-pro' );
+            esc_attr__( 'e.g., 192.168.1.1 or 192.168.1.0/24', 'ultraguard-security-suite' ) :
+            esc_attr__( 'e.g., 192.168.1.1', 'ultraguard-security-suite' );
 
         $help_text = '';
         if ( 'both' === $scheme['version'] ) {
-            $help_text = esc_html__( 'Supports IPv4 and IPv6 addresses', 'ultraguard-pro' );
+            $help_text = esc_html__( 'Supports IPv4 and IPv6 addresses', 'ultraguard-security-suite' );
         } elseif ( '6' === $scheme['version'] ) {
-            $help_text = esc_html__( 'IPv6 address format', 'ultraguard-pro' );
+            $help_text = esc_html__( 'IPv6 address format', 'ultraguard-security-suite' );
         } else {
-            $help_text = esc_html__( 'IPv4 address format', 'ultraguard-pro' );
+            $help_text = esc_html__( 'IPv4 address format', 'ultraguard-security-suite' );
         }
 
         if ( $scheme['allow_range'] ) {
-            $help_text .= '. ' . esc_html__( 'CIDR notation supported for ranges', 'ultraguard-pro' );
+            $help_text .= '. ' . esc_html__( 'CIDR notation supported for ranges', 'ultraguard-security-suite' );
         }
 
         $content = sprintf(
@@ -1807,27 +1807,27 @@ class FormRenderer extends BaseRenderer {
 
         $severity_levels = array(
             'critical' => array(
-                'label' => esc_html__( 'Critical', 'ultraguard-pro' ),
+                'label' => esc_html__( 'Critical', 'ultraguard-security-suite' ),
                 'color' => '#dc2626',
                 'icon' => 'dashicons-warning',
             ),
             'high' => array(
-                'label' => esc_html__( 'High', 'ultraguard-pro' ),
+                'label' => esc_html__( 'High', 'ultraguard-security-suite' ),
                 'color' => '#ea580c',
                 'icon' => 'dashicons-flag',
             ),
             'medium' => array(
-                'label' => esc_html__( 'Medium', 'ultraguard-pro' ),
+                'label' => esc_html__( 'Medium', 'ultraguard-security-suite' ),
                 'color' => '#d97706',
                 'icon' => 'dashicons-info',
             ),
             'low' => array(
-                'label' => esc_html__( 'Low', 'ultraguard-pro' ),
+                'label' => esc_html__( 'Low', 'ultraguard-security-suite' ),
                 'color' => '#65a30d',
                 'icon' => 'dashicons-editor-help',
             ),
             'info' => array(
-                'label' => esc_html__( 'Info', 'ultraguard-pro' ),
+                'label' => esc_html__( 'Info', 'ultraguard-security-suite' ),
                 'color' => '#2563eb',
                 'icon' => 'dashicons-admin-comments',
             ),
@@ -1964,7 +1964,7 @@ class FormRenderer extends BaseRenderer {
                 '<button type="button" class="button ultraguard-generate-password" title="%s">' .
                 '<span class="dashicons dashicons-update"></span>' .
                 '</button>',
-                esc_attr__( 'Generate strong password', 'ultraguard-pro' )
+                esc_attr__( 'Generate strong password', 'ultraguard-security-suite' )
             );
         }
 
@@ -1972,7 +1972,7 @@ class FormRenderer extends BaseRenderer {
             '<button type="button" class="ultraguard-password-toggle" title="%s">' .
             '<span class="dashicons dashicons-visibility"></span>' .
             '</button>',
-            esc_attr__( 'Show/hide password', 'ultraguard-pro' )
+            esc_attr__( 'Show/hide password', 'ultraguard-security-suite' )
         );
 
         $strength_meter = sprintf(
@@ -2007,7 +2007,7 @@ class FormRenderer extends BaseRenderer {
                 '<div class="ultraguard-password-confirm">' .
                 '<input type="password" placeholder="%s" class="ultraguard-password-confirm-input" data-original-field="%s">' .
                 '</div>',
-                esc_attr__( 'Confirm password', 'ultraguard-pro' ),
+                esc_attr__( 'Confirm password', 'ultraguard-security-suite' ),
                 $instance->escape( $scheme['id'], 'attribute' )
             );
         }
@@ -2138,7 +2138,7 @@ class FormRenderer extends BaseRenderer {
             $instance->escape( $scheme['delimiter'], 'attribute' ),
             $hidden_input,
             $tags_html,
-            esc_attr__( 'Add a tag...', 'ultraguard-pro' )
+            esc_attr__( 'Add a tag...', 'ultraguard-security-suite' )
         );
 
         $output = $instance->render_field_wrapper( $content, $scheme, $context );
@@ -2539,7 +2539,7 @@ class FormRenderer extends BaseRenderer {
             '</div>',
             $sort_handle,
             $fields_html,
-            esc_html__( 'Remove', 'ultraguard-pro' )
+            esc_html__( 'Remove', 'ultraguard-security-suite' )
         );
     }
 
@@ -2562,21 +2562,21 @@ class FormRenderer extends BaseRenderer {
                 'length' => function( $config ) {
                     return sprintf(
                         /* translators: %d: number */
-                        _n( 'At least %d character', 'At least %d characters', $config, 'ultraguard-pro' ),
+                        _n( 'At least %d character', 'At least %d characters', $config, 'ultraguard-security-suite' ),
                         absint( $config )
                     );
                 },
                 'uppercase' => function() {
-                    return esc_html__( 'Contains uppercase letter', 'ultraguard-pro' );
+                    return esc_html__( 'Contains uppercase letter', 'ultraguard-security-suite' );
                 },
                 'numbers' => function() {
-                    return esc_html__( 'Contains number', 'ultraguard-pro' );
+                    return esc_html__( 'Contains number', 'ultraguard-security-suite' );
                 },
                 'symbols' => function() {
-                    return esc_html__( 'Contains symbol', 'ultraguard-pro' );
+                    return esc_html__( 'Contains symbol', 'ultraguard-security-suite' );
                 },
                 'lowercase' => function() {
-                    return esc_html__( 'Contains lowercase letter', 'ultraguard-pro' );
+                    return esc_html__( 'Contains lowercase letter', 'ultraguard-security-suite' );
                 },
                 'default' => function( $requirement ) {
                     return ucfirst( $requirement );
@@ -2660,10 +2660,10 @@ class FormRenderer extends BaseRenderer {
         ] );
 
         $default_schedules = [
-            'hourly'     => __( 'Every Hour', 'ultraguard-pro' ),
-            'twicedaily' => __( 'Twice Daily', 'ultraguard-pro' ),
-            'daily'      => __( 'Daily', 'ultraguard-pro' ),
-            'weekly'     => __( 'Weekly', 'ultraguard-pro' ),
+            'hourly'     => __( 'Every Hour', 'ultraguard-security-suite' ),
+            'twicedaily' => __( 'Twice Daily', 'ultraguard-security-suite' ),
+            'daily'      => __( 'Daily', 'ultraguard-security-suite' ),
+            'weekly'     => __( 'Weekly', 'ultraguard-security-suite' ),
         ];
         $schedules = ! empty( $scheme['options'] ) ? $scheme['options'] : $default_schedules;
 
@@ -2765,10 +2765,10 @@ class FormRenderer extends BaseRenderer {
         ] );
 
         $default_units = [
-            'seconds' => __( 'Seconds', 'ultraguard-pro' ),
-            'minutes' => __( 'Minutes', 'ultraguard-pro' ),
-            'hours'   => __( 'Hours', 'ultraguard-pro' ),
-            'days'    => __( 'Days', 'ultraguard-pro' ),
+            'seconds' => __( 'Seconds', 'ultraguard-security-suite' ),
+            'minutes' => __( 'Minutes', 'ultraguard-security-suite' ),
+            'hours'   => __( 'Hours', 'ultraguard-security-suite' ),
+            'days'    => __( 'Days', 'ultraguard-security-suite' ),
         ];
         $units = ! empty( $scheme['units'] ) ? $scheme['units'] : $default_units;
 
@@ -2964,13 +2964,13 @@ class FormRenderer extends BaseRenderer {
         ] );
 
         $days = [
-            'monday'    => __( 'Monday', 'ultraguard-pro' ),
-            'tuesday'   => __( 'Tuesday', 'ultraguard-pro' ),
-            'wednesday' => __( 'Wednesday', 'ultraguard-pro' ),
-            'thursday'  => __( 'Thursday', 'ultraguard-pro' ),
-            'friday'    => __( 'Friday', 'ultraguard-pro' ),
-            'saturday'  => __( 'Saturday', 'ultraguard-pro' ),
-            'sunday'    => __( 'Sunday', 'ultraguard-pro' ),
+            'monday'    => __( 'Monday', 'ultraguard-security-suite' ),
+            'tuesday'   => __( 'Tuesday', 'ultraguard-security-suite' ),
+            'wednesday' => __( 'Wednesday', 'ultraguard-security-suite' ),
+            'thursday'  => __( 'Thursday', 'ultraguard-security-suite' ),
+            'friday'    => __( 'Friday', 'ultraguard-security-suite' ),
+            'saturday'  => __( 'Saturday', 'ultraguard-security-suite' ),
+            'sunday'    => __( 'Sunday', 'ultraguard-security-suite' ),
         ];
 
         $day_options = '';
@@ -2999,7 +2999,7 @@ class FormRenderer extends BaseRenderer {
             . '</div>%s</div>',
             $label_html,
             $base_name, $disabled, $day_options,
-            esc_html__( 'at', 'ultraguard-pro' ),
+            esc_html__( 'at', 'ultraguard-security-suite' ),
             $base_name, esc_attr( $scheme['time_value'] ), $disabled,
             $desc_html
         );

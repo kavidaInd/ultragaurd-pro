@@ -27,32 +27,32 @@ class WooSecurityNotifications {
 
         MailManager::notification( [
             'to'        => get_option( 'admin_email' ),
-            'subject'   => __( 'UltraGuard detected possible WooCommerce skimmer code', 'ultraguard-pro' ),
-            'title'     => __( 'Possible card skimmer code detected', 'ultraguard-pro' ),
-            'message'   => __( 'UltraGuard found suspicious JavaScript patterns during the latest WooCommerce script scan.', 'ultraguard-pro' ),
+            'subject'   => __( 'UltraGuard detected possible WooCommerce skimmer code', 'ultraguard-security-suite' ),
+            'title'     => __( 'Possible card skimmer code detected', 'ultraguard-security-suite' ),
+            'message'   => __( 'UltraGuard found suspicious JavaScript patterns during the latest WooCommerce script scan.', 'ultraguard-security-suite' ),
             'tone'      => 'danger',
             'details'   => [
-                __( 'Threats found', 'ultraguard-pro' ) => (int) $results['threats_found'],
-                __( 'Store URL', 'ultraguard-pro' )     => home_url(),
+                __( 'Threats found', 'ultraguard-security-suite' ) => (int) $results['threats_found'],
+                __( 'Store URL', 'ultraguard-security-suite' )     => home_url(),
             ],
-            'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=woo-security' ),
-            'cta_label' => __( 'Review Woo Security', 'ultraguard-pro' ),
+            'cta_url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=woo-security' ),
+            'cta_label' => __( 'Review Woo Security', 'ultraguard-security-suite' ),
         ] );
     }
 
     public function maybe_send_honeypot_alert( array $context ): void {
         MailManager::notification( [
             'to'        => get_option( 'admin_email' ),
-            'subject'   => __( 'WooCommerce checkout honeypot triggered', 'ultraguard-pro' ),
-            'title'     => __( 'Checkout honeypot triggered', 'ultraguard-pro' ),
-            'message'   => __( 'UltraGuard detected bot-like behavior on the WooCommerce checkout flow.', 'ultraguard-pro' ),
+            'subject'   => __( 'WooCommerce checkout honeypot triggered', 'ultraguard-security-suite' ),
+            'title'     => __( 'Checkout honeypot triggered', 'ultraguard-security-suite' ),
+            'message'   => __( 'UltraGuard detected bot-like behavior on the WooCommerce checkout flow.', 'ultraguard-security-suite' ),
             'tone'      => 'warning',
             'details'   => [
-                __( 'Store URL', 'ultraguard-pro' )  => home_url(),
-                __( 'IP Address', 'ultraguard-pro' ) => sanitize_text_field( (string) ( $context['ip'] ?? '' ) ),
+                __( 'Store URL', 'ultraguard-security-suite' )  => home_url(),
+                __( 'IP Address', 'ultraguard-security-suite' ) => sanitize_text_field( (string) ( $context['ip'] ?? '' ) ),
             ],
-            'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=woo-security' ),
-            'cta_label' => __( 'Open Woo Security', 'ultraguard-pro' ),
+            'cta_url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=woo-security' ),
+            'cta_label' => __( 'Open Woo Security', 'ultraguard-security-suite' ),
         ] );
     }
 }

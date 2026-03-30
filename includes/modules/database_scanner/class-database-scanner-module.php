@@ -63,8 +63,8 @@ class DatabaseScannerModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'database-scanner',
-            'page_title'      => __( 'Database Scanner', 'ultraguard-pro' ),
-            'menu_title'      => __( 'DB Scanner', 'ultraguard-pro' ),
+            'page_title'      => __( 'Database Scanner', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'DB Scanner', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ pages\DatabaseScannerDashboard::class, $this->plugin ],
             'parent_id'       => 'antivirus',
@@ -111,7 +111,7 @@ class DatabaseScannerModule extends AbstractModule {
                 'scan_id'       => $scan_id,
                 'status'        => 'complete',
                 'progress'      => 100,
-                'phase'         => __( 'Scan complete', 'ultraguard-pro' ),
+                'phase'         => __( 'Scan complete', 'ultraguard-security-suite' ),
                 'threats_found' => $threats,
                 'total_checked' => $checked,
                 'completed_at'  => gmdate( 'Y-m-d H:i:s' ),

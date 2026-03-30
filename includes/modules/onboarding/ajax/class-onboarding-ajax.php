@@ -200,7 +200,7 @@ class OnboardingAjax {
             'site_type'         => get_option( 'ultraguard_onboarding_site_type', '' ),
             'skipped_license'   => (bool) get_option( 'ultraguard_onboarding_skipped_license', false ),
             'modules'           => $modules,
-            'dashboard_url'     => admin_url( 'admin.php?page=ultraguard-pro-dashboard' ),
+            'dashboard_url'     => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard' ),
             'upgrade_url'       => admin_url( 'admin.php?page=ultraguard-upgrade' ),
             'presets'           => array_keys( self::PRESETS ),
         ] );
@@ -218,19 +218,19 @@ class OnboardingAjax {
         $activate  = filter_var( wp_unslash( $_POST['activate'] ?? true ), FILTER_VALIDATE_BOOLEAN );
 
         if ( empty( $module_id ) ) {
-            $this->send_error( __( 'Module ID is required.', 'ultraguard-pro' ) );
+            $this->send_error( __( 'Module ID is required.', 'ultraguard-security-suite' ) );
         }
 
         // Prevent toggling of core / undiscoverable modules.
         if ( ! in_array( $module_id, $this->get_selectable_module_ids(), true ) ) {
-            $this->send_error( __( 'This module cannot be changed from the wizard.', 'ultraguard-pro' ) );
+            $this->send_error( __( 'This module cannot be changed from the wizard.', 'ultraguard-security-suite' ) );
         }
 
         $manager = $this->get_manager();
         $result  = $activate ? $manager->activate( $module_id ) : $manager->deactivate( $module_id );
 
         if ( ! $result['success'] ) {
-            $this->send_error( (string) ( $result['message'] ?? __( 'Module update failed.', 'ultraguard-pro' ) ), 400, (string) ( $result['code'] ?? 'error' ), $result );
+            $this->send_error( (string) ( $result['message'] ?? __( 'Module update failed.', 'ultraguard-security-suite' ) ), 400, (string) ( $result['code'] ?? 'error' ), $result );
         }
 
         $this->send_success( array_merge( $result, [ 'module_id' => $module_id, 'is_active' => $activate ] ) );
@@ -260,7 +260,7 @@ class OnboardingAjax {
         update_option( OnboardingModule::STEP_OPTION, max( 1, (int) get_option( OnboardingModule::STEP_OPTION, 1 ) ) );
 
         $this->send_success( [
-            'message'   => __( 'Profile saved.', 'ultraguard-pro' ),
+            'message'   => __( 'Profile saved.', 'ultraguard-security-suite' ),
             'site_type' => $site_type,
         ] );
     }
@@ -276,7 +276,7 @@ class OnboardingAjax {
         $site_type = sanitize_key( wp_unslash( $_POST['site_type'] ?? '' ) );
 
         if ( ! isset( self::PRESETS[ $site_type ] ) ) {
-            $this->send_error( __( 'Unknown site type.', 'ultraguard-pro' ) );
+            $this->send_error( __( 'Unknown site type.', 'ultraguard-security-suite' ) );
         }
 
         $preset  = self::PRESETS[ $site_type ];
@@ -298,7 +298,7 @@ class OnboardingAjax {
         $this->send_success( [
             'message'   => sprintf(
                 /* translators: %d: number of settings applied */
-                __( '%d settings applied for your site profile.', 'ultraguard-pro' ),
+                __( '%d settings applied for your site profile.', 'ultraguard-security-suite' ),
                 count( $applied )
             ),
             'applied'   => $applied,
@@ -331,7 +331,7 @@ class OnboardingAjax {
             update_option( OnboardingModule::STEP_OPTION, max( 4, (int) get_option( OnboardingModule::STEP_OPTION, 1 ) ) );
             $this->send_success( [
                 'done'       => true,
-                'message'    => __( 'Baseline setup complete.', 'ultraguard-pro' ),
+                'message'    => __( 'Baseline setup complete.', 'ultraguard-security-suite' ),
                 'task_index' => $task_index,
                 'total'      => count( $tasks ),
             ] );
@@ -365,7 +365,7 @@ class OnboardingAjax {
             update_option( 'ultraguard_onboarding_skipped_license', true );
 
             $this->send_success( [
-                'message'          => __( 'Setup continued without a licence. Note: free users receive security updates within 24 hours. Pro users receive them instantly.', 'ultraguard-pro' ),
+                'message'          => __( 'Setup continued without a licence. Note: free users receive security updates within 24 hours. Pro users receive them instantly.', 'ultraguard-security-suite' ),
                 'is_pro'           => false,
                 'skipped'          => true,
                 'delay_warning'    => true,
@@ -374,7 +374,7 @@ class OnboardingAjax {
         }
 
         if ( empty( $license_key ) ) {
-            $this->send_error( __( 'Please enter a licence key or choose to skip.', 'ultraguard-pro' ) );
+            $this->send_error( __( 'Please enter a licence key or choose to skip.', 'ultraguard-security-suite' ) );
         }
 
         // Delegate actual key validation to the existing LicenseInfo service.
@@ -391,7 +391,7 @@ class OnboardingAjax {
             }
 
             $this->send_success( [
-                'message' => __( 'Licence activated successfully. You now have access to all Pro features and real-time updates.', 'ultraguard-pro' ),
+                'message' => __( 'Licence activated successfully. You now have access to all Pro features and real-time updates.', 'ultraguard-security-suite' ),
                 'is_pro'  => $license->isPro(),
                 'skipped' => false,
             ] );
@@ -402,7 +402,7 @@ class OnboardingAjax {
         delete_option( 'ultraguard_onboarding_skipped_license' );
 
         $this->send_success( [
-            'message' => __( 'Licence key saved. Validation will complete in the background.', 'ultraguard-pro' ),
+            'message' => __( 'Licence key saved. Validation will complete in the background.', 'ultraguard-security-suite' ),
             'is_pro'  => false,
             'skipped' => false,
             'pending' => true,
@@ -422,8 +422,8 @@ class OnboardingAjax {
         do_action( 'ultraguard_pro/onboarding/completed' );
 
         $this->send_success( [
-            'message'      => __( 'Setup complete! Redirecting to your security dashboard…', 'ultraguard-pro' ),
-            'redirect_url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard' ),
+            'message'      => __( 'Setup complete! Redirecting to your security dashboard…', 'ultraguard-security-suite' ),
+            'redirect_url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard' ),
         ] );
     }
 
@@ -439,8 +439,8 @@ class OnboardingAjax {
         do_action( 'ultraguard_pro/onboarding/dismissed' );
 
         $this->send_success( [
-            'message'      => __( 'Wizard dismissed.', 'ultraguard-pro' ),
-            'redirect_url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard' ),
+            'message'      => __( 'Wizard dismissed.', 'ultraguard-security-suite' ),
+            'redirect_url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard' ),
         ] );
     }
 
@@ -457,14 +457,14 @@ class OnboardingAjax {
      */
     private function get_baseline_tasks(): array {
         return [
-            [ 'label' => __( 'Applying default settings…',         'ultraguard-pro' ), 'task' => 'default_settings'   ],
-            [ 'label' => __( 'Seeding firewall rules…',            'ultraguard-pro' ), 'task' => 'firewall_rules'     ],
-            [ 'label' => __( 'Seeding attack pattern signatures…', 'ultraguard-pro' ), 'task' => 'attack_patterns'    ],
-            [ 'label' => __( 'Configuring login protection…',      'ultraguard-pro' ), 'task' => 'login_protection'   ],
-            [ 'label' => __( 'Setting up security headers…',       'ultraguard-pro' ), 'task' => 'security_headers'   ],
-            [ 'label' => __( 'Initialising audit log…',            'ultraguard-pro' ), 'task' => 'audit_log'          ],
-            [ 'label' => __( 'Configuring notification channels…', 'ultraguard-pro' ), 'task' => 'notifications'      ],
-            [ 'label' => __( 'Finalising database tables…',        'ultraguard-pro' ), 'task' => 'db_finalize'        ],
+            [ 'label' => __( 'Applying default settings…',         'ultraguard-security-suite' ), 'task' => 'default_settings'   ],
+            [ 'label' => __( 'Seeding firewall rules…',            'ultraguard-security-suite' ), 'task' => 'firewall_rules'     ],
+            [ 'label' => __( 'Seeding attack pattern signatures…', 'ultraguard-security-suite' ), 'task' => 'attack_patterns'    ],
+            [ 'label' => __( 'Configuring login protection…',      'ultraguard-security-suite' ), 'task' => 'login_protection'   ],
+            [ 'label' => __( 'Setting up security headers…',       'ultraguard-security-suite' ), 'task' => 'security_headers'   ],
+            [ 'label' => __( 'Initialising audit log…',            'ultraguard-security-suite' ), 'task' => 'audit_log'          ],
+            [ 'label' => __( 'Configuring notification channels…', 'ultraguard-security-suite' ), 'task' => 'notifications'      ],
+            [ 'label' => __( 'Finalising database tables…',        'ultraguard-security-suite' ), 'task' => 'db_finalize'        ],
         ];
     }
 
@@ -481,8 +481,8 @@ class OnboardingAjax {
                 $ok = $this->plugin->settings->set_default_options();
                 \UltraguardPro\ultraguard_pro_seed_default_module_settings();
                 return $ok
-                    ? __( 'Default settings and module defaults applied.', 'ultraguard-pro' )
-                    : __( 'Settings already configured; missing module defaults were seeded.', 'ultraguard-pro' );
+                    ? __( 'Default settings and module defaults applied.', 'ultraguard-security-suite' )
+                    : __( 'Settings already configured; missing module defaults were seeded.', 'ultraguard-security-suite' );
 
             case 'firewall_rules':
                 return $this->seed_firewall_rules();
@@ -494,19 +494,19 @@ class OnboardingAjax {
                 $this->plugin->settings->update_option( 'login_limiter_enabled', true );
                 $this->plugin->settings->update_option( 'max_login_attempts', 5 );
                 $this->plugin->settings->update_option( 'lockout_duration', 1800 );
-                return __( 'Login protection configured.', 'ultraguard-pro' );
+                return __( 'Login protection configured.', 'ultraguard-security-suite' );
 
             case 'security_headers':
                 $this->plugin->settings->update_option( 'security_headers', true );
                 $this->plugin->settings->update_option( 'hide_wp_version', true );
                 $this->plugin->settings->update_option( 'remove_wp_generator', true );
-                return __( 'Security headers enabled.', 'ultraguard-pro' );
+                return __( 'Security headers enabled.', 'ultraguard-security-suite' );
 
             case 'audit_log':
                 $this->plugin->settings->update_option( 'log_admin_actions', true );
                 $this->plugin->settings->update_option( 'log_file_changes', true );
                 $this->plugin->settings->update_option( 'detailed_logging', true );
-                return __( 'Audit logging activated.', 'ultraguard-pro' );
+                return __( 'Audit logging activated.', 'ultraguard-security-suite' );
 
             case 'notifications':
                 $admin_email = get_option( 'admin_email', '' );
@@ -515,16 +515,16 @@ class OnboardingAjax {
                     $this->plugin->settings->update_option( 'admin_email', $admin_email );
                     $this->plugin->settings->update_option( 'critical_threat_notification', true );
                 }
-                return __( 'Notification channels configured.', 'ultraguard-pro' );
+                return __( 'Notification channels configured.', 'ultraguard-security-suite' );
 
             case 'db_finalize':
                 // Trigger any pending DB upgrades.
                 delete_option( 'ultraguard_pro_db_version' );
                 do_action( 'ultraguard_pro/onboarding/baseline_complete' );
-                return __( 'Database tables verified.', 'ultraguard-pro' );
+                return __( 'Database tables verified.', 'ultraguard-security-suite' );
 
             default:
-                return __( 'Task skipped (unknown).', 'ultraguard-pro' );
+                return __( 'Task skipped (unknown).', 'ultraguard-security-suite' );
         }
     }
 
@@ -541,7 +541,7 @@ class OnboardingAjax {
             try {
                 $seeder = new \UltraguardPro\modules\firewall\FirewallSeeder();
                 $seeder->seed_rules();
-                return __( 'Firewall rules seeded via FirewallSeeder.', 'ultraguard-pro' );
+                return __( 'Firewall rules seeded via FirewallSeeder.', 'ultraguard-security-suite' );
             } catch ( \Throwable $e ) {
                 // Fall through to direct insert below.
             }
@@ -550,17 +550,17 @@ class OnboardingAjax {
         $count = (int) DatabaseCrud::get_count( 'ultraguard_firewall_rules' );
 
         if ( $count > 0 ) {
-            return __( 'Firewall rules already present — skipped.', 'ultraguard-pro' );
+            return __( 'Firewall rules already present — skipped.', 'ultraguard-security-suite' );
         }
 
         $json_path = ULTRAGUARD_PRO_PATH . 'assets/json/firewall-rules.json';
         if ( ! file_exists( $json_path ) ) {
-            return __( 'Firewall rules JSON not found — skipped.', 'ultraguard-pro' );
+            return __( 'Firewall rules JSON not found — skipped.', 'ultraguard-security-suite' );
         }
 
         $rules = json_decode( file_get_contents( $json_path ), true ); // phpcs:ignore
         if ( ! is_array( $rules ) ) {
-            return __( 'Firewall rules JSON malformed — skipped.', 'ultraguard-pro' );
+            return __( 'Firewall rules JSON malformed — skipped.', 'ultraguard-security-suite' );
         }
 
         if ( isset( $rules['rules'] ) && is_array( $rules['rules'] ) ) {
@@ -592,7 +592,7 @@ class OnboardingAjax {
 
         return sprintf(
             /* translators: %d: number of rules inserted */
-            __( '%d firewall rules inserted.', 'ultraguard-pro' ),
+            __( '%d firewall rules inserted.', 'ultraguard-security-suite' ),
             $inserted
         );
     }
@@ -607,7 +607,7 @@ class OnboardingAjax {
             try {
                 $seeder = new \UltraguardPro\modules\firewall\FirewallSeeder();
                 $seeder->seed_patterns();
-                return __( 'Attack patterns seeded via FirewallSeeder.', 'ultraguard-pro' );
+                return __( 'Attack patterns seeded via FirewallSeeder.', 'ultraguard-security-suite' );
             } catch ( \Throwable $e ) {
                 // Fall through.
             }
@@ -616,17 +616,17 @@ class OnboardingAjax {
         $count = (int) DatabaseCrud::get_count( 'ultraguard_attack_patterns' );
 
         if ( $count > 0 ) {
-            return __( 'Attack-pattern signatures already present — skipped.', 'ultraguard-pro' );
+            return __( 'Attack-pattern signatures already present — skipped.', 'ultraguard-security-suite' );
         }
 
         $json_path = ULTRAGUARD_PRO_PATH . 'assets/json/attack-patterns.json';
         if ( ! file_exists( $json_path ) ) {
-            return __( 'Attack-patterns JSON not found — skipped.', 'ultraguard-pro' );
+            return __( 'Attack-patterns JSON not found — skipped.', 'ultraguard-security-suite' );
         }
 
         $patterns = json_decode( file_get_contents( $json_path ), true ); // phpcs:ignore
         if ( ! is_array( $patterns ) ) {
-            return __( 'Attack-patterns JSON malformed — skipped.', 'ultraguard-pro' );
+            return __( 'Attack-patterns JSON malformed — skipped.', 'ultraguard-security-suite' );
         }
 
         if ( isset( $patterns['patterns'] ) && is_array( $patterns['patterns'] ) ) {
@@ -654,7 +654,7 @@ class OnboardingAjax {
 
         return sprintf(
             /* translators: %d: number of signatures inserted */
-            __( '%d attack-pattern signatures inserted.', 'ultraguard-pro' ),
+            __( '%d attack-pattern signatures inserted.', 'ultraguard-security-suite' ),
             $inserted
         );
     }
@@ -670,13 +670,13 @@ class OnboardingAjax {
     private function verify(): void {
         if ( ! check_ajax_referer( OnboardingModule::NONCE_ACTION, 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
 
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()
-                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->permissionError( __( 'Permission denied.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
     }

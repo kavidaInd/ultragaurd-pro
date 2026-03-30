@@ -25,7 +25,7 @@ class LoginProtectDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-login-protect-blocked-today',
-            'title'    => __( 'Login URL Blocks', 'ultraguard-pro' ),
+            'title'    => __( 'Login URL Blocks', 'ultraguard-security-suite' ),
             'value'    => $stats['today'],
             'format'   => 'number',
             'icon'     => 'dashicons-lock',
@@ -39,9 +39,9 @@ class LoginProtectDashboardContributor {
         do_action( 'ultraguard_dashboard_register_status', [
             'id'      => 'status-login-protect',
             'icon'    => 'dashicons-lock',
-            'text'    => __( 'Login URL Protection', 'ultraguard-pro' ),
-            'badge'   => [ 'text' => __( 'Active', 'ultraguard-pro' ), 'badge_type' => 'success' ],
-            'actions' => [ [ 'type' => 'button', 'text' => __( 'Manage', 'ultraguard-pro' ), 'button_style' => 'secondary','size'  => 'small', 'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=login-protect' ) ] ],
+            'text'    => __( 'Login URL Protection', 'ultraguard-security-suite' ),
+            'badge'   => [ 'text' => __( 'Active', 'ultraguard-security-suite' ), 'badge_type' => 'success' ],
+            'actions' => [ [ 'type' => 'button', 'text' => __( 'Manage', 'ultraguard-security-suite' ), 'button_style' => 'secondary','size'  => 'small', 'url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=login-protect' ) ] ],
         ] );
     }
 }

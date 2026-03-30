@@ -130,19 +130,19 @@ class AntivirusAjax {
                 $minutes        = (int) floor( ( $diff % HOUR_IN_SECONDS ) / MINUTE_IN_SECONDS );
                 $time_str       = $hours > 0
                     /* translators: %1$d: integer, %2$d: integer */
-                    ? sprintf( __( '%1$dh %2$dm', 'ultraguard-pro' ), $hours, $minutes )
+                    ? sprintf( __( '%1$dh %2$dm', 'ultraguard-security-suite' ), $hours, $minutes )
                     /* translators: %d: integer */
-                    : sprintf( __( '%dm', 'ultraguard-pro' ), $minutes );
+                    : sprintf( __( '%dm', 'ultraguard-security-suite' ), $minutes );
 
                 \UltraguardPro\support\AjaxResponseBuilder::make()
                     ->error( sprintf(
                         /* translators: Placeholder values are inserted into this string. */
-                        __( 'Free plan scans are limited to once every 48 hours. Next scan available in: %s. Upgrade to Pro for unlimited scheduled scans.', 'ultraguard-pro' ),
+                        __( 'Free plan scans are limited to once every 48 hours. Next scan available in: %s. Upgrade to Pro for unlimited scheduled scans.', 'ultraguard-security-suite' ),
                         $time_str
                     ), 'scan_cooldown' )
                     ->addNotification(
                         /* translators: %s: string */
-                        sprintf( __( 'Next scan available in %s. Upgrade to Pro to scan anytime.', 'ultraguard-pro' ), $time_str ),
+                        sprintf( __( 'Next scan available in %s. Upgrade to Pro to scan anytime.', 'ultraguard-security-suite' ), $time_str ),
                         'warning',
                         8000
                     )
@@ -170,7 +170,7 @@ class AntivirusAjax {
         // Guard: refuse to start if a scan is already running
         $existing = get_option( 'ultraguard_active_scan', [] );
         if ( ! empty( $existing['scan_id'] ) && ( $existing['status'] ?? '' ) === 'running' ) {
-            AjaxResponseBuilder::make()->error( __( 'A scan is already in progress. Stop it first.', 'ultraguard-pro' ) )->addNotification( __( 'A scan is already in progress.', 'ultraguard-pro' ), 'warning' )->send();
+            AjaxResponseBuilder::make()->error( __( 'A scan is already in progress. Stop it first.', 'ultraguard-security-suite' ) )->addNotification( __( 'A scan is already in progress.', 'ultraguard-security-suite' ), 'warning' )->send();
             return;
         }
 
@@ -179,7 +179,7 @@ class AntivirusAjax {
         $quar_table = $this->get_table( 'quarantine' );
 
         if ( ! $scan_table || ! $sig_table || ! $quar_table ) {
-            AjaxResponseBuilder::make()->error( __( 'DB tables unavailable.', 'ultraguard-pro' ) )->addNotification( __( 'DB tables unavailable.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'DB tables unavailable.', 'ultraguard-security-suite' ) )->addNotification( __( 'DB tables unavailable.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -219,7 +219,7 @@ class AntivirusAjax {
         do_action( 'ultraguard_antivirus_scan_started', $scan_id, $scan_type );
 
         /* translators: %s: string */
-        $start_msg = sprintf( __( '%s scan started successfully.', 'ultraguard-pro' ), ucfirst( $scan_type ) );
+        $start_msg = sprintf( __( '%s scan started successfully.', 'ultraguard-security-suite' ), ucfirst( $scan_type ) );
         AjaxResponseBuilder::make()
             ->success( $start_msg )
             ->addData( 'scan_id', $scan_id )
@@ -238,7 +238,7 @@ class AntivirusAjax {
         $quar_table = $this->get_table( 'quarantine' );
 
         if ( ! $scan_table || ! $sig_table || ! $quar_table ) {
-            AjaxResponseBuilder::make()->error( __( 'DB tables unavailable.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'DB tables unavailable.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
@@ -353,7 +353,7 @@ class AntivirusAjax {
         }
 
         // Always return success — if there was nothing to stop, that's fine too.
-        AjaxResponseBuilder::make()->success( __( 'Scan stopped.', 'ultraguard-pro' ) )->addNotification( __( 'Scan stopped.', 'ultraguard-pro' ), 'info' )->send();
+        AjaxResponseBuilder::make()->success( __( 'Scan stopped.', 'ultraguard-security-suite' ) )->addNotification( __( 'Scan stopped.', 'ultraguard-security-suite' ), 'info' )->send();
     }
 
     /**
@@ -384,7 +384,7 @@ class AntivirusAjax {
         $path = sanitize_text_field( wp_unslash( $_POST['file_path'] ?? '' ) );
 
         if ( ! $path || ! file_exists( $path ) ) {
-            AjaxResponseBuilder::make()->error( __( 'File not found.', 'ultraguard-pro' ) )->addNotification( __( 'File not found.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'File not found.', 'ultraguard-security-suite' ) )->addNotification( __( 'File not found.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -392,7 +392,7 @@ class AntivirusAjax {
         $realpath = realpath( $path );
         $absbase  = realpath( ABSPATH );
         if ( ! $realpath || ! str_starts_with( $realpath, $absbase ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid file path.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid file path.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid file path.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid file path.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -401,7 +401,7 @@ class AntivirusAjax {
         $quar_table = $this->get_table( 'quarantine' );
 
         if ( ! $scan_table || ! $sig_table || ! $quar_table ) {
-            AjaxResponseBuilder::make()->error( __( 'DB tables unavailable.', 'ultraguard-pro' ) )->addNotification( __( 'DB tables unavailable.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'DB tables unavailable.', 'ultraguard-security-suite' ) )->addNotification( __( 'DB tables unavailable.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -453,19 +453,19 @@ class AntivirusAjax {
         $table    = $this->get_table( 'scan_results' );
 
         if ( ! $id ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid result ID.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid result ID.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
         if ( ! $table || ! $table->mark_as_false_positive( $id ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Could not update record.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Could not update record.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
         $row_sel     = '#ug-row-' . $id;
         $response = AjaxResponseBuilder::make()
-            ->success( __( 'Marked as false positive.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Marked as false positive.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Marked as false positive.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Marked as false positive.', 'ultraguard-security-suite' ), 'success' )
             ->addRemove( $row_sel, true, 250 );
 
         if ( '' !== $modal_id ) {
@@ -486,8 +486,8 @@ class AntivirusAjax {
         DatabaseCrud::delete( 'ultraguard_scan_results', [ 'status' => 'clean' ] );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Clean results cleared.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Clean scan results cleared successfully.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Clean results cleared.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Clean scan results cleared successfully.', 'ultraguard-security-suite' ), 'success' )
             ->addReload( 1500 )
             ->send();
     }
@@ -506,13 +506,13 @@ class AntivirusAjax {
         $quar_table = $this->get_table( 'quarantine' );
 
         if ( ! $result_id || ! $scan_table || ! $quar_table ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid request.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid request.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
         $result = $scan_table->get( $result_id );
         if ( empty( $result['file_path'] ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Scan result not found.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Scan result not found.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
@@ -524,8 +524,8 @@ class AntivirusAjax {
             $scan_table->update( $result_id, [ 'status' => 'quarantined' ] );
             $row_sel = '#ug-row-' . $result_id;
             $response = AjaxResponseBuilder::make()
-                ->success( __( 'File already moved — record updated.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Source file not found. Record marked as quarantined.', 'ultraguard-pro' ), 'warning' )
+                ->success( __( 'File already moved — record updated.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Source file not found. Record marked as quarantined.', 'ultraguard-security-suite' ), 'warning' )
                 ->addRemove( $row_sel, true, 250 );
 
             if ( '' !== $modal_id ) {
@@ -540,8 +540,8 @@ class AntivirusAjax {
         // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- atomic move into quarantine within the local filesystem.
         if ( ! @rename( $src, $dest ) ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Could not move file to quarantine. Check file permissions.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Quarantine failed — check server file permissions.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Could not move file to quarantine. Check file permissions.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Quarantine failed — check server file permissions.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
             return;
         }
@@ -566,8 +566,8 @@ class AntivirusAjax {
 
         $row_sel = '#ug-row-' . $result_id;
         $response = AjaxResponseBuilder::make()
-            ->success( __( 'File quarantined successfully.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'File quarantined successfully.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'File quarantined successfully.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'File quarantined successfully.', 'ultraguard-security-suite' ), 'success' )
             ->addRemove( $row_sel, true, 250 );
 
         if ( '' !== $modal_id ) {
@@ -589,13 +589,13 @@ class AntivirusAjax {
         $table  = $this->get_table( 'quarantine' );
 
         if ( ! $id || ! $table ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid request.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid request.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
         $item = $table->get( $id );
         if ( empty( $item['quarantine_path'] ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Quarantine record not found.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Quarantine record not found.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
@@ -603,10 +603,10 @@ class AntivirusAjax {
             $table->restore_file( $id, $reason );
             $row_sel = '#ug-row-' . $id;
             AjaxResponseBuilder::make()
-                ->success( __( 'File not found on disk — record updated.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Quarantined file not found on disk. Record marked as restored.', 'ultraguard-pro' ), 'warning' )
+                ->success( __( 'File not found on disk — record updated.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Quarantined file not found on disk. Record marked as restored.', 'ultraguard-security-suite' ), 'warning' )
                 ->addUpdate( $row_sel . ' .ultraguard-cell-status',
-                    '<span class="ultraguard-cell-inner success">' . esc_html__( 'Restored', 'ultraguard-pro' ) . '</span>'
+                    '<span class="ultraguard-cell-inner success">' . esc_html__( 'Restored', 'ultraguard-security-suite' ) . '</span>'
                 )
                 ->emptyElement( $row_sel . ' .ultraguard-cell-actions' )
                 ->send();
@@ -617,8 +617,8 @@ class AntivirusAjax {
         $target_dir = dirname( $item['original_path'] );
         if ( ! is_dir( $target_dir ) ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Target directory does not exist. Cannot restore.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Restore failed — target directory missing.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Target directory does not exist. Cannot restore.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Restore failed — target directory missing.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
             return;
         }
@@ -626,8 +626,8 @@ class AntivirusAjax {
         // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- atomic restore from quarantine within the local filesystem.
         if ( ! @rename( $item['quarantine_path'], $item['original_path'] ) ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Could not restore file. Check directory permissions.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Restore failed — check directory permissions.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Could not restore file. Check directory permissions.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Restore failed — check directory permissions.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
             return;
         }
@@ -643,10 +643,10 @@ class AntivirusAjax {
 
         $row_sel = '#ug-row-' . $id;
         AjaxResponseBuilder::make()
-            ->success( __( 'File restored to its original location.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'File restored successfully.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'File restored to its original location.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'File restored successfully.', 'ultraguard-security-suite' ), 'success' )
             ->addUpdate( $row_sel . ' .ultraguard-cell-status',
-                '<span class="ultraguard-cell-inner success">' . esc_html__( 'Restored', 'ultraguard-pro' ) . '</span>'
+                '<span class="ultraguard-cell-inner success">' . esc_html__( 'Restored', 'ultraguard-security-suite' ) . '</span>'
             )
             ->emptyElement( $row_sel . ' .ultraguard-cell-actions' )
             ->send();
@@ -662,22 +662,22 @@ class AntivirusAjax {
         $table = $this->get_table( 'quarantine' );
 
         if ( ! $id || ! $table ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid request.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid request.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
         if ( ! $table->permanently_delete( $id ) ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Delete failed. File may already be deleted.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Delete failed — file may already be removed.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Delete failed. File may already be deleted.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Delete failed — file may already be removed.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
             return;
         }
 
         // Slide the entire row out of the table — no page reload needed
         AjaxResponseBuilder::make()
-            ->success( __( 'File permanently deleted.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'File permanently deleted.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'File permanently deleted.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'File permanently deleted.', 'ultraguard-security-suite' ), 'success' )
             ->addRemove( '#ug-row-' . $id, true, 400 )
             ->send();
     }
@@ -737,7 +737,7 @@ class AntivirusAjax {
 
         wp_schedule_single_event( time() + 2, 'ultraguard_antivirus_run_vuln_scan' );
 
-        AjaxResponseBuilder::make()->success( __( 'Vulnerability scan queued. Results will appear shortly.', 'ultraguard-pro' ) )->addNotification( __( 'Vulnerability scan queued.', 'ultraguard-pro' ), 'success' )->send();
+        AjaxResponseBuilder::make()->success( __( 'Vulnerability scan queued. Results will appear shortly.', 'ultraguard-security-suite' ) )->addNotification( __( 'Vulnerability scan queued.', 'ultraguard-security-suite' ), 'success' )->send();
     }
 
     /**
@@ -750,14 +750,14 @@ class AntivirusAjax {
         $table = $this->get_table( 'vulnerability_scans' );
 
         if ( ! $id || ! $table ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid request.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid request.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
         if ( $table->mark_patched( $id ) ) {
-            AjaxResponseBuilder::make()->success( __( 'Marked as patched.', 'ultraguard-pro' ) )->addNotification( __( 'Marked as patched.', 'ultraguard-pro' ), 'success' )->send();
+            AjaxResponseBuilder::make()->success( __( 'Marked as patched.', 'ultraguard-security-suite' ) )->addNotification( __( 'Marked as patched.', 'ultraguard-security-suite' ), 'success' )->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'Could not update vulnerability.', 'ultraguard-pro' ) )->addNotification( __( 'Could not update vulnerability.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Could not update vulnerability.', 'ultraguard-security-suite' ) )->addNotification( __( 'Could not update vulnerability.', 'ultraguard-security-suite' ), 'error' )->send();
         }
     }
 
@@ -771,12 +771,12 @@ class AntivirusAjax {
         $table = $this->get_table( 'vulnerability_scans' );
 
         if ( ! $id || ! $table ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid request.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid request.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
         $table->update( $id, [ 'status' => 'false_positive' ] );
-        AjaxResponseBuilder::make()->success( __( 'Vulnerability ignored.', 'ultraguard-pro' ) )->addNotification( __( 'Vulnerability ignored.', 'ultraguard-pro' ), 'info' )->send();
+        AjaxResponseBuilder::make()->success( __( 'Vulnerability ignored.', 'ultraguard-security-suite' ) )->addNotification( __( 'Vulnerability ignored.', 'ultraguard-security-suite' ), 'info' )->send();
     }
 
     // ── Row-level record mutations (table action buttons) ─────────────────────
@@ -793,14 +793,14 @@ class AntivirusAjax {
         $table    = $this->get_table( 'scan_results' );
 
         if ( ! $id ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid result ID.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid result ID.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
         if ( $table && $table->delete( $id ) ) {
             $response = AjaxResponseBuilder::make()
-                ->success( __( 'Scan result log entry deleted.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Log entry deleted.', 'ultraguard-pro' ), 'success' )
+                ->success( __( 'Scan result log entry deleted.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Log entry deleted.', 'ultraguard-security-suite' ), 'success' )
                 ->addRemove( '#ug-row-' . $id, true, 250 );
 
             if ( '' !== $modal_id ) {
@@ -810,7 +810,7 @@ class AntivirusAjax {
             $this->apply_antivirus_dom_updates( $response );
             $response->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'Could not delete record.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Could not delete record.', 'ultraguard-security-suite' ) )->send();
         }
     }
 
@@ -828,12 +828,12 @@ class AntivirusAjax {
         $is_active    = filter_var( wp_unslash( $_POST['is_active'] ?? '1' ), FILTER_VALIDATE_BOOLEAN ) ? 1 : 0;
 
         if ( ! $id ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid signature ID.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid signature ID.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
         if ( empty( $name ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Signature name is required.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Signature name is required.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
@@ -849,13 +849,13 @@ class AntivirusAjax {
             'is_active'    => $is_active,
         ] ) ) {
             $level_class  = 'critical' === $threat_level ? 'danger' : 'warning';
-            $active_text  = $is_active ? __( 'Active', 'ultraguard-pro' ) : __( 'Disabled', 'ultraguard-pro' );
+            $active_text  = $is_active ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Disabled', 'ultraguard-security-suite' );
             $active_class = $is_active ? 'success' : 'secondary';
             $row_sel      = '#ug-sig-' . $id;
 
             $response = AjaxResponseBuilder::make()
-                ->success( __( 'Signature updated.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Saved!', 'ultraguard-pro' ), 'success' )
+                ->success( __( 'Signature updated.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Saved!', 'ultraguard-security-suite' ), 'success' )
                 ->addUpdate( $row_sel . ' .ultraguard-cell-name', esc_html( $name ), 'text' )
                 ->addUpdate(
                     $row_sel . ' .ultraguard-cell-level',
@@ -873,7 +873,7 @@ class AntivirusAjax {
             $this->apply_antivirus_dom_updates( $response );
             $response->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'Could not update signature.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Could not update signature.', 'ultraguard-security-suite' ) )->send();
         }
     }
 
@@ -889,14 +889,14 @@ class AntivirusAjax {
         $table    = $this->get_table( 'malware_signatures' );
 
         if ( ! $id ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid signature ID.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid signature ID.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
         if ( $table && $table->delete( $id ) ) {
             $response = AjaxResponseBuilder::make()
-                ->success( __( 'Signature deleted.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Signature deleted.', 'ultraguard-pro' ), 'success' )
+                ->success( __( 'Signature deleted.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Signature deleted.', 'ultraguard-security-suite' ), 'success' )
                 ->addRemove( '#ug-sig-' . $id, true, 250 );
 
             if ( '' !== $modal_id ) {
@@ -906,7 +906,7 @@ class AntivirusAjax {
             $this->apply_antivirus_dom_updates( $response );
             $response->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'Could not delete signature.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Could not delete signature.', 'ultraguard-security-suite' ) )->send();
         }
     }
 
@@ -922,17 +922,17 @@ class AntivirusAjax {
         $table = $this->get_table( 'quarantine' );
 
         if ( ! $id ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid quarantine ID.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid quarantine ID.', 'ultraguard-security-suite' ) )->send();
             return;
         }
 
         if ( $table && $table->update( $id, [ 'notes' => $notes ] ) ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Notes saved.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Notes saved!', 'ultraguard-pro' ), 'success' )
+                ->success( __( 'Notes saved.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Notes saved!', 'ultraguard-security-suite' ), 'success' )
                 ->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'Could not update notes.', 'ultraguard-pro' ) )->send();
+            AjaxResponseBuilder::make()->error( __( 'Could not update notes.', 'ultraguard-security-suite' ) )->send();
         }
     }
 
@@ -949,7 +949,7 @@ class AntivirusAjax {
         $sig_table = $this->get_table( 'malware_signatures' );
 
         if ( ! $sig_table ) {
-            AjaxResponseBuilder::make()->error( __( 'Signature table unavailable.', 'ultraguard-pro' ) )->addNotification( __( 'Signature table unavailable.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Signature table unavailable.', 'ultraguard-security-suite' ) )->addNotification( __( 'Signature table unavailable.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -959,9 +959,9 @@ class AntivirusAjax {
         if ( $result['error'] ) {
             AjaxResponseBuilder::make()
                 /* translators: %s: string */
-                ->error( sprintf( __( 'Signature update failed: %s', 'ultraguard-pro' ), esc_html( $result['error'] ) ) )
+                ->error( sprintf( __( 'Signature update failed: %s', 'ultraguard-security-suite' ), esc_html( $result['error'] ) ) )
                 /* translators: %s: string */
-                ->addNotification( sprintf( __( 'Signature update failed: %s', 'ultraguard-pro' ), esc_html( $result['error'] ) ), 'error' )
+                ->addNotification( sprintf( __( 'Signature update failed: %s', 'ultraguard-security-suite' ), esc_html( $result['error'] ) ), 'error' )
                 ->send();
             return;
         }
@@ -972,7 +972,7 @@ class AntivirusAjax {
 
         $sig_msg = sprintf(
             /* translators: Placeholder values are inserted into this string. */
-            __( 'Signatures updated. %1$d new definitions added, %2$d already present.', 'ultraguard-pro' ),
+            __( 'Signatures updated. %1$d new definitions added, %2$d already present.', 'ultraguard-security-suite' ),
             $result['inserted'],
             $result['skipped']
         );
@@ -981,7 +981,7 @@ class AntivirusAjax {
             ->addData( 'total_active',   $total )
             ->addData( 'new_signatures', $result['inserted'] )
             ->addData( 'db_version',     $result['version'] )
-            ->addNotification( __( 'Signature database updated successfully.', 'ultraguard-pro' ), 'success' )
+            ->addNotification( __( 'Signature database updated successfully.', 'ultraguard-security-suite' ), 'success' )
             ->updateText( '#ultraguard-av-sig-total', (string) $total )
             ->updateText( '#ug-av-active-signatures-count .ultraguard-stat-value', (string) $total, 'text' )
             ->updateText( '#ultraguard-av-sig-version', esc_html( $result['version'] ?? '' ) )
@@ -1022,7 +1022,7 @@ class AntivirusAjax {
         $ok   = $this->plugin->settings->save_module_settings( 'antivirus', $data );
 
         if ( ! $ok ) {
-            AjaxResponseBuilder::make()->error( __( 'Failed to save antivirus settings.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to save antivirus settings.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Failed to save antivirus settings.', 'ultraguard-security-suite' ) )->addNotification( __( 'Failed to save antivirus settings.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -1033,8 +1033,8 @@ class AntivirusAjax {
         }
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Antivirus settings saved.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Antivirus settings saved.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Antivirus settings saved.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Antivirus settings saved.', 'ultraguard-security-suite' ), 'success' )
             ->send();
     }
 
@@ -1048,12 +1048,12 @@ class AntivirusAjax {
 
         $scan_table = $this->get_table( 'scan_results' );
         if ( ! $scan_table ) {
-            AjaxResponseBuilder::make()->error( __( 'Scan results table unavailable.', 'ultraguard-pro' ) )->addNotification( __( 'Scan results table unavailable.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Scan results table unavailable.', 'ultraguard-security-suite' ) )->addNotification( __( 'Scan results table unavailable.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
         $upload_dir = wp_upload_dir();
-        $export_dir = trailingslashit( $upload_dir['basedir'] ) . 'ultraguard-pro/exports/';
+        $export_dir = trailingslashit( $upload_dir['basedir'] ) . 'ultraguard-security-suite/exports/';
         wp_mkdir_p( $export_dir );
 
         // Protect the export directory
@@ -1070,7 +1070,7 @@ class AntivirusAjax {
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- streaming CSV export to a plugin-owned temporary file.
         $fp = fopen( $filepath, 'w' );
         if ( ! $fp ) {
-            AjaxResponseBuilder::make()->error( __( 'Could not create export file.', 'ultraguard-pro' ) )->addNotification( __( 'Could not create export file.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Could not create export file.', 'ultraguard-security-suite' ) )->addNotification( __( 'Could not create export file.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -1089,12 +1089,12 @@ class AntivirusAjax {
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closes the CSV export handle opened above.
         fclose( $fp );
 
-        $export_url = trailingslashit( $upload_dir['baseurl'] ) . 'ultraguard-pro/exports/' . $filename;
+        $export_url = trailingslashit( $upload_dir['baseurl'] ) . 'ultraguard-security-suite/exports/' . $filename;
         AjaxResponseBuilder::make()
-            ->success( __( 'Report exported successfully.', 'ultraguard-pro' ) )
+            ->success( __( 'Report exported successfully.', 'ultraguard-security-suite' ) )
             ->addData( 'download_url', $export_url )
             ->addData( 'records', count( $rows ) )
-            ->addNotification( __( 'Report ready for download.', 'ultraguard-pro' ), 'success' )
+            ->addNotification( __( 'Report ready for download.', 'ultraguard-security-suite' ), 'success' )
             ->download( $export_url )
             ->send();
     }
@@ -1114,7 +1114,7 @@ class AntivirusAjax {
         if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
             \UltraguardPro\support\UpgradeManager::soft_gate_response(
                 'file_quarantine',
-                __( 'clean a quarantined file', 'ultraguard-pro' )
+                __( 'clean a quarantined file', 'ultraguard-security-suite' )
             );
             return;
         }
@@ -1123,7 +1123,7 @@ class AntivirusAjax {
 
         if ( ! $quarantine_id ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Invalid quarantine ID.', 'ultraguard-pro' ) )
+                ->error( __( 'Invalid quarantine ID.', 'ultraguard-security-suite' ) )
                 ->send();
             return;
         }
@@ -1140,10 +1140,10 @@ class AntivirusAjax {
         }
 
         $method_labels = [
-            'core'            => __( 'WordPress Core', 'ultraguard-pro' ),
-            'plugin'          => __( 'Plugin Repository', 'ultraguard-pro' ),
-            'theme'           => __( 'Theme Repository', 'ultraguard-pro' ),
-            'injection_strip' => __( 'Injection Strip', 'ultraguard-pro' ),
+            'core'            => __( 'WordPress Core', 'ultraguard-security-suite' ),
+            'plugin'          => __( 'Plugin Repository', 'ultraguard-security-suite' ),
+            'theme'           => __( 'Theme Repository', 'ultraguard-security-suite' ),
+            'injection_strip' => __( 'Injection Strip', 'ultraguard-security-suite' ),
         ];
         $method_label = $method_labels[ $result['method'] ] ?? esc_html( $result['method'] );
 
@@ -1154,14 +1154,14 @@ class AntivirusAjax {
             ->addNotification(
                 sprintf(
                     /* translators: %s: clean method label */
-                    __( 'File cleaned successfully via %s.', 'ultraguard-pro' ),
+                    __( 'File cleaned successfully via %s.', 'ultraguard-security-suite' ),
                     $method_label
                 ),
                 'success'
             )
             ->addUpdate(
                 $row_sel . ' .ultraguard-cell-status',
-                '<span class="ultraguard-cell-inner success">' . esc_html__( 'Cleaned', 'ultraguard-pro' ) . '</span>'
+                '<span class="ultraguard-cell-inner success">' . esc_html__( 'Cleaned', 'ultraguard-security-suite' ) . '</span>'
             )
             ->addUpdate(
                 $row_sel . ' .ultraguard-cell-method',
@@ -1234,7 +1234,7 @@ class AntivirusAjax {
     private function verify(): void {
         if ( ! check_ajax_referer( self::NONCE_ACTION, 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
 
@@ -1329,7 +1329,7 @@ class AntivirusAjax {
     public function handle_rt_antivirus_status(): void {
         if ( ! check_ajax_referer( 'ultraguard_admin_nonce', 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
@@ -1344,7 +1344,7 @@ class AntivirusAjax {
         AjaxResponseBuilder::make()
             ->success()
             ->addData( 'status',              $av_status )
-            ->addData( 'status_label',        $is_scanning ? __( 'Scanning', 'ultraguard-pro' ) : __( 'Idle', 'ultraguard-pro' ) )
+            ->addData( 'status_label',        $is_scanning ? __( 'Scanning', 'ultraguard-security-suite' ) : __( 'Idle', 'ultraguard-security-suite' ) )
             ->addData( 'is_scanning',         $is_scanning )
             ->addData( 'progress',            (int) ( $scan['progress']         ?? 0 ) )
             ->addData( 'progress_label',      ( $scan['progress'] ?? 0 ) . '%' )
@@ -1364,7 +1364,7 @@ class AntivirusAjax {
             ->addData( 'current_batch',       (int) ( $scan['current_batch']   ?? 0 ) )
             ->addData( 'total_batches',       (int) ( $scan['total_batches']   ?? 0 ) )
             ->addData( 'scan_just_completed', (bool) ( $scan['scan_just_completed'] ?? false ) )
-            ->updateText( '#ultraguard-av-rt-status',       $is_scanning ? __( 'Scanning', 'ultraguard-pro' ) : __( 'Idle', 'ultraguard-pro' ) )
+            ->updateText( '#ultraguard-av-rt-status',       $is_scanning ? __( 'Scanning', 'ultraguard-security-suite' ) : __( 'Idle', 'ultraguard-security-suite' ) )
             ->updateText( '#ultraguard-av-rt-progress',     (string) (int) ( $scan['progress'] ?? 0 ) . '%' )
             ->updateText( '#ultraguard-av-rt-threats',      (string) (int) ( $scan['threats_found'] ?? 0 ) )
             ->send();
@@ -1377,7 +1377,7 @@ class AntivirusAjax {
     public function handle_rt_file_scanner_status(): void {
         if ( ! check_ajax_referer( 'ultraguard_admin_nonce', 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
@@ -1393,11 +1393,11 @@ class AntivirusAjax {
 
         $last_check       = get_option( 'ultraguard_fc_last_scan', '' );
         $last_check_human = $last_check
-            ? human_time_diff( strtotime( $last_check ), time() ) . ' ' . __( 'ago', 'ultraguard-pro' )
-            : __( 'Never', 'ultraguard-pro' );
+            ? human_time_diff( strtotime( $last_check ), time() ) . ' ' . __( 'ago', 'ultraguard-security-suite' )
+            : __( 'Never', 'ultraguard-security-suite' );
 
         $fc_status = $is_scanning ? 'scanning' : ( $changes > 0 ? 'warning' : 'ok' );
-        $fc_label  = $is_scanning ? __( 'Scanning', 'ultraguard-pro' ) : ( $changes > 0 ? __( 'Changes Detected', 'ultraguard-pro' ) : __( 'Protected', 'ultraguard-pro' ) );
+        $fc_label  = $is_scanning ? __( 'Scanning', 'ultraguard-security-suite' ) : ( $changes > 0 ? __( 'Changes Detected', 'ultraguard-security-suite' ) : __( 'Protected', 'ultraguard-security-suite' ) );
         AjaxResponseBuilder::make()
             ->success()
             ->addData( 'status',           $fc_status )

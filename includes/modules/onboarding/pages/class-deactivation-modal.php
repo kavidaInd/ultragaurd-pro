@@ -34,7 +34,7 @@ class DeactivationModal {
      */
     public function render(): void {
         $nonce    = wp_create_nonce( OnboardingModule::NONCE_ACTION );
-        $basename = defined( 'ULTRAGUARD_PRO_BASENAME' ) ? ULTRAGUARD_PRO_BASENAME : 'ultraguard-pro/ultraguard-pro.php';
+        $basename = defined( 'ULTRAGUARD_PRO_BASENAME' ) ? ULTRAGUARD_PRO_BASENAME : 'ultraguard-security-suite/ultraguard-security-suite.php';
         $this->output_styles();
         $this->output_html();
         $this->output_scripts( $nonce, $basename );
@@ -107,25 +107,25 @@ class DeactivationModal {
         <div class="ug-dm-header">
             <div class="ug-dm-header-icon"><span class="dashicons dashicons-shield-alt"></span></div>
             <div>
-                <p class="ug-dm-title" id="ug-dm-title-text"><?php esc_html_e( 'Before You Go...', 'ultraguard-pro' ); ?></p>
-                <p class="ug-dm-subtitle"><?php esc_html_e( 'UltraGuard Pro - Quick Feedback', 'ultraguard-pro' ); ?></p>
+                <p class="ug-dm-title" id="ug-dm-title-text"><?php esc_html_e( 'Before You Go...', 'ultraguard-security-suite' ); ?></p>
+                <p class="ug-dm-subtitle"><?php esc_html_e( 'UltraGuard Pro - Quick Feedback', 'ultraguard-security-suite' ); ?></p>
             </div>
         </div>
 
         <div class="ug-dm-body">
-            <span class="ug-dm-label"><?php esc_html_e( 'Why are you deactivating UltraGuard Pro?', 'ultraguard-pro' ); ?></span>
+            <span class="ug-dm-label"><?php esc_html_e( 'Why are you deactivating UltraGuard Pro?', 'ultraguard-security-suite' ); ?></span>
 
             <ul class="ug-dm-reasons" role="radiogroup">
                 <?php
                 $reasons = [
-                    'temporary'       => __( 'Temporary deactivation - I\'ll be back',     'ultraguard-pro' ),
-                    'better_plugin'   => __( 'Found a better security plugin',               'ultraguard-pro' ),
-                    'missing_feature' => __( 'Missing a feature I need',                     'ultraguard-pro' ),
-                    'too_complex'     => __( 'Too complex / hard to configure',               'ultraguard-pro' ),
-                    'performance'     => __( 'Slowing down my site',                          'ultraguard-pro' ),
-                    'bugs'            => __( 'Plugin has bugs or issues',                     'ultraguard-pro' ),
-                    'no_longer_need'  => __( 'I no longer need a security plugin',            'ultraguard-pro' ),
-                    'other'           => __( 'Other reason',                                  'ultraguard-pro' ),
+                    'temporary'       => __( 'Temporary deactivation - I\'ll be back',     'ultraguard-security-suite' ),
+                    'better_plugin'   => __( 'Found a better security plugin',               'ultraguard-security-suite' ),
+                    'missing_feature' => __( 'Missing a feature I need',                     'ultraguard-security-suite' ),
+                    'too_complex'     => __( 'Too complex / hard to configure',               'ultraguard-security-suite' ),
+                    'performance'     => __( 'Slowing down my site',                          'ultraguard-security-suite' ),
+                    'bugs'            => __( 'Plugin has bugs or issues',                     'ultraguard-security-suite' ),
+                    'no_longer_need'  => __( 'I no longer need a security plugin',            'ultraguard-security-suite' ),
+                    'other'           => __( 'Other reason',                                  'ultraguard-security-suite' ),
                 ];
                 foreach ( $reasons as $value => $label ) :
                 ?>
@@ -137,52 +137,52 @@ class DeactivationModal {
             </ul>
 
             <div id="ug-deact-details-wrap">
-                <label for="ug-deact-details"><?php esc_html_e( 'Tell us more (optional):', 'ultraguard-pro' ); ?></label>
-                <textarea id="ug-deact-details" placeholder="<?php esc_attr_e( 'Your feedback helps us improve UltraGuard Pro...', 'ultraguard-pro' ); ?>"></textarea>
+                <label for="ug-deact-details"><?php esc_html_e( 'Tell us more (optional):', 'ultraguard-security-suite' ); ?></label>
+                <textarea id="ug-deact-details" placeholder="<?php esc_attr_e( 'Your feedback helps us improve UltraGuard Pro...', 'ultraguard-security-suite' ); ?>"></textarea>
             </div>
 
             <div class="ug-dm-removal">
-                <div class="ug-dm-removal-title"><?php esc_html_e( 'Data & Settings', 'ultraguard-pro' ); ?></div>
+                <div class="ug-dm-removal-title"><?php esc_html_e( 'Data & Settings', 'ultraguard-security-suite' ); ?></div>
                 <div class="ug-dm-removal-opts" role="radiogroup">
 
                     <label class="ug-dm-removal-opt">
                         <input type="radio" name="ug_remove_data" value="none" checked>
                         <div class="ug-dm-removal-opt-body">
-                            <div class="ug-dm-removal-opt-name"><?php esc_html_e( 'Keep all data', 'ultraguard-pro' ); ?></div>
-                            <div class="ug-dm-removal-opt-desc"><?php esc_html_e( 'Settings, logs, and DB tables are preserved. You can reactivate and pick up where you left off.', 'ultraguard-pro' ); ?></div>
+                            <div class="ug-dm-removal-opt-name"><?php esc_html_e( 'Keep all data', 'ultraguard-security-suite' ); ?></div>
+                            <div class="ug-dm-removal-opt-desc"><?php esc_html_e( 'Settings, logs, and DB tables are preserved. You can reactivate and pick up where you left off.', 'ultraguard-security-suite' ); ?></div>
                         </div>
                     </label>
 
                     <label class="ug-dm-removal-opt">
                         <input type="radio" name="ug_remove_data" value="soft">
                         <div class="ug-dm-removal-opt-body">
-                            <div class="ug-dm-removal-opt-name"><?php esc_html_e( 'Remove settings only', 'ultraguard-pro' ); ?></div>
-                            <div class="ug-dm-removal-opt-desc"><?php esc_html_e( 'Deletes plugin settings and cached data, but keeps database tables and scan history.', 'ultraguard-pro' ); ?></div>
+                            <div class="ug-dm-removal-opt-name"><?php esc_html_e( 'Remove settings only', 'ultraguard-security-suite' ); ?></div>
+                            <div class="ug-dm-removal-opt-desc"><?php esc_html_e( 'Deletes plugin settings and cached data, but keeps database tables and scan history.', 'ultraguard-security-suite' ); ?></div>
                         </div>
                     </label>
 
                     <label class="ug-dm-removal-opt">
                         <input type="radio" name="ug_remove_data" value="full" id="ug-remove-full">
                         <div class="ug-dm-removal-opt-body">
-                            <div class="ug-dm-removal-opt-name"><?php esc_html_e( 'Remove everything', 'ultraguard-pro' ); ?></div>
-                            <div class="ug-dm-removal-opt-desc"><?php esc_html_e( 'Deletes all settings, database tables, scan history, and uploaded files. Cannot be undone.', 'ultraguard-pro' ); ?></div>
+                            <div class="ug-dm-removal-opt-name"><?php esc_html_e( 'Remove everything', 'ultraguard-security-suite' ); ?></div>
+                            <div class="ug-dm-removal-opt-desc"><?php esc_html_e( 'Deletes all settings, database tables, scan history, and uploaded files. Cannot be undone.', 'ultraguard-security-suite' ); ?></div>
                         </div>
                     </label>
 
                 </div>
                 <div class="ug-dm-removal-warn" id="ug-removal-warn">
-                    <?php esc_html_e( 'Warning: All plugin data will be permanently deleted. This cannot be undone.', 'ultraguard-pro' ); ?>
+                    <?php esc_html_e( 'Warning: All plugin data will be permanently deleted. This cannot be undone.', 'ultraguard-security-suite' ); ?>
                 </div>
             </div>
         </div>
 
         <div class="ug-dm-footer">
-            <button type="button" class="ug-dm-skip" id="ug-dm-skip"><?php esc_html_e( 'Skip & Deactivate', 'ultraguard-pro' ); ?></button>
+            <button type="button" class="ug-dm-skip" id="ug-dm-skip"><?php esc_html_e( 'Skip & Deactivate', 'ultraguard-security-suite' ); ?></button>
             <div style="display:flex;gap:8px;">
-                <button type="button" class="ug-dm-cancel-btn" id="ug-dm-cancel"><?php esc_html_e( 'Cancel', 'ultraguard-pro' ); ?></button>
+                <button type="button" class="ug-dm-cancel-btn" id="ug-dm-cancel"><?php esc_html_e( 'Cancel', 'ultraguard-security-suite' ); ?></button>
                 <button type="button" class="ug-dm-deact-btn" id="ug-dm-submit">
                     <span class="dashicons dashicons-no-alt" style="font-size:15px;width:15px;height:15px;"></span>
-                    <?php esc_html_e( 'Deactivate', 'ultraguard-pro' ); ?>
+                    <?php esc_html_e( 'Deactivate', 'ultraguard-security-suite' ); ?>
                 </button>
             </div>
         </div>
@@ -262,7 +262,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
     // ---- Skip (no questionnaire) ----
     skipBtn.addEventListener('click', function(){
-        setBusy(true, '<?php echo esc_js( __( 'Deactivating...', 'ultraguard-pro' ) ); ?>');
+        setBusy(true, '<?php echo esc_js( __( 'Deactivating...', 'ultraguard-security-suite' ) ); ?>');
         post('ultraguard_deactivation_skip', {}).then(function(r){
             if(r.success && r.data.redirect) location.href = r.data.redirect;
             else fallbackDeactivate();
@@ -276,12 +276,12 @@ document.addEventListener('DOMContentLoaded', function(){
         var removeData = getCheckedValue('ug_remove_data') || 'none';
 
         if(removeData === 'full'){
-            if(!confirm('<?php echo esc_js( __( 'This will permanently delete all plugin data including your security logs and scan history. Are you sure?', 'ultraguard-pro' ) ); ?>')){
+            if(!confirm('<?php echo esc_js( __( 'This will permanently delete all plugin data including your security logs and scan history. Are you sure?', 'ultraguard-security-suite' ) ); ?>')){
                 return;
             }
         }
 
-        setBusy(true, '<?php echo esc_js( __( 'Processing...', 'ultraguard-pro' ) ); ?>');
+        setBusy(true, '<?php echo esc_js( __( 'Processing...', 'ultraguard-security-suite' ) ); ?>');
 
         post('ultraguard_deactivation_submit', {
             reason      : reason,
@@ -309,7 +309,7 @@ function setBusy(busy, label){
     if(busy){
         submitBtn.innerHTML = '<span class="ug-dm-spin"></span> ' + escHtml(label);
     } else {
-        submitBtn.innerHTML = '<span class="dashicons dashicons-no-alt" style="font-size:15px;width:15px;height:15px;"></span> <?php echo esc_js( __( 'Deactivate', 'ultraguard-pro' ) ); ?>';
+        submitBtn.innerHTML = '<span class="dashicons dashicons-no-alt" style="font-size:15px;width:15px;height:15px;"></span> <?php echo esc_js( __( 'Deactivate', 'ultraguard-security-suite' ) ); ?>';
     }
 }
 function fallbackDeactivate(){

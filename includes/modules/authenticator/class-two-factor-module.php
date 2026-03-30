@@ -72,8 +72,8 @@ class TwoFactorModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'two-factor',
-            'page_title'      => __( 'Authentication', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Authentication', 'ultraguard-pro' ),
+            'page_title'      => __( 'Authentication', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Authentication', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\TwoFactorDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'       => '',
@@ -84,8 +84,8 @@ class TwoFactorModule extends AbstractModule {
 
         $admin->register_page( [
             'id'              => 'two-factor-settings',
-            'page_title'      => __( 'Two-Factor Settings', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Two-Factor Settings', 'ultraguard-pro' ),
+            'page_title'      => __( 'Two-Factor Settings', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Two-Factor Settings', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\TwoFactorSettings( $this->plugin ), 'get_scheme' ],
             'parent_id'       => 'two-factor',
@@ -122,7 +122,7 @@ class TwoFactorModule extends AbstractModule {
             return;
         }
 
-        echo '<p class="message">' . esc_html__( 'Complete login with your authenticator app or a backup code.', 'ultraguard-pro' ) . '</p>';
+        echo '<p class="message">' . esc_html__( 'Complete login with your authenticator app or a backup code.', 'ultraguard-security-suite' ) . '</p>';
     }
 
     public function render_verification_ui(): void {
@@ -130,24 +130,24 @@ class TwoFactorModule extends AbstractModule {
         $pending = $this->get_pending_session( $token );
 
         if ( ! $pending ) {
-            wp_die( esc_html__( 'Your two-factor verification session has expired. Please sign in again.', 'ultraguard-pro' ), esc_html__( 'Verification expired', 'ultraguard-pro' ), [ 'response' => 403 ] );
+            wp_die( esc_html__( 'Your two-factor verification session has expired. Please sign in again.', 'ultraguard-security-suite' ), esc_html__( 'Verification expired', 'ultraguard-security-suite' ), [ 'response' => 403 ] );
         }
 
-        login_header( __( 'Two-Factor Verification', 'ultraguard-pro' ), '<p>' . esc_html__( 'Enter the 6-digit code from your authenticator app or use one of your backup codes.', 'ultraguard-pro' ) . '</p>' );
+        login_header( __( 'Two-Factor Verification', 'ultraguard-security-suite' ), '<p>' . esc_html__( 'Enter the 6-digit code from your authenticator app or use one of your backup codes.', 'ultraguard-security-suite' ) . '</p>' );
         ?>
 <form method="post" action="<?php echo esc_url( self_admin_url( 'admin-ajax.php' ) ); ?>">
             <input type="hidden" name="action" value="ultraguard_2fa_verify_login">
             <input type="hidden" name="nonce" value="<?php echo esc_attr( wp_create_nonce( 'ultraguard_admin_nonce' ) ); ?>">
             <input type="hidden" name="token" value="<?php echo esc_attr( $token ); ?>">
-            <p><label for="ultraguard_2fa_code"><?php esc_html_e( 'Authentication code', 'ultraguard-pro' ); ?></label><input type="text" name="code" id="ultraguard_2fa_code" class="input" inputmode="numeric" autocomplete="one-time-code"></p>
-            <p class="submit"><button type="submit" class="button button-primary button-large"><?php esc_html_e( 'Verify and sign in', 'ultraguard-pro' ); ?></button></p>
+            <p><label for="ultraguard_2fa_code"><?php esc_html_e( 'Authentication code', 'ultraguard-security-suite' ); ?></label><input type="text" name="code" id="ultraguard_2fa_code" class="input" inputmode="numeric" autocomplete="one-time-code"></p>
+            <p class="submit"><button type="submit" class="button button-primary button-large"><?php esc_html_e( 'Verify and sign in', 'ultraguard-security-suite' ); ?></button></p>
         </form>
 <form method="post" action="<?php echo esc_url( self_admin_url( 'admin-ajax.php' ) ); ?>">
             <input type="hidden" name="action" value="ultraguard_2fa_verify_backup">
             <input type="hidden" name="nonce" value="<?php echo esc_attr( wp_create_nonce( 'ultraguard_admin_nonce' ) ); ?>">
             <input type="hidden" name="token" value="<?php echo esc_attr( $token ); ?>">
-            <p><label for="ultraguard_2fa_backup"><?php esc_html_e( 'Backup code', 'ultraguard-pro' ); ?></label><input type="text" name="code" id="ultraguard_2fa_backup" class="input"></p>
-            <p class="submit"><button type="submit" class="button button-secondary button-large"><?php esc_html_e( 'Use backup code', 'ultraguard-pro' ); ?></button></p>
+            <p><label for="ultraguard_2fa_backup"><?php esc_html_e( 'Backup code', 'ultraguard-security-suite' ); ?></label><input type="text" name="code" id="ultraguard_2fa_backup" class="input"></p>
+            <p class="submit"><button type="submit" class="button button-secondary button-large"><?php esc_html_e( 'Use backup code', 'ultraguard-security-suite' ); ?></button></p>
         </form>
         <?php
         login_footer();
@@ -162,13 +162,13 @@ class TwoFactorModule extends AbstractModule {
         $table = $this->get_table( 'totp_credentials' );
         $row   = $table && method_exists( $table, 'get_for_user' ) ? $table->get_for_user( (int) $user->ID ) : [];
         ?>
-        <h2><?php esc_html_e( 'UltraGuard Two-Factor Authentication', 'ultraguard-pro' ); ?></h2>
+        <h2><?php esc_html_e( 'UltraGuard Two-Factor Authentication', 'ultraguard-security-suite' ); ?></h2>
         <table class="form-table" role="presentation">
             <tr>
-                <th><label for="ultraguard_two_factor_enabled"><?php esc_html_e( 'Enable 2FA', 'ultraguard-pro' ); ?></label></th>
+                <th><label for="ultraguard_two_factor_enabled"><?php esc_html_e( 'Enable 2FA', 'ultraguard-security-suite' ); ?></label></th>
                 <td>
                     <input type="checkbox" name="ultraguard_two_factor_enabled" id="ultraguard_two_factor_enabled" value="1" <?php checked( ! empty( $row['is_enabled'] ) ); ?>>
-                    <p class="description"><?php esc_html_e( 'This reflects whether TOTP is active for the user. Initial setup is done from the UltraGuard Two-Factor page.', 'ultraguard-pro' ); ?></p>
+                    <p class="description"><?php esc_html_e( 'This reflects whether TOTP is active for the user. Initial setup is done from the UltraGuard Two-Factor page.', 'ultraguard-security-suite' ); ?></p>
                 </td>
             </tr>
         </table>
@@ -226,16 +226,16 @@ class TwoFactorModule extends AbstractModule {
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
             'ajaxUrl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
-                'scanInstructions' => __( 'Scan this QR code with Google Authenticator, Authy, Microsoft Authenticator, or another compatible app.', 'ultraguard-pro' ),
-                'verifyInstructions' => __( 'After scanning, enter the current 6-digit code shown in your authenticator app to confirm setup.', 'ultraguard-pro' ),
-                'codeLabel'      => __( '6-digit authenticator code', 'ultraguard-pro' ),
-                'qrAlt'          => __( 'Authenticator app QR code', 'ultraguard-pro' ),
-                'openQr'         => __( 'Open QR code in a new tab', 'ultraguard-pro' ),
-                'backupCodesTitle' => __( 'Backup codes', 'ultraguard-pro' ),
-                'backupCodesHelp'  => __( 'Save these backup codes somewhere safe. Each code can be used once if you lose access to your authenticator app.', 'ultraguard-pro' ),
-                'copied'         => __( 'Backup codes copied.', 'ultraguard-pro' ),
-                'setupConfirmed' => __( 'Authenticator verified. Save to finish setup.', 'ultraguard-pro' ),
-                'setupFailed'    => __( 'The code could not be verified. Please try again.', 'ultraguard-pro' ),
+                'scanInstructions' => __( 'Scan this QR code with Google Authenticator, Authy, Microsoft Authenticator, or another compatible app.', 'ultraguard-security-suite' ),
+                'verifyInstructions' => __( 'After scanning, enter the current 6-digit code shown in your authenticator app to confirm setup.', 'ultraguard-security-suite' ),
+                'codeLabel'      => __( '6-digit authenticator code', 'ultraguard-security-suite' ),
+                'qrAlt'          => __( 'Authenticator app QR code', 'ultraguard-security-suite' ),
+                'openQr'         => __( 'Open QR code in a new tab', 'ultraguard-security-suite' ),
+                'backupCodesTitle' => __( 'Backup codes', 'ultraguard-security-suite' ),
+                'backupCodesHelp'  => __( 'Save these backup codes somewhere safe. Each code can be used once if you lose access to your authenticator app.', 'ultraguard-security-suite' ),
+                'copied'         => __( 'Backup codes copied.', 'ultraguard-security-suite' ),
+                'setupConfirmed' => __( 'Authenticator verified. Save to finish setup.', 'ultraguard-security-suite' ),
+                'setupFailed'    => __( 'The code could not be verified. Please try again.', 'ultraguard-security-suite' ),
             ],
         ] );
     }

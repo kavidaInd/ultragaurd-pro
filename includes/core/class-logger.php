@@ -75,7 +75,7 @@ class Logger {
         $days      = max( 1, (int) ( $options['days'] ?? 30 ) );
         $cutoff    = time() - ( $days * DAY_IN_SECONDS );
         $upload    = wp_upload_dir();
-        $log_dir   = trailingslashit( $upload['basedir'] ) . 'ultraguard-pro/logs/';
+        $log_dir   = trailingslashit( $upload['basedir'] ) . 'ultraguard-security-suite/logs/';
 
         if ( ! is_dir( $log_dir ) ) { return; }
 

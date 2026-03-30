@@ -75,7 +75,7 @@ class AuditLogPage extends BasePage {
                     'class'   => $is_critical ? 'danger' : 'secondary',
                 ],
                 'entity'       => esc_html( ( $r['entity_type'] ?? '' ) . ( $r['entity_id'] ? ' #' . $r['entity_id'] : '' ) ),
-                'user'         => esc_html( $user ? $user->display_name : ( $uid ? 'User #' . $uid : __( 'System', 'ultraguard-pro' ) ) ),
+                'user'         => esc_html( $user ? $user->display_name : ( $uid ? 'User #' . $uid : __( 'System', 'ultraguard-security-suite' ) ) ),
                 'ip_address'   => esc_html( $r['ip_address'] ?? '—' ),
                 'changes'      => $old || $new
                     ? esc_html( $this->format_change( $old, $new ) )
@@ -91,20 +91,20 @@ class AuditLogPage extends BasePage {
             'class'     => 'ultraguard-audit-log-page',
 
             'header' => [
-                'title'    => __( 'Audit Log', 'ultraguard-pro' ),
-                'subtitle' => __( 'Complete record of admin actions, security events, and site changes.', 'ultraguard-pro' ),
+                'title'    => __( 'Audit Log', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Complete record of admin actions, security events, and site changes.', 'ultraguard-security-suite' ),
                 'badge'    => [
                     /* translators: %d: number */
-                    'text'       => sprintf( _n( '%d event today', '%d events today', $today_count, 'ultraguard-pro' ), $today_count ),
+                    'text'       => sprintf( _n( '%d event today', '%d events today', $today_count, 'ultraguard-security-suite' ), $today_count ),
                     'badge_type' => $escalations > 0 ? 'danger' : ( $today_count > 0 ? 'warning' : 'success' ),
                 ],
                 'actions' => [
-                    $this->create_ajax_button( __( 'Refresh',      'ultraguard-pro' ), 'ultraguard_audit_filter',  [], 'secondary', 'dashicons-update'   ),
-                    $this->create_ajax_button( __( 'Export CSV',   'ultraguard-pro' ), 'ultraguard_audit_export',  [], 'secondary', 'dashicons-download' ),
-                    $this->create_ajax_button( __( 'Clear Old (30d)', 'ultraguard-pro' ), 'ultraguard_audit_clear',   [ 'older_than_days' => 30 ], 'secondary', 'dashicons-trash',
-                        __( 'Clear audit log entries older than 30 days?', 'ultraguard-pro' ) ),
-                    $this->create_ajax_button( __( 'Clear All',    'ultraguard-pro' ), 'ultraguard_audit_clear',   [ 'older_than_days' => 0 ], 'danger', 'dashicons-trash',
-                        __( 'Clear the entire audit log? This cannot be undone.', 'ultraguard-pro' ) ),
+                    $this->create_ajax_button( __( 'Refresh',      'ultraguard-security-suite' ), 'ultraguard_audit_filter',  [], 'secondary', 'dashicons-update'   ),
+                    $this->create_ajax_button( __( 'Export CSV',   'ultraguard-security-suite' ), 'ultraguard_audit_export',  [], 'secondary', 'dashicons-download' ),
+                    $this->create_ajax_button( __( 'Clear Old (30d)', 'ultraguard-security-suite' ), 'ultraguard_audit_clear',   [ 'older_than_days' => 30 ], 'secondary', 'dashicons-trash',
+                        __( 'Clear audit log entries older than 30 days?', 'ultraguard-security-suite' ) ),
+                    $this->create_ajax_button( __( 'Clear All',    'ultraguard-security-suite' ), 'ultraguard_audit_clear',   [ 'older_than_days' => 0 ], 'danger', 'dashicons-trash',
+                        __( 'Clear the entire audit log? This cannot be undone.', 'ultraguard-security-suite' ) ),
                 ],
             ],
 
@@ -113,7 +113,7 @@ class AuditLogPage extends BasePage {
                 $is_pro ? [] : $this->pro_retention_hint(
                     sprintf(
                         /* translators: %1$d = days, %2$s = cutoff date */
-                        __( 'Your audit log shows the last %1$d days only. Events older than %2$s are automatically removed on the free plan. Upgrade to Pro to keep 90 days of complete history.', 'ultraguard-pro' ),
+                        __( 'Your audit log shows the last %1$d days only. Events older than %2$s are automatically removed on the free plan. Upgrade to Pro to keep 90 days of complete history.', 'ultraguard-security-suite' ),
                         $retention_days,
                         gmdate( 'M j, Y', strtotime( '-' . $retention_days . ' days' ) )
                     ),
@@ -124,10 +124,10 @@ class AuditLogPage extends BasePage {
                 [
                     'type'    => 'grid', 'columns' => 12, 'gap' => '16px',
                     'items'   => [
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Events',       'ultraguard-pro' ), 'value' => $total,       'format' => 'number', 'icon' => 'dashicons-list-view',    'class' => 'info'    ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Events Today',       'ultraguard-pro' ), 'value' => $today_count, 'format' => 'number', 'icon' => 'dashicons-clock',        'class' => 'warning' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Privilege Escalations', 'ultraguard-pro' ), 'value' => $escalations, 'format' => 'number', 'icon' => 'dashicons-admin-users', 'class' => $escalations > 0 ? 'danger' : 'success' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Login Failures',     'ultraguard-pro' ), 'value' => $login_fails, 'format' => 'number', 'icon' => 'dashicons-dismiss',      'class' => $login_fails > 0 ? 'warning' : 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Events',       'ultraguard-security-suite' ), 'value' => $total,       'format' => 'number', 'icon' => 'dashicons-list-view',    'class' => 'info'    ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Events Today',       'ultraguard-security-suite' ), 'value' => $today_count, 'format' => 'number', 'icon' => 'dashicons-clock',        'class' => 'warning' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Privilege Escalations', 'ultraguard-security-suite' ), 'value' => $escalations, 'format' => 'number', 'icon' => 'dashicons-admin-users', 'class' => $escalations > 0 ? 'danger' : 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Login Failures',     'ultraguard-security-suite' ), 'value' => $login_fails, 'format' => 'number', 'icon' => 'dashicons-dismiss',      'class' => $login_fails > 0 ? 'warning' : 'success' ] ],
                     ],
                 ],
 
@@ -141,10 +141,10 @@ class AuditLogPage extends BasePage {
                             'span'      => 8,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Activity — Last 30 Days', 'ultraguard-pro' ),
+                                'title' => __( 'Activity — Last 30 Days', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-chart-line',
                                 'data'  => empty( $activity_trend['data'] ) ? [
-                                    [ 'type' => 'paragraph', 'content' => __( 'No activity recorded in the last 30 days.', 'ultraguard-pro' ) ],
+                                    [ 'type' => 'paragraph', 'content' => __( 'No activity recorded in the last 30 days.', 'ultraguard-security-suite' ) ],
                                 ] : [
                                     [
                                         'type'           => 'chart',
@@ -153,7 +153,7 @@ class AuditLogPage extends BasePage {
                                         'labels'         => $activity_trend['labels'],
                                         'datasets'       => [
                                             [
-                                                'label'           => __( 'All Events', 'ultraguard-pro' ),
+                                                'label'           => __( 'All Events', 'ultraguard-security-suite' ),
                                                 'data'            => $activity_trend['data'],
                                                 'borderColor'     => '#3b82f6',
                                                 'backgroundColor' => 'rgba(59,130,246,0.10)',
@@ -162,7 +162,7 @@ class AuditLogPage extends BasePage {
                                                 'pointRadius'     => 3,
                                             ],
                                             [
-                                                'label'           => __( 'Critical Events', 'ultraguard-pro' ),
+                                                'label'           => __( 'Critical Events', 'ultraguard-security-suite' ),
                                                 'data'            => $critical_trend['data'],
                                                 'borderColor'     => '#ef4444',
                                                 'backgroundColor' => 'rgba(239,68,68,0.08)',
@@ -172,8 +172,8 @@ class AuditLogPage extends BasePage {
                                                 'borderDash'      => [ 4, 3 ],
                                             ],
                                         ],
-                                        'x_axis_title'   => __( 'Date', 'ultraguard-pro' ),
-                                        'y_axis_title'   => __( 'Events', 'ultraguard-pro' ),
+                                        'x_axis_title'   => __( 'Date', 'ultraguard-security-suite' ),
+                                        'y_axis_title'   => __( 'Events', 'ultraguard-security-suite' ),
                                         'security_theme' => true,
                                     ],
                                 ],
@@ -183,10 +183,10 @@ class AuditLogPage extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Events by Action Type', 'ultraguard-pro' ),
+                                'title' => __( 'Events by Action Type', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-chart-pie',
                                 'data'  => empty( $action_type_chart['data'] ) ? [
-                                    [ 'type' => 'paragraph', 'content' => __( 'No events recorded yet.', 'ultraguard-pro' ) ],
+                                    [ 'type' => 'paragraph', 'content' => __( 'No events recorded yet.', 'ultraguard-security-suite' ) ],
                                 ] : [
                                     [
                                         'type'           => 'chart',
@@ -218,7 +218,7 @@ class AuditLogPage extends BasePage {
                             'span'      => 12,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( "Today's Hourly Activity", 'ultraguard-pro' ),
+                                'title' => __( "Today's Hourly Activity", 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-clock',
                                 'data'  => [
                                     [
@@ -228,15 +228,15 @@ class AuditLogPage extends BasePage {
                                         'labels'         => $hourly_today['labels'],
                                         'datasets'       => [
                                             [
-                                                'label'           => __( 'Events', 'ultraguard-pro' ),
+                                                'label'           => __( 'Events', 'ultraguard-security-suite' ),
                                                 'data'            => $hourly_today['data'],
                                                 'backgroundColor' => 'rgba(59,130,246,0.65)',
                                                 'borderColor'     => '#3b82f6',
                                                 'borderWidth'     => 1,
                                             ],
                                         ],
-                                        'x_axis_title'   => __( 'Hour', 'ultraguard-pro' ),
-                                        'y_axis_title'   => __( 'Count', 'ultraguard-pro' ),
+                                        'x_axis_title'   => __( 'Hour', 'ultraguard-security-suite' ),
+                                        'y_axis_title'   => __( 'Count', 'ultraguard-security-suite' ),
                                         'security_theme' => true,
                                     ],
                                 ],
@@ -250,20 +250,20 @@ class AuditLogPage extends BasePage {
                     'type'               => 'data-table',
                     'id'                 => 'audit-log-table',
                     'columns'            => [
-                        'action'     => [ 'title' => __( 'Action',      'ultraguard-pro' ), 'sortable' => true ],
-                        'entity'     => [ 'title' => __( 'Entity',      'ultraguard-pro' ) ],
-                        'user'       => [ 'title' => __( 'User',        'ultraguard-pro' ) ],
-                        'ip_address' => [ 'title' => __( 'IP Address',  'ultraguard-pro' ) ],
-                        'changes'    => [ 'title' => __( 'Changes',     'ultraguard-pro' ) ],
-                        'created_at' => [ 'title' => __( 'Time',        'ultraguard-pro' ), 'sortable' => true ],
+                        'action'     => [ 'title' => __( 'Action',      'ultraguard-security-suite' ), 'sortable' => true ],
+                        'entity'     => [ 'title' => __( 'Entity',      'ultraguard-security-suite' ) ],
+                        'user'       => [ 'title' => __( 'User',        'ultraguard-security-suite' ) ],
+                        'ip_address' => [ 'title' => __( 'IP Address',  'ultraguard-security-suite' ) ],
+                        'changes'    => [ 'title' => __( 'Changes',     'ultraguard-security-suite' ) ],
+                        'created_at' => [ 'title' => __( 'Time',        'ultraguard-security-suite' ), 'sortable' => true ],
                     ],
                     'data'               => $data,
                     'searchable'         => true,
-                    'search_placeholder' => __( 'Search actions, entities, users…', 'ultraguard-pro' ),
+                    'search_placeholder' => __( 'Search actions, entities, users…', 'ultraguard-security-suite' ),
                     'pagination'         => [ 'enabled' => true, 'page_size' => 50 ],
                     'empty_state'        => [
-                        'title'       => __( 'No audit log entries', 'ultraguard-pro' ),
-                        'description' => __( 'Events will appear here as admin actions, logins, and site changes are recorded.', 'ultraguard-pro' ),
+                        'title'       => __( 'No audit log entries', 'ultraguard-security-suite' ),
+                        'description' => __( 'Events will appear here as admin actions, logins, and site changes are recorded.', 'ultraguard-security-suite' ),
                     ],
                 ],
             ] ) ),

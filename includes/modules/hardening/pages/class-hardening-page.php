@@ -43,17 +43,17 @@ class HardeningPage extends BasePage {
             'class'     => 'ultraguard-hardening-page',
 
             'header' => [
-                'title'    => __( 'WordPress Hardening', 'ultraguard-pro' ),
-                'subtitle' => __( 'Apply security best-practices to lock down your WordPress installation.', 'ultraguard-pro' ),
+                'title'    => __( 'WordPress Hardening', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Apply security best-practices to lock down your WordPress installation.', 'ultraguard-security-suite' ),
                 'badge'    => [
                     /* translators: %1$d: integer, %2$s: string */
-                    'text'       => sprintf( __( 'Score: %1$d/100 (Grade %2$s)', 'ultraguard-pro' ), $score, $grade ),
+                    'text'       => sprintf( __( 'Score: %1$d/100 (Grade %2$s)', 'ultraguard-security-suite' ), $score, $grade ),
                     'badge_type' => $score_class,
                 ],
                 'actions' => [
-                    $this->create_ajax_button( __( 'Run Audit',    'ultraguard-pro' ), 'ultraguard_hardening_run_check', [], 'secondary', 'dashicons-search'  ),
-                    $this->create_ajax_button( __( 'Harden All',   'ultraguard-pro' ), 'ultraguard_hardening_apply_all', [], 'primary',   'dashicons-shield',
-                        __( 'Enable all hardening settings? This will apply changes to your site immediately.', 'ultraguard-pro' ) ),
+                    $this->create_ajax_button( __( 'Run Audit',    'ultraguard-security-suite' ), 'ultraguard_hardening_run_check', [], 'secondary', 'dashicons-search'  ),
+                    $this->create_ajax_button( __( 'Harden All',   'ultraguard-security-suite' ), 'ultraguard_hardening_apply_all', [], 'primary',   'dashicons-shield',
+                        __( 'Enable all hardening settings? This will apply changes to your site immediately.', 'ultraguard-security-suite' ) ),
                 ],
             ],
 
@@ -65,7 +65,7 @@ class HardeningPage extends BasePage {
                     // ── Tab 1: Overview ──────────────────────────────────
                     [
                         'id'    => 'overview',
-                        'title' => __( 'Overview', 'ultraguard-pro' ),
+                        'title' => __( 'Overview', 'ultraguard-security-suite' ),
                         'icon'  => 'dashicons-chart-pie',
                         'data'  => [
                             [
@@ -73,15 +73,15 @@ class HardeningPage extends BasePage {
                                 'columns' => 12,
                                 'gap'     => '16px',
                                 'items'   => [
-                                    [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Hardening Score', 'ultraguard-pro' ), 'value' => $score . '/100',  'icon' => 'dashicons-chart-pie', 'class' => $score_class ] ],
-                                    [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Security Grade',  'ultraguard-pro' ), 'value' => 'Grade ' . $grade, 'icon' => 'dashicons-awards',    'class' => $score_class ] ],
-                                    [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Checks Passing', 'ultraguard-pro' ),  'value' => $pass,              'icon' => 'dashicons-yes-alt',   'class' => 'success'    ] ],
-                                    [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Issues Found',   'ultraguard-pro' ),  'value' => $fail,              'icon' => 'dashicons-warning',   'class' => $fail > 0 ? 'danger' : 'success' ] ],
+                                    [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Hardening Score', 'ultraguard-security-suite' ), 'value' => $score . '/100',  'icon' => 'dashicons-chart-pie', 'class' => $score_class ] ],
+                                    [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Security Grade',  'ultraguard-security-suite' ), 'value' => 'Grade ' . $grade, 'icon' => 'dashicons-awards',    'class' => $score_class ] ],
+                                    [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Checks Passing', 'ultraguard-security-suite' ),  'value' => $pass,              'icon' => 'dashicons-yes-alt',   'class' => 'success'    ] ],
+                                    [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Issues Found',   'ultraguard-security-suite' ),  'value' => $fail,              'icon' => 'dashicons-warning',   'class' => $fail > 0 ? 'danger' : 'success' ] ],
                                 ],
                             ],
                             [
                                 'type'  => 'card',
-                                'title' => __( 'Live Hardening Audit', 'ultraguard-pro' ),
+                                'title' => __( 'Live Hardening Audit', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-shield-alt',
                                 'data'  => [ [
                                     'type'  => 'list',
@@ -94,7 +94,7 @@ class HardeningPage extends BasePage {
                     // ── Tab 2: Core Security ─────────────────────────────
                     [
                         'id'    => 'core-security',
-                        'title' => __( 'Core Security', 'ultraguard-pro' ),
+                        'title' => __( 'Core Security', 'ultraguard-security-suite' ),
                         'icon'  => 'dashicons-shield',
                         'data'  => [ [
                             'type'    => 'grid',
@@ -103,32 +103,32 @@ class HardeningPage extends BasePage {
                             'items'   => [
                                 [ 'span' => 12, 'component' => [
                                     'type'  => 'card',
-                                    'title' => __( 'Core Security', 'ultraguard-pro' ),
+                                    'title' => __( 'Core Security', 'ultraguard-security-suite' ),
                                     'icon'  => 'dashicons-shield',
                                     'data'  => [
                                         [ 'type' => 'toggle', 'name' => 'hardening_disable_xmlrpc',
-                                          'label' => __( 'Disable XML-RPC', 'ultraguard-pro' ),
-                                          'description' => __( 'Block xmlrpc.php entirely (uses PHP filter, works alongside .htaccess rule).', 'ultraguard-pro' ),
+                                          'label' => __( 'Disable XML-RPC', 'ultraguard-security-suite' ),
+                                          'description' => __( 'Block xmlrpc.php entirely (uses PHP filter, works alongside .htaccess rule).', 'ultraguard-security-suite' ),
                                           'default' => $s( 'disable_xmlrpc' ) ],
                                         [ 'type' => 'toggle', 'name' => 'hardening_disable_rest_unauthenticated',
-                                          'label' => __( 'Require Auth for REST API', 'ultraguard-pro' ),
-                                          'description' => __( 'Return 401 for all REST API requests from unauthenticated users.', 'ultraguard-pro' ),
+                                          'label' => __( 'Require Auth for REST API', 'ultraguard-security-suite' ),
+                                          'description' => __( 'Return 401 for all REST API requests from unauthenticated users.', 'ultraguard-security-suite' ),
                                           'default' => $s( 'disable_rest_unauthenticated' ) ],
                                         [ 'type' => 'toggle', 'name' => 'hardening_remove_wp_version',
-                                          'label' => __( 'Hide WordPress Version', 'ultraguard-pro' ),
-                                          'description' => __( 'Remove the generator meta tag from &lt;head&gt;, RSS feeds, and HTTP headers.', 'ultraguard-pro' ),
+                                          'label' => __( 'Hide WordPress Version', 'ultraguard-security-suite' ),
+                                          'description' => __( 'Remove the generator meta tag from &lt;head&gt;, RSS feeds, and HTTP headers.', 'ultraguard-security-suite' ),
                                           'default' => $s( 'remove_wp_version' ) ],
                                         [ 'type' => 'toggle', 'name' => 'hardening_remove_rsd_link',
-                                          'label' => __( 'Remove RSD / WLW Links', 'ultraguard-pro' ),
-                                          'description' => __( 'Remove Really Simple Discovery and Windows Live Writer meta tags from &lt;head&gt;.', 'ultraguard-pro' ),
+                                          'label' => __( 'Remove RSD / WLW Links', 'ultraguard-security-suite' ),
+                                          'description' => __( 'Remove Really Simple Discovery and Windows Live Writer meta tags from &lt;head&gt;.', 'ultraguard-security-suite' ),
                                           'default' => $s( 'remove_rsd_link' ) ],
                                         [ 'type' => 'toggle', 'name' => 'hardening_disable_embeds',
-                                          'label' => __( 'Disable oEmbed / wp-embed.js', 'ultraguard-pro' ),
-                                          'description' => __( 'Remove the wp-embed.js script from the footer (speeds up pages that don\'t use embeds).', 'ultraguard-pro' ),
+                                          'label' => __( 'Disable oEmbed / wp-embed.js', 'ultraguard-security-suite' ),
+                                          'description' => __( 'Remove the wp-embed.js script from the footer (speeds up pages that don\'t use embeds).', 'ultraguard-security-suite' ),
                                           'default' => $s( 'disable_embeds' ) ],
                                         [ 'type' => 'toggle', 'name' => 'hardening_disable_pingbacks',
-                                          'label' => __( 'Disable Pingbacks & Trackbacks', 'ultraguard-pro' ),
-                                          'description' => __( 'Remove the pingback.ping XML-RPC method and hide the pingback URL in &lt;head&gt;.', 'ultraguard-pro' ),
+                                          'label' => __( 'Disable Pingbacks & Trackbacks', 'ultraguard-security-suite' ),
+                                          'description' => __( 'Remove the pingback.ping XML-RPC method and hide the pingback URL in &lt;head&gt;.', 'ultraguard-security-suite' ),
                                           'default' => $s( 'disable_pingbacks' ) ],
                                     ],
                                 ] ],
@@ -139,7 +139,7 @@ class HardeningPage extends BasePage {
                     // ── Tab 3: Auth & Files ──────────────────────────────
                     [
                         'id'    => 'auth-files',
-                        'title' => __( 'Auth & Files', 'ultraguard-pro' ),
+                        'title' => __( 'Auth & Files', 'ultraguard-security-suite' ),
                         'icon'  => 'dashicons-lock',
                         'data'  => [ [
                             'type'    => 'grid',
@@ -148,32 +148,32 @@ class HardeningPage extends BasePage {
                             'items'   => [
                                 [ 'span' => 12, 'component' => [
                                     'type'  => 'card',
-                                    'title' => __( 'Auth & File Security', 'ultraguard-pro' ),
+                                    'title' => __( 'Auth & File Security', 'ultraguard-security-suite' ),
                                     'icon'  => 'dashicons-lock',
                                     'data'  => [
                                         [ 'type' => 'toggle', 'name' => 'hardening_disallow_file_edit',
-                                          'label' => __( 'Disable File Editing (DISALLOW_FILE_EDIT)', 'ultraguard-pro' ),
-                                          'description' => __( 'Sets DISALLOW_FILE_EDIT=true in wp-config to prevent plugin/theme editing from wp-admin.', 'ultraguard-pro' ),
+                                          'label' => __( 'Disable File Editing (DISALLOW_FILE_EDIT)', 'ultraguard-security-suite' ),
+                                          'description' => __( 'Sets DISALLOW_FILE_EDIT=true in wp-config to prevent plugin/theme editing from wp-admin.', 'ultraguard-security-suite' ),
                                           'default' => $s( 'disallow_file_edit', defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT ) ],
                                         [ 'type' => 'toggle', 'name' => 'hardening_disallow_file_mods',
-                                          'label' => __( 'Disable All File Mods (DISALLOW_FILE_MODS)', 'ultraguard-pro' ),
-                                          'description' => __( 'Prevents plugin/theme installation and updates from the admin. Use on locked-down production sites.', 'ultraguard-pro' ),
+                                          'label' => __( 'Disable All File Mods (DISALLOW_FILE_MODS)', 'ultraguard-security-suite' ),
+                                          'description' => __( 'Prevents plugin/theme installation and updates from the admin. Use on locked-down production sites.', 'ultraguard-security-suite' ),
                                           'default' => $s( 'disallow_file_mods', defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ) ],
                                         [ 'type' => 'toggle', 'name' => 'hardening_force_ssl_admin',
-                                          'label' => __( 'Force HTTPS for Admin (FORCE_SSL_ADMIN)', 'ultraguard-pro' ),
-                                          'description' => __( 'Forces WordPress login and admin to use HTTPS.', 'ultraguard-pro' ),
+                                          'label' => __( 'Force HTTPS for Admin (FORCE_SSL_ADMIN)', 'ultraguard-security-suite' ),
+                                          'description' => __( 'Forces WordPress login and admin to use HTTPS.', 'ultraguard-security-suite' ),
                                           'default' => $s( 'force_ssl_admin', defined( 'FORCE_SSL_ADMIN' ) && FORCE_SSL_ADMIN ) ],
                                         [ 'type' => 'toggle', 'name' => 'hardening_disable_user_enumeration',
-                                          'label' => __( 'Block User Enumeration', 'ultraguard-pro' ),
-                                          'description' => __( 'Redirect /?author=N requests back to the homepage to prevent username discovery.', 'ultraguard-pro' ),
+                                          'label' => __( 'Block User Enumeration', 'ultraguard-security-suite' ),
+                                          'description' => __( 'Redirect /?author=N requests back to the homepage to prevent username discovery.', 'ultraguard-security-suite' ),
                                           'default' => $s( 'disable_user_enumeration' ) ],
                                         [ 'type' => 'toggle', 'name' => 'hardening_hide_login_errors',
-                                          'label' => __( 'Hide Login Error Details', 'ultraguard-pro' ),
-                                          'description' => __( 'Replace specific "wrong username/password" messages with a generic error.', 'ultraguard-pro' ),
+                                          'label' => __( 'Hide Login Error Details', 'ultraguard-security-suite' ),
+                                          'description' => __( 'Replace specific "wrong username/password" messages with a generic error.', 'ultraguard-security-suite' ),
                                           'default' => $s( 'hide_login_errors' ) ],
                                         [ 'type' => 'toggle', 'name' => 'hardening_disable_application_passwords',
-                                          'label' => __( 'Disable Application Passwords', 'ultraguard-pro' ),
-                                          'description' => __( 'Disable Application Passwords (introduced in WP 5.6) if you don\'t use REST API clients.', 'ultraguard-pro' ),
+                                          'label' => __( 'Disable Application Passwords', 'ultraguard-security-suite' ),
+                                          'description' => __( 'Disable Application Passwords (introduced in WP 5.6) if you don\'t use REST API clients.', 'ultraguard-security-suite' ),
                                           'default' => $s( 'disable_application_passwords' ) ],
                                     ],
                                 ] ],
@@ -184,7 +184,7 @@ class HardeningPage extends BasePage {
                     // ── Tab 4: wp-config ─────────────────────────────────
                     [
                         'id'    => 'wp-config',
-                        'title' => __( 'wp-config', 'ultraguard-pro' ),
+                        'title' => __( 'wp-config', 'ultraguard-security-suite' ),
                         'icon'  => 'dashicons-editor-code',
                         'data'  => [ [
                             'type'    => 'grid',
@@ -193,7 +193,7 @@ class HardeningPage extends BasePage {
                             'items'   => [
                                 [ 'span' => 12, 'component' => [
                                     'type'  => 'card',
-                                    'title' => __( 'wp-config.php Constants — Current Status', 'ultraguard-pro' ),
+                                    'title' => __( 'wp-config.php Constants — Current Status', 'ultraguard-security-suite' ),
                                     'icon'  => 'dashicons-editor-code',
                                     'data'  => [ [
                                         'type'  => 'list',
@@ -214,7 +214,7 @@ class HardeningPage extends BasePage {
                 'action'  => 'ultraguard_hardening_save',
                 'nonce'   => $this->create_nonce( 'ultraguard_admin_nonce' ),
                 'submit'  => [
-                    'text'         => __( 'Save & Apply Hardening Settings', 'ultraguard-pro' ),
+                    'text'         => __( 'Save & Apply Hardening Settings', 'ultraguard-security-suite' ),
                     'button_style' => 'primary',
                 ],
             ],
@@ -228,57 +228,57 @@ class HardeningPage extends BasePage {
     private function run_checks(): array {
         return [
             'xmlrpc' => [
-                'label'    => __( 'XML-RPC', 'ultraguard-pro' ),
+                'label'    => __( 'XML-RPC', 'ultraguard-security-suite' ),
                 'pass'     => ! apply_filters( 'xmlrpc_enabled', true ),
                 'severity' => 'high',
                 'fix_key'  => 'disable_xmlrpc',
-                'detail'   => __( 'XML-RPC should be disabled unless required for mobile apps or Jetpack.', 'ultraguard-pro' ),
+                'detail'   => __( 'XML-RPC should be disabled unless required for mobile apps or Jetpack.', 'ultraguard-security-suite' ),
             ],
             'file_edit' => [
-                'label'    => __( 'DISALLOW_FILE_EDIT', 'ultraguard-pro' ),
+                'label'    => __( 'DISALLOW_FILE_EDIT', 'ultraguard-security-suite' ),
                 'pass'     => defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT,
                 'severity' => 'high',
                 'fix_key'  => 'disallow_file_edit',
-                'detail'   => __( 'Admin file editor is a common attack vector on compromised admin accounts.', 'ultraguard-pro' ),
+                'detail'   => __( 'Admin file editor is a common attack vector on compromised admin accounts.', 'ultraguard-security-suite' ),
             ],
             'debug_off' => [
-                'label'    => __( 'WP_DEBUG is off', 'ultraguard-pro' ),
+                'label'    => __( 'WP_DEBUG is off', 'ultraguard-security-suite' ),
                 'pass'     => ! ( defined( 'WP_DEBUG' ) && WP_DEBUG ),
                 'severity' => 'high',
-                'detail'   => __( 'Debug mode exposes stack traces and configuration details to the public.', 'ultraguard-pro' ),
+                'detail'   => __( 'Debug mode exposes stack traces and configuration details to the public.', 'ultraguard-security-suite' ),
             ],
             'ssl' => [
-                'label'    => __( 'SSL / HTTPS active', 'ultraguard-pro' ),
+                'label'    => __( 'SSL / HTTPS active', 'ultraguard-security-suite' ),
                 'pass'     => is_ssl() || ( defined( 'FORCE_SSL_ADMIN' ) && FORCE_SSL_ADMIN ),
                 'severity' => 'critical',
                 'fix_key'  => 'force_ssl_admin',
-                'detail'   => __( 'All traffic (especially admin) must use HTTPS.', 'ultraguard-pro' ),
+                'detail'   => __( 'All traffic (especially admin) must use HTTPS.', 'ultraguard-security-suite' ),
             ],
             'admin_user' => [
-                'label'    => __( 'No "admin" username', 'ultraguard-pro' ),
+                'label'    => __( 'No "admin" username', 'ultraguard-security-suite' ),
                 'pass'     => get_user_by( 'login', 'admin' ) === false,
                 'severity' => 'critical',
-                'detail'   => __( 'The "admin" username is the first target in brute-force attacks.', 'ultraguard-pro' ),
+                'detail'   => __( 'The "admin" username is the first target in brute-force attacks.', 'ultraguard-security-suite' ),
             ],
             'wp_version' => [
-                'label'    => __( 'WordPress version hidden', 'ultraguard-pro' ),
+                'label'    => __( 'WordPress version hidden', 'ultraguard-security-suite' ),
                 'pass'     => ! has_action( 'wp_head', 'wp_generator' ),
                 'severity' => 'medium',
                 'fix_key'  => 'remove_wp_version',
-                'detail'   => __( 'Exposing the WP version helps attackers target known vulnerabilities.', 'ultraguard-pro' ),
+                'detail'   => __( 'Exposing the WP version helps attackers target known vulnerabilities.', 'ultraguard-security-suite' ),
             ],
             'rsd_link' => [
-                'label'    => __( 'RSD / WLW meta removed', 'ultraguard-pro' ),
+                'label'    => __( 'RSD / WLW meta removed', 'ultraguard-security-suite' ),
                 'pass'     => ! has_action( 'wp_head', 'rsd_link' ),
                 'severity' => 'low',
                 'fix_key'  => 'remove_rsd_link',
-                'detail'   => __( 'Legacy discovery meta tags expose service endpoints unnecessarily.', 'ultraguard-pro' ),
+                'detail'   => __( 'Legacy discovery meta tags expose service endpoints unnecessarily.', 'ultraguard-security-suite' ),
             ],
             'config_perms' => [
-                'label'    => __( 'wp-config.php permissions ≤ 640', 'ultraguard-pro' ),
+                'label'    => __( 'wp-config.php permissions ≤ 640', 'ultraguard-security-suite' ),
                 'pass'     => $this->check_config_perms(),
                 'severity' => 'high',
-                'detail'   => __( 'World-readable wp-config.php exposes database credentials on shared hosts.', 'ultraguard-pro' ),
+                'detail'   => __( 'World-readable wp-config.php exposes database credentials on shared hosts.', 'ultraguard-security-suite' ),
             ],
         ];
     }
@@ -318,7 +318,7 @@ class HardeningPage extends BasePage {
                 'text'        => $c['label'],
                 'class'       => $c['pass'] ? 'ug-check-pass' : 'ug-check-fail',
                 'badge'       => $c['pass']
-                    ? [ 'text' => __( 'Pass', 'ultraguard-pro' ), 'badge_type' => 'success' ]
+                    ? [ 'text' => __( 'Pass', 'ultraguard-security-suite' ), 'badge_type' => 'success' ]
                     : [ 'text' => ucfirst( $c['severity'] ?? 'low' ), 'badge_type' => $severity_badge[ $c['severity'] ?? 'low' ] ],
                 'description' => $c['pass'] ? '' : $c['detail'],
             ];
@@ -328,11 +328,11 @@ class HardeningPage extends BasePage {
 
     private function wp_config_status_items(): array {
         $constants = [
-            'DISALLOW_FILE_EDIT'  => [ 'desc' => __( 'Prevent plugin/theme editing from admin.', 'ultraguard-pro' ),        'recommended' => true  ],
-            'DISALLOW_FILE_MODS'  => [ 'desc' => __( 'Prevent all file modifications including updates.', 'ultraguard-pro' ), 'recommended' => false ],
-            'FORCE_SSL_ADMIN'     => [ 'desc' => __( 'Force HTTPS for admin area and login.', 'ultraguard-pro' ),             'recommended' => true  ],
-            'WP_DEBUG'            => [ 'desc' => __( 'Enable debug mode (should be FALSE in production).', 'ultraguard-pro' ),'recommended' => false ],
-            'WP_AUTO_UPDATE_CORE' => [ 'desc' => __( 'Auto-update WordPress core.', 'ultraguard-pro' ),                       'recommended' => true  ],
+            'DISALLOW_FILE_EDIT'  => [ 'desc' => __( 'Prevent plugin/theme editing from admin.', 'ultraguard-security-suite' ),        'recommended' => true  ],
+            'DISALLOW_FILE_MODS'  => [ 'desc' => __( 'Prevent all file modifications including updates.', 'ultraguard-security-suite' ), 'recommended' => false ],
+            'FORCE_SSL_ADMIN'     => [ 'desc' => __( 'Force HTTPS for admin area and login.', 'ultraguard-security-suite' ),             'recommended' => true  ],
+            'WP_DEBUG'            => [ 'desc' => __( 'Enable debug mode (should be FALSE in production).', 'ultraguard-security-suite' ),'recommended' => false ],
+            'WP_AUTO_UPDATE_CORE' => [ 'desc' => __( 'Auto-update WordPress core.', 'ultraguard-security-suite' ),                       'recommended' => true  ],
         ];
         $items = [];
         foreach ( $constants as $const => $info ) {
@@ -344,7 +344,7 @@ class HardeningPage extends BasePage {
                 'text'        => $const,
                 'description' => $info['desc'],
                 'badge'       => [
-                    'text'       => $defined ? ( $value ? 'true' : 'false' ) : __( 'not set', 'ultraguard-pro' ),
+                    'text'       => $defined ? ( $value ? 'true' : 'false' ) : __( 'not set', 'ultraguard-security-suite' ),
                     'badge_type' => $pass ? 'success' : 'warning',
                 ],
             ];

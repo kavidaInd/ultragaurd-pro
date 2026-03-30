@@ -27,7 +27,7 @@ class ApiSecurityDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-api-blocked-24h',
-            'title'    => __( 'API Blocks (24h)', 'ultraguard-pro' ),
+            'title'    => __( 'API Blocks (24h)', 'ultraguard-security-suite' ),
             'value'    => (int) $stats['blocked_24h'],
             'format'   => 'number',
             'icon'     => 'dashicons-rest-api',
@@ -41,9 +41,9 @@ class ApiSecurityDashboardContributor {
         do_action( 'ultraguard_dashboard_register_status', [
             'id'      => 'status-api-security',
             'icon'    => 'dashicons-rest-api',
-            'text'    => __( 'API Security', 'ultraguard-pro' ),
-            'badge'   => [ 'text' => __( 'Active', 'ultraguard-pro' ), 'badge_type' => 'success' ],
-            'actions' => [ [ 'type' => 'button', 'button_style' => 'secondary', 'size'  => 'small', 'text' => __( 'Manage', 'ultraguard-pro' ) ] ],
+            'text'    => __( 'API Security', 'ultraguard-security-suite' ),
+            'badge'   => [ 'text' => __( 'Active', 'ultraguard-security-suite' ), 'badge_type' => 'success' ],
+            'actions' => [ [ 'type' => 'button', 'button_style' => 'secondary', 'size'  => 'small', 'text' => __( 'Manage', 'ultraguard-security-suite' ) ] ],
         ] );
     }
 }

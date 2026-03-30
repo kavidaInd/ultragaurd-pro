@@ -327,7 +327,7 @@ class LayoutRenderer extends BaseRenderer {
             'page_footer' => [
                 'actions' => [],
                 'submit_button' => false,
-                'submit_text' => __( 'Save Changes', 'ultraguard-pro' )
+                'submit_text' => __( 'Save Changes', 'ultraguard-security-suite' )
             ],
             'tab_config' => [
                 'title' => '',
@@ -974,7 +974,7 @@ class LayoutRenderer extends BaseRenderer {
         }
 
         if ( empty( $scheme['tabs'] ) || ! is_array( $scheme['tabs'] ) ) {
-            return $instance->handle_render_error( __( 'Tabs configuration missing', 'ultraguard-pro' ), $scheme );
+            return $instance->handle_render_error( __( 'Tabs configuration missing', 'ultraguard-security-suite' ), $scheme );
         }
 
         $tabs_nav = [];
@@ -1100,7 +1100,7 @@ class LayoutRenderer extends BaseRenderer {
         }
 
         if ( empty( $scheme['tabs'] ) || ! is_array( $scheme['tabs'] ) ) {
-            return $instance->handle_render_error( __( 'Vertical tabs configuration missing', 'ultraguard-pro' ), $scheme );
+            return $instance->handle_render_error( __( 'Vertical tabs configuration missing', 'ultraguard-security-suite' ), $scheme );
         }
 
         $tabs_nav = [];
@@ -1229,7 +1229,7 @@ class LayoutRenderer extends BaseRenderer {
         }
 
         if ( empty( $scheme['panels'] ) || ! is_array( $scheme['panels'] ) ) {
-            return $instance->handle_render_error( __( 'Accordion panels configuration missing', 'ultraguard-pro' ), $scheme );
+            return $instance->handle_render_error( __( 'Accordion panels configuration missing', 'ultraguard-security-suite' ), $scheme );
         }
 
         $panels_html = [];
@@ -1356,8 +1356,8 @@ class LayoutRenderer extends BaseRenderer {
             '<button class="button ultraguard-button-primary">%s</button>' .
             '</div>',
             ( $current_step === 1 ) ? 'disabled' : '',
-            esc_html__( 'Previous', 'ultraguard-pro' ),
-            ( $current_step === $steps_count ) ? esc_html__( 'Finish', 'ultraguard-pro' ) : esc_html__( 'Next', 'ultraguard-pro' )
+            esc_html__( 'Previous', 'ultraguard-security-suite' ),
+            ( $current_step === $steps_count ) ? esc_html__( 'Finish', 'ultraguard-security-suite' ) : esc_html__( 'Next', 'ultraguard-security-suite' )
         );
 
         $output = $instance->render_wrapper( $steps_html . $content_html . $nav_html, $scheme, $context );
@@ -1594,7 +1594,7 @@ class LayoutRenderer extends BaseRenderer {
             $footer_config = $scheme['footer'];
         } elseif ( ! empty( $scheme['form']['enable'] ) && ! empty( $scheme['form']['submit'] ) ) {
             $submit_cfg    = $scheme['form']['submit'];
-            $submit_text   = is_array( $submit_cfg ) ? ( $submit_cfg['text'] ?? __( 'Save Changes', 'ultraguard-pro' ) ) : (string) $submit_cfg;
+            $submit_text   = is_array( $submit_cfg ) ? ( $submit_cfg['text'] ?? __( 'Save Changes', 'ultraguard-security-suite' ) ) : (string) $submit_cfg;
             $footer_config = [
                 'submit_button' => true,
                 'submit_text'   => $submit_text,

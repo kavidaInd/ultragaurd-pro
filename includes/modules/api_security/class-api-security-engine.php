@@ -23,7 +23,7 @@ class ApiSecurityEngine extends BaseController {
         $token = sanitize_text_field( trim( (string) $matches[1] ) );
         $table = $this->getTable( 'api_keys' );
         if ( ! $table ) {
-            return new \WP_Error( 'api_security_unavailable', __( 'API key storage is unavailable.', 'ultraguard-pro' ), [ 'status' => 500 ] );
+            return new \WP_Error( 'api_security_unavailable', __( 'API key storage is unavailable.', 'ultraguard-security-suite' ), [ 'status' => 500 ] );
         }
 
         $keys = $table->get_by( [ 'is_active' => 1 ], 200, 'id', 'DESC' );
@@ -33,15 +33,15 @@ class ApiSecurityEngine extends BaseController {
             }
 
             if ( ! empty( $row['expires_at'] ) && strtotime( (string) $row['expires_at'] ) < time() ) {
-                return new \WP_Error( 'api_key_expired', __( 'API key has expired.', 'ultraguard-pro' ), [ 'status' => 403 ] );
+                return new \WP_Error( 'api_key_expired', __( 'API key has expired.', 'ultraguard-security-suite' ), [ 'status' => 403 ] );
             }
 
             if ( ! $this->is_route_allowed( $request, $row ) ) {
-                return new \WP_Error( 'api_key_route_denied', __( 'API key is not allowed for this route.', 'ultraguard-pro' ), [ 'status' => 403 ] );
+                return new \WP_Error( 'api_key_route_denied', __( 'API key is not allowed for this route.', 'ultraguard-security-suite' ), [ 'status' => 403 ] );
             }
 
             if ( ! $this->apply_rate_limit( $this->resolve_ip(), (int) $row['id'], (string) $request->get_route(), (int) $row['rate_limit'] ) ) {
-                return new \WP_Error( 'api_rate_limited', __( 'API rate limit exceeded.', 'ultraguard-pro' ), [ 'status' => 429 ] );
+                return new \WP_Error( 'api_rate_limited', __( 'API rate limit exceeded.', 'ultraguard-security-suite' ), [ 'status' => 429 ] );
             }
 
             if ( method_exists( $table, 'update' ) ) {
@@ -51,7 +51,7 @@ class ApiSecurityEngine extends BaseController {
             return true;
         }
 
-        return new \WP_Error( 'invalid_api_key', __( 'Invalid API key.', 'ultraguard-pro' ), [ 'status' => 403 ] );
+        return new \WP_Error( 'invalid_api_key', __( 'Invalid API key.', 'ultraguard-security-suite' ), [ 'status' => 403 ] );
     }
 
     public function enforce_route_rules( \WP_REST_Request $request, \WP_REST_Server $server, $response = null ) {
@@ -68,7 +68,7 @@ class ApiSecurityEngine extends BaseController {
 
         foreach ( $blocked as $pattern ) {
             if ( @preg_match( '#' . $pattern . '#', $route ) ) {
-                return new \WP_Error( 'api_route_blocked', __( 'This API route is blocked.', 'ultraguard-pro' ), [ 'status' => 403 ] );
+                return new \WP_Error( 'api_route_blocked', __( 'This API route is blocked.', 'ultraguard-security-suite' ), [ 'status' => 403 ] );
             }
         }
 
@@ -80,7 +80,7 @@ class ApiSecurityEngine extends BaseController {
         }
 
         if ( 'per_route' === $mode && ! $this->apply_rate_limit( $this->resolve_ip(), 0, $route, (int) $this->plugin->settings->get_option( 'api_security_default_rate_limit', 60 ) ) ) {
-            return new \WP_Error( 'api_rate_limited', __( 'Too many API requests.', 'ultraguard-pro' ), [ 'status' => 429 ] );
+            return new \WP_Error( 'api_rate_limited', __( 'Too many API requests.', 'ultraguard-security-suite' ), [ 'status' => 429 ] );
         }
 
         return $response;

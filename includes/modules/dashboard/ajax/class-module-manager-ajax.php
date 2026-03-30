@@ -104,8 +104,8 @@ class ModuleManagerAjax {
 
         if ( empty( $zip_path ) || ! file_exists( $zip_path ) ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'No ZIP file provided or file not found.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'No ZIP file provided or file not found.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'No ZIP file provided or file not found.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'No ZIP file provided or file not found.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
             return;
         }
@@ -115,8 +115,8 @@ class ModuleManagerAjax {
 
         if ( ! $real_path || ! $upload_base || ! str_starts_with( $real_path, $upload_base ) ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Invalid file path.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Invalid file path.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Invalid file path.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Invalid file path.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
             return;
         }
@@ -148,16 +148,16 @@ class ModuleManagerAjax {
         $type_check = wp_check_filetype( $file['name'], [ 'zip' => 'application/zip' ] );
         if ( $type_check['ext'] !== 'zip' ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Only ZIP files are accepted.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Only ZIP files are accepted.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Only ZIP files are accepted.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Only ZIP files are accepted.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
             return;
         }
 
         if ( (int) $file['size'] > 50 * 1024 * 1024 ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'ZIP file must be 50 MB or smaller.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'ZIP file must be 50 MB or smaller.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'ZIP file must be 50 MB or smaller.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'ZIP file must be 50 MB or smaller.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
             return;
         }
@@ -170,8 +170,8 @@ class ModuleManagerAjax {
 
         if ( ! is_uploaded_file( $file['tmp_name'] ) ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Invalid upload source.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Invalid upload source.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Invalid upload source.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Invalid upload source.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
             return;
         }
@@ -179,16 +179,16 @@ class ModuleManagerAjax {
         // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- validated upload is moved into a plugin-owned temporary install path.
         if ( ! move_uploaded_file( $file['tmp_name'], $dest ) ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Failed to save the uploaded file. Check directory permissions.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Failed to save the uploaded file.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Failed to save the uploaded file. Check directory permissions.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Failed to save the uploaded file.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
             return;
         }
 
         AjaxResponseBuilder::make()
-            ->success( __( 'File uploaded — ready to install.', 'ultraguard-pro' ) )
+            ->success( __( 'File uploaded — ready to install.', 'ultraguard-security-suite' ) )
             ->addData( 'zip_path', $dest )
-            ->addNotification( __( 'File uploaded successfully.', 'ultraguard-pro' ), 'success' )
+            ->addNotification( __( 'File uploaded successfully.', 'ultraguard-security-suite' ), 'success' )
             ->send();
     }
 
@@ -199,7 +199,7 @@ class ModuleManagerAjax {
     private function verify(): void {
         if ( ! check_ajax_referer( self::NONCE, 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
 
@@ -212,8 +212,8 @@ class ModuleManagerAjax {
         $manager = $this->plugin->modules->get_module_manager();
         if ( ! $manager ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Module manager is unavailable.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Module manager is unavailable.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Module manager is unavailable.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Module manager is unavailable.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
         }
         return $manager;
@@ -223,8 +223,8 @@ class ModuleManagerAjax {
         $id = sanitize_key( wp_unslash( $_POST['module_id'] ?? '' ) );
         if ( empty( $id ) ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Module ID is required.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Module ID is required.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Module ID is required.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Module ID is required.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
         }
         return $id;
@@ -241,8 +241,8 @@ class ModuleManagerAjax {
     private function send_result( array $result, string $module_id, string $operation ): void {
         if ( ! $result['success'] ) {
             $builder = AjaxResponseBuilder::make()
-                ->error( $result['message'] ?? __( 'Operation failed.', 'ultraguard-pro' ) )
-                ->addNotification( $result['message'] ?? __( 'Operation failed.', 'ultraguard-pro' ), 'error' );
+                ->error( $result['message'] ?? __( 'Operation failed.', 'ultraguard-security-suite' ) )
+                ->addNotification( $result['message'] ?? __( 'Operation failed.', 'ultraguard-security-suite' ), 'error' );
 
             if ( ! empty( $result['upgrade_url'] ) ) {
                 $builder->addData( 'upgrade_url', esc_url( $result['upgrade_url'] ) )
@@ -266,12 +266,12 @@ class ModuleManagerAjax {
             $builder->addClass( $card_sel, 'is-active' )
                     ->removeClass( $card_sel, 'is-inactive' )
                     ->updateAttribute( $card_sel . ' .ultraguard-module-toggle', 'data-active', '1' )
-                    ->updateText( $card_sel . ' .ultraguard-module-status-label', __( 'Active', 'ultraguard-pro' ) );
+                    ->updateText( $card_sel . ' .ultraguard-module-status-label', __( 'Active', 'ultraguard-security-suite' ) );
         } elseif ( $operation === 'deactivated' ) {
             $builder->removeClass( $card_sel, 'is-active' )
                     ->addClass( $card_sel, 'is-inactive' )
                     ->updateAttribute( $card_sel . ' .ultraguard-module-toggle', 'data-active', '0' )
-                    ->updateText( $card_sel . ' .ultraguard-module-status-label', __( 'Inactive', 'ultraguard-pro' ) );
+                    ->updateText( $card_sel . ' .ultraguard-module-status-label', __( 'Inactive', 'ultraguard-security-suite' ) );
         } elseif ( $operation === 'uninstalled' ) {
             $builder->addRemove( $card_sel, true, 300 );
         }
@@ -287,10 +287,10 @@ class ModuleManagerAjax {
     private function upload_error_message( int $code ): string {
         return match ( $code ) {
             UPLOAD_ERR_INI_SIZE,
-            UPLOAD_ERR_FORM_SIZE => __( 'The file exceeds the server size limit.', 'ultraguard-pro' ),
-            UPLOAD_ERR_PARTIAL   => __( 'The file was only partially uploaded.', 'ultraguard-pro' ),
-            UPLOAD_ERR_NO_FILE   => __( 'No file was uploaded.', 'ultraguard-pro' ),
-            default              => __( 'File upload failed.', 'ultraguard-pro' ),
+            UPLOAD_ERR_FORM_SIZE => __( 'The file exceeds the server size limit.', 'ultraguard-security-suite' ),
+            UPLOAD_ERR_PARTIAL   => __( 'The file was only partially uploaded.', 'ultraguard-security-suite' ),
+            UPLOAD_ERR_NO_FILE   => __( 'No file was uploaded.', 'ultraguard-security-suite' ),
+            default              => __( 'File upload failed.', 'ultraguard-security-suite' ),
         };
     }
 }

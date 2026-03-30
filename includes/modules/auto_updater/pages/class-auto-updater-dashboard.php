@@ -30,12 +30,12 @@ class AutoUpdaterDashboard extends BasePage {
             'id'        => 'auto-updater-dashboard',
             'page_slug' => 'auto-updater',
             'header'    => [
-                'title'    => __( 'Auto Plugin & Theme Updater', 'ultraguard-pro' ),
-                'subtitle' => __( 'Keep WordPress core, plugins, and themes updated with safer automation and change tracking.', 'ultraguard-pro' ),
+                'title'    => __( 'Auto Plugin & Theme Updater', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Keep WordPress core, plugins, and themes updated with safer automation and change tracking.', 'ultraguard-security-suite' ),
                 'actions'  => [
-                    $this->create_url_button( __( 'Settings', 'ultraguard-pro' ), $this->get_page_url( 'auto-updater-settings' ), 'secondary', 'dashicons-admin-settings' ),
-                    $this->create_ajax_button( __( 'Apply All Updates', 'ultraguard-pro' ), 'ultraguard_updater_apply_all', [], 'primary', 'dashicons-update' ),
-                    $this->create_ajax_button( __( 'Check for Updates Now', 'ultraguard-pro' ), 'ultraguard_updater_get_pending', [], 'secondary', 'dashicons-search' ),
+                    $this->create_url_button( __( 'Settings', 'ultraguard-security-suite' ), $this->get_page_url( 'auto-updater-settings' ), 'secondary', 'dashicons-admin-settings' ),
+                    $this->create_ajax_button( __( 'Apply All Updates', 'ultraguard-security-suite' ), 'ultraguard_updater_apply_all', [], 'primary', 'dashicons-update' ),
+                    $this->create_ajax_button( __( 'Check for Updates Now', 'ultraguard-security-suite' ), 'ultraguard_updater_get_pending', [], 'secondary', 'dashicons-search' ),
                 ],
             ],
             'data'      => [
@@ -44,26 +44,26 @@ class AutoUpdaterDashboard extends BasePage {
                     'columns' => 12,
                     'gap'     => '16px',
                     'items'   => [
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Pending Updates', 'ultraguard-pro' ), 'value' => count( $pending ), 'format' => 'number', 'icon' => 'dashicons-update', 'class' => count( $pending ) > 0 ? 'warning' : 'success' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Applied This Month', 'ultraguard-pro' ), 'value' => (int) $stats['applied_month'], 'format' => 'number', 'icon' => 'dashicons-yes-alt', 'class' => 'success' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Failed Updates', 'ultraguard-pro' ), 'value' => (int) $stats['failed'], 'format' => 'number', 'icon' => 'dashicons-warning', 'class' => (int) $stats['failed'] > 0 ? 'danger' : 'secondary' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Last Check', 'ultraguard-pro' ), 'value' => ! empty( $stats['last_check'] ) ? $this->format_date_time( (string) $stats['last_check'] ) : __( 'Never', 'ultraguard-pro' ), 'format' => 'text', 'icon' => 'dashicons-clock', 'class' => 'info' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Pending Updates', 'ultraguard-security-suite' ), 'value' => count( $pending ), 'format' => 'number', 'icon' => 'dashicons-update', 'class' => count( $pending ) > 0 ? 'warning' : 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Applied This Month', 'ultraguard-security-suite' ), 'value' => (int) $stats['applied_month'], 'format' => 'number', 'icon' => 'dashicons-yes-alt', 'class' => 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Failed Updates', 'ultraguard-security-suite' ), 'value' => (int) $stats['failed'], 'format' => 'number', 'icon' => 'dashicons-warning', 'class' => (int) $stats['failed'] > 0 ? 'danger' : 'secondary' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Last Check', 'ultraguard-security-suite' ), 'value' => ! empty( $stats['last_check'] ) ? $this->format_date_time( (string) $stats['last_check'] ) : __( 'Never', 'ultraguard-security-suite' ), 'format' => 'text', 'icon' => 'dashicons-clock', 'class' => 'info' ] ],
                     ],
                 ],
                 [
                     'type'  => 'card',
-                    'title' => __( 'Pending Updates', 'ultraguard-pro' ),
+                    'title' => __( 'Pending Updates', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-update',
                     'data'  => [
                         [
                             'type'       => 'data-table',
                             'id'         => 'auto-updater-pending',
                             'columns'    => [
-                                'component'     => [ 'title' => __( 'Component', 'ultraguard-pro' ) ],
-                                'type'          => [ 'title' => __( 'Type', 'ultraguard-pro' ) ],
-                                'versions'      => [ 'title' => __( 'Current → New', 'ultraguard-pro' ) ],
-                                'vulnerability' => [ 'title' => __( 'Vulnerability', 'ultraguard-pro' ) ],
-                                'actions'       => [ 'title' => __( 'Actions', 'ultraguard-pro' ) ],
+                                'component'     => [ 'title' => __( 'Component', 'ultraguard-security-suite' ) ],
+                                'type'          => [ 'title' => __( 'Type', 'ultraguard-security-suite' ) ],
+                                'versions'      => [ 'title' => __( 'Current → New', 'ultraguard-security-suite' ) ],
+                                'vulnerability' => [ 'title' => __( 'Vulnerability', 'ultraguard-security-suite' ) ],
+                                'actions'       => [ 'title' => __( 'Actions', 'ultraguard-security-suite' ) ],
                             ],
                             'data'       => $this->build_pending_rows( $pending ),
                             'searchable' => true,
@@ -80,7 +80,7 @@ class AutoUpdaterDashboard extends BasePage {
                             'span'      => 5,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Update Types This Month', 'ultraguard-pro' ),
+                                'title' => __( 'Update Types This Month', 'ultraguard-security-suite' ),
                                 'data'  => [
                                     [
                                         'type'       => 'chart',
@@ -101,17 +101,17 @@ class AutoUpdaterDashboard extends BasePage {
                             'span'      => 7,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Applied Updates History', 'ultraguard-pro' ),
+                                'title' => __( 'Applied Updates History', 'ultraguard-security-suite' ),
                                 'data'  => [
                                     [
                                         'type'       => 'data-table',
                                         'id'         => 'auto-updater-history',
                                         'columns'    => [
-                                            'status'     => [ 'title' => __( 'Status', 'ultraguard-pro' ) ],
-                                            'component'  => [ 'title' => __( 'Component', 'ultraguard-pro' ) ],
-                                            'versions'   => [ 'title' => __( 'Versions', 'ultraguard-pro' ) ],
-                                            'trigger'    => [ 'title' => __( 'Trigger', 'ultraguard-pro' ) ],
-                                            'date'       => [ 'title' => __( 'Date', 'ultraguard-pro' ) ],
+                                            'status'     => [ 'title' => __( 'Status', 'ultraguard-security-suite' ) ],
+                                            'component'  => [ 'title' => __( 'Component', 'ultraguard-security-suite' ) ],
+                                            'versions'   => [ 'title' => __( 'Versions', 'ultraguard-security-suite' ) ],
+                                            'trigger'    => [ 'title' => __( 'Trigger', 'ultraguard-security-suite' ) ],
+                                            'date'       => [ 'title' => __( 'Date', 'ultraguard-security-suite' ) ],
                                         ],
                                         'data'       => $this->build_log_rows( $log ),
                                         'searchable' => true,
@@ -136,11 +136,11 @@ class AutoUpdaterDashboard extends BasePage {
                 'component'     => esc_html( (string) $update['name'] ),
                 'type'          => [ 'content' => esc_html( ucfirst( (string) $update['type'] ) ), 'class' => 'info' ],
                 'versions'      => esc_html( (string) $update['old_version'] . ' → ' . (string) $update['new_version'] ),
-                'vulnerability' => esc_html( apply_filters( 'ultraguard_pro/vulnerability/get_component_status', __( 'Unknown', 'ultraguard-pro' ), $update ) ),
+                'vulnerability' => esc_html( apply_filters( 'ultraguard_pro/vulnerability/get_component_status', __( 'Unknown', 'ultraguard-security-suite' ), $update ) ),
                 'actions'       => $this->row_actions( [
                     [
                         'type' => 'button',
-                        'text' => __( 'Update', 'ultraguard-pro' ),
+                        'text' => __( 'Update', 'ultraguard-security-suite' ),
                         'button_style' => 'primary',
                         'ajax' => [
                             'action' => 'ultraguard_updater_apply_one',
@@ -153,7 +153,7 @@ class AutoUpdaterDashboard extends BasePage {
                     ],
                     [
                         'type' => 'button',
-                        'text' => __( 'Skip', 'ultraguard-pro' ),
+                        'text' => __( 'Skip', 'ultraguard-security-suite' ),
                         'button_style' => 'secondary',
                         'ajax' => [
                             'action' => 'ultraguard_updater_skip_update',

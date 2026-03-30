@@ -73,8 +73,8 @@ class PasskeysModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'passkeys',
-            'page_title'      => __( 'Passkeys', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Passkeys', 'ultraguard-pro' ),
+            'page_title'      => __( 'Passkeys', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Passkeys', 'ultraguard-security-suite' ),
             'capability'      => 'read',
             'scheme_callback' => [pages\PasskeysDashboard::class, $this->plugin ],
             'is_parent'       => false,
@@ -86,8 +86,8 @@ class PasskeysModule extends AbstractModule {
 
          $admin->register_page( [
             'id'              => 'passkey-setting',
-            'page_title'      => __( 'Passkeys Settings', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Passkeys Settings', 'ultraguard-pro' ),
+            'page_title'      => __( 'Passkeys Settings', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Passkeys Settings', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [pages\PasskeysSettings::class, $this->plugin ],
             'is_parent'       => false,
@@ -115,21 +115,21 @@ class PasskeysModule extends AbstractModule {
                     style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border:1px solid #ddd;border-radius:6px;background:#fff;font-size:14px;font-weight:600;cursor:pointer;width:100%;justify-content:center;"
                     data-nonce="<?php echo esc_attr( $nonce ); ?>">
                 <span class="dashicons dashicons-fingerprint" style="font-size:18px;width:18px;height:18px;"></span>
-                <?php esc_html_e( 'Sign in with Passkey', 'ultraguard-pro' ); ?>
+                <?php esc_html_e( 'Sign in with Passkey', 'ultraguard-security-suite' ); ?>
             </button>
             <p style="margin:8px 0 0;font-size:12px;">
                 <a href="#" id="ug-passkey-recovery-link" style="color:#646970;">
-                    <?php esc_html_e( 'Use a recovery code instead', 'ultraguard-pro' ); ?>
+                    <?php esc_html_e( 'Use a recovery code instead', 'ultraguard-security-suite' ); ?>
                 </a>
             </p>
             <div id="ug-passkey-recovery-form" style="display:none;margin-top:12px;">
                 <input type="text" id="ug-passkey-recovery-input"
-                       placeholder="<?php esc_attr_e( 'XXXXX-XXXXX-XXXXX-XXXXX', 'ultraguard-pro' ); ?>"
+                       placeholder="<?php esc_attr_e( 'XXXXX-XXXXX-XXXXX-XXXXX', 'ultraguard-security-suite' ); ?>"
                        style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;font-size:13px;">
                 <button type="button" id="ug-passkey-recovery-submit"
                         style="margin-top:8px;width:100%;padding:8px;background:#2271b1;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:600;"
                         data-nonce="<?php echo esc_attr( $nonce ); ?>">
-                    <?php esc_html_e( 'Verify Recovery Code', 'ultraguard-pro' ); ?>
+                    <?php esc_html_e( 'Verify Recovery Code', 'ultraguard-security-suite' ); ?>
                 </button>
             </div>
         </div>
@@ -148,9 +148,9 @@ class PasskeysModule extends AbstractModule {
         wp_localize_script( 'ultraguard-passkeys', 'ugPasskeys', [
             'ajaxurl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
-                'error_browser'  => __( 'Your browser does not support passkeys.', 'ultraguard-pro' ),
-                'error_auth'     => __( 'Authentication failed. Please try again.', 'ultraguard-pro' ),
-                'error_recovery' => __( 'Invalid recovery code. Please try again.', 'ultraguard-pro' ),
+                'error_browser'  => __( 'Your browser does not support passkeys.', 'ultraguard-security-suite' ),
+                'error_auth'     => __( 'Authentication failed. Please try again.', 'ultraguard-security-suite' ),
+                'error_recovery' => __( 'Invalid recovery code. Please try again.', 'ultraguard-security-suite' ),
             ],
         ] );
     }
@@ -184,9 +184,9 @@ class PasskeysModule extends AbstractModule {
             'ajaxurl' => self_admin_url( 'admin-ajax.php' ),
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
             'i18n'    => [
-                'error_browser'  => __( 'Your browser does not support passkeys.', 'ultraguard-pro' ),
-                'error_auth'     => __( 'Authentication failed. Please try again.', 'ultraguard-pro' ),
-                'error_recovery' => __( 'Invalid recovery code. Please try again.', 'ultraguard-pro' ),
+                'error_browser'  => __( 'Your browser does not support passkeys.', 'ultraguard-security-suite' ),
+                'error_auth'     => __( 'Authentication failed. Please try again.', 'ultraguard-security-suite' ),
+                'error_recovery' => __( 'Invalid recovery code. Please try again.', 'ultraguard-security-suite' ),
             ],
         ] );
     }
@@ -221,11 +221,11 @@ class PasskeysModule extends AbstractModule {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $current_ug   = sanitize_key( wp_unslash( $_GET['ug_page'] ?? '' ) );
 
-        if ( $current_page === 'ultraguard-pro-dashboard' && $current_ug === 'passkeys' ) {
+        if ( $current_page === 'ultraguard-security-suite-dashboard' && $current_ug === 'passkeys' ) {
             return;
         }
 
-        wp_safe_redirect( self_admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=passkeys&notice=enroll_required' ) );
+        wp_safe_redirect( self_admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=passkeys&notice=enroll_required' ) );
         exit;
     }
 

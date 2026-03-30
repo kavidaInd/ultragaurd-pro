@@ -70,8 +70,8 @@ class ComplianceReportsModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'compliance-reports',
-            'page_title'      => __( 'Compliance Reports', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Compliance Reports', 'ultraguard-pro' ),
+            'page_title'      => __( 'Compliance Reports', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Compliance Reports', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\ComplianceReportsDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'       => '',
@@ -82,8 +82,8 @@ class ComplianceReportsModule extends AbstractModule {
 
         $admin->register_page( [
             'id'              => 'compliance-reports-settings',
-            'page_title'      => __( 'Compliance Reports Settings', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Settings', 'ultraguard-pro' ),
+            'page_title'      => __( 'Compliance Reports Settings', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Settings', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\ComplianceReportsSettings( $this->plugin ), 'get_scheme' ],
             'parent_id'       => 'compliance-reports',
@@ -109,39 +109,39 @@ class ComplianceReportsModule extends AbstractModule {
         }
 
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
-            wp_die( esc_html__( 'You do not have permission to view this report.', 'ultraguard-pro' ), 403 );
+            wp_die( esc_html__( 'You do not have permission to view this report.', 'ultraguard-security-suite' ), 403 );
         }
 
         $nonce = sanitize_text_field( wp_unslash( $_GET['nonce'] ?? '' ) );
         if ( ! wp_verify_nonce( $nonce, 'ultraguard_print_report_' . $report_id ) ) {
-            wp_die( esc_html__( 'Security check failed. Please reload the reports page and try again.', 'ultraguard-pro' ), 403 );
+            wp_die( esc_html__( 'Security check failed. Please reload the reports page and try again.', 'ultraguard-security-suite' ), 403 );
         }
 
         $db    = $this->plugin->modules->get_db_tables();
         $table = $db ? $db->get_table( 'generated_reports' ) : null;
         if ( ! $table ) {
-            wp_die( esc_html__( 'Report database unavailable.', 'ultraguard-pro' ), 500 );
+            wp_die( esc_html__( 'Report database unavailable.', 'ultraguard-security-suite' ), 500 );
         }
 
         $report = $table->get( $report_id );
         if ( empty( $report['file_path'] ) || ! file_exists( $report['file_path'] ) ) {
-            wp_die( esc_html__( 'Report file not found. It may have been deleted.', 'ultraguard-pro' ), 404 );
+            wp_die( esc_html__( 'Report file not found. It may have been deleted.', 'ultraguard-security-suite' ), 404 );
         }
 
         // Path traversal guard — file must be inside uploads directory
         $upload_base = wp_normalize_path( wp_upload_dir()['basedir'] );
         $real_path   = wp_normalize_path( (string) realpath( $report['file_path'] ) );
         if ( '' === $real_path || ! str_starts_with( $real_path, $upload_base ) ) {
-            wp_die( esc_html__( 'Invalid report path.', 'ultraguard-pro' ), 403 );
+            wp_die( esc_html__( 'Invalid report path.', 'ultraguard-security-suite' ), 403 );
         }
 
         $html_content = file_get_contents( $real_path );
         if ( false === $html_content ) {
-            wp_die( esc_html__( 'Could not read the report file.', 'ultraguard-pro' ), 500 );
+            wp_die( esc_html__( 'Could not read the report file.', 'ultraguard-security-suite' ), 500 );
         }
 
         $report_title  = esc_html( (string) ( $report['report_title'] ?? 'Compliance Report' ) );
-        $dashboard_url = esc_url( admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=compliance-reports' ) );
+        $dashboard_url = esc_url( admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=compliance-reports' ) );
 
         $toolbar = '<div id="ug-print-toolbar" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#0f172a;color:#e2e8f0;padding:10px 24px;display:flex;align-items:center;gap:12px;font-family:system-ui,sans-serif;font-size:14px;box-shadow:0 2px 12px rgba(0,0,0,.4);">'
             . '<span style="flex:1;font-weight:600;color:#93c5fd;">&#128737; UltraGuard &mdash; ' . $report_title . '</span>'
@@ -207,19 +207,19 @@ class ComplianceReportsModule extends AbstractModule {
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
             'ajaxUrl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
-                'generating' => __( 'Generating report…', 'ultraguard-pro' ),
-                'generated'  => __( 'Report generated. Click Print / Save PDF in the table below.', 'ultraguard-pro' ),
-                'failed'     => __( 'Unable to generate the report. Please try again.', 'ultraguard-pro' ),
+                'generating' => __( 'Generating report…', 'ultraguard-security-suite' ),
+                'generated'  => __( 'Report generated. Click Print / Save PDF in the table below.', 'ultraguard-security-suite' ),
+                'failed'     => __( 'Unable to generate the report. Please try again.', 'ultraguard-security-suite' ),
             ],
         ] );
     }
 
     public function add_available_sections( array $sections ): array {
         return array_merge( $sections, [
-            'cover_page'                => __( 'Cover Page', 'ultraguard-pro' ),
-            'executive_summary'         => __( 'Executive Summary', 'ultraguard-pro' ),
-            'active_security_controls'  => __( 'Active Security Controls', 'ultraguard-pro' ),
-            'compliance_checklist'      => __( 'Compliance Checklist', 'ultraguard-pro' ),
+            'cover_page'                => __( 'Cover Page', 'ultraguard-security-suite' ),
+            'executive_summary'         => __( 'Executive Summary', 'ultraguard-security-suite' ),
+            'active_security_controls'  => __( 'Active Security Controls', 'ultraguard-security-suite' ),
+            'compliance_checklist'      => __( 'Compliance Checklist', 'ultraguard-security-suite' ),
         ] );
     }
 
@@ -296,32 +296,32 @@ class ComplianceReportsModule extends AbstractModule {
         MailManager::report( [
             'to'          => $email,
             /* translators: %s: string */
-            'subject'     => sprintf( __( 'UltraGuard Monthly Compliance Report: %s', 'ultraguard-pro' ), gmdate( 'F Y', strtotime( $to ) ) ),
-            'title'       => __( 'Monthly Compliance Report Ready', 'ultraguard-pro' ),
-            'message'     => __( 'UltraGuard generated your scheduled monthly security audit report and attached it to this email.', 'ultraguard-pro' ),
+            'subject'     => sprintf( __( 'UltraGuard Monthly Compliance Report: %s', 'ultraguard-security-suite' ), gmdate( 'F Y', strtotime( $to ) ) ),
+            'title'       => __( 'Monthly Compliance Report Ready', 'ultraguard-security-suite' ),
+            'message'     => __( 'UltraGuard generated your scheduled monthly security audit report and attached it to this email.', 'ultraguard-security-suite' ),
             'tone'        => 'info',
             'details'     => [
-                __( 'Report', 'ultraguard-pro' ) => $title,
-                __( 'Period', 'ultraguard-pro' ) => $from . ' to ' . $to,
-                __( 'Format', 'ultraguard-pro' ) => strtoupper( (string) ( $result['format'] ?? 'pdf' ) ),
+                __( 'Report', 'ultraguard-security-suite' ) => $title,
+                __( 'Period', 'ultraguard-security-suite' ) => $from . ' to ' . $to,
+                __( 'Format', 'ultraguard-security-suite' ) => strtoupper( (string) ( $result['format'] ?? 'pdf' ) ),
             ],
             'file_path'   => (string) ( $result['file_path'] ?? '' ),
             'filename'    => basename( (string) ( $result['file_path'] ?? '' ) ),
             'mime'        => 'application/pdf',
-            'cta_url'     => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=compliance-reports' ),
-            'cta_label'   => __( 'Open Compliance Reports', 'ultraguard-pro' ),
-            'footer_note' => __( 'Scheduled delivery from UltraGuard Compliance Reports.', 'ultraguard-pro' ),
+            'cta_url'     => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=compliance-reports' ),
+            'cta_label'   => __( 'Open Compliance Reports', 'ultraguard-security-suite' ),
+            'footer_note' => __( 'Scheduled delivery from UltraGuard Compliance Reports.', 'ultraguard-security-suite' ),
         ] );
     }
 
     private function build_cover_page( array $meta ): array {
         return [
-            'title'   => __( 'Cover Page', 'ultraguard-pro' ),
+            'title'   => __( 'Cover Page', 'ultraguard-security-suite' ),
             'content' => [
                 'site_url'     => home_url(),
-                'report_title' => $meta['title'] ?? __( 'Compliance Report', 'ultraguard-pro' ),
+                'report_title' => $meta['title'] ?? __( 'Compliance Report', 'ultraguard-security-suite' ),
                 'report_date'  => $meta['generated_at'] ?? current_time( 'mysql', true ),
-                'generated_by' => $meta['generated_by_name'] ?? __( 'System', 'ultraguard-pro' ),
+                'generated_by' => $meta['generated_by_name'] ?? __( 'System', 'ultraguard-security-suite' ),
                 'organization' => (string) $this->option( 'compliance_reports_organization_name', get_bloginfo( 'name' ) ),
             ],
         ];
@@ -333,7 +333,7 @@ class ComplianceReportsModule extends AbstractModule {
         $incidents       = (int) apply_filters( 'ultraguard_pro/compliance/total_incidents', 0, $type, $options );
 
         return [
-            'title'   => __( 'Executive Summary', 'ultraguard-pro' ),
+            'title'   => __( 'Executive Summary', 'ultraguard-security-suite' ),
             'content' => [
                 'security_score'  => $security_score,
                 'critical_issues' => $critical_issues,
@@ -353,12 +353,12 @@ class ComplianceReportsModule extends AbstractModule {
             $controls[] = [
                 'module_id' => $module_id,
                 'label'     => ucwords( str_replace( '_', ' ', $module_id ) ),
-                'status'    => $module ? __( 'Active', 'ultraguard-pro' ) : __( 'Unavailable', 'ultraguard-pro' ),
+                'status'    => $module ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Unavailable', 'ultraguard-security-suite' ),
             ];
         }
 
         return [
-            'title'   => __( 'Active Security Controls', 'ultraguard-pro' ),
+            'title'   => __( 'Active Security Controls', 'ultraguard-security-suite' ),
             'content' => $controls,
         ];
     }
@@ -383,7 +383,7 @@ class ComplianceReportsModule extends AbstractModule {
         ];
 
         return [
-            'title'   => __( 'Compliance Checklist', 'ultraguard-pro' ),
+            'title'   => __( 'Compliance Checklist', 'ultraguard-security-suite' ),
             'content' => $requirements[ $type ] ?? $requirements['security_audit'],
         ];
     }

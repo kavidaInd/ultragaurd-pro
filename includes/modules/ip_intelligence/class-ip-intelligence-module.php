@@ -74,8 +74,8 @@ class IpIntelligenceModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'ip-intelligence',
-            'page_title'      => __( 'IP Intelligence', 'ultraguard-pro' ),
-            'menu_title'      => __( 'IP Intelligence', 'ultraguard-pro' ),
+            'page_title'      => __( 'IP Intelligence', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'IP Intelligence', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\IpIntelligenceDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'       => '',
@@ -86,8 +86,8 @@ class IpIntelligenceModule extends AbstractModule {
 
         $admin->register_page( [
             'id'              => 'ip-intelligence-settings',
-            'page_title'      => __( 'IP Intelligence Settings', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Settings', 'ultraguard-pro' ),
+            'page_title'      => __( 'IP Intelligence Settings', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Settings', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\IpIntelligenceSettings( $this->plugin ), 'get_scheme' ],
             'parent_id'       => 'ip-intelligence',

@@ -57,40 +57,40 @@ class IpIntelligenceDashboard extends BasePage {
         $data = [
             ! $is_pro ? $this->pro_upsell_card( 'ip_intelligence' ) : [],
             $preview_mode ? $this->soft_gated_preview_data_notice(
-                __( 'IP Reputation & Threat Intelligence', 'ultraguard-pro' ),
-                __( 'The feed counts, reputation categories, and IP rows below are curated sample intelligence records. Upgrade to sync your own live threat feed and investigate real visitors.', 'ultraguard-pro' )
+                __( 'IP Reputation & Threat Intelligence', 'ultraguard-security-suite' ),
+                __( 'The feed counts, reputation categories, and IP rows below are curated sample intelligence records. Upgrade to sync your own live threat feed and investigate real visitors.', 'ultraguard-security-suite' )
             ) : [],
 
             [ 'type' => 'grid', 'columns' => 12, 'gap' => '16px', 'items' => [
-                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Threat Feed IPs', 'ultraguard-pro' ), 'value' => $stats['feed_total'], 'format' => 'number', 'icon' => 'dashicons-shield-alt', 'class' => 'info' ] ],
-                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Synced Today', 'ultraguard-pro' ), 'value' => $stats['synced_today'], 'format' => 'number', 'icon' => 'dashicons-update', 'class' => 'success' ] ],
-                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Blocked by Intel (24h)', 'ultraguard-pro' ), 'value' => $stats['blocked_24h'], 'format' => 'number', 'icon' => 'dashicons-lock', 'class' => $stats['blocked_24h'] > 0 ? 'warning' : 'success' ] ],
-                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Last Sync', 'ultraguard-pro' ), 'value' => $last_sync ? $this->format_time_ago( $last_sync ) : __( 'Never', 'ultraguard-pro' ), 'format' => 'text', 'icon' => 'dashicons-clock', 'class' => 'secondary' ] ],
+                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Threat Feed IPs', 'ultraguard-security-suite' ), 'value' => $stats['feed_total'], 'format' => 'number', 'icon' => 'dashicons-shield-alt', 'class' => 'info' ] ],
+                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Synced Today', 'ultraguard-security-suite' ), 'value' => $stats['synced_today'], 'format' => 'number', 'icon' => 'dashicons-update', 'class' => 'success' ] ],
+                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Blocked by Intel (24h)', 'ultraguard-security-suite' ), 'value' => $stats['blocked_24h'], 'format' => 'number', 'icon' => 'dashicons-lock', 'class' => $stats['blocked_24h'] > 0 ? 'warning' : 'success' ] ],
+                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Last Sync', 'ultraguard-security-suite' ), 'value' => $last_sync ? $this->format_time_ago( $last_sync ) : __( 'Never', 'ultraguard-security-suite' ), 'format' => 'text', 'icon' => 'dashicons-clock', 'class' => 'secondary' ] ],
             ] ],
             [ 'type' => 'grid', 'columns' => 12, 'gap' => '16px', 'items' => [
-                [ 'span' => 4, 'component' => $this->source_card( __( 'AbuseIPDB', 'ultraguard-pro' ), ! empty( $this->settings->get_option( 'ip_intelligence_abuseipdb_api_key', '' ) ) || $preview_mode, (string) ( $summary['abuseipdb'] ?? 0 ) ) ],
-                [ 'span' => 4, 'component' => $this->source_card( __( 'Spamhaus', 'ultraguard-pro' ), (bool) $this->settings->get_option( 'ip_intelligence_enable_spamhaus', true ) || $preview_mode, (string) ( $summary['spamhaus'] ?? 0 ) ) ],
-                [ 'span' => 4, 'component' => $this->source_card( __( 'UltraGuard Network', 'ultraguard-pro' ), true, (string) ( $summary['ultraguard_network'] ?? 0 ) ) ],
+                [ 'span' => 4, 'component' => $this->source_card( __( 'AbuseIPDB', 'ultraguard-security-suite' ), ! empty( $this->settings->get_option( 'ip_intelligence_abuseipdb_api_key', '' ) ) || $preview_mode, (string) ( $summary['abuseipdb'] ?? 0 ) ) ],
+                [ 'span' => 4, 'component' => $this->source_card( __( 'Spamhaus', 'ultraguard-security-suite' ), (bool) $this->settings->get_option( 'ip_intelligence_enable_spamhaus', true ) || $preview_mode, (string) ( $summary['spamhaus'] ?? 0 ) ) ],
+                [ 'span' => 4, 'component' => $this->source_card( __( 'UltraGuard Network', 'ultraguard-security-suite' ), true, (string) ( $summary['ultraguard_network'] ?? 0 ) ) ],
             ] ],
-            [ 'type' => 'card', 'title' => __( 'IP Lookup Tool', 'ultraguard-pro' ), 'icon' => 'dashicons-search', 'data' => [
-                [ 'type' => 'text', 'name' => 'ip-intelligence-lookup', 'label' => __( 'Enter an IP address', 'ultraguard-pro' ), 'value' => '' ],
-                [ 'type' => 'button', 'text' => __( 'Look Up IP', 'ultraguard-pro' ), 'button_style' => 'primary', 'ajax' => [ 'action' => 'ultraguard_ip_intel_lookup_ip', 'nonce' => $this->create_nonce( 'ultraguard_admin_nonce' ), 'data' => [] ] ],
+            [ 'type' => 'card', 'title' => __( 'IP Lookup Tool', 'ultraguard-security-suite' ), 'icon' => 'dashicons-search', 'data' => [
+                [ 'type' => 'text', 'name' => 'ip-intelligence-lookup', 'label' => __( 'Enter an IP address', 'ultraguard-security-suite' ), 'value' => '' ],
+                [ 'type' => 'button', 'text' => __( 'Look Up IP', 'ultraguard-security-suite' ), 'button_style' => 'primary', 'ajax' => [ 'action' => 'ultraguard_ip_intel_lookup_ip', 'nonce' => $this->create_nonce( 'ultraguard_admin_nonce' ), 'data' => [] ] ],
             ] ],
             [ 'type' => 'grid', 'columns' => 12, 'gap' => '20px', 'items' => [
-                [ 'span' => 6, 'component' => [ 'type' => 'card', 'title' => __( 'Top Threat Categories', 'ultraguard-pro' ), 'data' => [ [ 'type' => 'chart', 'chart_type' => 'bar', 'height' => '250px', 'labels' => array_map( static fn( $r ) => $r['threat_category'], $stats['categories'] ), 'datasets' => [ [ 'label' => __( 'IPs', 'ultraguard-pro' ), 'data' => array_map( static fn( $r ) => (int) $r['total'], $stats['categories'] ), 'backgroundColor' => '#155eef' ] ] ] ] ] ],
-                [ 'span' => 6, 'component' => [ 'type' => 'card', 'title' => __( 'Blocked Requests (30 Days)', 'ultraguard-pro' ), 'data' => [ [ 'type' => 'chart', 'chart_type' => 'line', 'height' => '250px', 'labels' => array_keys( $stats['blocks_30d'] ), 'datasets' => [ [ 'label' => __( 'Blocked', 'ultraguard-pro' ), 'data' => array_values( $stats['blocks_30d'] ), 'borderColor' => '#b42318', 'backgroundColor' => 'rgba(180,35,24,0.08)', 'fill' => true ] ] ] ] ] ],
+                [ 'span' => 6, 'component' => [ 'type' => 'card', 'title' => __( 'Top Threat Categories', 'ultraguard-security-suite' ), 'data' => [ [ 'type' => 'chart', 'chart_type' => 'bar', 'height' => '250px', 'labels' => array_map( static fn( $r ) => $r['threat_category'], $stats['categories'] ), 'datasets' => [ [ 'label' => __( 'IPs', 'ultraguard-security-suite' ), 'data' => array_map( static fn( $r ) => (int) $r['total'], $stats['categories'] ), 'backgroundColor' => '#155eef' ] ] ] ] ] ],
+                [ 'span' => 6, 'component' => [ 'type' => 'card', 'title' => __( 'Blocked Requests (30 Days)', 'ultraguard-security-suite' ), 'data' => [ [ 'type' => 'chart', 'chart_type' => 'line', 'height' => '250px', 'labels' => array_keys( $stats['blocks_30d'] ), 'datasets' => [ [ 'label' => __( 'Blocked', 'ultraguard-security-suite' ), 'data' => array_values( $stats['blocks_30d'] ), 'borderColor' => '#b42318', 'backgroundColor' => 'rgba(180,35,24,0.08)', 'fill' => true ] ] ] ] ] ],
             ] ],
-            [ 'type' => 'card', 'title' => __( 'Threat Feed', 'ultraguard-pro' ), 'icon' => 'dashicons-list-view', 'data' => [ [
+            [ 'type' => 'card', 'title' => __( 'Threat Feed', 'ultraguard-security-suite' ), 'icon' => 'dashicons-list-view', 'data' => [ [
                 'type'       => 'data-table',
                 'id'         => 'ip-intelligence-feed-table',
                 'columns'    => [
-                    'ip'         => [ 'title' => __( 'IP', 'ultraguard-pro' ), 'sortable' => true ],
-                    'category'   => [ 'title' => __( 'Category', 'ultraguard-pro' ) ],
-                    'confidence' => [ 'title' => __( 'Confidence', 'ultraguard-pro' ) ],
-                    'source'     => [ 'title' => __( 'Source', 'ultraguard-pro' ) ],
-                    'country'    => [ 'title' => __( 'Country', 'ultraguard-pro' ) ],
-                    'last_seen'  => [ 'title' => __( 'Last Seen', 'ultraguard-pro' ) ],
-                    'actions'    => [ 'title' => __( 'Actions', 'ultraguard-pro' ) ],
+                    'ip'         => [ 'title' => __( 'IP', 'ultraguard-security-suite' ), 'sortable' => true ],
+                    'category'   => [ 'title' => __( 'Category', 'ultraguard-security-suite' ) ],
+                    'confidence' => [ 'title' => __( 'Confidence', 'ultraguard-security-suite' ) ],
+                    'source'     => [ 'title' => __( 'Source', 'ultraguard-security-suite' ) ],
+                    'country'    => [ 'title' => __( 'Country', 'ultraguard-security-suite' ) ],
+                    'last_seen'  => [ 'title' => __( 'Last Seen', 'ultraguard-security-suite' ) ],
+                    'actions'    => [ 'title' => __( 'Actions', 'ultraguard-security-suite' ) ],
                 ],
                 'data'       => $this->feed_rows( $rows ),
                 'searchable' => true,
@@ -103,14 +103,14 @@ class IpIntelligenceDashboard extends BasePage {
             'id'        => 'ip-intelligence-dashboard',
             'page_slug' => 'ip-intelligence',
             'header'    => [
-                'title'    => __( 'IP Reputation & Threat Intelligence', 'ultraguard-pro' ),
-                'subtitle' => __( 'Track hostile IPs from AbuseIPDB, Spamhaus, and the UltraGuard network, and auto-block malicious visitors.', 'ultraguard-pro' ),
+                'title'    => __( 'IP Reputation & Threat Intelligence', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Track hostile IPs from AbuseIPDB, Spamhaus, and the UltraGuard network, and auto-block malicious visitors.', 'ultraguard-security-suite' ),
                 'actions'  => [
-                    $this->create_ajax_button( __( 'Sync Now', 'ultraguard-pro' ), 'ultraguard_ip_intel_sync_now', [], 'primary', 'dashicons-update' ),
-                    $this->create_url_button( __( 'Settings', 'ultraguard-pro' ), $this->get_page_url( 'ip-intelligence-settings' ), 'secondary', 'dashicons-admin-settings' ),
+                    $this->create_ajax_button( __( 'Sync Now', 'ultraguard-security-suite' ), 'ultraguard_ip_intel_sync_now', [], 'primary', 'dashicons-update' ),
+                    $this->create_url_button( __( 'Settings', 'ultraguard-security-suite' ), $this->get_page_url( 'ip-intelligence-settings' ), 'secondary', 'dashicons-admin-settings' ),
                 ],
             ],
-            'data'      => $this->prepend_soft_gated_module_notice( 'ip_intelligence', __( 'IP Reputation & Threat Intelligence', 'ultraguard-pro' ), array_values( array_filter( $data ) ) ),
+            'data'      => $this->prepend_soft_gated_module_notice( 'ip_intelligence', __( 'IP Reputation & Threat Intelligence', 'ultraguard-security-suite' ), array_values( array_filter( $data ) ) ),
             'form'      => [ 'enable' => false ],
         ];
     }
@@ -120,9 +120,9 @@ class IpIntelligenceDashboard extends BasePage {
             'type'  => 'card',
             'title' => $title,
             'data'  => [
-                [ 'type' => 'paragraph', 'content' => $enabled ? __( 'Enabled', 'ultraguard-pro' ) : __( 'Disabled', 'ultraguard-pro' ) ],
+                [ 'type' => 'paragraph', 'content' => $enabled ? __( 'Enabled', 'ultraguard-security-suite' ) : __( 'Disabled', 'ultraguard-security-suite' ) ],
                 /* translators: %s: string */
-                [ 'type' => 'paragraph', 'content' => sprintf( __( 'Last sync additions: %s', 'ultraguard-pro' ), $count ) ],
+                [ 'type' => 'paragraph', 'content' => sprintf( __( 'Last sync additions: %s', 'ultraguard-security-suite' ), $count ) ],
             ],
         ];
     }
@@ -137,10 +137,10 @@ class IpIntelligenceDashboard extends BasePage {
                 'confidence' => [ 'content' => (int) ( $row['confidence'] ?? 0 ) . '%', 'class' => ( (int) ( $row['confidence'] ?? 0 ) ) >= 80 ? 'danger' : 'info' ],
                 'source'     => esc_html( (string) ( $row['source'] ?? '' ) ),
                 'country'    => esc_html( (string) ( $row['country_code'] ?? '' ) ),
-                'last_seen'  => esc_html( ! empty( $row['last_seen_at'] ) ? $this->format_date_time( $row['last_seen_at'] ) : __( 'Unknown', 'ultraguard-pro' ) ),
+                'last_seen'  => esc_html( ! empty( $row['last_seen_at'] ) ? $this->format_date_time( $row['last_seen_at'] ) : __( 'Unknown', 'ultraguard-security-suite' ) ),
                 'actions'    => $this->row_actions( [
-                    [ 'type' => 'button', 'text' => __( 'Remove', 'ultraguard-pro' ), 'button_style' => 'danger', 'ajax' => [ 'action' => 'ultraguard_ip_intel_remove_entry', 'nonce' => $this->create_nonce( 'ultraguard_admin_nonce' ), 'data' => [ 'id' => (int) $row['id'] ] ] ],
-                    [ 'type' => 'button', 'text' => __( 'Look Up', 'ultraguard-pro' ), 'button_style' => 'secondary', 'ajax' => [ 'action' => 'ultraguard_ip_intel_lookup_ip', 'nonce' => $this->create_nonce( 'ultraguard_admin_nonce' ), 'data' => [ 'ip' => (string) ( $row['ip_address'] ?? '' ) ] ] ],
+                    [ 'type' => 'button', 'text' => __( 'Remove', 'ultraguard-security-suite' ), 'button_style' => 'danger', 'ajax' => [ 'action' => 'ultraguard_ip_intel_remove_entry', 'nonce' => $this->create_nonce( 'ultraguard_admin_nonce' ), 'data' => [ 'id' => (int) $row['id'] ] ] ],
+                    [ 'type' => 'button', 'text' => __( 'Look Up', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'ajax' => [ 'action' => 'ultraguard_ip_intel_lookup_ip', 'nonce' => $this->create_nonce( 'ultraguard_admin_nonce' ), 'data' => [ 'ip' => (string) ( $row['ip_address'] ?? '' ) ] ] ],
                 ] ),
             ];
         }

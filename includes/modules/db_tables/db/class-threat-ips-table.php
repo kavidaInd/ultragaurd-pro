@@ -6,7 +6,7 @@
  * The firewall module can fast-check this table at init priority 1 before any WAF logic.
  *
  * Source types:
- *   'cloud_blacklist'  — IPs that have attacked other UltraGuard-protected sites
+ *   'cloud_blacklist'  — IPs that have attacked other UltraGuard secured sites
  *   'crowd_report'     — IPs reported by the community via ServerCommunication::push_event()
  *   'manual'           — Admin-entered via the IP Management page
  *

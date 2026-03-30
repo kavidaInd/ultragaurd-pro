@@ -201,12 +201,12 @@ class ActionRenderer extends BaseRenderer {
                         'ajax_action'      => '',
                         'nonce'            => '',
                         'confirm_message'  => '',
-                        'text'             => __( 'Process', 'ultraguard-pro' ),
+                        'text'             => __( 'Process', 'ultraguard-security-suite' ),
                         'class'            => '',
                         'button_style'     => 'primary',
                         'button_type'      => 'button',
                         'size'             => 'medium',
-                        'loading_text'     => __( 'Processing...', 'ultraguard-pro' ),
+                        'loading_text'     => __( 'Processing...', 'ultraguard-security-suite' ),
                         'method'           => 'POST',
                         'ajax_data'        => [],
                     ] );
@@ -218,9 +218,9 @@ class ActionRenderer extends BaseRenderer {
                         'class'      => '',
                         'id'         => '',
                         'name'       => 'bulk_action',
-                        'button_text' => __( 'Apply', 'ultraguard-pro' ),
+                        'button_text' => __( 'Apply', 'ultraguard-security-suite' ),
                         'button_size' => 'medium',
-                        'empty_text' => __( 'Bulk Actions', 'ultraguard-pro' ),
+                        'empty_text' => __( 'Bulk Actions', 'ultraguard-security-suite' ),
                     ] );
                     break;
 
@@ -260,7 +260,7 @@ class ActionRenderer extends BaseRenderer {
                 case 'render_submit':
                     self::$default_schemes[ $cache_key ] = wp_parse_args( $custom, [
                         'button_style' => 'primary',
-                        'text'         => __( 'Submit', 'ultraguard-pro' ),
+                        'text'         => __( 'Submit', 'ultraguard-security-suite' ),
                         'size'         => 'medium',
                         'class'        => '',
                         'id'           => '',
@@ -272,7 +272,7 @@ class ActionRenderer extends BaseRenderer {
                 case 'render_reset':
                     self::$default_schemes[ $cache_key ] = wp_parse_args( $custom, [
                         'button_style' => 'secondary',
-                        'text'         => __( 'Reset', 'ultraguard-pro' ),
+                        'text'         => __( 'Reset', 'ultraguard-security-suite' ),
                         'size'         => 'medium',
                         'class'        => '',
                         'id'           => '',
@@ -1073,7 +1073,7 @@ class ActionRenderer extends BaseRenderer {
         $wrapper_attrs = [
             'class'      => implode( ' ', array_filter( $classes ) ),
             'role'       => 'group',
-            'aria-label' => __( 'Action buttons', 'ultraguard-pro' ),
+            'aria-label' => __( 'Action buttons', 'ultraguard-security-suite' ),
         ];
 
         if ( ! empty( $scheme['id'] ) ) {

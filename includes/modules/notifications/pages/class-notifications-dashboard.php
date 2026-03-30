@@ -58,16 +58,16 @@ class NotificationsDashboard extends BasePage {
             'class'     => 'ultraguard-notifications-dashboard-page',
 
             'header' => [
-                'title'    => __( 'Notifications', 'ultraguard-pro' ),
-                'subtitle' => __( 'Monitor security alert delivery, manage rules and review notification history.', 'ultraguard-pro' ),
+                'title'    => __( 'Notifications', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Monitor security alert delivery, manage rules and review notification history.', 'ultraguard-security-suite' ),
                 'badge'    => [
-                    'text'       => $delivery_rate . '% ' . __( 'Delivery Rate', 'ultraguard-pro' ),
+                    'text'       => $delivery_rate . '% ' . __( 'Delivery Rate', 'ultraguard-security-suite' ),
                     'badge_type' => $delivery_rate >= 95 ? 'success' : ( $delivery_rate >= 80 ? 'warning' : 'danger' ),
                 ],
                 'actions' => [
-                    $this->create_ajax_button( __( 'Refresh Stats',   'ultraguard-pro' ), 'ultraguard_notif_refresh_stats', [], 'secondary', 'dashicons-update'    ),
-                    $this->create_ajax_button( __( 'Send Test Email', 'ultraguard-pro' ), 'ultraguard_notif_send_test',     [ 'channel' => 'email', 'recipient' => get_option( 'admin_email' ) ], 'secondary', 'dashicons-email-alt' ),
-                    $this->create_url_button(  __( 'Add Alert Rule',  'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-rules' ), 'primary', 'dashicons-plus-alt' ),
+                    $this->create_ajax_button( __( 'Refresh Stats',   'ultraguard-security-suite' ), 'ultraguard_notif_refresh_stats', [], 'secondary', 'dashicons-update'    ),
+                    $this->create_ajax_button( __( 'Send Test Email', 'ultraguard-security-suite' ), 'ultraguard_notif_send_test',     [ 'channel' => 'email', 'recipient' => get_option( 'admin_email' ) ], 'secondary', 'dashicons-email-alt' ),
+                    $this->create_url_button(  __( 'Add Alert Rule',  'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications-rules' ), 'primary', 'dashicons-plus-alt' ),
                 ],
             ],
 
@@ -78,15 +78,15 @@ class NotificationsDashboard extends BasePage {
                     'columns' => 12,
                     'gap'     => '16px',
                     'items'   => [
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Sent Today',      'ultraguard-pro' ), 'value' => $sent_today,    'format' => 'number',     'icon' => 'dashicons-email-alt',    'class' => 'info'    ] ],
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Sent This Month', 'ultraguard-pro' ), 'value' => $sent_month,    'format' => 'number',     'icon' => 'dashicons-calendar-alt', 'class' => 'info'    ] ],
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Failed',          'ultraguard-pro' ), 'value' => $failed,        'format' => 'number',     'icon' => 'dashicons-warning',      'class' => $failed > 0 ? 'danger' : 'success' ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Sent Today',      'ultraguard-security-suite' ), 'value' => $sent_today,    'format' => 'number',     'icon' => 'dashicons-email-alt',    'class' => 'info'    ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Sent This Month', 'ultraguard-security-suite' ), 'value' => $sent_month,    'format' => 'number',     'icon' => 'dashicons-calendar-alt', 'class' => 'info'    ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Failed',          'ultraguard-security-suite' ), 'value' => $failed,        'format' => 'number',     'icon' => 'dashicons-warning',      'class' => $failed > 0 ? 'danger' : 'success' ] ],
                         [ 'span' => 4, 'component' => [
-                            'type'  => 'stat-card', 'title' => __( 'Active Rules', 'ultraguard-pro' ), 'value' => $active_rules, 'format' => 'number', 'icon' => 'dashicons-filter', 'class' => $active_rules > 0 ? 'success' : 'secondary',
-                            'trend' => [ 'direction' => 'neutral', 'value' => $total_rules, 'text' => __( 'total', 'ultraguard-pro' ) ],
+                            'type'  => 'stat-card', 'title' => __( 'Active Rules', 'ultraguard-security-suite' ), 'value' => $active_rules, 'format' => 'number', 'icon' => 'dashicons-filter', 'class' => $active_rules > 0 ? 'success' : 'secondary',
+                            'trend' => [ 'direction' => 'neutral', 'value' => $total_rules, 'text' => __( 'total', 'ultraguard-security-suite' ) ],
                         ] ],
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Sent',      'ultraguard-pro' ), 'value' => $total_sent,    'format' => 'number',     'icon' => 'dashicons-email',        'class' => 'info'    ] ],
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Delivery Rate',   'ultraguard-pro' ), 'value' => $delivery_rate, 'format' => 'percentage', 'icon' => 'dashicons-chart-bar',    'class' => $delivery_rate >= 95 ? 'success' : 'warning' ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Sent',      'ultraguard-security-suite' ), 'value' => $total_sent,    'format' => 'number',     'icon' => 'dashicons-email',        'class' => 'info'    ] ],
+                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Delivery Rate',   'ultraguard-security-suite' ), 'value' => $delivery_rate, 'format' => 'percentage', 'icon' => 'dashicons-chart-bar',    'class' => $delivery_rate >= 95 ? 'success' : 'warning' ] ],
                     ],
                 ],
 
@@ -100,7 +100,7 @@ class NotificationsDashboard extends BasePage {
                             'span'      => 8,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Notification Volume — Last 7 Days', 'ultraguard-pro' ),
+                                'title' => __( 'Notification Volume — Last 7 Days', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-chart-line',
                                 'data'  => [
                                     [
@@ -109,8 +109,8 @@ class NotificationsDashboard extends BasePage {
                                         'height'     => '220px',
                                         'labels'     => $chart_sent['labels'],
                                         'datasets'   => [
-                                            [ 'label' => __( 'Sent',   'ultraguard-pro' ), 'data' => $chart_sent['data'],   'borderColor' => '#22c55e', 'backgroundColor' => 'rgba(34,197,94,0.08)',  'tension' => 0.4, 'fill' => true ],
-                                            [ 'label' => __( 'Failed', 'ultraguard-pro' ), 'data' => $chart_failed['data'], 'borderColor' => '#dc2626', 'backgroundColor' => 'rgba(220,38,38,0.08)',  'tension' => 0.4, 'fill' => true ],
+                                            [ 'label' => __( 'Sent',   'ultraguard-security-suite' ), 'data' => $chart_sent['data'],   'borderColor' => '#22c55e', 'backgroundColor' => 'rgba(34,197,94,0.08)',  'tension' => 0.4, 'fill' => true ],
+                                            [ 'label' => __( 'Failed', 'ultraguard-security-suite' ), 'data' => $chart_failed['data'], 'borderColor' => '#dc2626', 'backgroundColor' => 'rgba(220,38,38,0.08)',  'tension' => 0.4, 'fill' => true ],
                                         ],
                                         'security_theme' => true,
                                     ],
@@ -126,17 +126,17 @@ class NotificationsDashboard extends BasePage {
                                 'items'   => [
                                     [ 'component' => [
                                         'type'  => 'card',
-                                        'title' => __( 'Recently Sent', 'ultraguard-pro' ),
+                                        'title' => __( 'Recently Sent', 'ultraguard-security-suite' ),
                                         'icon'  => 'dashicons-email-alt',
                                         'data'  => [ [ 'type' => 'list', 'items' => $sent_items ] ],
                                     ] ],
                                     [ 'component' => [
                                         'type'    => 'card',
-                                        'title'   => __( 'Failed Deliveries', 'ultraguard-pro' ),
+                                        'title'   => __( 'Failed Deliveries', 'ultraguard-security-suite' ),
                                         'icon'    => 'dashicons-warning',
                                         'data'    => [ [ 'type' => 'list', 'items' => $failed_items ] ],
                                         'footer'  => ! empty( $recent_failed )
-                                            ? $this->create_ajax_button( __( 'Retry Failed', 'ultraguard-pro' ), 'ultraguard_notif_retry_failed', [], 'secondary', 'dashicons-update' )
+                                            ? $this->create_ajax_button( __( 'Retry Failed', 'ultraguard-security-suite' ), 'ultraguard_notif_retry_failed', [], 'secondary', 'dashicons-update' )
                                             : null,
                                     ] ],
                                 ],
@@ -148,18 +148,18 @@ class NotificationsDashboard extends BasePage {
                 // Quick navigation
                 [
                     'type'  => 'card',
-                    'title' => __( 'Quick Navigation', 'ultraguard-pro' ),
+                    'title' => __( 'Quick Navigation', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-admin-links',
                     'data'  => [
                         [
                             'type'      => 'button-group',
                             'alignment' => 'center',
                             'buttons'   => [
-                                $this->create_url_button( __( 'Alert Rules',  'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-rules' ), 'primary',   'dashicons-filter'         ),
-                                $this->create_url_button( __( 'Channels',     'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-channels' ), 'secondary', 'dashicons-admin-links'    ),
-                                $this->create_url_button( __( 'Log',          'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-log' ), 'secondary', 'dashicons-list-view'      ),
-                                $this->create_url_button( __( 'Statistics',   'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-statistics' ), 'secondary', 'dashicons-chart-bar'      ),
-                                $this->create_url_button( __( 'Settings',     'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-settings' ), 'secondary', 'dashicons-admin-settings' ),
+                                $this->create_url_button( __( 'Alert Rules',  'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications-rules' ), 'primary',   'dashicons-filter'         ),
+                                $this->create_url_button( __( 'Channels',     'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications-channels' ), 'secondary', 'dashicons-admin-links'    ),
+                                $this->create_url_button( __( 'Log',          'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications-log' ), 'secondary', 'dashicons-list-view'      ),
+                                $this->create_url_button( __( 'Statistics',   'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications-statistics' ), 'secondary', 'dashicons-chart-bar'      ),
+                                $this->create_url_button( __( 'Settings',     'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications-settings' ), 'secondary', 'dashicons-admin-settings' ),
                             ],
                         ],
                     ],
@@ -180,7 +180,7 @@ class NotificationsDashboard extends BasePage {
      */
     private function build_sent_list_items( array $rows ): array {
         if ( empty( $rows ) ) {
-            return [ [ 'icon' => 'dashicons-email', 'text' => __( 'No notifications sent yet.', 'ultraguard-pro' ) ] ];
+            return [ [ 'icon' => 'dashicons-email', 'text' => __( 'No notifications sent yet.', 'ultraguard-security-suite' ) ] ];
         }
         $items = [];
         foreach ( $rows as $r ) {
@@ -204,7 +204,7 @@ class NotificationsDashboard extends BasePage {
      */
     private function build_failed_list_items( array $rows ): array {
         if ( empty( $rows ) ) {
-            return [ [ 'icon' => 'dashicons-yes-alt', 'text' => __( 'No failed deliveries.', 'ultraguard-pro' ) ] ];
+            return [ [ 'icon' => 'dashicons-yes-alt', 'text' => __( 'No failed deliveries.', 'ultraguard-security-suite' ) ] ];
         }
         $items = [];
         foreach ( $rows as $r ) {

@@ -36,24 +36,24 @@ class UptimeMonitorNotifications {
         }
 
         /* translators: %s: string */
-        $subject = sprintf( __( 'UltraGuard Uptime Monitor: site status changed to %s', 'ultraguard-pro' ), strtoupper( $new_status ) );
+        $subject = sprintf( __( 'UltraGuard Uptime Monitor: site status changed to %s', 'ultraguard-security-suite' ), strtoupper( $new_status ) );
         MailManager::notification( [
             'to'        => $email,
             'subject'   => $subject,
-            'title'     => __( 'Site status changed', 'ultraguard-pro' ),
+            'title'     => __( 'Site status changed', 'ultraguard-security-suite' ),
             'message'   => 'up' === $new_status
-                ? __( 'Your site has recovered and is responding again.', 'ultraguard-pro' )
-                : __( 'UltraGuard detected a downtime or degraded uptime event.', 'ultraguard-pro' ),
+                ? __( 'Your site has recovered and is responding again.', 'ultraguard-security-suite' )
+                : __( 'UltraGuard detected a downtime or degraded uptime event.', 'ultraguard-security-suite' ),
             'tone'      => 'up' === $new_status ? 'success' : 'danger',
             'details'   => [
-                __( 'URL', 'ultraguard-pro' )             => (string) ( $current['check_url'] ?? home_url() ),
-                __( 'Previous status', 'ultraguard-pro' ) => (string) ( $previous['status'] ?? 'unknown' ),
-                __( 'Current status', 'ultraguard-pro' )  => $new_status,
-                __( 'Response code', 'ultraguard-pro' )   => (string) ( $current['response_code'] ?? '' ),
-                __( 'Checked at', 'ultraguard-pro' )      => (string) ( $current['created_at'] ?? current_time( 'mysql', true ) ),
+                __( 'URL', 'ultraguard-security-suite' )             => (string) ( $current['check_url'] ?? home_url() ),
+                __( 'Previous status', 'ultraguard-security-suite' ) => (string) ( $previous['status'] ?? 'unknown' ),
+                __( 'Current status', 'ultraguard-security-suite' )  => $new_status,
+                __( 'Response code', 'ultraguard-security-suite' )   => (string) ( $current['response_code'] ?? '' ),
+                __( 'Checked at', 'ultraguard-security-suite' )      => (string) ( $current['created_at'] ?? current_time( 'mysql', true ) ),
             ],
-            'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=uptime-monitor' ),
-            'cta_label' => __( 'Open Uptime Monitor', 'ultraguard-pro' ),
+            'cta_url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=uptime-monitor' ),
+            'cta_label' => __( 'Open Uptime Monitor', 'ultraguard-security-suite' ),
         ] );
     }
 
@@ -75,21 +75,21 @@ class UptimeMonitorNotifications {
         }
 
         /* translators: %d: integer */
-        $subject = sprintf( __( 'UltraGuard SSL Alert: certificate expires in %d day(s)', 'ultraguard-pro' ), $days );
+        $subject = sprintf( __( 'UltraGuard SSL Alert: certificate expires in %d day(s)', 'ultraguard-security-suite' ), $days );
         MailManager::notification( [
             'to'        => $email,
             'subject'   => $subject,
-            'title'     => __( 'SSL certificate expiry warning', 'ultraguard-pro' ),
-            'message'   => __( 'Your SSL certificate is approaching expiry and should be renewed soon.', 'ultraguard-pro' ),
+            'title'     => __( 'SSL certificate expiry warning', 'ultraguard-security-suite' ),
+            'message'   => __( 'Your SSL certificate is approaching expiry and should be renewed soon.', 'ultraguard-security-suite' ),
             'tone'      => $days < 7 ? 'danger' : 'warning',
             'details'   => [
-                __( 'Domain', 'ultraguard-pro' )         => (string) ( $ssl['domain'] ?? wp_parse_url( home_url(), PHP_URL_HOST ) ),
-                __( 'Expiry date', 'ultraguard-pro' )    => (string) ( $ssl['expiry_date'] ?? '' ),
-                __( 'Days remaining', 'ultraguard-pro' ) => $days,
-                __( 'Issuer', 'ultraguard-pro' )         => (string) ( $ssl['issuer'] ?? '' ),
+                __( 'Domain', 'ultraguard-security-suite' )         => (string) ( $ssl['domain'] ?? wp_parse_url( home_url(), PHP_URL_HOST ) ),
+                __( 'Expiry date', 'ultraguard-security-suite' )    => (string) ( $ssl['expiry_date'] ?? '' ),
+                __( 'Days remaining', 'ultraguard-security-suite' ) => $days,
+                __( 'Issuer', 'ultraguard-security-suite' )         => (string) ( $ssl['issuer'] ?? '' ),
             ],
-            'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=uptime-monitor' ),
-            'cta_label' => __( 'Review SSL Status', 'ultraguard-pro' ),
+            'cta_url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=uptime-monitor' ),
+            'cta_label' => __( 'Review SSL Status', 'ultraguard-security-suite' ),
         ] );
     }
 }

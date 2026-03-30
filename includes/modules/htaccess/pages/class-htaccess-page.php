@@ -36,26 +36,26 @@ class HtaccessPage extends BasePage {
             'class'     => 'ultraguard-htaccess-page',
             'header'    => [
                 'id'       => 'htaccess-header',
-                'title'    => __( '.htaccess Manager', 'ultraguard-pro' ),
-                'subtitle' => __( 'View, edit and harden your WordPress .htaccess file with automatic backup', 'ultraguard-pro' ),
+                'title'    => __( '.htaccess Manager', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'View, edit and harden your WordPress .htaccess file with automatic backup', 'ultraguard-security-suite' ),
                 'actions'  => [
                     $this->create_ajax_button(
-                        __( 'Save .htaccess', 'ultraguard-pro' ),
+                        __( 'Save .htaccess', 'ultraguard-security-suite' ),
                         'ultraguard_htaccess_save',
                         [],
                         'primary',
                         'dashicons-saved',
-                        __( 'Save changes to .htaccess? A backup will be created first.', 'ultraguard-pro' )
+                        __( 'Save changes to .htaccess? A backup will be created first.', 'ultraguard-security-suite' )
                     ),
                     $this->create_ajax_button(
-                        __( 'Refresh', 'ultraguard-pro' ),
+                        __( 'Refresh', 'ultraguard-security-suite' ),
                         'ultraguard_htaccess_read',
                         [],
                         'secondary',
                         'dashicons-update'
                     ),
                     $this->create_ajax_button(
-                        __( 'Backup Now', 'ultraguard-pro' ),
+                        __( 'Backup Now', 'ultraguard-security-suite' ),
                         'ultraguard_create_htaccess_backup',
                         [],
                         'secondary',
@@ -71,25 +71,25 @@ class HtaccessPage extends BasePage {
                     'tabs' => [
                         [
                             'id'       => 'editor',
-                            'label'    => __( 'Editor', 'ultraguard-pro' ),
+                            'label'    => __( 'Editor', 'ultraguard-security-suite' ),
                             'icon'     => 'dashicons-edit',
                             'children' => [ $this->editor_content() ],
                         ],
                         [
                             'id'       => 'presets',
-                            'label'    => __( 'Security Presets', 'ultraguard-pro' ),
+                            'label'    => __( 'Security Presets', 'ultraguard-security-suite' ),
                             'icon'     => 'dashicons-shield-alt',
                             'children' => [ $this->presets_content() ],
                         ],
                         [
                             'id'       => 'backups',
-                            'label'    => __( 'Backups', 'ultraguard-pro' ),
+                            'label'    => __( 'Backups', 'ultraguard-security-suite' ),
                             'icon'     => 'dashicons-backup',
                             'children' => [ $this->backups_content() ],
                         ],
                         [
                             'id'       => 'settings',
-                            'label'    => __( 'Settings', 'ultraguard-pro' ),
+                            'label'    => __( 'Settings', 'ultraguard-security-suite' ),
                             'icon'     => 'dashicons-admin-settings',
                             'children' => [ $this->settings_content() ],
                         ],
@@ -114,8 +114,8 @@ class HtaccessPage extends BasePage {
                     'responsive' => [ 'sm' => 12, 'md' => 6, 'lg' => 3 ],
                     'component'  => [
                         'type'   => 'stat-card',
-                        'title'  => __( 'File Exists', 'ultraguard-pro' ),
-                        'value'  => $exists ? __( 'Yes', 'ultraguard-pro' ) : __( 'No', 'ultraguard-pro' ),
+                        'title'  => __( 'File Exists', 'ultraguard-security-suite' ),
+                        'value'  => $exists ? __( 'Yes', 'ultraguard-security-suite' ) : __( 'No', 'ultraguard-security-suite' ),
                         'format' => 'string',
                         'icon'   => 'dashicons-media-text',
                         'class'  => $exists ? 'success' : 'danger',
@@ -126,8 +126,8 @@ class HtaccessPage extends BasePage {
                     'responsive' => [ 'sm' => 12, 'md' => 6, 'lg' => 3 ],
                     'component'  => [
                         'type'   => 'stat-card',
-                        'title'  => __( 'Writable', 'ultraguard-pro' ),
-                        'value'  => $writable ? __( 'Yes', 'ultraguard-pro' ) : __( 'No', 'ultraguard-pro' ),
+                        'title'  => __( 'Writable', 'ultraguard-security-suite' ),
+                        'value'  => $writable ? __( 'Yes', 'ultraguard-security-suite' ) : __( 'No', 'ultraguard-security-suite' ),
                         'format' => 'string',
                         'icon'   => 'dashicons-edit',
                         'class'  => $writable ? 'success' : 'warning',
@@ -138,7 +138,7 @@ class HtaccessPage extends BasePage {
                     'responsive' => [ 'sm' => 12, 'md' => 6, 'lg' => 3 ],
                     'component'  => [
                         'type'   => 'stat-card',
-                        'title'  => __( 'File Size', 'ultraguard-pro' ),
+                        'title'  => __( 'File Size', 'ultraguard-security-suite' ),
                         'value'  => $size ? $this->format_file_size( $size ) : '—',
                         'format' => 'string',
                         'icon'   => 'dashicons-database',
@@ -150,8 +150,8 @@ class HtaccessPage extends BasePage {
                     'responsive' => [ 'sm' => 12, 'md' => 6, 'lg' => 3 ],
                     'component'  => [
                         'type'   => 'stat-card',
-                        'title'  => __( 'Last Modified', 'ultraguard-pro' ),
-                        'value'  => $modified ? $this->format_time_ago( $modified ) : __( 'Unknown', 'ultraguard-pro' ),
+                        'title'  => __( 'Last Modified', 'ultraguard-security-suite' ),
+                        'value'  => $modified ? $this->format_time_ago( $modified ) : __( 'Unknown', 'ultraguard-security-suite' ),
                         'format' => 'string',
                         'icon'   => 'dashicons-clock',
                         'class'  => 'info',
@@ -177,13 +177,13 @@ class HtaccessPage extends BasePage {
                         'type'  => 'alert-box',
                         'alert_type' => 'warning',
                         'icon'  => 'dashicons-warning',
-                        'message' => __( 'Editing .htaccess incorrectly can break your site. A backup is created automatically before saving.', 'ultraguard-pro' ),
+                        'message' => __( 'Editing .htaccess incorrectly can break your site. A backup is created automatically before saving.', 'ultraguard-security-suite' ),
                     ],
                 ],
                 [
                     'component' => [
                         'type'  => 'card',
-                        'title' => __( '.htaccess Content', 'ultraguard-pro' ),
+                        'title' => __( '.htaccess Content', 'ultraguard-security-suite' ),
                         'icon'  => 'dashicons-edit',
                         'data'  => [
                             [
@@ -199,19 +199,19 @@ class HtaccessPage extends BasePage {
                             'alignment' => 'right',
                             'buttons'   => [
                                 $this->create_ajax_button(
-                                    __( 'Validate Syntax', 'ultraguard-pro' ),
+                                    __( 'Validate Syntax', 'ultraguard-security-suite' ),
                                     'ultraguard_validate_htaccess_syntax',
                                     [],
                                     'secondary',
                                     'dashicons-yes-alt'
                                 ),
                                 $this->create_ajax_button(
-                                    __( 'Save .htaccess', 'ultraguard-pro' ),
+                                    __( 'Save .htaccess', 'ultraguard-security-suite' ),
                                     'ultraguard_htaccess_save',
                                     [],
                                     'primary',
                                     'dashicons-saved',
-                                    __( 'Save changes to .htaccess?', 'ultraguard-pro' )
+                                    __( 'Save changes to .htaccess?', 'ultraguard-security-suite' )
                                 ),
                             ],
                         ],
@@ -227,43 +227,43 @@ class HtaccessPage extends BasePage {
         $presets = [
             [
                 'key'         => 'protect_wp_includes',
-                'title'       => __( 'Protect wp-includes', 'ultraguard-pro' ),
-                'description' => __( 'Blocks direct access to PHP files in the wp-includes directory.', 'ultraguard-pro' ),
+                'title'       => __( 'Protect wp-includes', 'ultraguard-security-suite' ),
+                'description' => __( 'Blocks direct access to PHP files in the wp-includes directory.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-shield',
                 'risk'        => 'low',
             ],
             [
                 'key'         => 'disable_directory_listing',
-                'title'       => __( 'Disable Directory Listing', 'ultraguard-pro' ),
-                'description' => __( 'Prevents Apache from listing directory contents when no index file exists.', 'ultraguard-pro' ),
+                'title'       => __( 'Disable Directory Listing', 'ultraguard-security-suite' ),
+                'description' => __( 'Prevents Apache from listing directory contents when no index file exists.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-media-archive',
                 'risk'        => 'low',
             ],
             [
                 'key'         => 'protect_wp_config',
-                'title'       => __( 'Protect wp-config.php', 'ultraguard-pro' ),
-                'description' => __( 'Blocks all external access to wp-config.php.', 'ultraguard-pro' ),
+                'title'       => __( 'Protect wp-config.php', 'ultraguard-security-suite' ),
+                'description' => __( 'Blocks all external access to wp-config.php.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-lock',
                 'risk'        => 'low',
             ],
             [
                 'key'         => 'block_xmlrpc',
-                'title'       => __( 'Block XML-RPC', 'ultraguard-pro' ),
-                'description' => __( 'Disables XML-RPC endpoint to prevent brute-force and DDoS amplification attacks.', 'ultraguard-pro' ),
+                'title'       => __( 'Block XML-RPC', 'ultraguard-security-suite' ),
+                'description' => __( 'Disables XML-RPC endpoint to prevent brute-force and DDoS amplification attacks.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-no',
                 'risk'        => 'medium',
             ],
             [
                 'key'         => 'security_headers',
-                'title'       => __( 'Add Security Headers', 'ultraguard-pro' ),
-                'description' => __( 'Adds X-Frame-Options, X-XSS-Protection, X-Content-Type-Options headers.', 'ultraguard-pro' ),
+                'title'       => __( 'Add Security Headers', 'ultraguard-security-suite' ),
+                'description' => __( 'Adds X-Frame-Options, X-XSS-Protection, X-Content-Type-Options headers.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-admin-network',
                 'risk'        => 'low',
             ],
             [
                 'key'         => 'block_hotlinking',
-                'title'       => __( 'Block Image Hotlinking', 'ultraguard-pro' ),
-                'description' => __( 'Prevents other sites from directly linking to your images.', 'ultraguard-pro' ),
+                'title'       => __( 'Block Image Hotlinking', 'ultraguard-security-suite' ),
+                'description' => __( 'Prevents other sites from directly linking to your images.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-format-image',
                 'risk'        => 'low',
             ],
@@ -277,7 +277,7 @@ class HtaccessPage extends BasePage {
                 'title' => $preset['title'],
                 'icon'  => $preset['icon'],
                 'badge' => [
-                    'text'       => ucfirst( $preset['risk'] ) . ' ' . __( 'risk', 'ultraguard-pro' ),
+                    'text'       => ucfirst( $preset['risk'] ) . ' ' . __( 'risk', 'ultraguard-security-suite' ),
                     'badge_type' => $risk_badge_type,
                 ],
                 'data'  => [
@@ -291,13 +291,13 @@ class HtaccessPage extends BasePage {
                     'alignment' => 'left',
                     'buttons'   => [
                         $this->create_ajax_button(
-                            __( 'Apply Preset', 'ultraguard-pro' ),
+                            __( 'Apply Preset', 'ultraguard-security-suite' ),
                             'ultraguard_insert_template',
                             [ 'preset' => $preset['key'] ],
                             'secondary',
                             'dashicons-plus-alt',
                             /* translators: %s: string */
-                            sprintf( __( 'Apply the "%s" preset to your .htaccess?', 'ultraguard-pro' ), $preset['title'] )
+                            sprintf( __( 'Apply the "%s" preset to your .htaccess?', 'ultraguard-security-suite' ), $preset['title'] )
                         ),
                     ],
                 ],
@@ -314,14 +314,14 @@ class HtaccessPage extends BasePage {
                         'type'       => 'alert-box',
                         'alert_type' => 'info',
                         'icon'       => 'dashicons-info',
-                        'message'    => __( 'Apply pre-built security rules to your .htaccess. Each preset appends a clearly marked block so you can easily review or remove it.', 'ultraguard-pro' ),
+                        'message'    => __( 'Apply pre-built security rules to your .htaccess. Each preset appends a clearly marked block so you can easily review or remove it.', 'ultraguard-security-suite' ),
                     ],
                 ],
                 [
                     'component' => [
                         'type'    => 'card-grid',
                         'columns' => 2,
-                        'title'   => __( 'Available Presets', 'ultraguard-pro' ),
+                        'title'   => __( 'Available Presets', 'ultraguard-security-suite' ),
                         'cards'   => array_map( function( $c ) {
                             // card-grid expects simple cards; wrap content appropriately
                             return [
@@ -375,11 +375,11 @@ class HtaccessPage extends BasePage {
                 [
                     'component' => [
                         'type'  => 'card',
-                        'title' => __( 'Backup History', 'ultraguard-pro' ),
+                        'title' => __( 'Backup History', 'ultraguard-security-suite' ),
                         'icon'  => 'dashicons-backup',
                         'actions' => [
                             $this->create_ajax_button(
-                                __( 'Create Backup', 'ultraguard-pro' ),
+                                __( 'Create Backup', 'ultraguard-security-suite' ),
                                 'ultraguard_create_htaccess_backup',
                                 [],
                                 'primary',
@@ -392,19 +392,19 @@ class HtaccessPage extends BasePage {
                                     'type'       => 'alert-box',
                                     'alert_type' => 'info',
                                     'icon'       => 'dashicons-info',
-                                    'message'    => __( 'No backups found. Backups are created automatically when you save changes.', 'ultraguard-pro' ),
+                                    'message'    => __( 'No backups found. Backups are created automatically when you save changes.', 'ultraguard-security-suite' ),
                                 ]
                                 : [
                                     'type'    => 'data-table',
                                     'id'      => 'htaccess-backups-table',
                                     'columns' => [
-                                        'file_name'  => [ 'title' => __( 'Backup File', 'ultraguard-pro' ) ],
-                                        'file_size'  => [ 'title' => __( 'Size',        'ultraguard-pro' ) ],
-                                        'created_at' => [ 'title' => __( 'Created',     'ultraguard-pro' ), 'sortable' => true ],
+                                        'file_name'  => [ 'title' => __( 'Backup File', 'ultraguard-security-suite' ) ],
+                                        'file_size'  => [ 'title' => __( 'Size',        'ultraguard-security-suite' ) ],
+                                        'created_at' => [ 'title' => __( 'Created',     'ultraguard-security-suite' ), 'sortable' => true ],
                                     ],
                                     'data'        => $backups,
                                     'pagination'  => [ 'enabled' => true, 'page_size' => 10 ],
-                                    'empty_state' => [ 'title' => __( 'No backups found', 'ultraguard-pro' ) ],
+                                    'empty_state' => [ 'title' => __( 'No backups found', 'ultraguard-security-suite' ) ],
                                 ],
                         ],
                     ],
@@ -427,12 +427,12 @@ class HtaccessPage extends BasePage {
                     'responsive' => [ 'md' => 12, 'lg' => 6 ],
                     'component'  => [
                         'type'  => 'card',
-                        'title' => __( 'Backup Settings', 'ultraguard-pro' ),
+                        'title' => __( 'Backup Settings', 'ultraguard-security-suite' ),
                         'icon'  => 'dashicons-backup',
                         'data'  => [
-                            [ 'type' => 'toggle', 'name' => 'htaccess_auto_backup',      'label' => __( 'Auto-Backup Before Save', 'ultraguard-pro' ), 'description' => __( 'Create a backup automatically before each save', 'ultraguard-pro' ), 'default' => true ],
-                            [ 'type' => 'number', 'name' => 'htaccess_backup_keep',      'label' => __( 'Backups to Keep',         'ultraguard-pro' ), 'description' => __( 'Number of backup copies to retain',             'ultraguard-pro' ), 'min' => 1, 'max' => 100, 'default' => 10 ],
-                            [ 'type' => 'toggle', 'name' => 'htaccess_backup_on_change', 'label' => __( 'Backup on External Change','ultraguard-pro' ), 'description' => __( 'Detect and backup when another plugin modifies the file', 'ultraguard-pro' ), 'default' => false ],
+                            [ 'type' => 'toggle', 'name' => 'htaccess_auto_backup',      'label' => __( 'Auto-Backup Before Save', 'ultraguard-security-suite' ), 'description' => __( 'Create a backup automatically before each save', 'ultraguard-security-suite' ), 'default' => true ],
+                            [ 'type' => 'number', 'name' => 'htaccess_backup_keep',      'label' => __( 'Backups to Keep',         'ultraguard-security-suite' ), 'description' => __( 'Number of backup copies to retain',             'ultraguard-security-suite' ), 'min' => 1, 'max' => 100, 'default' => 10 ],
+                            [ 'type' => 'toggle', 'name' => 'htaccess_backup_on_change', 'label' => __( 'Backup on External Change','ultraguard-security-suite' ), 'description' => __( 'Detect and backup when another plugin modifies the file', 'ultraguard-security-suite' ), 'default' => false ],
                         ],
                     ],
                 ],
@@ -441,20 +441,20 @@ class HtaccessPage extends BasePage {
                     'responsive' => [ 'md' => 12, 'lg' => 6 ],
                     'component'  => [
                         'type'  => 'card',
-                        'title' => __( 'Editor Settings', 'ultraguard-pro' ),
+                        'title' => __( 'Editor Settings', 'ultraguard-security-suite' ),
                         'icon'  => 'dashicons-edit',
                         'data'  => [
-                            [ 'type' => 'toggle', 'name' => 'htaccess_syntax_highlight', 'label' => __( 'Syntax Highlighting',  'ultraguard-pro' ), 'default' => true  ],
-                            [ 'type' => 'toggle', 'name' => 'htaccess_line_numbers',     'label' => __( 'Show Line Numbers',   'ultraguard-pro' ), 'default' => true  ],
-                            [ 'type' => 'toggle', 'name' => 'htaccess_validate_on_save', 'label' => __( 'Validate on Save',    'ultraguard-pro' ), 'description' => __( 'Run basic syntax checks before saving', 'ultraguard-pro' ), 'default' => true  ],
-                            [ 'type' => 'toggle', 'name' => 'htaccess_track_changes',    'label' => __( 'Track Changes',       'ultraguard-pro' ), 'description' => __( 'Log who changed the file and when', 'ultraguard-pro' ),         'default' => true  ],
+                            [ 'type' => 'toggle', 'name' => 'htaccess_syntax_highlight', 'label' => __( 'Syntax Highlighting',  'ultraguard-security-suite' ), 'default' => true  ],
+                            [ 'type' => 'toggle', 'name' => 'htaccess_line_numbers',     'label' => __( 'Show Line Numbers',   'ultraguard-security-suite' ), 'default' => true  ],
+                            [ 'type' => 'toggle', 'name' => 'htaccess_validate_on_save', 'label' => __( 'Validate on Save',    'ultraguard-security-suite' ), 'description' => __( 'Run basic syntax checks before saving', 'ultraguard-security-suite' ), 'default' => true  ],
+                            [ 'type' => 'toggle', 'name' => 'htaccess_track_changes',    'label' => __( 'Track Changes',       'ultraguard-security-suite' ), 'description' => __( 'Log who changed the file and when', 'ultraguard-security-suite' ),         'default' => true  ],
                         ],
                         'footer' => [
                             'type'      => 'button-group',
                             'alignment' => 'right',
                             'buttons'   => [
                                 $this->create_ajax_button(
-                                    __( 'Save Settings', 'ultraguard-pro' ),
+                                    __( 'Save Settings', 'ultraguard-security-suite' ),
                                     'ultraguard_save_htaccess_settings',
                                     [],
                                     'primary',

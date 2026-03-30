@@ -165,26 +165,26 @@ class LoginLimiterEngine {
         $to      = get_option( 'admin_email' );
         $subject = sprintf(
             /* translators: Placeholder values are inserted into this string. */
-            __( '[%s] Security Alert: IP Address Locked Out', 'ultraguard-pro' ),
+            __( '[%s] Security Alert: IP Address Locked Out', 'ultraguard-security-suite' ),
             get_bloginfo( 'name' )
         );
 
         MailManager::notification( [
             'to'        => $to,
             'subject'   => $subject,
-            'title'     => __( 'IP address locked out', 'ultraguard-pro' ),
-            'message'   => __( 'UltraGuard blocked further login attempts after repeated failures.', 'ultraguard-pro' ),
+            'title'     => __( 'IP address locked out', 'ultraguard-security-suite' ),
+            'message'   => __( 'UltraGuard blocked further login attempts after repeated failures.', 'ultraguard-security-suite' ),
             'tone'      => 'danger',
             'details'   => [
-                __( 'IP Address', 'ultraguard-pro' )         => $ip,
-                __( 'Username attempted', 'ultraguard-pro' ) => $username ?? __( 'Unknown', 'ultraguard-pro' ),
-                __( 'Failed attempts', 'ultraguard-pro' )    => $attempts,
+                __( 'IP Address', 'ultraguard-security-suite' )         => $ip,
+                __( 'Username attempted', 'ultraguard-security-suite' ) => $username ?? __( 'Unknown', 'ultraguard-security-suite' ),
+                __( 'Failed attempts', 'ultraguard-security-suite' )    => $attempts,
                 /* translators: %d: integer */
-                __( 'Lockout duration', 'ultraguard-pro' )   => sprintf( __( '%d minutes', 'ultraguard-pro' ), $duration_minutes ),
-                __( 'Site', 'ultraguard-pro' )               => get_bloginfo( 'url' ),
+                __( 'Lockout duration', 'ultraguard-security-suite' )   => sprintf( __( '%d minutes', 'ultraguard-security-suite' ), $duration_minutes ),
+                __( 'Site', 'ultraguard-security-suite' )               => get_bloginfo( 'url' ),
             ],
-            'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=lockouts' ),
-            'cta_label' => __( 'Manage Lockouts', 'ultraguard-pro' ),
+            'cta_url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=lockouts' ),
+            'cta_label' => __( 'Manage Lockouts', 'ultraguard-security-suite' ),
         ] );
     }
 

@@ -46,7 +46,7 @@ class ReportBuilderEngine extends BaseController {
                 'date_from'         => $date_from,
                 'date_to'           => $date_to,
                 'generated_at'      => current_time( 'mysql', true ),
-                'generated_by_name' => $user && $user->exists() ? $user->display_name : __( 'System', 'ultraguard-pro' ),
+                'generated_by_name' => $user && $user->exists() ? $user->display_name : __( 'System', 'ultraguard-security-suite' ),
                 'format'            => $format,
             ];
             $collected = $this->collect_sections( $type, [
@@ -438,7 +438,7 @@ tr:nth-child(even) td { background: #f9fafb; }
         }
 
         if ( ! is_array( $content ) ) {
-            return '<p>' . esc_html__( 'No data available.', 'ultraguard-pro' ) . '</p>';
+            return '<p>' . esc_html__( 'No data available.', 'ultraguard-security-suite' ) . '</p>';
         }
 
         $first = reset( $content );

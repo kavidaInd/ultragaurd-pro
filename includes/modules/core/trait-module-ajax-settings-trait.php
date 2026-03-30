@@ -35,7 +35,7 @@
  *           $this->verify(); // module-level nonce + cap check
  *           $data = $this->sanitize_fields( wp_unslash( $_POST ), $this->field_schema() );
  *           $this->plugin->settings->save_module_settings( 'mymodule', $data );
- *           wp_send_json_success( [ 'message' => __( 'Saved.', 'ultraguard-pro' ) ] );
+ *           wp_send_json_success( [ 'message' => __( 'Saved.', 'ultraguard-security-suite' ) ] );
  *       }
  *   }
  *

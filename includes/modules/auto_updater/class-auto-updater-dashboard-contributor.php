@@ -28,7 +28,7 @@ class AutoUpdaterDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-auto-updater-pending',
-            'title'    => __( 'Pending Updates', 'ultraguard-pro' ),
+            'title'    => __( 'Pending Updates', 'ultraguard-security-suite' ),
             'value'    => count( $pending ),
             'format'   => 'number',
             'icon'     => 'dashicons-update',
@@ -42,9 +42,9 @@ class AutoUpdaterDashboardContributor {
         do_action( 'ultraguard_dashboard_register_status', [
             'id'      => 'status-auto-updater',
             'icon'    => 'dashicons-update',
-            'text'    => __( 'Auto Updater', 'ultraguard-pro' ),
+            'text'    => __( 'Auto Updater', 'ultraguard-security-suite' ),
             'badge'   => [
-                'text'       => $failed > 0 ? __( 'Failures', 'ultraguard-pro' ) : __( 'Ready', 'ultraguard-pro' ),
+                'text'       => $failed > 0 ? __( 'Failures', 'ultraguard-security-suite' ) : __( 'Ready', 'ultraguard-security-suite' ),
                 'badge_type' => $failed > 0 ? 'danger' : 'success',
             ],
             'actions' => [
@@ -52,8 +52,8 @@ class AutoUpdaterDashboardContributor {
                     'type' => 'button',
                     'button_style' => 'secondary',
                     'size'  => 'small',
-                    'text' => __( 'Manage', 'ultraguard-pro' ),
-                    'url'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=auto-updater' ),
+                    'text' => __( 'Manage', 'ultraguard-security-suite' ),
+                    'url'  => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=auto-updater' ),
                 ],
             ],
         ] );

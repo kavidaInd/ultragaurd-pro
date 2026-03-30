@@ -29,7 +29,7 @@ class WooSecurityDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-woo-threats-found',
-            'title'    => __( 'Store Threat Findings', 'ultraguard-pro' ),
+            'title'    => __( 'Store Threat Findings', 'ultraguard-security-suite' ),
             'value'    => $threats,
             'format'   => 'number',
             'icon'     => 'dashicons-cart',
@@ -45,9 +45,9 @@ class WooSecurityDashboardContributor {
             'icon'    => 'dashicons-cart',
             'button_style' => 'secondary',
             'size'  => 'small',
-            'text'    => __( 'WooCommerce Security Mode', 'ultraguard-pro' ),
-            'badge'   => [ 'text' => __( 'Active', 'ultraguard-pro' ), 'badge_type' => 'success' ],
-            'actions' => [ [ 'type' => 'button', 'text' => __( 'Manage', 'ultraguard-pro' ) ] ],
+            'text'    => __( 'WooCommerce Security Mode', 'ultraguard-security-suite' ),
+            'badge'   => [ 'text' => __( 'Active', 'ultraguard-security-suite' ), 'badge_type' => 'success' ],
+            'actions' => [ [ 'type' => 'button', 'text' => __( 'Manage', 'ultraguard-security-suite' ) ] ],
         ] );
     }
 }

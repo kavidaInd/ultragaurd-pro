@@ -86,8 +86,8 @@ class NotificationsDispatcher {
         ];
 
         /* translators: %s: string */
-        $subject = sprintf( __( '[TEST] UltraGuard Pro — Notification Test from %s', 'ultraguard-pro' ), get_bloginfo( 'name' ) );
-        $message = __( "This is a test notification from UltraGuard Pro.\n\nIf you received this, your notification channel is working correctly.\n\nSite: {site_url}\nTime: {time}", 'ultraguard-pro' );
+        $subject = sprintf( __( '[TEST] UltraGuard Pro — Notification Test from %s', 'ultraguard-security-suite' ), get_bloginfo( 'name' ) );
+        $message = __( "This is a test notification from UltraGuard Pro.\n\nIf you received this, your notification channel is working correctly.\n\nSite: {site_url}\nTime: {time}", 'ultraguard-security-suite' );
         $message = $this->render( $message, $context );
 
         return match ( $channel ) {
@@ -113,13 +113,13 @@ class NotificationsDispatcher {
 
         $subject = sprintf(
             /* translators: %1$s: site name, %2$d: number of events in the digest. */
-            __( '[%1$s] Security Alert Digest — %2$d Event(s)', 'ultraguard-pro' ),
+            __( '[%1$s] Security Alert Digest — %2$d Event(s)', 'ultraguard-security-suite' ),
             $site_name,
             $count
         );
 
         /* translators: %1$s: string, %2$d: integer */
-        $lines = [ sprintf( __( 'UltraGuard Pro digest for %1$s — %2$d events since last digest:', 'ultraguard-pro' ), $site_name, $count ), '' ];
+        $lines = [ sprintf( __( 'UltraGuard Pro digest for %1$s — %2$d events since last digest:', 'ultraguard-security-suite' ), $site_name, $count ), '' ];
 
         foreach ( $queue as $i => $item ) {
             $ctx  = $item['context'] ?? [];
@@ -135,7 +135,7 @@ class NotificationsDispatcher {
 
         $lines[] = '';
         /* translators: %s: string */
-        $lines[] = sprintf( __( 'Manage notifications: %s', 'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications' ) );
+        $lines[] = sprintf( __( 'Manage notifications: %s', 'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications' ) );
 
         $this->send_email( $admin_email, $subject, implode( "\n", $lines ), [], [
             'event_type' => 'digest',
@@ -181,9 +181,9 @@ class NotificationsDispatcher {
             'message'     => $body,
             'tone'        => $this->map_tone( (string) ( $context['severity'] ?? 'info' ) ),
             'details'     => $this->extract_email_details( $context ),
-            'cta_url'     => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-log' ),
-            'cta_label'   => __( 'Open Notification Log', 'ultraguard-pro' ),
-            'footer_note' => __( 'This message was sent by UltraGuard Notifications.', 'ultraguard-pro' ),
+            'cta_url'     => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications-log' ),
+            'cta_label'   => __( 'Open Notification Log', 'ultraguard-security-suite' ),
+            'footer_note' => __( 'This message was sent by UltraGuard Notifications.', 'ultraguard-security-suite' ),
         ] );
     }
 
@@ -211,13 +211,13 @@ class NotificationsDispatcher {
     private function extract_email_details( array $context ): array {
         $details = [];
         $map     = [
-            __( 'Event', 'ultraguard-pro' )      => 'event_type',
-            __( 'Severity', 'ultraguard-pro' )   => 'severity',
-            __( 'Time', 'ultraguard-pro' )       => 'time',
-            __( 'IP Address', 'ultraguard-pro' ) => 'ip',
-            __( 'Username', 'ultraguard-pro' )   => 'username',
-            __( 'Count', 'ultraguard-pro' )      => 'count',
-            __( 'Site', 'ultraguard-pro' )       => 'site_url',
+            __( 'Event', 'ultraguard-security-suite' )      => 'event_type',
+            __( 'Severity', 'ultraguard-security-suite' )   => 'severity',
+            __( 'Time', 'ultraguard-security-suite' )       => 'time',
+            __( 'IP Address', 'ultraguard-security-suite' ) => 'ip',
+            __( 'Username', 'ultraguard-security-suite' )   => 'username',
+            __( 'Count', 'ultraguard-security-suite' )      => 'count',
+            __( 'Site', 'ultraguard-security-suite' )       => 'site_url',
         ];
 
         foreach ( $map as $label => $key ) {
@@ -380,7 +380,7 @@ class NotificationsDispatcher {
                 [
                     'type'  => 'button',
                     'text'  => [ 'type' => 'plain_text', 'text' => 'View Dashboard', 'emoji' => true ],
-                    'url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications' ),
+                    'url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications' ),
                     'style' => $severity === 'critical' ? 'danger' : 'primary',
                 ],
             ],
@@ -411,7 +411,7 @@ class NotificationsDispatcher {
         // Always available site tokens
         $replacements['{site_name}']    = get_bloginfo( 'name' );
         $replacements['{site_url}']     = home_url();
-        $replacements['{admin_url}']    = admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications' );
+        $replacements['{admin_url}']    = admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications' );
         $replacements['{current_time}'] = current_time( 'mysql', true );
 
         return strtr( $template, $replacements );

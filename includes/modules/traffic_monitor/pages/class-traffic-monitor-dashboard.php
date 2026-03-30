@@ -27,12 +27,12 @@ class TrafficMonitorDashboard extends BasePage {
 
         // Build header actions — hide export for free users
         $header_actions = [
-            $this->create_url_button( __( 'Settings', 'ultraguard-pro' ), $this->get_page_url( 'traffic-monitor-settings' ), 'secondary', 'dashicons-admin-settings' ),
+            $this->create_url_button( __( 'Settings', 'ultraguard-security-suite' ), $this->get_page_url( 'traffic-monitor-settings' ), 'secondary', 'dashicons-admin-settings' ),
         ];
         if ( $is_pro ) {
-            $header_actions[] = $this->create_ajax_button( __( 'Export CSV', 'ultraguard-pro' ), 'ultraguard_traffic_export', [], 'secondary', 'dashicons-download' );
+            $header_actions[] = $this->create_ajax_button( __( 'Export CSV', 'ultraguard-security-suite' ), 'ultraguard_traffic_export', [], 'secondary', 'dashicons-download' );
         }
-        $header_actions[] = $this->create_ajax_button( __( 'Clear Logs', 'ultraguard-pro' ), 'ultraguard_traffic_clear_logs', [], 'danger', 'dashicons-trash', __( 'Clear all traffic logs?', 'ultraguard-pro' ) );
+        $header_actions[] = $this->create_ajax_button( __( 'Clear Logs', 'ultraguard-security-suite' ), 'ultraguard_traffic_clear_logs', [], 'danger', 'dashicons-trash', __( 'Clear all traffic logs?', 'ultraguard-security-suite' ) );
 
         // ── Pre-build chart labels/data to avoid arrow fn nesting inside array_filter ──
         $timeline_labels = array_map( static function( $row ) {
@@ -69,12 +69,12 @@ class TrafficMonitorDashboard extends BasePage {
             } elseif ( '' !== $code ) {
                 $label_parts[] = trim( $this->country_flag( $code ) . ' ' . $code );
             } else {
-                $label_parts[] = __( 'Unknown', 'ultraguard-pro' );
+                $label_parts[] = __( 'Unknown', 'ultraguard-security-suite' );
             }
 
             $label_parts[] = sprintf(
                 /* translators: %s: text */
-                _n( '%s request', '%s requests', $count, 'ultraguard-pro' ),
+                _n( '%s request', '%s requests', $count, 'ultraguard-security-suite' ),
                 number_format_i18n( $count )
             );
             $label_parts[] = $share . '%';
@@ -98,7 +98,7 @@ class TrafficMonitorDashboard extends BasePage {
         // Retention / upsell hint for free users
         if ( ! $is_pro ) {
             $hint = $this->pro_retention_hint(
-                __( 'You are viewing the last 200 requests (24-hour window). Upgrade to Pro for unlimited traffic history, date-range filtering, and CSV export for incident response.', 'ultraguard-pro' ),
+                __( 'You are viewing the last 200 requests (24-hour window). Upgrade to Pro for unlimited traffic history, date-range filtering, and CSV export for incident response.', 'ultraguard-security-suite' ),
                 'traffic_history'
             );
             if ( ! empty( $hint ) ) {
@@ -112,40 +112,40 @@ class TrafficMonitorDashboard extends BasePage {
             'columns' => 12,
             'gap'     => '16px',
             'items'   => [
-                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Requests (24h)', 'ultraguard-pro' ), 'value' => $stats['total_requests'], 'format' => 'number', 'icon' => 'dashicons-chart-area', 'class' => 'info' ] ],
-                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Threats (24h)',  'ultraguard-pro' ), 'value' => $stats['threats'],        'format' => 'number', 'icon' => 'dashicons-warning',    'class' => $stats['threats'] > 0 ? 'warning' : 'success' ] ],
-                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Blocked (24h)', 'ultraguard-pro' ), 'value' => $stats['blocked'],        'format' => 'number', 'icon' => 'dashicons-shield',     'class' => $stats['blocked'] > 0 ? 'success' : 'secondary' ] ],
-                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Unique IPs (24h)', 'ultraguard-pro' ), 'value' => $stats['unique_ips'], 'format' => 'number', 'icon' => 'dashicons-networking', 'class' => 'info' ] ],
+                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Requests (24h)', 'ultraguard-security-suite' ), 'value' => $stats['total_requests'], 'format' => 'number', 'icon' => 'dashicons-chart-area', 'class' => 'info' ] ],
+                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Threats (24h)',  'ultraguard-security-suite' ), 'value' => $stats['threats'],        'format' => 'number', 'icon' => 'dashicons-warning',    'class' => $stats['threats'] > 0 ? 'warning' : 'success' ] ],
+                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Blocked (24h)', 'ultraguard-security-suite' ), 'value' => $stats['blocked'],        'format' => 'number', 'icon' => 'dashicons-shield',     'class' => $stats['blocked'] > 0 ? 'success' : 'secondary' ] ],
+                [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Unique IPs (24h)', 'ultraguard-security-suite' ), 'value' => $stats['unique_ips'], 'format' => 'number', 'icon' => 'dashicons-networking', 'class' => 'info' ] ],
             ],
         ];
 
         // Live controls / filter bar
         $data_sections[] = [
             'type'  => 'card',
-            'title' => __( 'Live Controls', 'ultraguard-pro' ),
+            'title' => __( 'Live Controls', 'ultraguard-security-suite' ),
             'icon'  => 'dashicons-update',
             'data'  => [
-                [ 'type' => 'toggle', 'name' => 'traffic-monitor-live-refresh', 'label' => __( 'Auto-refresh every 10 seconds', 'ultraguard-pro' ), 'value' => true ],
+                [ 'type' => 'toggle', 'name' => 'traffic-monitor-live-refresh', 'label' => __( 'Auto-refresh every 10 seconds', 'ultraguard-security-suite' ), 'value' => true ],
                 [
                     'type'    => 'grid',
                     'columns' => 12,
                     'gap'     => '12px',
                     'items'   => [
-                        [ 'span' => 3, 'component' => [ 'type' => 'text',   'name' => 'traffic-filter-ip',        'label' => __( 'IP address',  'ultraguard-pro' ), 'value' => '' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'select', 'name' => 'traffic-filter-threat',    'label' => __( 'Threat type', 'ultraguard-pro' ), 'options' => [
-                            [ 'value' => '',            'label' => __( 'All',         'ultraguard-pro' ) ],
-                            [ 'value' => 'clean',       'label' => __( 'Clean',       'ultraguard-pro' ) ],
-                            [ 'value' => 'brute_force', 'label' => __( 'Brute Force', 'ultraguard-pro' ) ],
-                            [ 'value' => 'sqli',        'label' => __( 'SQLi',        'ultraguard-pro' ) ],
-                            [ 'value' => 'xss',         'label' => __( 'XSS',         'ultraguard-pro' ) ],
-                            [ 'value' => 'scanner',     'label' => __( 'Scanner',     'ultraguard-pro' ) ],
-                            [ 'value' => 'spam',        'label' => __( 'Spam',        'ultraguard-pro' ) ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'text',   'name' => 'traffic-filter-ip',        'label' => __( 'IP address',  'ultraguard-security-suite' ), 'value' => '' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'select', 'name' => 'traffic-filter-threat',    'label' => __( 'Threat type', 'ultraguard-security-suite' ), 'options' => [
+                            [ 'value' => '',            'label' => __( 'All',         'ultraguard-security-suite' ) ],
+                            [ 'value' => 'clean',       'label' => __( 'Clean',       'ultraguard-security-suite' ) ],
+                            [ 'value' => 'brute_force', 'label' => __( 'Brute Force', 'ultraguard-security-suite' ) ],
+                            [ 'value' => 'sqli',        'label' => __( 'SQLi',        'ultraguard-security-suite' ) ],
+                            [ 'value' => 'xss',         'label' => __( 'XSS',         'ultraguard-security-suite' ) ],
+                            [ 'value' => 'scanner',     'label' => __( 'Scanner',     'ultraguard-security-suite' ) ],
+                            [ 'value' => 'spam',        'label' => __( 'Spam',        'ultraguard-security-suite' ) ],
                         ] ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'text', 'name' => 'traffic-filter-date-from', 'label' => __( 'Date from', 'ultraguard-pro' ), 'value' => '' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'text', 'name' => 'traffic-filter-date-to',   'label' => __( 'Date to',   'ultraguard-pro' ), 'value' => '' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'text', 'name' => 'traffic-filter-date-from', 'label' => __( 'Date from', 'ultraguard-security-suite' ), 'value' => '' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'text', 'name' => 'traffic-filter-date-to',   'label' => __( 'Date to',   'ultraguard-security-suite' ), 'value' => '' ] ],
                     ],
                 ],
-                [ 'type' => 'toggle', 'name' => 'traffic-filter-blocked-only', 'label' => __( 'Blocked only', 'ultraguard-pro' ), 'value' => false ],
+                [ 'type' => 'toggle', 'name' => 'traffic-filter-blocked-only', 'label' => __( 'Blocked only', 'ultraguard-security-suite' ), 'value' => false ],
             ],
         ];
 
@@ -159,15 +159,15 @@ class TrafficMonitorDashboard extends BasePage {
                     'span'      => 7,
                     'component' => [
                         'type'  => 'card',
-                        'title' => __( 'Requests over 24 Hours', 'ultraguard-pro' ),
+                        'title' => __( 'Requests over 24 Hours', 'ultraguard-security-suite' ),
                         'data'  => [ [
                             'type'       => 'chart',
                             'chart_type' => 'line',
                             'height'     => '250px',
                             'labels'     => $timeline_labels,
                             'datasets'   => [
-                                [ 'label' => __( 'Clean',      'ultraguard-pro' ), 'data' => $timeline_clean,  'borderColor' => '#157347', 'backgroundColor' => 'rgba(21,115,71,0.1)',  'fill' => true ],
-                                [ 'label' => __( 'Threatened', 'ultraguard-pro' ), 'data' => $timeline_threat, 'borderColor' => '#b42318', 'backgroundColor' => 'rgba(180,35,24,0.08)', 'fill' => true ],
+                                [ 'label' => __( 'Clean',      'ultraguard-security-suite' ), 'data' => $timeline_clean,  'borderColor' => '#157347', 'backgroundColor' => 'rgba(21,115,71,0.1)',  'fill' => true ],
+                                [ 'label' => __( 'Threatened', 'ultraguard-security-suite' ), 'data' => $timeline_threat, 'borderColor' => '#b42318', 'backgroundColor' => 'rgba(180,35,24,0.08)', 'fill' => true ],
                             ],
                         ] ],
                     ],
@@ -176,7 +176,7 @@ class TrafficMonitorDashboard extends BasePage {
                     'span'      => 5,
                     'component' => [
                         'type'  => 'card',
-                        'title' => __( 'Top Threat Types', 'ultraguard-pro' ),
+                        'title' => __( 'Top Threat Types', 'ultraguard-security-suite' ),
                         'data'  => [ [
                             'type'       => 'chart',
                             'chart_type' => 'pie',
@@ -196,7 +196,7 @@ class TrafficMonitorDashboard extends BasePage {
         $data_sections[] = [
             'type'  => 'card',
             'span'      => 5,
-            'title' => __( 'Top Source Countries', 'ultraguard-pro' ),
+            'title' => __( 'Top Source Countries', 'ultraguard-security-suite' ),
             'icon'  => 'dashicons-location-alt',
 
             'data'  => $country_bars,
@@ -205,20 +205,20 @@ class TrafficMonitorDashboard extends BasePage {
         // Live requests table
         $data_sections[] = [
             'type'  => 'card',
-            'title' => __( 'Live Requests', 'ultraguard-pro' ),
+            'title' => __( 'Live Requests', 'ultraguard-security-suite' ),
             'icon'  => 'dashicons-list-view',
             'data'  => [ [
                 'type'       => 'data-table',
                 'id'         => 'traffic-monitor-table',
                 'columns'    => [
-                    'time'     => [ 'title' => __( 'Time',     'ultraguard-pro' ), 'sortable' => true ],
-                    'ip'       => [ 'title' => __( 'IP',       'ultraguard-pro' ), 'sortable' => true ],
-                    'country'  => [ 'title' => __( 'Country',  'ultraguard-pro' ) ],
-                    'method'   => [ 'title' => __( 'Method',   'ultraguard-pro' ) ],
-                    'uri'      => [ 'title' => __( 'URI',      'ultraguard-pro' ) ],
-                    'threat'   => [ 'title' => __( 'Threat',   'ultraguard-pro' ) ],
-                    'response' => [ 'title' => __( 'Response', 'ultraguard-pro' ) ],
-                    'actions'  => [ 'title' => __( 'Actions',  'ultraguard-pro' ) ],
+                    'time'     => [ 'title' => __( 'Time',     'ultraguard-security-suite' ), 'sortable' => true ],
+                    'ip'       => [ 'title' => __( 'IP',       'ultraguard-security-suite' ), 'sortable' => true ],
+                    'country'  => [ 'title' => __( 'Country',  'ultraguard-security-suite' ) ],
+                    'method'   => [ 'title' => __( 'Method',   'ultraguard-security-suite' ) ],
+                    'uri'      => [ 'title' => __( 'URI',      'ultraguard-security-suite' ) ],
+                    'threat'   => [ 'title' => __( 'Threat',   'ultraguard-security-suite' ) ],
+                    'response' => [ 'title' => __( 'Response', 'ultraguard-security-suite' ) ],
+                    'actions'  => [ 'title' => __( 'Actions',  'ultraguard-security-suite' ) ],
                 ],
                 'data'       => $this->build_rows( $logs['rows'], $nonce ),
                 'searchable' => false,
@@ -231,10 +231,10 @@ class TrafficMonitorDashboard extends BasePage {
             'id'        => 'traffic-monitor-dashboard',
             'page_slug' => 'traffic-monitor',
             'header'    => [
-                'title'    => __( 'Live Traffic Monitor', 'ultraguard-pro' ),
+                'title'    => __( 'Live Traffic Monitor', 'ultraguard-security-suite' ),
                 'subtitle' => $is_pro
-                    ? __( 'Watch requests hit your site in real time, inspect threats, and block suspicious IPs instantly.', 'ultraguard-pro' )
-                    : __( 'Live traffic monitor — last 200 requests displayed. Upgrade to Pro for full history and export.', 'ultraguard-pro' ),
+                    ? __( 'Watch requests hit your site in real time, inspect threats, and block suspicious IPs instantly.', 'ultraguard-security-suite' )
+                    : __( 'Live traffic monitor — last 200 requests displayed. Upgrade to Pro for full history and export.', 'ultraguard-security-suite' ),
                 'actions'  => $header_actions,
             ],
             'data'      => $data_sections,
@@ -259,8 +259,8 @@ class TrafficMonitorDashboard extends BasePage {
                 ],
                 'response' => (int) ( $row['response_code'] ?? 0 ),
                 'actions'  => $this->row_actions( [
-                    [ 'type' => 'button', 'text' => __( 'Block', 'ultraguard-pro' ), 'button_style' => 'danger', 'ajax' => [ 'action' => 'ultraguard_traffic_block_ip', 'nonce' => $nonce, 'data' => [ 'ip' => $row['ip_address'] ?? '' ] ] ],
-                    [ 'type' => 'button', 'text' => __( 'Whitelist', 'ultraguard-pro' ), 'button_style' => 'secondary', 'ajax' => [ 'action' => 'ultraguard_traffic_whitelist_ip', 'nonce' => $nonce, 'data' => [ 'ip' => $row['ip_address'] ?? '' ] ] ],
+                    [ 'type' => 'button', 'text' => __( 'Block', 'ultraguard-security-suite' ), 'button_style' => 'danger', 'ajax' => [ 'action' => 'ultraguard_traffic_block_ip', 'nonce' => $nonce, 'data' => [ 'ip' => $row['ip_address'] ?? '' ] ] ],
+                    [ 'type' => 'button', 'text' => __( 'Whitelist', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'ajax' => [ 'action' => 'ultraguard_traffic_whitelist_ip', 'nonce' => $nonce, 'data' => [ 'ip' => $row['ip_address'] ?? '' ] ] ],
                 ] ),
             ];
         }

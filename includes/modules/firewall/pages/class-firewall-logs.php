@@ -19,19 +19,19 @@ class FirewallLogs extends BasePage {
         return [
             'id'      => 'fw-view-log-' . $id,
             /* translators: %d: integer */
-            'title'   => sprintf( __( 'Log Entry #%d', 'ultraguard-pro' ), $id ),
+            'title'   => sprintf( __( 'Log Entry #%d', 'ultraguard-security-suite' ), $id ),
             'size'    => 'medium',
             'content' => $this->modal_content( [
-                [ 'type' => 'text',     'name' => 'vli',   'label' => __( 'IP Address',     'ultraguard-pro' ), 'value' => esc_html( $r['ip_address']     ?? '' ),                             'readonly' => true ],
-                [ 'type' => 'text',     'name' => 'vlm',   'label' => __( 'Method',         'ultraguard-pro' ), 'value' => esc_html( $r['request_method'] ?? 'GET' ),                          'readonly' => true ],
-                [ 'type' => 'text',     'name' => 'vlu',   'label' => __( 'Request URI',    'ultraguard-pro' ), 'value' => esc_html( $r['request_uri']    ?? '' ),                             'readonly' => true ],
-                [ 'type' => 'text',     'name' => 'vla',   'label' => __( 'Action',         'ultraguard-pro' ), 'value' => esc_html( ucfirst( $r['action'] ?? 'allowed' ) ),                   'readonly' => true ],
-                [ 'type' => 'text',     'name' => 'vlt',   'label' => __( 'Threat Level',   'ultraguard-pro' ), 'value' => esc_html( ucfirst( $r['threat_level']  ?? 'none' ) ),               'readonly' => true ],
-                [ 'type' => 'text',     'name' => 'vlc',   'label' => __( 'Country',        'ultraguard-pro' ), 'value' => esc_html( $r['country_code']    ?? '—' ),                           'readonly' => true ],
-                [ 'type' => 'text',     'name' => 'vlr',   'label' => __( 'Matched Rule ID','ultraguard-pro' ), 'value' => esc_html( (string) ( $r['rule_id'] ?? '—' ) ),                      'readonly' => true ],
-                [ 'type' => 'text',     'name' => 'vlrc',  'label' => __( 'Response Code',  'ultraguard-pro' ), 'value' => esc_html( (string) ( $r['response_code'] ?? '—' ) ),                'readonly' => true ],
-                [ 'type' => 'text',     'name' => 'vlw',   'label' => __( 'Time',           'ultraguard-pro' ), 'value' => esc_html( $this->format_date_time( $r['created_at'] ?? '' ) ),      'readonly' => true ],
-                [ 'type' => 'textarea', 'name' => 'vlua',  'label' => __( 'User Agent',     'ultraguard-pro' ), 'value' => esc_html( $r['user_agent']     ?? '—' ), 'rows' => 3,               'readonly' => true ],
+                [ 'type' => 'text',     'name' => 'vli',   'label' => __( 'IP Address',     'ultraguard-security-suite' ), 'value' => esc_html( $r['ip_address']     ?? '' ),                             'readonly' => true ],
+                [ 'type' => 'text',     'name' => 'vlm',   'label' => __( 'Method',         'ultraguard-security-suite' ), 'value' => esc_html( $r['request_method'] ?? 'GET' ),                          'readonly' => true ],
+                [ 'type' => 'text',     'name' => 'vlu',   'label' => __( 'Request URI',    'ultraguard-security-suite' ), 'value' => esc_html( $r['request_uri']    ?? '' ),                             'readonly' => true ],
+                [ 'type' => 'text',     'name' => 'vla',   'label' => __( 'Action',         'ultraguard-security-suite' ), 'value' => esc_html( ucfirst( $r['action'] ?? 'allowed' ) ),                   'readonly' => true ],
+                [ 'type' => 'text',     'name' => 'vlt',   'label' => __( 'Threat Level',   'ultraguard-security-suite' ), 'value' => esc_html( ucfirst( $r['threat_level']  ?? 'none' ) ),               'readonly' => true ],
+                [ 'type' => 'text',     'name' => 'vlc',   'label' => __( 'Country',        'ultraguard-security-suite' ), 'value' => esc_html( $r['country_code']    ?? '—' ),                           'readonly' => true ],
+                [ 'type' => 'text',     'name' => 'vlr',   'label' => __( 'Matched Rule ID','ultraguard-security-suite' ), 'value' => esc_html( (string) ( $r['rule_id'] ?? '—' ) ),                      'readonly' => true ],
+                [ 'type' => 'text',     'name' => 'vlrc',  'label' => __( 'Response Code',  'ultraguard-security-suite' ), 'value' => esc_html( (string) ( $r['response_code'] ?? '—' ) ),                'readonly' => true ],
+                [ 'type' => 'text',     'name' => 'vlw',   'label' => __( 'Time',           'ultraguard-security-suite' ), 'value' => esc_html( $this->format_date_time( $r['created_at'] ?? '' ) ),      'readonly' => true ],
+                [ 'type' => 'textarea', 'name' => 'vlua',  'label' => __( 'User Agent',     'ultraguard-security-suite' ), 'value' => esc_html( $r['user_agent']     ?? '—' ), 'rows' => 3,               'readonly' => true ],
             ] ),
         ];
     }
@@ -45,7 +45,7 @@ class FirewallLogs extends BasePage {
                 'text'         => '',
                 'icon'         => 'dashicons-visibility',
                 'button_style' => 'secondary',
-                'title'        => __( 'View full details', 'ultraguard-pro' ),
+                'title'        => __( 'View full details', 'ultraguard-security-suite' ),
                 'modal'        => $this->log_view_modal( $r ),
             ],
             [
@@ -53,12 +53,12 @@ class FirewallLogs extends BasePage {
                 'text'         => '',
                 'icon'         => 'dashicons-dismiss',
                 'button_style' => 'warning',
-                'title'        => __( 'Block this IP', 'ultraguard-pro' ),
+                'title'        => __( 'Block this IP', 'ultraguard-security-suite' ),
                 'ajax'         => [
                     'action'  => 'ultraguard_block_ip_from_log',
                     'data'    => [ 'log_id' => $id ],
                     /* translators: %s: string */
-                    'confirm' => sprintf( __( 'Block IP %s?', 'ultraguard-pro' ), $ip ),
+                    'confirm' => sprintf( __( 'Block IP %s?', 'ultraguard-security-suite' ), $ip ),
                 ],
             ],
             [
@@ -66,11 +66,11 @@ class FirewallLogs extends BasePage {
                 'text'         => '',
                 'icon'         => 'dashicons-trash',
                 'button_style' => 'danger',
-                'title'        => __( 'Delete log entry', 'ultraguard-pro' ),
+                'title'        => __( 'Delete log entry', 'ultraguard-security-suite' ),
                 'ajax'         => [
                     'action'  => 'ultraguard_firewall_delete_log',
                     'data'    => [ 'log_id' => $id ],
-                    'confirm' => __( 'Delete this log entry?', 'ultraguard-pro' ),
+                    'confirm' => __( 'Delete this log entry?', 'ultraguard-security-suite' ),
                 ],
             ],
         ] );
@@ -115,12 +115,12 @@ class FirewallLogs extends BasePage {
             'class'     => 'ultraguard-firewall-logs-page',
 
             'header' => [
-                'title'    => __( 'Firewall Logs', 'ultraguard-pro' ),
-                'subtitle' => __( 'View, filter and analyse all firewall events and blocked requests', 'ultraguard-pro' ),
-                'badge'    => [ 'text' => number_format_i18n( $total ) . ' ' . __( 'Events', 'ultraguard-pro' ), 'badge_type' => $critical_count > 0 ? 'danger' : ( $blocked_count > 0 ? 'warning' : 'success' ) ],
+                'title'    => __( 'Firewall Logs', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'View, filter and analyse all firewall events and blocked requests', 'ultraguard-security-suite' ),
+                'badge'    => [ 'text' => number_format_i18n( $total ) . ' ' . __( 'Events', 'ultraguard-security-suite' ), 'badge_type' => $critical_count > 0 ? 'danger' : ( $blocked_count > 0 ? 'warning' : 'success' ) ],
                 'actions'  => [
-                    $this->create_ajax_button( __( 'Export CSV', 'ultraguard-pro' ), 'ultraguard_export_firewall_logs', [], 'secondary', 'dashicons-download' ),
-                    $this->create_ajax_button( __( 'Clear Logs', 'ultraguard-pro' ), 'ultraguard_clear_firewall_logs',  [], 'danger',    'dashicons-trash',   __( 'Delete all firewall logs? This cannot be undone.', 'ultraguard-pro' ) ),
+                    $this->create_ajax_button( __( 'Export CSV', 'ultraguard-security-suite' ), 'ultraguard_export_firewall_logs', [], 'secondary', 'dashicons-download' ),
+                    $this->create_ajax_button( __( 'Clear Logs', 'ultraguard-security-suite' ), 'ultraguard_clear_firewall_logs',  [], 'danger',    'dashicons-trash',   __( 'Delete all firewall logs? This cannot be undone.', 'ultraguard-security-suite' ) ),
                 ],
             ],
 
@@ -128,10 +128,10 @@ class FirewallLogs extends BasePage {
                 [
                     'type' => 'grid', 'columns' => 12, 'gap' => '16px',
                     'items' => [
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Events',   'ultraguard-pro' ), 'value' => $total,          'format' => 'number', 'icon' => 'dashicons-list-view', 'class' => 'info'    ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Events Today',   'ultraguard-pro' ), 'value' => $today_count,    'format' => 'number', 'icon' => 'dashicons-clock',     'class' => 'warning' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Blocked',        'ultraguard-pro' ), 'value' => $blocked_count,  'format' => 'number', 'icon' => 'dashicons-shield',    'class' => 'danger'  ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Critical (24h)','ultraguard-pro' ), 'value' => $critical_count, 'format' => 'number', 'icon' => 'dashicons-warning',   'class' => $critical_count > 0 ? 'danger' : 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Events',   'ultraguard-security-suite' ), 'value' => $total,          'format' => 'number', 'icon' => 'dashicons-list-view', 'class' => 'info'    ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Events Today',   'ultraguard-security-suite' ), 'value' => $today_count,    'format' => 'number', 'icon' => 'dashicons-clock',     'class' => 'warning' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Blocked',        'ultraguard-security-suite' ), 'value' => $blocked_count,  'format' => 'number', 'icon' => 'dashicons-shield',    'class' => 'danger'  ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Critical (24h)','ultraguard-security-suite' ), 'value' => $critical_count, 'format' => 'number', 'icon' => 'dashicons-warning',   'class' => $critical_count > 0 ? 'danger' : 'success' ] ],
                     ],
                 ],
                 [
@@ -140,7 +140,7 @@ class FirewallLogs extends BasePage {
                         'span'      => 12,
                         'component' => [
                             'type'  => 'card',
-                            'title' => __( 'Event Activity — Last 24 Hours', 'ultraguard-pro' ),
+                            'title' => __( 'Event Activity — Last 24 Hours', 'ultraguard-security-suite' ),
                             'icon'  => 'dashicons-chart-line',
                             'data'  => [ [
                                 'type'           => 'chart',
@@ -148,8 +148,8 @@ class FirewallLogs extends BasePage {
                                 'height'         => '200px',
                                 'labels'         => $chart['labels'],
                                 'datasets'       => [
-                                    [ 'label' => __( 'All Events', 'ultraguard-pro' ), 'data' => $chart['data'],         'backgroundColor' => 'rgba(59,130,246,0.6)', 'borderColor' => '#3b82f6', 'borderWidth' => 1 ],
-                                    [ 'label' => __( 'Blocked',    'ultraguard-pro' ), 'data' => $blocked_chart['data'], 'backgroundColor' => 'rgba(220,38,38,0.7)',  'borderColor' => '#dc2626', 'borderWidth' => 1 ],
+                                    [ 'label' => __( 'All Events', 'ultraguard-security-suite' ), 'data' => $chart['data'],         'backgroundColor' => 'rgba(59,130,246,0.6)', 'borderColor' => '#3b82f6', 'borderWidth' => 1 ],
+                                    [ 'label' => __( 'Blocked',    'ultraguard-security-suite' ), 'data' => $blocked_chart['data'], 'backgroundColor' => 'rgba(220,38,38,0.7)',  'borderColor' => '#dc2626', 'borderWidth' => 1 ],
                                 ],
                                 'security_theme' => true,
                             ] ],
@@ -160,24 +160,24 @@ class FirewallLogs extends BasePage {
                     'type'         => 'data-table',
                     'id'           => 'firewall-logs-table',
                     'columns'      => [
-                        'ip_address'  => [ 'title' => __( 'IP Address', 'ultraguard-pro' ), 'sortable' => true ],
-                        'method'      => [ 'title' => __( 'Method',     'ultraguard-pro' ) ],
-                        'request_uri' => [ 'title' => __( 'URI',        'ultraguard-pro' ) ],
-                        'action'      => [ 'title' => __( 'Action',     'ultraguard-pro' ) ],
-                        'threat'      => [ 'title' => __( 'Threat',     'ultraguard-pro' ) ],
-                        'country'     => [ 'title' => __( 'Country',    'ultraguard-pro' ) ],
-                        'created_at'  => [ 'title' => __( 'Time',       'ultraguard-pro' ), 'sortable' => true ],
-                        'actions'     => [ 'title' => __( 'Actions',    'ultraguard-pro' ), 'width' => '110px' ],
+                        'ip_address'  => [ 'title' => __( 'IP Address', 'ultraguard-security-suite' ), 'sortable' => true ],
+                        'method'      => [ 'title' => __( 'Method',     'ultraguard-security-suite' ) ],
+                        'request_uri' => [ 'title' => __( 'URI',        'ultraguard-security-suite' ) ],
+                        'action'      => [ 'title' => __( 'Action',     'ultraguard-security-suite' ) ],
+                        'threat'      => [ 'title' => __( 'Threat',     'ultraguard-security-suite' ) ],
+                        'country'     => [ 'title' => __( 'Country',    'ultraguard-security-suite' ) ],
+                        'created_at'  => [ 'title' => __( 'Time',       'ultraguard-security-suite' ), 'sortable' => true ],
+                        'actions'     => [ 'title' => __( 'Actions',    'ultraguard-security-suite' ), 'width' => '110px' ],
                     ],
                     'data'         => $data,
                     'searchable'   => true,
                     'bulk_actions' => [
-                        'block_ip'     => __( 'Block IP',     'ultraguard-pro' ),
-                        'whitelist_ip' => __( 'Whitelist IP', 'ultraguard-pro' ),
-                        'delete'       => __( 'Delete',       'ultraguard-pro' ),
+                        'block_ip'     => __( 'Block IP',     'ultraguard-security-suite' ),
+                        'whitelist_ip' => __( 'Whitelist IP', 'ultraguard-security-suite' ),
+                        'delete'       => __( 'Delete',       'ultraguard-security-suite' ),
                     ],
                     'pagination'   => [ 'enabled' => true, 'page_size' => 50 ],
-                    'empty_state'  => [ 'title' => __( 'No log entries', 'ultraguard-pro' ), 'description' => __( 'Firewall events will appear here as the WAF processes requests.', 'ultraguard-pro' ) ],
+                    'empty_state'  => [ 'title' => __( 'No log entries', 'ultraguard-security-suite' ), 'description' => __( 'Firewall events will appear here as the WAF processes requests.', 'ultraguard-security-suite' ) ],
                 ],
             ],
 

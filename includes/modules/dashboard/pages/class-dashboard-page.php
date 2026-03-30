@@ -105,7 +105,7 @@ class DashboardPage extends BasePage {
             'component' => [
                 'type'  => 'card',
                 'id'    => 'dashboard-threat-chart-card',
-                'title' => __( 'Threat Activity — Last 30 Days', 'ultraguard-pro' ),
+                'title' => __( 'Threat Activity — Last 30 Days', 'ultraguard-security-suite' ),
                 'icon'  => 'dashicons-chart-line',
                 'data'  => [ [
                     'type'           => 'chart',
@@ -113,7 +113,7 @@ class DashboardPage extends BasePage {
                     'height'         => '260px',
                     'labels'         => $chart_data['labels'] ?? [],
                     'datasets'       => [ [
-                        'label'           => __( 'Blocked Requests', 'ultraguard-pro' ),
+                        'label'           => __( 'Blocked Requests', 'ultraguard-security-suite' ),
                         'data'            => $chart_data['data'] ?? [],
                         'borderColor'     => '#3b82f6',
                         'backgroundColor' => 'rgba(59,130,246,0.08)',
@@ -147,7 +147,7 @@ class DashboardPage extends BasePage {
                 'component' => [
                     'type'    => 'card',
                     'id'      => 'dashboard-module-status-card',
-                    'title'   => __( 'Module Status', 'ultraguard-pro' ),
+                    'title'   => __( 'Module Status', 'ultraguard-security-suite' ),
                     'icon'    => 'dashicons-yes-alt',
                     'padding' => 'compact',
                     'data'    => [ [
@@ -167,11 +167,11 @@ class DashboardPage extends BasePage {
             'component' => [
                 'type'    => 'card',
                 'id'      => 'dashboard-recent-events-card',
-                'title'   => __( 'Recent Security Events', 'ultraguard-pro' ),
+                'title'   => __( 'Recent Security Events', 'ultraguard-security-suite' ),
                 'icon'    => 'dashicons-list-view',
                 'actions' => [ $this->create_url_button(
-                    __( 'View All', 'ultraguard-pro' ),
-                    admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=firewall-logs' ),
+                    __( 'View All', 'ultraguard-security-suite' ),
+                    admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=firewall-logs' ),
                     'secondary',
                     'dashicons-external'
                 ) ],
@@ -179,14 +179,14 @@ class DashboardPage extends BasePage {
                     'type'       => 'data-table',
                     'id'         => 'dashboard-recent-events-table',
                     'columns'    => [
-                        'event_type' => [ 'title' => __( 'Event',  'ultraguard-pro' ) ],
-                        'severity'   => [ 'title' => __( 'Level',  'ultraguard-pro' ) ],
-                        'ip_address' => [ 'title' => __( 'IP',     'ultraguard-pro' ) ],
-                        'created_at' => [ 'title' => __( 'Time',   'ultraguard-pro' ) ],
+                        'event_type' => [ 'title' => __( 'Event',  'ultraguard-security-suite' ) ],
+                        'severity'   => [ 'title' => __( 'Level',  'ultraguard-security-suite' ) ],
+                        'ip_address' => [ 'title' => __( 'IP',     'ultraguard-security-suite' ) ],
+                        'created_at' => [ 'title' => __( 'Time',   'ultraguard-security-suite' ) ],
                     ],
                     'data'       => $this->build_events_rows( $recent_events ),
                     'pagination' => [ 'enabled' => false ],
-                    'empty_state'=> [ 'title' => __( 'No security events yet.', 'ultraguard-pro' ) ],
+                    'empty_state'=> [ 'title' => __( 'No security events yet.', 'ultraguard-security-suite' ) ],
                 ] ],
             ],
         ];
@@ -197,13 +197,13 @@ class DashboardPage extends BasePage {
             'component' => [
                 'type'  => 'card',
                 'id'    => 'dashboard-recommendations-card',
-                'title' => __( 'Recommendations', 'ultraguard-pro' ),
+                'title' => __( 'Recommendations', 'ultraguard-security-suite' ),
                 'icon'  => 'dashicons-lightbulb',
                 'data'  => ! empty( $recommendations )
                     ? [ $this->build_recommendations_list( $recommendations ) ]
                     : [ [ 'type' => 'alert-box', 'alert_type' => 'success',
-                          'title'   => __( 'All Good!', 'ultraguard-pro' ),
-                          'message' => __( 'No security recommendations at this time. Your site is well protected.', 'ultraguard-pro' ),
+                          'title'   => __( 'All Good!', 'ultraguard-security-suite' ),
+                          'message' => __( 'No security recommendations at this time. Your site is well protected.', 'ultraguard-security-suite' ),
                     ] ],
             ],
         ];
@@ -232,7 +232,7 @@ class DashboardPage extends BasePage {
                 'component' => [
                     'type'  => 'card',
                     'id'    => 'dashboard-protection-coverage-card',
-                    'title' => __( 'Protection Coverage', 'ultraguard-pro' ),
+                    'title' => __( 'Protection Coverage', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-shield-alt',
                     'data'  => $coverage_widgets,
                 ],
@@ -246,7 +246,7 @@ class DashboardPage extends BasePage {
                 'component' => [
                     'type'  => 'card',
                     'id'    => 'dashboard-module-tiles-card',
-                    'title' => __( 'Quick Access', 'ultraguard-pro' ),
+                    'title' => __( 'Quick Access', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-admin-links',
                     'data'  => [ [
                         'type'    => 'html',
@@ -288,15 +288,15 @@ class DashboardPage extends BasePage {
             'class'     => 'ultraguard-dashboard-page',
             'header'    => [
                 'id'       => 'dashboard-header',
-                'title'    => __( 'Security Overview', 'ultraguard-pro' ),
-                'subtitle' => __( 'Real-time protection status across all security modules.', 'ultraguard-pro' ),
+                'title'    => __( 'Security Overview', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Real-time protection status across all security modules.', 'ultraguard-security-suite' ),
                 'badge'    => [
                     'text'       => $badge_text,
                     'badge_type' => $badge_type,
                 ],
                 'actions' => apply_filters( 'ultraguard_dashboard_header_actions', [
                     $this->create_ajax_button(
-                        __( 'Refresh', 'ultraguard-pro' ),
+                        __( 'Refresh', 'ultraguard-security-suite' ),
                         'ultraguard_dashboard_refresh',
                         [ 'nonce' => $nonce ],
                         'secondary',
@@ -362,15 +362,15 @@ class DashboardPage extends BasePage {
      */
     private function score_to_badge( int $score, int $critical_recs ): array {
         if ( $critical_recs > 0 ) {
-            return [ __( 'Immediate Action Required', 'ultraguard-pro' ), 'danger' ];
+            return [ __( 'Immediate Action Required', 'ultraguard-security-suite' ), 'danger' ];
         }
         if ( $score >= 80 ) {
-            return [ __( 'All Systems Operational', 'ultraguard-pro' ), 'success' ];
+            return [ __( 'All Systems Operational', 'ultraguard-security-suite' ), 'success' ];
         }
         if ( $score >= 60 ) {
-            return [ __( 'Some Issues Detected', 'ultraguard-pro' ), 'warning' ];
+            return [ __( 'Some Issues Detected', 'ultraguard-security-suite' ), 'warning' ];
         }
-        return [ __( 'Attention Required', 'ultraguard-pro' ), 'danger' ];
+        return [ __( 'Attention Required', 'ultraguard-security-suite' ), 'danger' ];
     }
 
     /**
@@ -453,7 +453,7 @@ class DashboardPage extends BasePage {
             // Cell 4: action button
             echo '<td width="90" valign="middle" align="right">';
             if ( is_array( $footer ) && ! empty( $footer['url'] ) ) {
-                $button_text = isset( $footer['text'] ) ? sanitize_text_field( (string) $footer['text'] ) : __( 'Open', 'ultraguard-pro' );
+                $button_text = isset( $footer['text'] ) ? sanitize_text_field( (string) $footer['text'] ) : __( 'Open', 'ultraguard-security-suite' );
                 $button_url  = esc_url_raw( (string) $footer['url'] );
                 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- ActionRenderer escapes this pre-sanitized button configuration when rendering.
                 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ActionRenderer escapes button markup internally.
@@ -469,7 +469,7 @@ class DashboardPage extends BasePage {
                 );
                 // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
             } elseif ( is_array( $footer ) && ! empty( $footer['ajax'] ) ) {
-                $button_text   = isset( $footer['text'] ) ? sanitize_text_field( (string) $footer['text'] ) : __( 'Open', 'ultraguard-pro' );
+                $button_text   = isset( $footer['text'] ) ? sanitize_text_field( (string) $footer['text'] ) : __( 'Open', 'ultraguard-security-suite' );
                 $ajax_action   = isset( $footer['ajax']['action'] ) ? sanitize_key( (string) $footer['ajax']['action'] ) : '';
                 $ajax_nonce    = isset( $footer['ajax']['nonce'] ) ? sanitize_text_field( (string) $footer['ajax']['nonce'] ) : '';
                 $ajax_payload  = isset( $footer['ajax']['data'] ) && is_array( $footer['ajax']['data'] )

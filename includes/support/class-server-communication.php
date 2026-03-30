@@ -218,11 +218,11 @@ class ServerCommunication {
      */
     public static function get_interval_labels(): array {
         return [
-            'every_30_minutes' => __( 'Every 30 minutes', 'ultraguard-pro' ),
-            'hourly'           => __( 'Hourly', 'ultraguard-pro' ),
-            'twicedaily'       => __( 'Twice daily', 'ultraguard-pro' ),
-            'daily'            => __( 'Daily', 'ultraguard-pro' ),
-            'weekly'           => __( 'Weekly', 'ultraguard-pro' ),
+            'every_30_minutes' => __( 'Every 30 minutes', 'ultraguard-security-suite' ),
+            'hourly'           => __( 'Hourly', 'ultraguard-security-suite' ),
+            'twicedaily'       => __( 'Twice daily', 'ultraguard-security-suite' ),
+            'daily'            => __( 'Daily', 'ultraguard-security-suite' ),
+            'weekly'           => __( 'Weekly', 'ultraguard-security-suite' ),
         ];
     }
 

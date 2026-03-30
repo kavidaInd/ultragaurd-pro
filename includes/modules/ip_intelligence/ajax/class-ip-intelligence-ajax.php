@@ -28,12 +28,12 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
     }
 
     public function handle_sync_now(): void {
-        $this->require_pro_feature( 'ip_intelligence', __( 'sync the IP intelligence feed', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'ip_intelligence', __( 'sync the IP intelligence feed', 'ultraguard-security-suite' ) );
         $this->send_success( $this->engine()->sync_all_feeds() );
     }
 
     public function handle_lookup_ip(): void {
-        $this->require_pro_feature( 'ip_intelligence', __( 'look up live IP reputation', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'ip_intelligence', __( 'look up live IP reputation', 'ultraguard-security-suite' ) );
         $ip      = sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) );
         $api_key = trim( (string) $this->plugin->settings->get_option( 'ip_intelligence_abuseipdb_api_key', '' ) );
         $data    = $api_key ? $this->engine()->lookup_ip_abuse_score( $ip, $api_key ) : $this->engine()->check_ip_reputation( $ip );
@@ -48,21 +48,21 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
     }
 
     public function handle_remove_entry(): void {
-        $this->require_pro_feature( 'ip_intelligence', __( 'remove threat feed entries', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'ip_intelligence', __( 'remove threat feed entries', 'ultraguard-security-suite' ) );
         $id    = absint( $_POST['id'] ?? 0 );
         $table = $this->t( 'threat_feed' );
         if ( ! $table || ! $table->delete( $id ) ) {
-            $this->send_error( __( 'Unable to remove threat feed entry.', 'ultraguard-pro' ), 400, 'remove_failed' );
+            $this->send_error( __( 'Unable to remove threat feed entry.', 'ultraguard-security-suite' ), 400, 'remove_failed' );
         }
-        $this->send_success( [ 'message' => __( 'Entry removed.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Entry removed.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_add_manual(): void {
-        $this->require_pro_feature( 'ip_intelligence', __( 'add manual IP intelligence entries', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'ip_intelligence', __( 'add manual IP intelligence entries', 'ultraguard-security-suite' ) );
         $table = $this->t( 'threat_feed' );
         $ip    = sanitize_text_field( wp_unslash( $_POST['ip_address'] ?? '' ) );
         if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-            $this->send_error( __( 'Invalid IP address.', 'ultraguard-pro' ), 400, 'invalid_ip' );
+            $this->send_error( __( 'Invalid IP address.', 'ultraguard-security-suite' ), 400, 'invalid_ip' );
         }
 
         $ok = $table && method_exists( $table, 'upsert_feed_entry' ) && $table->upsert_feed_entry( [
@@ -79,10 +79,10 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
         ] );
 
         if ( ! $ok ) {
-            $this->send_error( __( 'Unable to add manual entry.', 'ultraguard-pro' ), 400, 'manual_failed' );
+            $this->send_error( __( 'Unable to add manual entry.', 'ultraguard-security-suite' ), 400, 'manual_failed' );
         }
 
-        $this->send_success( [ 'message' => __( 'Manual entry added.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Manual entry added.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_get_stats(): void {
@@ -90,7 +90,7 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
-        $this->require_pro_feature( 'ip_intelligence', __( 'save IP Intelligence settings', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'ip_intelligence', __( 'save IP Intelligence settings', 'ultraguard-security-suite' ) );
 
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'ip_intelligence_enabled'                  => [ 'type' => 'bool', 'default' => true ],
@@ -109,10 +109,10 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
 
         $ok = $this->plugin->settings->save_module_settings( 'ip_intelligence', $data );
         if ( ! $ok ) {
-            $this->send_error( __( 'Failed to save IP Intelligence settings.', 'ultraguard-pro' ), 500, 'save_failed' );
+            $this->send_error( __( 'Failed to save IP Intelligence settings.', 'ultraguard-security-suite' ), 500, 'save_failed' );
         }
 
-        $this->send_success( [ 'message' => __( 'IP Intelligence settings saved.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'IP Intelligence settings saved.', 'ultraguard-security-suite' ) ] );
     }
 
     private function engine(): FeedSyncEngine {

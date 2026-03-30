@@ -56,8 +56,8 @@ class HtaccessModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'htaccess',
-            'page_title'      => __( '.htaccess Manager', 'ultraguard-pro' ),
-            'menu_title'      => __( '.htaccess', 'ultraguard-pro' ),
+            'page_title'      => __( '.htaccess Manager', 'ultraguard-security-suite' ),
+            'menu_title'      => __( '.htaccess', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ pages\HtaccessDashboard::class, $this->plugin ],
             'is_parent'       => true,
@@ -67,12 +67,12 @@ class HtaccessModule extends AbstractModule {
         ] );
 
         $subpages = [
-            [ 'id' => 'htaccess-security-rules',  'title' => __( 'Security Rules',    'ultraguard-pro' ), 'menu' => __( 'Security Rules',  'ultraguard-pro' ), 'class' => pages\HtaccessSecurityRules::class,  'p' => 16, 'icon' => 'dashicons-shield-alt'   ],
-            [ 'id' => 'htaccess-backups',          'title' => __( '.htaccess Backups', 'ultraguard-pro' ), 'menu' => __( 'Backups',         'ultraguard-pro' ), 'class' => pages\HtaccessBackups::class,        'p' => 17, 'icon' => 'dashicons-backup'        ],
-            [ 'id' => 'htaccess-security-events',  'title' => __( 'Security Events',   'ultraguard-pro' ), 'menu' => __( 'Security Events', 'ultraguard-pro' ), 'class' => pages\HtaccessSecurityEvents::class, 'p' => 18, 'icon' => 'dashicons-flag'          ],
-            [ 'id' => 'htaccess-custom-rules',     'title' => __( 'Custom Rules',      'ultraguard-pro' ), 'menu' => __( 'Custom Rules',    'ultraguard-pro' ), 'class' => pages\HtaccessCustomRules::class,    'p' => 19, 'icon' => 'dashicons-editor-code'   ],
-            [ 'id' => 'htaccess-change-log',       'title' => __( 'Change Log',        'ultraguard-pro' ), 'menu' => __( 'Change Log',      'ultraguard-pro' ), 'class' => pages\HtaccessChangeLog::class,      'p' => 20, 'icon' => 'dashicons-list-view'     ],
-            [ 'id' => 'htaccess-settings',         'title' => __( '.htaccess Settings','ultraguard-pro' ), 'menu' => __( 'Settings',        'ultraguard-pro' ), 'class' => pages\HtaccessSettings::class,       'p' => 21, 'icon' => 'dashicons-admin-settings' ],
+            [ 'id' => 'htaccess-security-rules',  'title' => __( 'Security Rules',    'ultraguard-security-suite' ), 'menu' => __( 'Security Rules',  'ultraguard-security-suite' ), 'class' => pages\HtaccessSecurityRules::class,  'p' => 16, 'icon' => 'dashicons-shield-alt'   ],
+            [ 'id' => 'htaccess-backups',          'title' => __( '.htaccess Backups', 'ultraguard-security-suite' ), 'menu' => __( 'Backups',         'ultraguard-security-suite' ), 'class' => pages\HtaccessBackups::class,        'p' => 17, 'icon' => 'dashicons-backup'        ],
+            [ 'id' => 'htaccess-security-events',  'title' => __( 'Security Events',   'ultraguard-security-suite' ), 'menu' => __( 'Security Events', 'ultraguard-security-suite' ), 'class' => pages\HtaccessSecurityEvents::class, 'p' => 18, 'icon' => 'dashicons-flag'          ],
+            [ 'id' => 'htaccess-custom-rules',     'title' => __( 'Custom Rules',      'ultraguard-security-suite' ), 'menu' => __( 'Custom Rules',    'ultraguard-security-suite' ), 'class' => pages\HtaccessCustomRules::class,    'p' => 19, 'icon' => 'dashicons-editor-code'   ],
+            [ 'id' => 'htaccess-change-log',       'title' => __( 'Change Log',        'ultraguard-security-suite' ), 'menu' => __( 'Change Log',      'ultraguard-security-suite' ), 'class' => pages\HtaccessChangeLog::class,      'p' => 20, 'icon' => 'dashicons-list-view'     ],
+            [ 'id' => 'htaccess-settings',         'title' => __( '.htaccess Settings','ultraguard-security-suite' ), 'menu' => __( 'Settings',        'ultraguard-security-suite' ), 'class' => pages\HtaccessSettings::class,       'p' => 21, 'icon' => 'dashicons-admin-settings' ],
         ];
 
         foreach ( $subpages as $p ) {

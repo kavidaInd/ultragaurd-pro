@@ -79,12 +79,12 @@ class ServerCommunicationAjax {
         $free_delay = LicenseInfo::instance()->getUpdateDelay();
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Status retrieved.', 'ultraguard-pro' ) )
+            ->success( __( 'Status retrieved.', 'ultraguard-security-suite' ) )
             ->addData( 'is_pro',              $is_pro )
             ->addData( 'free_delay_days',     $free_delay )
             ->addData( 'push_queue_size',     count( $queue ) )
             ->addData( 'last_pull_ts',        $last_pull )
-            ->addData( 'last_pull_human',     $last_pull ? human_time_diff( $last_pull ) . ' ago' : __( 'Never', 'ultraguard-pro' ) )
+            ->addData( 'last_pull_human',     $last_pull ? human_time_diff( $last_pull ) . ' ago' : __( 'Never', 'ultraguard-security-suite' ) )
             ->addData( 'sig_version',         get_option( 'ultraguard_si_sig_version',  '—' ) )
             ->addData( 'vuln_version',        get_option( 'ultraguard_si_vuln_version', '—' ) )
             ->addData( 'bl_hash',             substr( (string) get_option( 'ultraguard_si_blacklist_hash', '' ), 0, 8 ) ?: '—' )
@@ -118,9 +118,9 @@ class ServerCommunicationAjax {
         $snapshot = $this->si->save_schedule_settings( $settings );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Server Intelligence sync settings saved.', 'ultraguard-pro' ) )
+            ->success( __( 'Server Intelligence sync settings saved.', 'ultraguard-security-suite' ) )
             ->addData( 'settings', $snapshot )
-            ->addNotification( __( 'Automatic intelligence fetching updated.', 'ultraguard-pro' ), 'success', 4000 )
+            ->addNotification( __( 'Automatic intelligence fetching updated.', 'ultraguard-security-suite' ), 'success', 4000 )
             ->send();
     }
 
@@ -136,7 +136,7 @@ class ServerCommunicationAjax {
 
         if ( ! in_array( $resource, $allowed, true ) ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Unknown resource.', 'ultraguard-pro' ), 'invalid_resource' )
+                ->error( __( 'Unknown resource.', 'ultraguard-security-suite' ), 'invalid_resource' )
                 ->send();
             return;
         }
@@ -156,7 +156,7 @@ class ServerCommunicationAjax {
         } catch ( \Throwable $e ) {
             AjaxResponseBuilder::make()
                 /* translators: %s: string */
-                ->error( sprintf( __( 'Pull failed: %s', 'ultraguard-pro' ), esc_html( $e->getMessage() ) ), 'pull_error' )
+                ->error( sprintf( __( 'Pull failed: %s', 'ultraguard-security-suite' ), esc_html( $e->getMessage() ) ), 'pull_error' )
                 ->send();
             return;
         }
@@ -165,11 +165,11 @@ class ServerCommunicationAjax {
 
         AjaxResponseBuilder::make()
             /* translators: %s: string */
-            ->success( sprintf( __( '%s sync completed successfully.', 'ultraguard-pro' ), $label ) )
+            ->success( sprintf( __( '%s sync completed successfully.', 'ultraguard-security-suite' ), $label ) )
             ->addData( 'resource', $resource )
             ->addNotification(
                 /* translators: %s: string */
-                sprintf( __( '%s updated from server.', 'ultraguard-pro' ), $label ),
+                sprintf( __( '%s updated from server.', 'ultraguard-security-suite' ), $label ),
                 'success',
                 4000
             )
@@ -195,9 +195,9 @@ class ServerCommunicationAjax {
         }
 
         AjaxResponseBuilder::make()
-            ->success( __( 'All intelligence sources synced.', 'ultraguard-pro' ) )
+            ->success( __( 'All intelligence sources synced.', 'ultraguard-security-suite' ) )
             ->addData( 'results', $results )
-            ->addNotification( __( 'All data synced from UltraGuard server.', 'ultraguard-pro' ), 'success', 5000 )
+            ->addNotification( __( 'All data synced from UltraGuard server.', 'ultraguard-security-suite' ), 'success', 5000 )
             ->send();
     }
 
@@ -212,7 +212,7 @@ class ServerCommunicationAjax {
 
         if ( $count === 0 ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Push queue is already empty.', 'ultraguard-pro' ) )
+                ->success( __( 'Push queue is already empty.', 'ultraguard-security-suite' ) )
                 ->addData( 'flushed', 0 )
                 ->send();
             return;
@@ -223,13 +223,13 @@ class ServerCommunicationAjax {
         AjaxResponseBuilder::make()
             ->success( sprintf(
                 /* translators: %d: number */
-                _n( 'Flushed %d queued event.', 'Flushed %d queued events.', $count, 'ultraguard-pro' ),
+                _n( 'Flushed %d queued event.', 'Flushed %d queued events.', $count, 'ultraguard-security-suite' ),
                 $count
             ) )
             ->addData( 'flushed', $count )
             ->addNotification(
                 /* translators: %d: integer */
-                sprintf( __( '%d events sent to server.', 'ultraguard-pro' ), $count ),
+                sprintf( __( '%d events sent to server.', 'ultraguard-security-suite' ), $count ),
                 'success', 3500
             )
             ->send();
@@ -247,11 +247,11 @@ class ServerCommunicationAjax {
         AjaxResponseBuilder::make()
             ->success( sprintf(
                 /* translators: %d: number */
-                _n( 'Cleared %d queued event.', 'Cleared %d queued events.', $count, 'ultraguard-pro' ),
+                _n( 'Cleared %d queued event.', 'Cleared %d queued events.', $count, 'ultraguard-security-suite' ),
                 $count
             ) )
             ->addData( 'cleared', $count )
-            ->addNotification( __( 'Push queue cleared.', 'ultraguard-pro' ), 'warning', 3000 )
+            ->addNotification( __( 'Push queue cleared.', 'ultraguard-security-suite' ), 'warning', 3000 )
             ->send();
     }
 
@@ -266,7 +266,7 @@ class ServerCommunicationAjax {
 
         if ( ! $threat_t ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Threat intelligence table not available.', 'ultraguard-pro' ), 'no_table' )
+                ->error( __( 'Threat intelligence table not available.', 'ultraguard-security-suite' ), 'no_table' )
                 ->send();
             return;
         }
@@ -274,7 +274,7 @@ class ServerCommunicationAjax {
         $summary = $threat_t->get_threat_summary();
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Threat summary retrieved.', 'ultraguard-pro' ) )
+            ->success( __( 'Threat summary retrieved.', 'ultraguard-security-suite' ) )
             ->addData( 'summary', $summary )
             ->send();
     }
@@ -296,13 +296,13 @@ class ServerCommunicationAjax {
         AjaxResponseBuilder::make()
             ->success( sprintf(
                 /* translators: %d: number */
-                _n( 'Purged %d expired entry.', 'Purged %d expired entries.', $purged, 'ultraguard-pro' ),
+                _n( 'Purged %d expired entry.', 'Purged %d expired entries.', $purged, 'ultraguard-security-suite' ),
                 $purged
             ) )
             ->addData( 'purged', $purged )
             ->addNotification(
                 /* translators: %d: integer */
-                sprintf( __( '%d expired threat IPs removed.', 'ultraguard-pro' ), $purged ),
+                sprintf( __( '%d expired threat IPs removed.', 'ultraguard-security-suite' ), $purged ),
                 'success', 3000
             )
             ->send();
@@ -322,8 +322,8 @@ class ServerCommunicationAjax {
         ] );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Test push event queued. Check server logs to confirm receipt.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Push test sent to UltraGuard server.', 'ultraguard-pro' ), 'success', 4000 )
+            ->success( __( 'Test push event queued. Check server logs to confirm receipt.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Push test sent to UltraGuard server.', 'ultraguard-security-suite' ), 'success', 4000 )
             ->send();
     }
 
@@ -390,18 +390,18 @@ class ServerCommunicationAjax {
             AjaxResponseBuilder::make()
                 ->error(
                     /* translators: %s: string */
-                    sprintf( __( 'Connection failed: %s', 'ultraguard-pro' ), esc_html( (string) ( $result['message'] ?? 'Unknown error' ) ) ),
+                    sprintf( __( 'Connection failed: %s', 'ultraguard-security-suite' ), esc_html( (string) ( $result['message'] ?? 'Unknown error' ) ) ),
                     'connection_error'
                 )
-                ->addNotification( __( 'Server connection failed. Check your internet connection.', 'ultraguard-pro' ), 'error', 6000 )
+                ->addNotification( __( 'Server connection failed. Check your internet connection.', 'ultraguard-security-suite' ), 'error', 6000 )
                 ->send();
             return;
         }
 
         if ( ! SecureRemoteTransport::verify_response( $result['response'], (string) $result['request_id'], $transport_key, false ) ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Server response verification failed.', 'ultraguard-pro' ), 'invalid_signature' )
-                ->addNotification( __( 'The server responded, but its signature could not be verified.', 'ultraguard-pro' ), 'error', 6000 )
+                ->error( __( 'Server response verification failed.', 'ultraguard-security-suite' ), 'invalid_signature' )
+                ->addNotification( __( 'The server responded, but its signature could not be verified.', 'ultraguard-security-suite' ), 'error', 6000 )
                 ->send();
             return;
         }
@@ -410,7 +410,7 @@ class ServerCommunicationAjax {
         $body = json_decode( wp_remote_retrieve_body( $result['response'] ), true );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Server connection successful.', 'ultraguard-pro' ) )
+            ->success( __( 'Server connection successful.', 'ultraguard-security-suite' ) )
             ->addData( 'http_code',     $code )
             ->addData( 'latency_ms',    $elapsed )
             ->addData( 'server_url',    $used_url )
@@ -418,7 +418,7 @@ class ServerCommunicationAjax {
             ->addData( 'api_version',   $body['api_version'] ?? null )
             ->addNotification(
                 /* translators: %d: integer */
-                sprintf( __( 'Connected to UltraGuard server in %dms.', 'ultraguard-pro' ), $elapsed ),
+                sprintf( __( 'Connected to UltraGuard server in %dms.', 'ultraguard-security-suite' ), $elapsed ),
                 'success', 4000
             )
             ->send();
@@ -432,7 +432,7 @@ class ServerCommunicationAjax {
 
         if ( ! function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) || ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()
-                ->permissionError( __( 'Insufficient permissions.', 'ultraguard-pro' ) )
+                ->permissionError( __( 'Insufficient permissions.', 'ultraguard-security-suite' ) )
                 ->send();
         }
     }
@@ -445,14 +445,14 @@ class ServerCommunicationAjax {
      */
     private function next_run( string $hook ): string {
         $ts = wp_next_scheduled( $hook );
-        if ( ! $ts ) { return __( 'Not scheduled', 'ultraguard-pro' ); }
+        if ( ! $ts ) { return __( 'Not scheduled', 'ultraguard-security-suite' ); }
         $diff = $ts - time();
-        if ( $diff <= 0 )       { return __( 'Due now', 'ultraguard-pro' ); }
-        if ( $diff < 60 )       { return __( 'In < 1 min', 'ultraguard-pro' ); }
+        if ( $diff <= 0 )       { return __( 'Due now', 'ultraguard-security-suite' ); }
+        if ( $diff < 60 )       { return __( 'In < 1 min', 'ultraguard-security-suite' ); }
         /* translators: %d: integer */
-        if ( $diff < 3600 )     { return sprintf( __( 'In %d min', 'ultraguard-pro' ), floor( $diff / 60 ) ); }
+        if ( $diff < 3600 )     { return sprintf( __( 'In %d min', 'ultraguard-security-suite' ), floor( $diff / 60 ) ); }
         /* translators: %1$d: integer, %2$d: integer */
-        if ( $diff < 86400 )    { return sprintf( __( 'In %1$dh %2$dm', 'ultraguard-pro' ), floor( $diff / 3600 ), floor( ( $diff % 3600 ) / 60 ) ); }
+        if ( $diff < 86400 )    { return sprintf( __( 'In %1$dh %2$dm', 'ultraguard-security-suite' ), floor( $diff / 3600 ), floor( ( $diff % 3600 ) / 60 ) ); }
         return date_i18n( 'M j g:i A', $ts );
     }
 }

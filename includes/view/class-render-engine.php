@@ -613,7 +613,7 @@ class RenderEngine {
         // Fast path: return empty string for empty schemes
         if ( empty( $scheme ) || ! is_array( $scheme ) ) {
             return $this->handle_render_error(
-                __( 'Empty or invalid scheme provided', 'ultraguard-pro' ),
+                __( 'Empty or invalid scheme provided', 'ultraguard-security-suite' ),
                 [ 'type' => 'unknown' ]
             );
         }
@@ -624,7 +624,7 @@ class RenderEngine {
         // Check recursion depth early
         if ( $this->context['recursion_depth'] > self::$config['max_recursion_depth'] ) {
             return $this->handle_render_error(
-                __( 'Maximum recursion depth exceeded', 'ultraguard-pro' ),
+                __( 'Maximum recursion depth exceeded', 'ultraguard-security-suite' ),
                 $scheme
             );
         }
@@ -635,7 +635,7 @@ class RenderEngine {
         // Validate scheme
         if ( ! $this->validate_scheme( $scheme ) ) {
             return $this->handle_render_error(
-                __( 'Invalid scheme structure', 'ultraguard-pro' ),
+                __( 'Invalid scheme structure', 'ultraguard-security-suite' ),
                 $scheme
             );
         }
@@ -669,7 +669,7 @@ class RenderEngine {
             if ( self::$config['error_handling'] === 'strict' ) {
                 throw new RenderException(
                     /* translators: %s: string */
-                    sprintf( esc_html__( 'Rendering failed: %s', 'ultraguard-pro' ), esc_html( $e->getMessage() ) ),
+                    sprintf( esc_html__( 'Rendering failed: %s', 'ultraguard-security-suite' ), esc_html( $e->getMessage() ) ),
                     (int) $e->getCode(),
                     $e // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception is chained for debugging, not rendered as output.
                 );
@@ -677,7 +677,7 @@ class RenderEngine {
 
             return $this->handle_render_error(
                 /* translators: %s: string */
-                sprintf( esc_html__( 'Rendering error: %s', 'ultraguard-pro' ), esc_html( $e->getMessage() ) ),
+                sprintf( esc_html__( 'Rendering error: %s', 'ultraguard-security-suite' ), esc_html( $e->getMessage() ) ),
                 $scheme
             );
         }
@@ -947,7 +947,7 @@ class RenderEngine {
         // Validate type parameter
         if ( ! is_string( $type ) || ! $type ) {
             throw new RenderException(
-                esc_html__( 'Invalid renderer type provided', 'ultraguard-pro' )
+                esc_html__( 'Invalid renderer type provided', 'ultraguard-security-suite' )
             );
         }
 
@@ -961,7 +961,7 @@ class RenderEngine {
             } else {
                 throw new RenderException(
                     /* translators: %s: string */
-                    sprintf( esc_html__( 'Renderer not found for type: %s', 'ultraguard-pro' ), esc_html( $type ) )
+                    sprintf( esc_html__( 'Renderer not found for type: %s', 'ultraguard-security-suite' ), esc_html( $type ) )
                 );
             }
         }
@@ -972,7 +972,7 @@ class RenderEngine {
         if ( ! is_string( $renderer_class ) || ! $renderer_class ) {
             throw new RenderException(
                 /* translators: %s: string */
-                sprintf( esc_html__( 'Invalid renderer class for type: %s', 'ultraguard-pro' ), esc_html( $type ) )
+                sprintf( esc_html__( 'Invalid renderer class for type: %s', 'ultraguard-security-suite' ), esc_html( $type ) )
             );
         }
 
@@ -982,7 +982,7 @@ class RenderEngine {
             if ( ! class_exists( $renderer_class ) ) {
                 throw new RenderException(
                     /* translators: %s: string */
-                    sprintf( esc_html__( 'Renderer class not found: %s', 'ultraguard-pro' ), esc_html( $renderer_class ) )
+                    sprintf( esc_html__( 'Renderer class not found: %s', 'ultraguard-security-suite' ), esc_html( $renderer_class ) )
                 );
             }
 
@@ -995,7 +995,7 @@ class RenderEngine {
                 } else {
                     throw new RenderException(
                         /* translators: %1$s: string, %2$s: string */
-                        sprintf( esc_html__( 'Render method not found: %1$s::%2$s', 'ultraguard-pro' ), esc_html( $renderer_class ), esc_html( $render_method ) )
+                        sprintf( esc_html__( 'Render method not found: %1$s::%2$s', 'ultraguard-security-suite' ), esc_html( $renderer_class ), esc_html( $render_method ) )
                     );
                 }
             }
@@ -1026,7 +1026,7 @@ class RenderEngine {
 
                 if ( ! is_string( $output ) ) {
                     throw new RenderException(
-                        esc_html__( 'Renderer returned non-string output', 'ultraguard-pro' )
+                        esc_html__( 'Renderer returned non-string output', 'ultraguard-security-suite' )
                     );
                 }
 
@@ -1037,7 +1037,7 @@ class RenderEngine {
             } else {
                 throw new RenderException(
                     /* translators: %1$s: string, %2$s: string */
-                    sprintf( esc_html__( 'Renderer method not callable: %1$s::%2$s', 'ultraguard-pro' ), esc_html( $renderer_class ), esc_html( $render_method ) )
+                    sprintf( esc_html__( 'Renderer method not callable: %1$s::%2$s', 'ultraguard-security-suite' ), esc_html( $renderer_class ), esc_html( $render_method ) )
                 );
             }
         } catch ( \Exception $e ) {
@@ -1054,7 +1054,7 @@ class RenderEngine {
 
             throw new RenderException(
                 /* translators: %1$s: string, %2$s: string */
-                sprintf( esc_html__( 'Rendering failed for %1$s: %2$s', 'ultraguard-pro' ), esc_html( $type ), esc_html( $e->getMessage() ) ),
+                sprintf( esc_html__( 'Rendering failed for %1$s: %2$s', 'ultraguard-security-suite' ), esc_html( $type ), esc_html( $e->getMessage() ) ),
                 (int) $e->getCode(),
                 $e // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception is chained for debugging, not rendered as output.
             );
@@ -1841,7 +1841,7 @@ class RenderEngine {
             return sprintf(
                 '<div class="ultraguard-render-error" style="border: 2px solid #dc3232; padding: 10px; margin: 10px 0; background: #ffeaea;">' .
                 '<strong>%s</strong><br>%s<pre>%s</pre></div>',
-                esc_html__( 'Rendering Error', 'ultraguard-pro' ),
+                esc_html__( 'Rendering Error', 'ultraguard-security-suite' ),
                 esc_html( $error ),
                 $scheme_debug
             );

@@ -51,7 +51,7 @@ class AntivirusNotifications {
         $to      = $this->get_email();
         $subject = sprintf(
             /* translators: 1: site name, 2: threat count */
-            __( '[%1$s] Security Alert: %2$d malware threat(s) detected', 'ultraguard-pro' ),
+            __( '[%1$s] Security Alert: %2$d malware threat(s) detected', 'ultraguard-security-suite' ),
             get_bloginfo( 'name' ),
             (int) $summary['threats_found']
         );
@@ -72,7 +72,7 @@ class AntivirusNotifications {
         $to      = $this->get_email();
         $subject = sprintf(
             /* translators: %s: site name */
-            __( '[%s] Security: File quarantined', 'ultraguard-pro' ),
+            __( '[%s] Security: File quarantined', 'ultraguard-security-suite' ),
             get_bloginfo( 'name' )
         );
 
@@ -88,7 +88,7 @@ class AntivirusNotifications {
         $to      = $this->get_email();
         $subject = sprintf(
             /* translators: %s: site name */
-            __( '[%s] Security: Quarantined file restored', 'ultraguard-pro' ),
+            __( '[%s] Security: Quarantined file restored', 'ultraguard-security-suite' ),
             get_bloginfo( 'name' )
         );
 
@@ -107,7 +107,7 @@ class AntivirusNotifications {
         $to      = $this->get_email();
         $subject = sprintf(
             /* translators: 1: site name, 2: component slug */
-            __( '[%1$s] Security: Critical vulnerability in %2$s', 'ultraguard-pro' ),
+            __( '[%1$s] Security: Critical vulnerability in %2$s', 'ultraguard-security-suite' ),
             get_bloginfo( 'name' ),
             $component
         );
@@ -119,7 +119,7 @@ class AntivirusNotifications {
 
     private function build_scan_email( string $scan_id, array $summary ): string {
         $site    = esc_html( get_bloginfo( 'name' ) );
-        $url     = admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=file-scanner' );
+        $url     = admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=file-scanner' );
         $threats = (int) ( $summary['threats_found'] ?? 0 );
         $scanned = number_format_i18n( (int) ( $summary['files_scanned'] ?? 0 ) );
 
@@ -144,7 +144,7 @@ class AntivirusNotifications {
 
     private function build_quarantine_email( string $path ): string {
         $site = esc_html( get_bloginfo( 'name' ) );
-        $url  = admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=quarantine' );
+        $url  = admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=quarantine' );
 
         return $this->wrap_html_email( sprintf(
             '<h2 style="color:#f59e0b;margin:0 0 16px;">&#128274; File Quarantined on %s</h2>
@@ -173,7 +173,7 @@ class AntivirusNotifications {
 
     private function build_vuln_email( string $component, array $vuln ): string {
         $site = esc_html( get_bloginfo( 'name' ) );
-        $url  = admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=vulnerability-scanner' );
+        $url  = admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=vulnerability-scanner' );
 
         return $this->wrap_html_email( sprintf(
             '<h2 style="color:#ef4444;margin:0 0 16px;">&#128680; Critical Vulnerability on %s</h2>

@@ -58,12 +58,12 @@ class PasskeysDashboard extends BasePage {
             $id = (int) ( $cred['id'] ?? 0 );
             return [
                 'id'          => 'ug-row-' . $id,
-                'device_name' => esc_html( $cred['device_name'] ?? __( 'Unknown Device', 'ultraguard-pro' ) ),
+                'device_name' => esc_html( $cred['device_name'] ?? __( 'Unknown Device', 'ultraguard-security-suite' ) ),
                 'aaguid'      => esc_html( $cred['aaguid'] ?? '—' ),
                 'last_used'   => esc_html(
                     ! empty( $cred['last_used'] )
                         ? $this->format_date_time( $cred['last_used'] )
-                        : __( 'Never', 'ultraguard-pro' )
+                        : __( 'Never', 'ultraguard-security-suite' )
                 ),
                 'created_at'  => esc_html( $this->format_date_time( $cred['created_at'] ?? '' ) ),
                 'actions'     => $this->credential_actions( $id, $nonce ),
@@ -75,17 +75,17 @@ class PasskeysDashboard extends BasePage {
             'id'        => 'passkeys-dashboard',
             'page_slug' => 'passkeys',
             'header'    => [
-                'title'    => __( 'Passkeys', 'ultraguard-pro' ),
-                'subtitle' => __( 'Passwordless authentication using FIDO2 / WebAuthn security keys and biometrics.', 'ultraguard-pro' ),
+                'title'    => __( 'Passkeys', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Passwordless authentication using FIDO2 / WebAuthn security keys and biometrics.', 'ultraguard-security-suite' ),
                 'icon'     => 'dashicons-fingerprint',
                 'badge'    => [
-                    'text'       => $is_enrolled ? __( 'Enrolled', 'ultraguard-pro' ) : __( 'Not Enrolled', 'ultraguard-pro' ),
+                    'text'       => $is_enrolled ? __( 'Enrolled', 'ultraguard-security-suite' ) : __( 'Not Enrolled', 'ultraguard-security-suite' ),
                     'badge_type' => $is_enrolled ? 'success' : 'warning',
                 ],
                 'actions'  => [
                     [
                         'type'         => 'button',
-                        'text'         => __( 'Register New Passkey', 'ultraguard-pro' ),
+                        'text'         => __( 'Register New Passkey', 'ultraguard-security-suite' ),
                         'icon'         => 'dashicons-plus-alt',
                         'button_style' => 'primary',
                         'ajax'         => [
@@ -97,10 +97,10 @@ class PasskeysDashboard extends BasePage {
                 ],
             ],
 
-            'data' => $this->prepend_soft_gated_module_notice( 'authenticator', __( 'Passkeys', 'ultraguard-pro' ), array_values( array_filter( [
+            'data' => $this->prepend_soft_gated_module_notice( 'authenticator', __( 'Passkeys', 'ultraguard-security-suite' ), array_values( array_filter( [
                 $preview_mode ? $this->soft_gated_preview_data_notice(
-                    __( 'Passkeys', 'ultraguard-pro' ),
-                    __( 'These passkeys and recovery-code counts are sample records showing a completed passwordless rollout. Upgrade to register real devices and enable live login protection.', 'ultraguard-pro' )
+                    __( 'Passkeys', 'ultraguard-security-suite' ),
+                    __( 'These passkeys and recovery-code counts are sample records showing a completed passwordless rollout. Upgrade to register real devices and enable live login protection.', 'ultraguard-security-suite' )
                 ) : [],
 
                 // ── Enrollment status stat cards ─────────────────────────────
@@ -113,7 +113,7 @@ class PasskeysDashboard extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'     => 'stat-card',
-                                'title'    => __( 'Passkeys Enrolled', 'ultraguard-pro' ),
+                                'title'    => __( 'Passkeys Enrolled', 'ultraguard-security-suite' ),
                                 'value'    => count( $credentials ),
                                 'format'   => 'number',
                                 'icon'     => 'dashicons-fingerprint',
@@ -125,7 +125,7 @@ class PasskeysDashboard extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'     => 'stat-card',
-                                'title'    => __( 'Recovery Codes', 'ultraguard-pro' ),
+                                'title'    => __( 'Recovery Codes', 'ultraguard-security-suite' ),
                                 'value'    => $unused_count,
                                 'format'   => 'number',
                                 'icon'     => 'dashicons-backup',
@@ -137,10 +137,10 @@ class PasskeysDashboard extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'     => 'stat-card',
-                                'title'    => __( 'Status', 'ultraguard-pro' ),
+                                'title'    => __( 'Status', 'ultraguard-security-suite' ),
                                 'value'    => $is_enrolled
-                                    ? __( 'Protected', 'ultraguard-pro' )
-                                    : __( 'Not enrolled', 'ultraguard-pro' ),
+                                    ? __( 'Protected', 'ultraguard-security-suite' )
+                                    : __( 'Not enrolled', 'ultraguard-security-suite' ),
                                 'format'   => 'text',
                                 'icon'     => $is_enrolled ? 'dashicons-lock' : 'dashicons-unlock',
                                 'class'    => $is_enrolled ? 'success' : 'warning',
@@ -153,24 +153,24 @@ class PasskeysDashboard extends BasePage {
                 // ── Registered passkeys table ────────────────────────────────
                 [
                     'type'  => 'card',
-                    'title' => __( 'Your Passkeys', 'ultraguard-pro' ),
+                    'title' => __( 'Your Passkeys', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-fingerprint',
                     'data'  => [ [
                         'type'       => 'data-table',
                         'id'         => 'passkeys-credentials-table',
                         'columns'    => [
-                            'device_name' => [ 'title' => __( 'Device',     'ultraguard-pro' ), 'sortable' => true ],
-                            'aaguid'      => [ 'title' => __( 'AAGUID',     'ultraguard-pro' ) ],
-                            'last_used'   => [ 'title' => __( 'Last Used',  'ultraguard-pro' ), 'sortable' => true ],
-                            'created_at'  => [ 'title' => __( 'Registered', 'ultraguard-pro' ), 'sortable' => true ],
-                            'actions'     => [ 'title' => __( 'Actions',    'ultraguard-pro' ), 'width' => '100px' ],
+                            'device_name' => [ 'title' => __( 'Device',     'ultraguard-security-suite' ), 'sortable' => true ],
+                            'aaguid'      => [ 'title' => __( 'AAGUID',     'ultraguard-security-suite' ) ],
+                            'last_used'   => [ 'title' => __( 'Last Used',  'ultraguard-security-suite' ), 'sortable' => true ],
+                            'created_at'  => [ 'title' => __( 'Registered', 'ultraguard-security-suite' ), 'sortable' => true ],
+                            'actions'     => [ 'title' => __( 'Actions',    'ultraguard-security-suite' ), 'width' => '100px' ],
                         ],
                         'data'        => $rows,
                         'searchable'  => true,
                         'pagination'  => [ 'enabled' => count( $rows ) > 10, 'page_size' => 10 ],
                         'empty_state' => [
-                            'title'       => __( 'No passkeys registered yet', 'ultraguard-pro' ),
-                            'description' => __( 'Click "Register New Passkey" above to add your first passkey.', 'ultraguard-pro' ),
+                            'title'       => __( 'No passkeys registered yet', 'ultraguard-security-suite' ),
+                            'description' => __( 'Click "Register New Passkey" above to add your first passkey.', 'ultraguard-security-suite' ),
                         ],
                     ] ],
                 ],
@@ -178,7 +178,7 @@ class PasskeysDashboard extends BasePage {
                 // ── Recovery codes ───────────────────────────────────────────
                 [
                     'type'  => 'card',
-                    'title' => __( 'Recovery Codes', 'ultraguard-pro' ),
+                    'title' => __( 'Recovery Codes', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-backup',
                     'data'  => [ [
                         'type'    => 'grid',
@@ -189,7 +189,7 @@ class PasskeysDashboard extends BasePage {
                                 'span'      => 8,
                                 'component' => [
                                     'type'    => 'paragraph',
-                                    'content' => __( 'Recovery codes let you access your account if you lose your passkey device. Each code can only be used once. Store them somewhere safe.', 'ultraguard-pro' ),
+                                    'content' => __( 'Recovery codes let you access your account if you lose your passkey device. Each code can only be used once. Store them somewhere safe.', 'ultraguard-security-suite' ),
                                     'class'   => 'description',
                                 ],
                             ],
@@ -197,14 +197,14 @@ class PasskeysDashboard extends BasePage {
                                 'span'      => 4,
                                 'component' => [
                                     'type'         => 'button',
-                                    'text'         => __( 'Generate New Codes', 'ultraguard-pro' ),
+                                    'text'         => __( 'Generate New Codes', 'ultraguard-security-suite' ),
                                     'icon'         => 'dashicons-update',
                                     'button_style' => 'secondary',
                                     'ajax'         => [
                                         'action'  => 'ultraguard_passkeys_generate_recovery_codes',
                                         'nonce'   => $nonce,
                                         'data'    => [],
-                                        'confirm' => __( 'This will invalidate all existing recovery codes. Continue?', 'ultraguard-pro' ),
+                                        'confirm' => __( 'This will invalidate all existing recovery codes. Continue?', 'ultraguard-security-suite' ),
                                     ],
                                 ],
                             ],
@@ -227,12 +227,12 @@ class PasskeysDashboard extends BasePage {
                 'text'         => '',
                 'icon'         => 'dashicons-trash',
                 'button_style' => 'danger',
-                'title'        => __( 'Remove passkey', 'ultraguard-pro' ),
+                'title'        => __( 'Remove passkey', 'ultraguard-security-suite' ),
                 'ajax'         => [
                     'action'  => 'ultraguard_passkeys_delete_credential',
                     'nonce'   => $nonce,
                     'data'    => [ 'credential_id' => $id ],
-                    'confirm' => __( 'Remove this passkey? You will need to register it again.', 'ultraguard-pro' ),
+                    'confirm' => __( 'Remove this passkey? You will need to register it again.', 'ultraguard-security-suite' ),
                 ],
             ],
         ] );

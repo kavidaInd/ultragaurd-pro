@@ -32,7 +32,7 @@ class LoginProtectAjax extends AbstractAjaxHandler {
 
     public function handle_clear_stats(): void {
         ( new LoginUrlEngine( $this->plugin ) )->clear_stats();
-        $this->send_success( [ 'message' => __( 'Login protect stats cleared.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Login protect stats cleared.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_save_settings(): void {
@@ -53,9 +53,9 @@ class LoginProtectAjax extends AbstractAjaxHandler {
 
         $ok = $this->plugin->settings->save_module_settings( 'login_protect', $data );
         if ( ! $ok ) {
-            $this->send_error( __( 'Failed to save Login Protect settings.', 'ultraguard-pro' ), 500, 'save_failed' );
+            $this->send_error( __( 'Failed to save Login Protect settings.', 'ultraguard-security-suite' ), 500, 'save_failed' );
         }
 
-        $this->send_success( [ 'message' => __( 'Login Protect settings saved.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Login Protect settings saved.', 'ultraguard-security-suite' ) ] );
     }
 }

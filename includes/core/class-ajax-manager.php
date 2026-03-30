@@ -347,14 +347,14 @@ class AjaxManager {
     public function handle_custom_action(): void {
         $current_action = current_action();
         if ( empty( $current_action ) || ! wp_doing_ajax() ) {
-            $this->send_error( esc_html__( 'Invalid request', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Invalid request', 'ultraguard-security-suite' ) );
         }
 
         // Strip hook prefix to get bare action name.
         $action = str_replace( [ 'wp_ajax_nopriv_', 'wp_ajax_' ], '', $current_action );
 
         if ( ! isset( $this->actions[ $action ] ) || ! is_callable( $this->actions[ $action ] ) ) {
-            $this->send_error( esc_html__( 'Action not found', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Action not found', 'ultraguard-security-suite' ) );
         }
 
         // Resolve per-action config (fall back to sensible defaults for legacy
@@ -378,7 +378,7 @@ class AjaxManager {
                 'user_id' => get_current_user_id(),
                 'cap'     => $required_cap,
             ] );
-            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ), 403 );
+            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ), 403 );
             return;
         }
 
@@ -389,7 +389,7 @@ class AjaxManager {
                 'action' => $action,
                 'ip'     => $this->get_client_ip(),
             ] );
-            $this->send_error( esc_html__( 'Rate limit exceeded. Please try again later.', 'ultraguard-pro' ), 429 );
+            $this->send_error( esc_html__( 'Rate limit exceeded. Please try again later.', 'ultraguard-security-suite' ), 429 );
             return;
         }
 
@@ -425,13 +425,13 @@ class AjaxManager {
         $this->verify_nonce( 'ultraguard_save_options' );
 
         if ( ! $this->current_user_can_manage() ) {
-            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
         }
 
         $options = isset( $_POST['options'] ) ? wp_unslash( $_POST['options'] ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above; array is sanitized field-by-field below.
 
         if ( empty( $options ) || ! is_array( $options ) ) {
-            $this->send_error( esc_html__( 'No options provided', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'No options provided', 'ultraguard-security-suite' ) );
         }
 
         // Sanitize options
@@ -445,7 +445,7 @@ class AjaxManager {
         }
 
         if ( empty( $sanitized_options ) ) {
-            $this->send_error( esc_html__( 'No valid options to save', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'No valid options to save', 'ultraguard-security-suite' ) );
         }
 
         // Allow filtering of options before saving
@@ -463,7 +463,7 @@ class AjaxManager {
 
         $this->send_success( [
             /* translators: %1$d: count of saved options */
-            'message'     => sprintf( esc_html__( '%1$d options saved successfully', 'ultraguard-pro' ), $saved_count ),
+            'message'     => sprintf( esc_html__( '%1$d options saved successfully', 'ultraguard-security-suite' ), $saved_count ),
             'options'     => $sanitized_options,
             'saved_count' => $saved_count,
         ] );
@@ -482,14 +482,14 @@ class AjaxManager {
         $this->verify_nonce( 'ultraguard_load_data' );
 
         if ( ! $this->current_user_can_manage() ) {
-            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
         }
 
         $source  = isset( $_POST['source'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['source'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and values are sanitized through sanitize_array().
         $context = isset( $_POST['context'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['context'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and values are sanitized through sanitize_array().
 
         if ( ! class_exists( 'UltraguardPro\view\DataLoader' ) ) {
-            $this->send_error( esc_html__( 'Data loader not available', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Data loader not available', 'ultraguard-security-suite' ) );
         }
 
         $loader = \UltraguardPro\view\DataLoader::get_instance();
@@ -515,7 +515,7 @@ class AjaxManager {
         $this->verify_nonce( 'ultraguard_refresh_widget' );
 
         if ( ! $this->current_user_can_manage() ) {
-            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
         }
 
         $widget_id = isset( $_POST['widget_id'] ) ? sanitize_key( wp_unslash( $_POST['widget_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
@@ -523,11 +523,11 @@ class AjaxManager {
         $data      = isset( $_POST['data'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['data'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and values are sanitized through sanitize_array().
 
         if ( empty( $widget_id ) ) {
-            $this->send_error( esc_html__( 'Widget ID required', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Widget ID required', 'ultraguard-security-suite' ) );
         }
 
         if ( ! class_exists( 'UltraguardPro\view\RenderEngine' ) ) {
-            $this->send_error( esc_html__( 'Render engine not available', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Render engine not available', 'ultraguard-security-suite' ) );
         }
 
         // Render widget
@@ -562,11 +562,11 @@ class AjaxManager {
         $rules = isset( $_POST['rules'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['rules'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and values are sanitized through sanitize_array().
 
         if ( empty( $field ) ) {
-            $this->send_error( esc_html__( 'Field name required', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Field name required', 'ultraguard-security-suite' ) );
         }
 
         if ( ! class_exists( 'UltraguardPro\core\ValidationEngine' ) ) {
-            $this->send_error( esc_html__( 'Validation engine not available', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Validation engine not available', 'ultraguard-security-suite' ) );
         }
 
         $validation_engine = ValidationEngine::get_instance();
@@ -592,7 +592,7 @@ class AjaxManager {
         $this->verify_nonce( 'ultraguard_search' );
 
         if ( ! $this->current_user_can_manage() ) {
-            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
         }
 
         $query = isset( $_POST['query'] ) ? sanitize_text_field( wp_unslash( $_POST['query'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
@@ -600,7 +600,7 @@ class AjaxManager {
         $limit = isset( $_POST['limit'] ) ? absint( wp_unslash( $_POST['limit'] ) ) : 10; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
 
         if ( empty( $query ) ) {
-            $this->send_error( esc_html__( 'Search query required', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Search query required', 'ultraguard-security-suite' ) );
         }
 
         // Allow filtering of search parameters
@@ -641,18 +641,18 @@ class AjaxManager {
         $this->verify_nonce( 'ultraguard_bulk_action' );
 
         if ( ! $this->current_user_can_manage() ) {
-            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
         }
 
         $action = isset( $_POST['bulk_action'] ) ? sanitize_key( wp_unslash( $_POST['bulk_action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
         $items  = isset( $_POST['items'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['items'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above and each item is sanitized with absint().
 
         if ( empty( $action ) ) {
-            $this->send_error( esc_html__( 'No action specified', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'No action specified', 'ultraguard-security-suite' ) );
         }
 
         if ( empty( $items ) ) {
-            $this->send_error( esc_html__( 'No items selected', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'No items selected', 'ultraguard-security-suite' ) );
         }
 
         $processed = $this->process_bulk_action( $action, $items );
@@ -661,7 +661,7 @@ class AjaxManager {
 
         $this->send_success( [
             /* translators: %1$d: number of items processed */
-            'message'    => sprintf( esc_html__( 'Processed %1$d items', 'ultraguard-pro' ), $processed ),
+            'message'    => sprintf( esc_html__( 'Processed %1$d items', 'ultraguard-security-suite' ), $processed ),
             'processed'  => $processed,
             'action'     => $action,
         ] );
@@ -681,7 +681,7 @@ class AjaxManager {
      */
     protected function verify_nonce( $nonce_key ) {
         if ( ! isset( $_REQUEST['nonce'] ) || empty( $_REQUEST['nonce'] ) ) {
-            $this->send_error( esc_html__( 'Security nonce missing', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Security nonce missing', 'ultraguard-security-suite' ) );
         }
 
         $nonce = sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) );
@@ -702,7 +702,7 @@ class AjaxManager {
             'tried_keys' => implode( ', ', $keys_to_try ),
             'ip'         => $this->get_client_ip(),
         ] );
-        $this->send_error( esc_html__( 'Security verification failed', 'ultraguard-pro' ) );
+        $this->send_error( esc_html__( 'Security verification failed', 'ultraguard-security-suite' ) );
     }
 
     /**
@@ -1120,7 +1120,7 @@ class AjaxManager {
                 'id'      => sanitize_key( $row->option_name ),
                 'text'    => esc_html( $row->option_name ),
                 'type'    => 'setting',
-                'excerpt' => __( '(value hidden for security)', 'ultraguard-pro' ),
+                'excerpt' => __( '(value hidden for security)', 'ultraguard-security-suite' ),
             ];
         }
 
@@ -1195,7 +1195,7 @@ class AjaxManager {
         $this->verify_nonce( 'ultraguard_widget_action' );
 
         if ( ! $this->current_user_can_manage() ) {
-            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
         }
 
         $widget_id = isset( $_POST['widget_id'] ) ? sanitize_key( wp_unslash( $_POST['widget_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
@@ -1203,7 +1203,7 @@ class AjaxManager {
         $data      = isset( $_POST['data'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['data'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and values are sanitized through sanitize_array().
 
         if ( empty( $widget_id ) || empty( $action ) ) {
-            $this->send_error( esc_html__( 'Widget ID and action are required', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Widget ID and action are required', 'ultraguard-security-suite' ) );
         }
 
         // Allow modules to handle widget-specific actions via filter
@@ -1212,7 +1212,7 @@ class AjaxManager {
         if ( null === $result ) {
             $this->send_error(
                 /* translators: %1$s: text, %2$s: text */
-                sprintf( esc_html__( 'No handler registered for widget "%1$s" action "%2$s"', 'ultraguard-pro' ), $widget_id, $action )
+                sprintf( esc_html__( 'No handler registered for widget "%1$s" action "%2$s"', 'ultraguard-security-suite' ), $widget_id, $action )
             );
         }
 
@@ -1235,7 +1235,7 @@ class AjaxManager {
         $this->verify_nonce( 'ultraguard_export' );
 
         if ( ! $this->current_user_can_manage() ) {
-            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
         }
 
         $export_type = isset( $_POST['export_type'] ) ? sanitize_key( wp_unslash( $_POST['export_type'] ) ) : 'settings'; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
@@ -1261,7 +1261,7 @@ class AjaxManager {
 
         // Write to a temp file in the private uploads directory.
         $upload_dir = wp_upload_dir();
-        $export_dir = trailingslashit( $upload_dir['basedir'] ) . 'ultraguard-pro/exports/';
+        $export_dir = trailingslashit( $upload_dir['basedir'] ) . 'ultraguard-security-suite/exports/';
         wp_mkdir_p( $export_dir );
 
         // Protect the exports directory so direct web access is denied.
@@ -1295,7 +1295,7 @@ class AjaxManager {
         }
 
         // Fallback: return a URL if headers were already sent (should not happen in AJAX).
-        $download_url = trailingslashit( $upload_dir['baseurl'] ) . 'ultraguard-pro/exports/' . $filename;
+        $download_url = trailingslashit( $upload_dir['baseurl'] ) . 'ultraguard-security-suite/exports/' . $filename;
         $this->send_success( [
             'filename'     => $filename,
             'download_url' => $download_url,
@@ -1316,7 +1316,7 @@ class AjaxManager {
         $this->verify_nonce( 'ultraguard_import' );
 
         if ( ! $this->current_user_can_manage() ) {
-            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
         }
 
         $import_data = null;
@@ -1333,7 +1333,7 @@ class AjaxManager {
             if ( is_uploaded_file( $tmp ) ) {
                 // Enforce a 512 KB size cap before reading to prevent memory exhaustion.
                 if ( filesize( $tmp ) > 512 * 1024 ) {
-                    $this->send_error( esc_html__( 'Import file exceeds the 512 KB size limit.', 'ultraguard-pro' ) );
+                    $this->send_error( esc_html__( 'Import file exceeds the 512 KB size limit.', 'ultraguard-security-suite' ) );
                     return;
                 }
                 $contents    = file_get_contents( $tmp );
@@ -1342,7 +1342,7 @@ class AjaxManager {
         }
 
         if ( ! is_array( $import_data ) ) {
-            $this->send_error( esc_html__( 'Invalid import data: expected JSON object', 'ultraguard-pro' ) );
+            $this->send_error( esc_html__( 'Invalid import data: expected JSON object', 'ultraguard-security-suite' ) );
             return;
         }
 
@@ -1403,7 +1403,7 @@ class AjaxManager {
 
         $this->send_success( [
             /* translators: %1$d: number, %2$d: number */
-            'message'  => sprintf( esc_html__( 'Import complete: %1$d settings imported, %2$d skipped', 'ultraguard-pro' ), $imported, $skipped ),
+            'message'  => sprintf( esc_html__( 'Import complete: %1$d settings imported, %2$d skipped', 'ultraguard-security-suite' ), $imported, $skipped ),
             'imported' => $imported,
             'skipped'  => $skipped,
         ] );
@@ -1482,7 +1482,7 @@ class AjaxManager {
                 $created = $row['created_at'] ?? '';
                 $feed[]  = [
                     'time_human' => $created
-                        ? human_time_diff( strtotime( $created ), time() ) . ' ' . __( 'ago', 'ultraguard-pro' )
+                        ? human_time_diff( strtotime( $created ), time() ) . ' ' . __( 'ago', 'ultraguard-security-suite' )
                         : '',
                     'ip'       => $row['ip_address'] ?? $row['ip'] ?? '',
                     'rule'     => $row['rule_name']  ?? $row['rule'] ?? '',

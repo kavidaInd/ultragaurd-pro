@@ -404,7 +404,7 @@ class Settings {
             foreach ($value as $ip) {
                 if (!$this->validate_ip($ip) && !$this->is_valid_ip_range($ip)) {
                     /* translators: %s: string */
-                    return sprintf(__('Invalid IP address or range: %s', 'ultraguard-pro'), esc_html($ip));
+                    return sprintf(__('Invalid IP address or range: %s', 'ultraguard-security-suite'), esc_html($ip));
                 }
             }
             return true;
@@ -419,7 +419,7 @@ class Settings {
             foreach ($value as $country) {
                 if (!preg_match('/^[A-Z]{2}$/', $country)) {
                     /* translators: %s: string */
-                    return sprintf(__('Invalid country code: %s', 'ultraguard-pro'), esc_html($country));
+                    return sprintf(__('Invalid country code: %s', 'ultraguard-security-suite'), esc_html($country));
                 }
             }
             return true;
@@ -434,7 +434,7 @@ class Settings {
             foreach ($value as $extension) {
                 if (!preg_match('/^[a-z0-9]{1,10}$/', strtolower(ltrim($extension, '.')))) {
                     /* translators: %s: string */
-                    return sprintf(__('Invalid file extension: %s', 'ultraguard-pro'), esc_html($extension));
+                    return sprintf(__('Invalid file extension: %s', 'ultraguard-security-suite'), esc_html($extension));
                 }
             }
             return true;
@@ -451,7 +451,7 @@ class Settings {
                     strpos($directory, '..') !== false ||
                     strpos($directory, chr(0)) !== false) {
                     /* translators: %s: string */
-                    return sprintf(__('Invalid directory path: %s', 'ultraguard-pro'), esc_html($directory));
+                    return sprintf(__('Invalid directory path: %s', 'ultraguard-security-suite'), esc_html($directory));
                 }
             }
             return true;
@@ -467,12 +467,12 @@ class Settings {
 
             if ($args['condition'] === 'less_than' && $value >= $dependency_value) {
                 /* translators: %s: string */
-                return sprintf(__('Value must be less than %s', 'ultraguard-pro'), $dependency_value);
+                return sprintf(__('Value must be less than %s', 'ultraguard-security-suite'), $dependency_value);
             }
 
             if ($args['condition'] === 'greater_than' && $value <= $dependency_value) {
                 /* translators: %s: string */
-                return sprintf(__('Value must be greater than %s', 'ultraguard-pro'), $dependency_value);
+                return sprintf(__('Value must be greater than %s', 'ultraguard-security-suite'), $dependency_value);
             }
 
             return true;
@@ -573,7 +573,7 @@ class Settings {
      */
     private function validate_loaded_settings($settings) {
         if (!is_array($settings)) {
-            return [__('Invalid settings format', 'ultraguard-pro')];
+            return [__('Invalid settings format', 'ultraguard-security-suite')];
         }
 
         $errors = [];
@@ -586,7 +586,7 @@ class Settings {
 
                 if ($validation_result !== true) {
                     /* translators: %1$s: string, %2$s: string */
-                    $errors[] = sprintf(__('Invalid value for %1$s: %2$s', 'ultraguard-pro'), $key, $validation_result);
+                    $errors[] = sprintf(__('Invalid value for %1$s: %2$s', 'ultraguard-security-suite'), $key, $validation_result);
                 }
             }
         }
@@ -618,7 +618,7 @@ class Settings {
 
         if (!$is_valid) {
             $errors = $this->validation_engine->get_errors();
-            return $errors[$key] ?? __('Validation failed', 'ultraguard-pro');
+            return $errors[$key] ?? __('Validation failed', 'ultraguard-security-suite');
         }
 
         return true;
@@ -1668,40 +1668,40 @@ class Settings {
     public function import_settings($json_data, $nonce = '') {
         // Security: Capability check
         if (!$this->isCurrentUserAdmin()) {
-            return new WP_Error('insufficient_permissions', __('Insufficient permissions', 'ultraguard-pro'));
+            return new WP_Error('insufficient_permissions', __('Insufficient permissions', 'ultraguard-security-suite'));
         }
 
         // Security: Nonce verification
         if (empty($nonce) || !$this->verify_nonce_util($nonce, 'ultraguard_pro_import_settings')) {
-            return new WP_Error('invalid_nonce', __('Security check failed', 'ultraguard-pro'));
+            return new WP_Error('invalid_nonce', __('Security check failed', 'ultraguard-security-suite'));
         }
 
         // Security: Validate JSON data
         if (!is_string($json_data) || empty($json_data)) {
-            return new WP_Error('invalid_data', __('Invalid data provided', 'ultraguard-pro'));
+            return new WP_Error('invalid_data', __('Invalid data provided', 'ultraguard-security-suite'));
         }
 
         // Security: Limit JSON size to prevent DoS
         if (strlen($json_data) > 100000) {
-            return new WP_Error('data_too_large', __('Import data too large', 'ultraguard-pro'));
+            return new WP_Error('data_too_large', __('Import data too large', 'ultraguard-security-suite'));
         }
 
         try {
             // Validate JSON
             if (!$this->validate_json($json_data)) {
-                return new WP_Error('invalid_json', __('Invalid JSON format', 'ultraguard-pro'));
+                return new WP_Error('invalid_json', __('Invalid JSON format', 'ultraguard-security-suite'));
             }
 
             $import_data = json_decode($json_data, true);
 
             if (!is_array($import_data)) {
-                return new WP_Error('invalid_format', __('Invalid settings format', 'ultraguard-pro'));
+                return new WP_Error('invalid_format', __('Invalid settings format', 'ultraguard-security-suite'));
             }
 
             // Validate import data
             $validation_result = $this->validate_settings($import_data);
             if ($validation_result !== true) {
-                return new WP_Error('validation_failed', __('Import data validation failed: ', 'ultraguard-pro') . implode(', ', $validation_result));
+                return new WP_Error('validation_failed', __('Import data validation failed: ', 'ultraguard-security-suite') . implode(', ', $validation_result));
             }
 
             // Remove export metadata if present
@@ -1745,13 +1745,13 @@ class Settings {
 
                 return true;
             } else {
-                return new WP_Error('save_failed', __('Failed to save imported settings', 'ultraguard-pro'));
+                return new WP_Error('save_failed', __('Failed to save imported settings', 'ultraguard-security-suite'));
             }
 
         } catch (\Exception $e) {
             $this->log_error('Settings import failed: ' . $e->getMessage());
             /* translators: %s: import failure message. */
-            return new WP_Error('import_failed', sprintf( __('Import failed: %s', 'ultraguard-pro'), $e->getMessage() ));
+            return new WP_Error('import_failed', sprintf( __('Import failed: %s', 'ultraguard-security-suite'), $e->getMessage() ));
         }
     }
 
@@ -1856,7 +1856,7 @@ class Settings {
 
         // Ensure settings is an array
         if (!is_array($settings_to_validate)) {
-            return [__('Invalid settings format', 'ultraguard-pro')];
+            return [__('Invalid settings format', 'ultraguard-security-suite')];
         }
 
         $errors = [];
@@ -1867,7 +1867,7 @@ class Settings {
                 $validation_result = $this->validate_single_setting($key, $value, $this->validation_rules[$key]);
                 if ($validation_result !== true) {
                     /* translators: %1$s: string, %2$s: string */
-                    $errors[] = sprintf(__('%1$s: %2$s', 'ultraguard-pro'), $key, $validation_result);
+                    $errors[] = sprintf(__('%1$s: %2$s', 'ultraguard-security-suite'), $key, $validation_result);
                 }
             }
         }
@@ -1890,21 +1890,21 @@ class Settings {
         // Ensure captcha after attempts is less than or equal to max attempts
         if (isset($settings['captcha_after_attempts'], $settings['max_login_attempts'])) {
             if ($settings['captcha_after_attempts'] > $settings['max_login_attempts']) {
-                $errors[] = __('CAPTCHA after attempts cannot be greater than maximum login attempts', 'ultraguard-pro');
+                $errors[] = __('CAPTCHA after attempts cannot be greater than maximum login attempts', 'ultraguard-security-suite');
             }
         }
 
         // Validate telegram notification dependencies
         if (isset($settings['telegram_notifications']) && $settings['telegram_notifications']) {
             if (empty($settings['telegram_bot_token']) || empty($settings['telegram_chat_id'])) {
-                $errors[] = __('Telegram notifications require both bot token and chat ID', 'ultraguard-pro');
+                $errors[] = __('Telegram notifications require both bot token and chat ID', 'ultraguard-security-suite');
             }
         }
 
         // Validate slack notification dependencies
         if (isset($settings['slack_notifications']) && $settings['slack_notifications']) {
             if (empty($settings['slack_webhook_url'])) {
-                $errors[] = __('Slack notifications require webhook URL', 'ultraguard-pro');
+                $errors[] = __('Slack notifications require webhook URL', 'ultraguard-security-suite');
             }
         }
 
@@ -2547,7 +2547,7 @@ class Settings {
 
         // Check capabilities first
         if ($action !== 'ultraguard_get_setting' && !$this->isCurrentUserAdmin()) {
-            $response->permissionError(__('Insufficient permissions to manage settings.', 'ultraguard-pro'))->send();
+            $response->permissionError(__('Insufficient permissions to manage settings.', 'ultraguard-security-suite'))->send();
             return;
         }
 
@@ -2595,8 +2595,8 @@ class Settings {
 
             default:
                 $response
-                    ->error(__('Invalid action requested.', 'ultraguard-pro'), 'invalid_action')
-                    ->addNotification(__('The requested action is not recognized.', 'ultraguard-pro'), 'error')
+                    ->error(__('Invalid action requested.', 'ultraguard-security-suite'), 'invalid_action')
+                    ->addNotification(__('The requested action is not recognized.', 'ultraguard-security-suite'), 'error')
                     ->send();
                 return;
         }
@@ -2607,7 +2607,7 @@ class Settings {
             $status_code = 200;
 
             if ($result['success']) {
-                $builder->success($result['message'] ?? __('Operation completed successfully', 'ultraguard-pro'));
+                $builder->success($result['message'] ?? __('Operation completed successfully', 'ultraguard-security-suite'));
 
                 // Add data if present
                 if (!empty($result['data'])) {
@@ -2625,7 +2625,7 @@ class Settings {
 
                 // Add success notification if not already present
                 if (!isset($result['actions']) || !$this->has_notification($result['actions'], 'success')) {
-                    $builder->addNotification($result['message'] ?? __('Success!', 'ultraguard-pro'), 'success', 3000);
+                    $builder->addNotification($result['message'] ?? __('Success!', 'ultraguard-security-suite'), 'success', 3000);
                 }
             } else {
                 if (isset($result['code']) && is_numeric($result['code'])) {
@@ -2636,13 +2636,13 @@ class Settings {
                 }
 
                 $builder->error(
-                    $result['message'] ?? __('Operation failed', 'ultraguard-pro'),
+                    $result['message'] ?? __('Operation failed', 'ultraguard-security-suite'),
                     $result['code'] ?? 'operation_failed'
                 );
 
                 // Add error notification
                 $builder->addNotification(
-                    $result['message'] ?? __('An error occurred', 'ultraguard-pro'),
+                    $result['message'] ?? __('An error occurred', 'ultraguard-security-suite'),
                     'error',
                     5000
                 );
@@ -2876,7 +2876,7 @@ class Settings {
             if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_admin_nonce', 'ultraguard_save_consolidated_settings', 'ultraguard_save_settings' ] ) ) {
                 return [
                     'success' => false,
-                    'message' => __('Security check failed. Please refresh the page.', 'ultraguard-pro'),
+                    'message' => __('Security check failed. Please refresh the page.', 'ultraguard-security-suite'),
                     'code' => 403
                 ];
             }
@@ -2887,7 +2887,7 @@ class Settings {
             if (empty($settings_data)) {
                 return [
                     'success' => false,
-                    'message' => __('No settings data provided.', 'ultraguard-pro'),
+                    'message' => __('No settings data provided.', 'ultraguard-security-suite'),
                     'code' => 400
                 ];
             }
@@ -2900,13 +2900,13 @@ class Settings {
             if ($validation_result !== true) {
                 return [
                     'success' => false,
-                    'message' => __('Settings validation failed', 'ultraguard-pro'),
+                    'message' => __('Settings validation failed', 'ultraguard-security-suite'),
                     'data' => ['errors' => $validation_result],
                     'code' => 400,
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Please check the form for errors.', 'ultraguard-pro'),
+                            'message' => __('Please check the form for errors.', 'ultraguard-security-suite'),
                             'status' => 'error',
                             'duration' => 5000
                         ],
@@ -2934,7 +2934,7 @@ class Settings {
 
                 return [
                     'success' => true,
-                    'message' => __('Settings saved successfully.', 'ultraguard-pro'),
+                    'message' => __('Settings saved successfully.', 'ultraguard-security-suite'),
                     'data' => [
                         'updated_count' => count($sanitized_settings),
                         'updated_at'    => current_time('mysql'),
@@ -2943,7 +2943,7 @@ class Settings {
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Settings saved successfully.', 'ultraguard-pro'),
+                            'message' => __('Settings saved successfully.', 'ultraguard-security-suite'),
                             'status' => 'success',
                             'duration' => 3000
                         ],
@@ -2951,7 +2951,7 @@ class Settings {
                             'type' => 'update',
                             'selector' => '.settings-updated-time',
                             /* translators: %s: string */
-                            'content' => sprintf(__('Last updated: %s', 'ultraguard-pro'), current_time('mysql')),
+                            'content' => sprintf(__('Last updated: %s', 'ultraguard-security-suite'), current_time('mysql')),
                             'method' => 'text'
                         ],
                         [
@@ -2975,12 +2975,12 @@ class Settings {
             } else {
                 return [
                     'success' => false,
-                    'message' => __('Failed to save settings. Please try again.', 'ultraguard-pro'),
+                    'message' => __('Failed to save settings. Please try again.', 'ultraguard-security-suite'),
                     'code' => 500,
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Database error occurred. Please try again.', 'ultraguard-pro'),
+                            'message' => __('Database error occurred. Please try again.', 'ultraguard-security-suite'),
                             'status' => 'error',
                             'duration' => 5000
                         ]
@@ -2993,13 +2993,13 @@ class Settings {
 
             return [
                 'success' => false,
-                'message' => __('Error saving settings', 'ultraguard-pro'),
+                'message' => __('Error saving settings', 'ultraguard-security-suite'),
                 'code' => 500,
                 'data' => ['exception' => $e->getMessage()],
                 'actions' => [
                     [
                         'type' => 'notification',
-                        'message' => __('An unexpected error occurred.', 'ultraguard-pro'),
+                        'message' => __('An unexpected error occurred.', 'ultraguard-security-suite'),
                         'status' => 'error',
                         'duration' => 5000
                     ]
@@ -3021,13 +3021,13 @@ class Settings {
             if ($validation_result !== true) {
                 return [
                     'success' => false,
-                    'message' => __('Settings validation failed', 'ultraguard-pro'),
+                    'message' => __('Settings validation failed', 'ultraguard-security-suite'),
                     'data' => ['errors' => $validation_result],
                     'code' => 400,
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Cannot export invalid settings.', 'ultraguard-pro'),
+                            'message' => __('Cannot export invalid settings.', 'ultraguard-security-suite'),
                             'status' => 'error',
                             'duration' => 5000
                         ]
@@ -3049,16 +3049,16 @@ class Settings {
             ];
 
             $json_data = json_encode($export_data, JSON_PRETTY_PRINT);
-            $filename = 'ultraguard-pro-settings-' . gmdate('Y-m-d-His') . '.json';
+            $filename = 'ultraguard-security-suite-settings-' . gmdate('Y-m-d-His') . '.json';
 
             return [
                 'success' => true,
-                'message' => __('Settings export data ready.', 'ultraguard-pro'),
+                'message' => __('Settings export data ready.', 'ultraguard-security-suite'),
                 'data' => $export_data,
                 'actions' => [
                     [
                         'type' => 'notification',
-                        'message' => __('Export prepared successfully.', 'ultraguard-pro'),
+                        'message' => __('Export prepared successfully.', 'ultraguard-security-suite'),
                         'status' => 'success',
                         'duration' => 3000
                     ],
@@ -3079,12 +3079,12 @@ class Settings {
 
             return [
                 'success' => false,
-                'message' => __('Error exporting settings', 'ultraguard-pro'),
+                'message' => __('Error exporting settings', 'ultraguard-security-suite'),
                 'code' => 500,
                 'actions' => [
                     [
                         'type' => 'notification',
-                        'message' => __('Failed to generate export.', 'ultraguard-pro'),
+                        'message' => __('Failed to generate export.', 'ultraguard-security-suite'),
                         'status' => 'error',
                         'duration' => 5000
                     ]
@@ -3106,9 +3106,9 @@ class Settings {
                 return [
                     'success' => false,
                     'requires_confirmation' => true,
-                    'message' => __('Reset all settings to defaults?', 'ultraguard-pro'),
+                    'message' => __('Reset all settings to defaults?', 'ultraguard-security-suite'),
                     'data' => [
-                        'confirmation_message' => __('This action cannot be undone. All your custom settings will be lost.', 'ultraguard-pro'),
+                        'confirmation_message' => __('This action cannot be undone. All your custom settings will be lost.', 'ultraguard-security-suite'),
                         'warning' => true
                     ],
                     'code' => 200,
@@ -3133,7 +3133,7 @@ class Settings {
             if ($result) {
                 return [
                     'success' => true,
-                    'message' => __('All settings have been reset to default values.', 'ultraguard-pro'),
+                    'message' => __('All settings have been reset to default values.', 'ultraguard-security-suite'),
                     'data' => [
                         'reset_at' => current_time('mysql'),
                         'reset_by' => get_current_user_id()
@@ -3141,7 +3141,7 @@ class Settings {
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Settings reset successfully.', 'ultraguard-pro'),
+                            'message' => __('Settings reset successfully.', 'ultraguard-security-suite'),
                             'status' => 'success',
                             'duration' => 5000
                         ],
@@ -3158,12 +3158,12 @@ class Settings {
             } else {
                 return [
                     'success' => false,
-                    'message' => __('Failed to reset settings. Please try again.', 'ultraguard-pro'),
+                    'message' => __('Failed to reset settings. Please try again.', 'ultraguard-security-suite'),
                     'code' => 500,
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Reset operation failed.', 'ultraguard-pro'),
+                            'message' => __('Reset operation failed.', 'ultraguard-security-suite'),
                             'status' => 'error',
                             'duration' => 5000
                         ]
@@ -3176,12 +3176,12 @@ class Settings {
 
             return [
                 'success' => false,
-                'message' => __('Error resetting settings', 'ultraguard-pro'),
+                'message' => __('Error resetting settings', 'ultraguard-security-suite'),
                 'code' => 500,
                 'actions' => [
                     [
                         'type' => 'notification',
-                        'message' => __('An unexpected error occurred.', 'ultraguard-pro'),
+                        'message' => __('An unexpected error occurred.', 'ultraguard-security-suite'),
                         'status' => 'error',
                         'duration' => 5000
                     ]
@@ -3197,16 +3197,16 @@ class Settings {
         return '<div class="ultraguard-confirmation-content">
             <div class="ultraguard-alert ultraguard-alert-warning">
                 <span class="dashicons dashicons-warning"></span>
-                <strong>' . __('Warning!', 'ultraguard-pro') . '</strong>
-                <p>' . __('This action will reset all plugin settings to their default values. This cannot be undone.', 'ultraguard-pro') . '</p>
+                <strong>' . __('Warning!', 'ultraguard-security-suite') . '</strong>
+                <p>' . __('This action will reset all plugin settings to their default values. This cannot be undone.', 'ultraguard-security-suite') . '</p>
             </div>
-            <p>' . __('Are you sure you want to continue?', 'ultraguard-pro') . '</p>
+            <p>' . __('Are you sure you want to continue?', 'ultraguard-security-suite') . '</p>
             <div class="ultraguard-confirmation-actions">
                 <button type="button" class="ultraguard-button ultraguard-button-secondary" data-modal-close="reset-confirmation-modal">
-                    ' . __('Cancel', 'ultraguard-pro') . '
+                    ' . __('Cancel', 'ultraguard-security-suite') . '
                 </button>
                 <button type="button" class="ultraguard-button ultraguard-button-danger" id="confirm-reset-button" data-confirmed="1">
-                    ' . __('Yes, Reset Everything', 'ultraguard-pro') . '
+                    ' . __('Yes, Reset Everything', 'ultraguard-security-suite') . '
                 </button>
             </div>
         </div>';
@@ -3249,7 +3249,7 @@ class Settings {
             return [
                 'success' => true,
                 /* translators: %1$d: integer, %2$d: integer */
-                'message' => sprintf(__('Tests completed: %1$d/%2$d passed', 'ultraguard-pro'), $passed_count, $total_count),
+                'message' => sprintf(__('Tests completed: %1$d/%2$d passed', 'ultraguard-security-suite'), $passed_count, $total_count),
                 'data' => [
                     'results' => $results,
                     'overall_status' => $overall_status,
@@ -3261,7 +3261,7 @@ class Settings {
                     [
                         'type' => 'notification',
                         /* translators: %1$d: integer, %2$d: integer */
-                        'message' => sprintf(__('Configuration tests completed: %1$d/%2$d passed', 'ultraguard-pro'), $passed_count, $total_count),
+                        'message' => sprintf(__('Configuration tests completed: %1$d/%2$d passed', 'ultraguard-security-suite'), $passed_count, $total_count),
                         'status' => $overall_status === 'success' ? 'success' : 'warning',
                         'duration' => 5000
                     ],
@@ -3289,12 +3289,12 @@ class Settings {
 
             return [
                 'success' => false,
-                'message' => __('Error testing configurations', 'ultraguard-pro'),
+                'message' => __('Error testing configurations', 'ultraguard-security-suite'),
                 'code' => 500,
                 'actions' => [
                     [
                         'type' => 'notification',
-                        'message' => __('Test execution failed.', 'ultraguard-pro'),
+                        'message' => __('Test execution failed.', 'ultraguard-security-suite'),
                         'status' => 'error',
                         'duration' => 5000
                     ]
@@ -3308,15 +3308,15 @@ class Settings {
      */
     private function generate_test_results_html($results): string {
         $html = '<div class="ultraguard-test-results">';
-        $html .= '<h3>' . __('Configuration Test Results', 'ultraguard-pro') . '</h3>';
+        $html .= '<h3>' . __('Configuration Test Results', 'ultraguard-security-suite') . '</h3>';
         $html .= '<table class="ultraguard-table">';
-        $html .= '<thead><tr><th>' . __('Test', 'ultraguard-pro') . '</th><th>' . __('Status', 'ultraguard-pro') . '</th><th>' . __('Details', 'ultraguard-pro') . '</th></tr></thead>';
+        $html .= '<thead><tr><th>' . __('Test', 'ultraguard-security-suite') . '</th><th>' . __('Status', 'ultraguard-security-suite') . '</th><th>' . __('Details', 'ultraguard-security-suite') . '</th></tr></thead>';
         $html .= '<tbody>';
 
         foreach ($results as $testName => $result) {
             $statusClass = $result['success'] ? 'success' : 'error';
             $icon = $result['success'] ? 'dashicons-yes' : 'dashicons-no';
-            $statusText = $result['success'] ? __('Passed', 'ultraguard-pro') : __('Failed', 'ultraguard-pro');
+            $statusText = $result['success'] ? __('Passed', 'ultraguard-security-suite') : __('Failed', 'ultraguard-security-suite');
 
             $html .= '<tr class="ultraguard-test-' . $statusClass . '">';
             $html .= '<td><strong>' . ucfirst(str_replace('_', ' ', $testName)) . '</strong></td>';
@@ -3355,13 +3355,13 @@ class Settings {
             return [
                 'success' => $is_valid,
                 'message' => $is_valid ?
-                    __('Validation engine working correctly.', 'ultraguard-pro') :
-                    __('Validation engine test failed.', 'ultraguard-pro')
+                    __('Validation engine working correctly.', 'ultraguard-security-suite') :
+                    __('Validation engine test failed.', 'ultraguard-security-suite')
             ];
         } catch (\Exception $e) {
             return [
                 'success' => false,
-                'message' => __('Validation engine error: ', 'ultraguard-pro') . $e->getMessage()
+                'message' => __('Validation engine error: ', 'ultraguard-security-suite') . $e->getMessage()
             ];
         }
     }
@@ -3379,13 +3379,13 @@ class Settings {
             return [
                 'success' => $validation_result === true,
                 'message' => $validation_result === true ?
-                    __('Settings loaded and validated successfully.', 'ultraguard-pro') :
-                    __('Settings loaded but validation failed.', 'ultraguard-pro')
+                    __('Settings loaded and validated successfully.', 'ultraguard-security-suite') :
+                    __('Settings loaded but validation failed.', 'ultraguard-security-suite')
             ];
         } catch (\Exception $e) {
             return [
                 'success' => false,
-                'message' => __('Failed to load settings: ', 'ultraguard-pro') . $e->getMessage()
+                'message' => __('Failed to load settings: ', 'ultraguard-security-suite') . $e->getMessage()
             ];
         }
     }
@@ -3403,18 +3403,18 @@ class Settings {
             if ($result === '1') {
                 return [
                     'success' => true,
-                    'message' => __('Database connection successful.', 'ultraguard-pro')
+                    'message' => __('Database connection successful.', 'ultraguard-security-suite')
                 ];
             } else {
                 return [
                     'success' => false,
-                    'message' => __('Database connection test failed.', 'ultraguard-pro')
+                    'message' => __('Database connection test failed.', 'ultraguard-security-suite')
                 ];
             }
         } catch (\Exception $e) {
             return [
                 'success' => false,
-                'message' => __('Database error: ', 'ultraguard-pro') . $e->getMessage()
+                'message' => __('Database error: ', 'ultraguard-security-suite') . $e->getMessage()
             ];
         }
     }
@@ -3425,7 +3425,7 @@ class Settings {
     private function test_file_permissions(): array {
         try {
             $upload_dir = wp_upload_dir();
-            $ultraguard_dir = trailingslashit($upload_dir['basedir']) . 'ultraguard-pro';
+            $ultraguard_dir = trailingslashit($upload_dir['basedir']) . 'ultraguard-security-suite';
 
             $directories = [
                 $ultraguard_dir,
@@ -3449,13 +3449,13 @@ class Settings {
             return [
                 'success' => $all_writable,
                 'message' => $all_writable ?
-                    __('All required directories are writable.', 'ultraguard-pro') :
-                    __('Some directories are not writable.', 'ultraguard-pro')
+                    __('All required directories are writable.', 'ultraguard-security-suite') :
+                    __('Some directories are not writable.', 'ultraguard-security-suite')
             ];
         } catch (\Exception $e) {
             return [
                 'success' => false,
-                'message' => __('File permission test error: ', 'ultraguard-pro') . $e->getMessage()
+                'message' => __('File permission test error: ', 'ultraguard-security-suite') . $e->getMessage()
             ];
         }
     }
@@ -3473,7 +3473,7 @@ class Settings {
             if (!$email_valid) {
                 return [
                     'success' => false,
-                    'message' => __('Invalid admin email address configured.', 'ultraguard-pro')
+                    'message' => __('Invalid admin email address configured.', 'ultraguard-security-suite')
                 ];
             }
 
@@ -3483,19 +3483,19 @@ class Settings {
             if (!$email_notifications) {
                 return [
                     'success' => true,
-                    'message' => __('Email notifications are disabled.', 'ultraguard-pro'),
-                    'warning' => __('Email notifications are currently disabled.', 'ultraguard-pro')
+                    'message' => __('Email notifications are disabled.', 'ultraguard-security-suite'),
+                    'warning' => __('Email notifications are currently disabled.', 'ultraguard-security-suite')
                 ];
             }
 
             return [
                 'success' => true,
-                'message' => __('Email notifications configured correctly.', 'ultraguard-pro')
+                'message' => __('Email notifications configured correctly.', 'ultraguard-security-suite')
             ];
         } catch (\Exception $e) {
             return [
                 'success' => false,
-                'message' => __('Email test error: ', 'ultraguard-pro') . $e->getMessage()
+                'message' => __('Email test error: ', 'ultraguard-security-suite') . $e->getMessage()
             ];
         }
     }
@@ -3523,7 +3523,7 @@ class Settings {
                 'success' => $enabled_count > 0,
                 'message' => sprintf(
                     /* translators: %1$d: count of enabled security features, %2$d: total security features. */
-                    __('%1$d of %2$d security features are enabled.', 'ultraguard-pro'),
+                    __('%1$d of %2$d security features are enabled.', 'ultraguard-security-suite'),
                     $enabled_count,
                     $total_count
                 )
@@ -3531,7 +3531,7 @@ class Settings {
         } catch (\Exception $e) {
             return [
                 'success' => false,
-                'message' => __('Security features test error: ', 'ultraguard-pro') . $e->getMessage()
+                'message' => __('Security features test error: ', 'ultraguard-security-suite') . $e->getMessage()
             ];
         }
     }
@@ -3547,7 +3547,7 @@ class Settings {
             if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_save_module_settings', 'ultraguard_save_module' ] ) ) {
                 return [
                     'success' => false,
-                    'message' => __('Security check failed.', 'ultraguard-pro'),
+                    'message' => __('Security check failed.', 'ultraguard-security-suite'),
                     'code' => 403
                 ];
             }
@@ -3563,7 +3563,7 @@ class Settings {
             if (empty($module) || empty($settings)) {
                 return [
                     'success' => false,
-                    'message' => __('Module name or settings data missing.', 'ultraguard-pro'),
+                    'message' => __('Module name or settings data missing.', 'ultraguard-security-suite'),
                     'code' => 400
                 ];
             }
@@ -3573,13 +3573,13 @@ class Settings {
             if ($validation_result !== true) {
                 return [
                     'success' => false,
-                    'message' => __('Module settings validation failed', 'ultraguard-pro'),
+                    'message' => __('Module settings validation failed', 'ultraguard-security-suite'),
                     'data' => ['errors' => $validation_result],
                     'code' => 400,
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Please check the module settings.', 'ultraguard-pro'),
+                            'message' => __('Please check the module settings.', 'ultraguard-security-suite'),
                             'status' => 'error',
                             'duration' => 5000
                         ],
@@ -3607,7 +3607,7 @@ class Settings {
 
                 return [
                     'success' => true,
-                    'message' => __('Module settings saved successfully.', 'ultraguard-pro'),
+                    'message' => __('Module settings saved successfully.', 'ultraguard-security-suite'),
                     'data' => [
                         'module' => $module,
                         'saved_count' => count($sanitized_settings)
@@ -3615,14 +3615,14 @@ class Settings {
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Module settings saved.', 'ultraguard-pro'),
+                            'message' => __('Module settings saved.', 'ultraguard-security-suite'),
                             'status' => 'success',
                             'duration' => 3000
                         ],
                         [
                             'type' => 'update',
                             'selector' => '#module-' . sanitize_title($module) . '-status',
-                            'content' => '<span class="dashicons dashicons-yes"></span> ' . __('Settings saved', 'ultraguard-pro'),
+                            'content' => '<span class="dashicons dashicons-yes"></span> ' . __('Settings saved', 'ultraguard-security-suite'),
                             'method' => 'html'
                         ],
                         [
@@ -3649,12 +3649,12 @@ class Settings {
             } else {
                 return [
                     'success' => false,
-                    'message' => __('Failed to save module settings.', 'ultraguard-pro'),
+                    'message' => __('Failed to save module settings.', 'ultraguard-security-suite'),
                     'code' => 500,
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Database error occurred.', 'ultraguard-pro'),
+                            'message' => __('Database error occurred.', 'ultraguard-security-suite'),
                             'status' => 'error',
                             'duration' => 5000
                         ]
@@ -3667,12 +3667,12 @@ class Settings {
 
             return [
                 'success' => false,
-                'message' => __('Error saving module settings', 'ultraguard-pro'),
+                'message' => __('Error saving module settings', 'ultraguard-security-suite'),
                 'code' => 500,
                 'actions' => [
                     [
                         'type' => 'notification',
-                        'message' => __('An unexpected error occurred.', 'ultraguard-pro'),
+                        'message' => __('An unexpected error occurred.', 'ultraguard-security-suite'),
                         'status' => 'error',
                         'duration' => 5000
                     ]
@@ -3693,7 +3693,7 @@ class Settings {
             if (!$response->validateNonce($nonce, 'ultraguard_import_settings')) {
                 return [
                     'success' => false,
-                    'message' => __('Security check failed.', 'ultraguard-pro'),
+                    'message' => __('Security check failed.', 'ultraguard-security-suite'),
                     'code' => 403
                 ];
             }
@@ -3710,10 +3710,10 @@ class Settings {
                     // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce validated above; uploaded file size is cast to int before use.
                     $tmp_size = (int) ( $_FILES['import_file']['size'] ?? 0 );
                     if ( ! is_uploaded_file( $tmp ) ) {
-                        return [ 'success' => false, 'message' => __( 'Invalid upload source.', 'ultraguard-pro' ), 'code' => 400 ];
+                        return [ 'success' => false, 'message' => __( 'Invalid upload source.', 'ultraguard-security-suite' ), 'code' => 400 ];
                     }
                     if ( $tmp_size > 512 * 1024 ) {
-                        return [ 'success' => false, 'message' => __( 'Import file exceeds the 512 KB limit.', 'ultraguard-pro' ), 'code' => 400 ];
+                        return [ 'success' => false, 'message' => __( 'Import file exceeds the 512 KB limit.', 'ultraguard-security-suite' ), 'code' => 400 ];
                     }
                     $import_data = file_get_contents( $tmp );
                 }
@@ -3722,12 +3722,12 @@ class Settings {
             if (empty($import_data)) {
                 return [
                     'success' => false,
-                    'message' => __('No import data provided.', 'ultraguard-pro'),
+                    'message' => __('No import data provided.', 'ultraguard-security-suite'),
                     'code' => 400,
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Please select a file to import.', 'ultraguard-pro'),
+                            'message' => __('Please select a file to import.', 'ultraguard-security-suite'),
                             'status' => 'warning',
                             'duration' => 5000
                         ]
@@ -3757,7 +3757,7 @@ class Settings {
 
             return [
                 'success' => true,
-                'message' => __('Settings imported successfully.', 'ultraguard-pro'),
+                'message' => __('Settings imported successfully.', 'ultraguard-security-suite'),
                 'data' => [
                     'imported_at' => current_time('mysql'),
                     'imported_by' => get_current_user_id()
@@ -3765,7 +3765,7 @@ class Settings {
                 'actions' => [
                     [
                         'type' => 'notification',
-                        'message' => __('Settings imported successfully.', 'ultraguard-pro'),
+                        'message' => __('Settings imported successfully.', 'ultraguard-security-suite'),
                         'status' => 'success',
                         'duration' => 5000
                     ],
@@ -3785,13 +3785,13 @@ class Settings {
 
             return [
                 'success' => false,
-                'message' => __('Error importing settings', 'ultraguard-pro'),
+                'message' => __('Error importing settings', 'ultraguard-security-suite'),
                 'code' => 500,
                 'actions' => [
                     [
                         'type' => 'notification',
                         /* translators: %s: import failure message. */
-                        'message' => sprintf( __('Import failed: %s', 'ultraguard-pro'), $e->getMessage() ),
+                        'message' => sprintf( __('Import failed: %s', 'ultraguard-security-suite'), $e->getMessage() ),
                         'status' => 'error',
                         'duration' => 5000
                     ]
@@ -3811,7 +3811,7 @@ class Settings {
             if (empty($setting_name)) {
                 return [
                     'success' => false,
-                    'message' => __('Setting name is required.', 'ultraguard-pro'),
+                    'message' => __('Setting name is required.', 'ultraguard-security-suite'),
                     'code' => 400
                 ];
             }
@@ -3822,7 +3822,7 @@ class Settings {
             if ( str_starts_with( $setting_name, '_' ) ) {
                 return [
                     'success' => false,
-                    'message' => __( 'Private options cannot be retrieved.', 'ultraguard-pro' ),
+                    'message' => __( 'Private options cannot be retrieved.', 'ultraguard-security-suite' ),
                     'code' => 403
                 ];
             }
@@ -3833,7 +3833,7 @@ class Settings {
                 if ( str_contains( $setting_name_lc, strtolower( $pattern ) ) ) {
                     return [
                         'success' => false,
-                        'message' => __( 'Sensitive settings cannot be retrieved via this endpoint.', 'ultraguard-pro' ),
+                        'message' => __( 'Sensitive settings cannot be retrieved via this endpoint.', 'ultraguard-security-suite' ),
                         'code' => 403
                     ];
                 }
@@ -3850,7 +3850,7 @@ class Settings {
                 if ( ! $response->validateNonce( $nonce, 'ultraguard_get_setting' ) ) {
                     return [
                         'success' => false,
-                        'message' => __('Security check failed.', 'ultraguard-pro'),
+                        'message' => __('Security check failed.', 'ultraguard-security-suite'),
                         'code' => 403
                     ];
                 }
@@ -3859,7 +3859,7 @@ class Settings {
             if ( ! $is_allowlisted && ! is_user_logged_in() ) {
                 return [
                     'success' => false,
-                    'message' => __( 'Authentication is required to access this setting.', 'ultraguard-pro' ),
+                    'message' => __( 'Authentication is required to access this setting.', 'ultraguard-security-suite' ),
                     'code' => 403
                 ];
             }
@@ -3867,7 +3867,7 @@ class Settings {
             if ( ! $is_allowlisted && ! $can_manage ) {
                 return [
                     'success' => false,
-                    'message' => __( 'You are not allowed to access this setting.', 'ultraguard-pro' ),
+                    'message' => __( 'You are not allowed to access this setting.', 'ultraguard-security-suite' ),
                     'code' => 403
                 ];
             }
@@ -3876,7 +3876,7 @@ class Settings {
 
             return [
                 'success' => true,
-                'message' => __('Setting retrieved successfully.', 'ultraguard-pro'),
+                'message' => __('Setting retrieved successfully.', 'ultraguard-security-suite'),
                 'data' => [
                     'setting_name' => $setting_name,
                     'value' => $value
@@ -3888,7 +3888,7 @@ class Settings {
 
             return [
                 'success' => false,
-                'message' => __('Error getting setting', 'ultraguard-pro'),
+                'message' => __('Error getting setting', 'ultraguard-security-suite'),
                 'code' => 500
             ];
         }
@@ -3906,7 +3906,7 @@ class Settings {
             if (!$response->validateNonce($nonce, 'ultraguard_update_setting')) {
                 return [
                     'success' => false,
-                    'message' => __('Security check failed.', 'ultraguard-pro'),
+                    'message' => __('Security check failed.', 'ultraguard-security-suite'),
                     'code' => 403
                 ];
             }
@@ -3918,7 +3918,7 @@ class Settings {
             if (empty($setting_name)) {
                 return [
                     'success' => false,
-                    'message' => __('Setting name is required.', 'ultraguard-pro'),
+                    'message' => __('Setting name is required.', 'ultraguard-security-suite'),
                     'code' => 400
                 ];
             }
@@ -3962,7 +3962,7 @@ class Settings {
             if ($result) {
                 return [
                     'success' => true,
-                    'message' => __('Setting updated successfully.', 'ultraguard-pro'),
+                    'message' => __('Setting updated successfully.', 'ultraguard-security-suite'),
                     'data' => [
                         'setting_name' => $setting_name,
                         'updated_at' => current_time('mysql')
@@ -3970,7 +3970,7 @@ class Settings {
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Setting updated.', 'ultraguard-pro'),
+                            'message' => __('Setting updated.', 'ultraguard-security-suite'),
                             'status' => 'success',
                             'duration' => 3000
                         ],
@@ -3998,12 +3998,12 @@ class Settings {
             } else {
                 return [
                     'success' => false,
-                    'message' => __('Failed to update setting.', 'ultraguard-pro'),
+                    'message' => __('Failed to update setting.', 'ultraguard-security-suite'),
                     'code' => 500,
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Database error occurred.', 'ultraguard-pro'),
+                            'message' => __('Database error occurred.', 'ultraguard-security-suite'),
                             'status' => 'error',
                             'duration' => 5000
                         ]
@@ -4016,7 +4016,7 @@ class Settings {
 
             return [
                 'success' => false,
-                'message' => __('Error updating setting', 'ultraguard-pro'),
+                'message' => __('Error updating setting', 'ultraguard-security-suite'),
                 'code' => 500
             ];
         }
@@ -4033,7 +4033,7 @@ class Settings {
             if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_bulk_update_settings', 'ultraguard_bulk_update' ] ) ) {
                 return [
                     'success' => false,
-                    'message' => __('Security check failed.', 'ultraguard-pro'),
+                    'message' => __('Security check failed.', 'ultraguard-security-suite'),
                     'code' => 403
                 ];
             }
@@ -4043,7 +4043,7 @@ class Settings {
             if (empty($settings)) {
                 return [
                     'success' => false,
-                    'message' => __('No settings provided for update.', 'ultraguard-pro'),
+                    'message' => __('No settings provided for update.', 'ultraguard-security-suite'),
                     'code' => 400
                 ];
             }
@@ -4053,13 +4053,13 @@ class Settings {
             if ($validation_result !== true) {
                 return [
                     'success' => false,
-                    'message' => __('Settings validation failed', 'ultraguard-pro'),
+                    'message' => __('Settings validation failed', 'ultraguard-security-suite'),
                     'data' => ['errors' => $validation_result],
                     'code' => 400,
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Please correct the errors below.', 'ultraguard-pro'),
+                            'message' => __('Please correct the errors below.', 'ultraguard-security-suite'),
                             'status' => 'error',
                             'duration' => 5000
                         ]
@@ -4075,7 +4075,7 @@ class Settings {
             if ($result) {
                 return [
                     'success' => true,
-                    'message' => __('Settings updated successfully.', 'ultraguard-pro'),
+                    'message' => __('Settings updated successfully.', 'ultraguard-security-suite'),
                     'data' => [
                         'settings_updated' => count($sanitized_settings),
                         'updated_at' => current_time('mysql')
@@ -4084,7 +4084,7 @@ class Settings {
                         [
                             'type' => 'notification',
                             /* translators: %d: integer */
-                            'message' => sprintf(__('%d settings updated.', 'ultraguard-pro'), count($sanitized_settings)),
+                            'message' => sprintf(__('%d settings updated.', 'ultraguard-security-suite'), count($sanitized_settings)),
                             'status' => 'success',
                             'duration' => 4000
                         ],
@@ -4110,12 +4110,12 @@ class Settings {
             } else {
                 return [
                     'success' => false,
-                    'message' => __('Failed to update settings.', 'ultraguard-pro'),
+                    'message' => __('Failed to update settings.', 'ultraguard-security-suite'),
                     'code' => 500,
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Database error occurred.', 'ultraguard-pro'),
+                            'message' => __('Database error occurred.', 'ultraguard-security-suite'),
                             'status' => 'error',
                             'duration' => 5000
                         ]
@@ -4128,7 +4128,7 @@ class Settings {
 
             return [
                 'success' => false,
-                'message' => __('Error updating settings', 'ultraguard-pro'),
+                'message' => __('Error updating settings', 'ultraguard-security-suite'),
                 'code' => 500
             ];
         }
@@ -4145,7 +4145,7 @@ class Settings {
             if ( ! $this->validate_nonce_actions( $nonce, [ 'ultraguard_validate_settings', 'ultraguard_validate' ] ) ) {
                 return [
                     'success' => false,
-                    'message' => __('Security check failed.', 'ultraguard-pro'),
+                    'message' => __('Security check failed.', 'ultraguard-security-suite'),
                     'code' => 403
                 ];
             }
@@ -4161,7 +4161,7 @@ class Settings {
             if ($validation_result === true) {
                 return [
                     'success' => true,
-                    'message' => __('All settings are valid.', 'ultraguard-pro'),
+                    'message' => __('All settings are valid.', 'ultraguard-security-suite'),
                     'data' => [
                         'valid' => true,
                         'errors' => []
@@ -4169,7 +4169,7 @@ class Settings {
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('All settings are valid.', 'ultraguard-pro'),
+                            'message' => __('All settings are valid.', 'ultraguard-security-suite'),
                             'status' => 'success',
                             'duration' => 3000
                         ],
@@ -4191,7 +4191,7 @@ class Settings {
             } else {
                 return [
                     'success' => false,
-                    'message' => __('Some settings are invalid.', 'ultraguard-pro'),
+                    'message' => __('Some settings are invalid.', 'ultraguard-security-suite'),
                     'data' => [
                         'valid' => false,
                         'errors' => $validation_result
@@ -4199,7 +4199,7 @@ class Settings {
                     'actions' => [
                         [
                             'type' => 'notification',
-                            'message' => __('Validation failed. Please check errors.', 'ultraguard-pro'),
+                            'message' => __('Validation failed. Please check errors.', 'ultraguard-security-suite'),
                             'status' => 'error',
                             'duration' => 5000
                         ],
@@ -4232,7 +4232,7 @@ class Settings {
 
             return [
                 'success' => false,
-                'message' => __('Error validating settings', 'ultraguard-pro'),
+                'message' => __('Error validating settings', 'ultraguard-security-suite'),
                 'code' => 500
             ];
         }
@@ -4244,12 +4244,12 @@ class Settings {
     private function generate_validation_errors_html($errors): string {
         if (empty($errors) || !is_array($errors)) {
             return '<div class="ultraguard-alert ultraguard-alert-success">' .
-                   __('All settings are valid.', 'ultraguard-pro') .
+                   __('All settings are valid.', 'ultraguard-security-suite') .
                    '</div>';
         }
 
         $html = '<div class="ultraguard-alert ultraguard-alert-error">';
-        $html .= '<strong>' . __('Validation Errors:', 'ultraguard-pro') . '</strong>';
+        $html .= '<strong>' . __('Validation Errors:', 'ultraguard-security-suite') . '</strong>';
         $html .= '<ul class="ultraguard-validation-errors">';
 
         foreach ($errors as $error) {

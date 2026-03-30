@@ -165,14 +165,14 @@ class AntivirusEngine {
      */
     public static function get_internal_allowlisted_files(): array {
         $files = [
-            'includes/modules/antivirus/class-antivirus-engine.php'   => __( 'Contains UltraGuard built-in heuristic patterns and malware signatures used by the scanner itself.', 'ultraguard-pro' ),
-            'includes/modules/antivirus/class-signature-seeder.php'   => __( 'Contains bundled malware signature seed data shipped with UltraGuard.', 'ultraguard-pro' ),
-            'includes/modules/antivirus/class-malware-cleaner.php'    => __( 'Contains malware cleanup and removal patterns that intentionally reference malicious code fragments.', 'ultraguard-pro' ),
-            'includes/modules/filechecker/class-filechecker-engine.php' => __( 'Contains file integrity detection heuristics and suspicious code signatures used by UltraGuard FileChecker.', 'ultraguard-pro' ),
-            'includes/modules/database_scanner/class-database-scanner-engine.php' => __( 'Contains malicious database payload patterns and cleanup signatures used by the Database Scanner.', 'ultraguard-pro' ),
-            'includes/modules/database_scanner/class-database-scanner-module.php' => __( 'Contains built-in database threat pattern definitions used for spam, iframe, and eval-injection detection.', 'ultraguard-pro' ),
-            'includes/modules/database_scanner/pages/class-database-scanner-dashboard.php' => __( 'Contains demo detection excerpts such as eval(base64_decode(...)) used to illustrate database threats in the UI.', 'ultraguard-pro' ),
-            'includes/modules/woo_security/class-skimmer-detection-engine.php' => __( 'Contains checkout skimmer and data-exfiltration regex patterns used to detect malicious JavaScript on WooCommerce stores.', 'ultraguard-pro' ),
+            'includes/modules/antivirus/class-antivirus-engine.php'   => __( 'Contains UltraGuard built-in heuristic patterns and malware signatures used by the scanner itself.', 'ultraguard-security-suite' ),
+            'includes/modules/antivirus/class-signature-seeder.php'   => __( 'Contains bundled malware signature seed data shipped with UltraGuard.', 'ultraguard-security-suite' ),
+            'includes/modules/antivirus/class-malware-cleaner.php'    => __( 'Contains malware cleanup and removal patterns that intentionally reference malicious code fragments.', 'ultraguard-security-suite' ),
+            'includes/modules/filechecker/class-filechecker-engine.php' => __( 'Contains file integrity detection heuristics and suspicious code signatures used by UltraGuard FileChecker.', 'ultraguard-security-suite' ),
+            'includes/modules/database_scanner/class-database-scanner-engine.php' => __( 'Contains malicious database payload patterns and cleanup signatures used by the Database Scanner.', 'ultraguard-security-suite' ),
+            'includes/modules/database_scanner/class-database-scanner-module.php' => __( 'Contains built-in database threat pattern definitions used for spam, iframe, and eval-injection detection.', 'ultraguard-security-suite' ),
+            'includes/modules/database_scanner/pages/class-database-scanner-dashboard.php' => __( 'Contains demo detection excerpts such as eval(base64_decode(...)) used to illustrate database threats in the UI.', 'ultraguard-security-suite' ),
+            'includes/modules/woo_security/class-skimmer-detection-engine.php' => __( 'Contains checkout skimmer and data-exfiltration regex patterns used to detect malicious JavaScript on WooCommerce stores.', 'ultraguard-security-suite' ),
         ];
 
         return apply_filters( 'ultraguard_antivirus_internal_allowlist', $files );
@@ -442,8 +442,8 @@ class AntivirusEngine {
                 'file_hash'      => md5_file( $path ) ?: null,
                 'file_size'      => (int) @filesize( $path ),
                 'threat_type'    => $is_internal_allowlist
-                    ? __( 'Allowlisted Internal File', 'ultraguard-pro' )
-                    : __( 'Excluded Path', 'ultraguard-pro' ),
+                    ? __( 'Allowlisted Internal File', 'ultraguard-security-suite' )
+                    : __( 'Excluded Path', 'ultraguard-security-suite' ),
                 'threat_level'   => 'none',
                 'status'         => 'skipped',
                 'details'        => wp_json_encode( [ 'messages' => [ $skip_reason ] ] ),
@@ -865,7 +865,7 @@ class AntivirusEngine {
                 return [
                     'matched_code'  => '',
                     'match_context' => '',
-                    'match_label'   => __( 'Match extraction skipped for large file', 'ultraguard-pro' ),
+                    'match_label'   => __( 'Match extraction skipped for large file', 'ultraguard-security-suite' ),
                 ];
             }
 
@@ -882,16 +882,16 @@ class AntivirusEngine {
         $threat_type = trim( $threat_type );
 
         if ( isset( self::CRITICAL_PATTERNS[ $threat_type ] ) ) {
-            return self::extract_regex_match( $content, self::CRITICAL_PATTERNS[ $threat_type ], __( 'Critical code match', 'ultraguard-pro' ) );
+            return self::extract_regex_match( $content, self::CRITICAL_PATTERNS[ $threat_type ], __( 'Critical code match', 'ultraguard-security-suite' ) );
         }
         if ( isset( self::SUSPICIOUS_PATTERNS[ $threat_type ] ) ) {
-            return self::extract_regex_match( $content, self::SUSPICIOUS_PATTERNS[ $threat_type ], __( 'Suspicious code match', 'ultraguard-pro' ) );
+            return self::extract_regex_match( $content, self::SUSPICIOUS_PATTERNS[ $threat_type ], __( 'Suspicious code match', 'ultraguard-security-suite' ) );
         }
         if ( isset( self::JS_PATTERNS[ $threat_type ] ) ) {
-            return self::extract_regex_match( $content, self::JS_PATTERNS[ $threat_type ], __( 'JavaScript code match', 'ultraguard-pro' ) );
+            return self::extract_regex_match( $content, self::JS_PATTERNS[ $threat_type ], __( 'JavaScript code match', 'ultraguard-security-suite' ) );
         }
         if ( isset( self::HTML_PATTERNS[ $threat_type ] ) ) {
-            return self::extract_regex_match( $content, self::HTML_PATTERNS[ $threat_type ], __( 'HTML injection match', 'ultraguard-pro' ) );
+            return self::extract_regex_match( $content, self::HTML_PATTERNS[ $threat_type ], __( 'HTML injection match', 'ultraguard-security-suite' ) );
         }
         if ( 'high_entropy_string' === $threat_type ) {
             return self::extract_entropy_match( $content );
@@ -900,14 +900,14 @@ class AntivirusEngine {
             return [
                 'matched_code'  => '',
                 'match_context' => '',
-                'match_label'   => __( 'Whole-file checksum mismatch detected; no single pattern match is available.', 'ultraguard-pro' ),
+                'match_label'   => __( 'Whole-file checksum mismatch detected; no single pattern match is available.', 'ultraguard-security-suite' ),
             ];
         }
 
         return [
             'matched_code'  => '',
             'match_context' => '',
-            'match_label'   => __( 'Detection triggered by a stored signature or heuristic summary.', 'ultraguard-pro' ),
+            'match_label'   => __( 'Detection triggered by a stored signature or heuristic summary.', 'ultraguard-security-suite' ),
         ];
     }
 
@@ -956,7 +956,7 @@ class AntivirusEngine {
             return [
                 'matched_code'  => '',
                 'match_context' => '',
-                'match_label'   => __( 'High-entropy encoded string', 'ultraguard-pro' ),
+                'match_label'   => __( 'High-entropy encoded string', 'ultraguard-security-suite' ),
             ];
         }
 
@@ -972,7 +972,7 @@ class AntivirusEngine {
                 return [
                     'matched_code'  => self::normalize_code_snippet( $value ),
                     'match_context' => self::build_context_snippet( $content, $offset, strlen( $value ) ),
-                    'match_label'   => __( 'High-entropy encoded string', 'ultraguard-pro' ),
+                    'match_label'   => __( 'High-entropy encoded string', 'ultraguard-security-suite' ),
                 ];
             }
         }
@@ -980,7 +980,7 @@ class AntivirusEngine {
         return [
             'matched_code'  => '',
             'match_context' => '',
-            'match_label'   => __( 'High-entropy encoded string', 'ultraguard-pro' ),
+            'match_label'   => __( 'High-entropy encoded string', 'ultraguard-security-suite' ),
         ];
     }
 
@@ -1589,7 +1589,7 @@ class AntivirusEngine {
         }
 
         if ( $this->is_user_excluded_path( $path ) ) {
-            return __( 'Skipped because this path is listed in Antivirus excluded paths.', 'ultraguard-pro' );
+            return __( 'Skipped because this path is listed in Antivirus excluded paths.', 'ultraguard-security-suite' );
         }
 
         return null;

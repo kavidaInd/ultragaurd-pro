@@ -339,8 +339,8 @@ class ChartRenderer extends BaseRenderer {
         }
 
         if ( $is_empty_chart ) {
-            $gathering_msg  = __( 'Gathering data…', 'ultraguard-pro' );
-            $gathering_sub  = __( 'Chart data is being collected. Check back shortly.', 'ultraguard-pro' );
+            $gathering_msg  = __( 'Gathering data…', 'ultraguard-security-suite' );
+            $gathering_sub  = __( 'Chart data is being collected. Check back shortly.', 'ultraguard-security-suite' );
             $content = $title_html . $description_html .
                 '<div class="ultraguard-chart-container ultraguard-chart-empty" style="height:' . $height . '; position:relative; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.03); border-radius:8px; border:1px dashed #cbd5e1;">' .
                 '<div class="ultraguard-chart-gathering" style="text-align:center; padding:24px; color:#64748b;">' .
@@ -1145,7 +1145,7 @@ class ChartRenderer extends BaseRenderer {
             }
 
             return '<div class="ultraguard-chart-error"><p>' .
-                   esc_html__( 'Chart could not be loaded. Please try again later.', 'ultraguard-pro' ) .
+                   esc_html__( 'Chart could not be loaded. Please try again later.', 'ultraguard-security-suite' ) .
                    '</p></div>';
         }
     }

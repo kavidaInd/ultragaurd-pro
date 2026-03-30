@@ -431,7 +431,7 @@ class FormBuilder {
             $output .= $this->render_field_groups( $data );
         } else {
             // Empty form body fallback
-            $output .= '<div class="ultraguard-form-empty">' . esc_html__( 'No form fields configured.', 'ultraguard-pro') . '</div>';
+            $output .= '<div class="ultraguard-form-empty">' . esc_html__( 'No form fields configured.', 'ultraguard-security-suite') . '</div>';
         }
 
         $output .= '</div>';
@@ -504,7 +504,7 @@ class FormBuilder {
                 $icon_html = sprintf( '<span class="dashicons %s"></span>', esc_attr( $tab_config['icon'] ) );
             }
 
-            $tab_title = ! empty( $tab_config['title'] ) ? $tab_config['title'] : __( 'Untitled Tab', 'ultraguard-pro');
+            $tab_title = ! empty( $tab_config['title'] ) ? $tab_config['title'] : __( 'Untitled Tab', 'ultraguard-security-suite');
 
             $tabs_nav .= sprintf(
                 '<li class="ultraguard-tab-nav-item%s">' .
@@ -534,7 +534,7 @@ class FormBuilder {
         }
 
         if ( ! $has_visible_tabs ) {
-            return '<div class="ultraguard-no-tabs">' . esc_html__( 'No tabs available.', 'ultraguard-pro') . '</div>';
+            return '<div class="ultraguard-no-tabs">' . esc_html__( 'No tabs available.', 'ultraguard-security-suite') . '</div>';
         }
 
         return sprintf(
@@ -592,7 +592,7 @@ class FormBuilder {
                 $icon_html = sprintf( '<span class="dashicons %s"></span>', esc_attr( $tab_config['icon'] ) );
             }
 
-            $tab_title = ! empty( $tab_config['title'] ) ? $tab_config['title'] : __( 'Untitled Tab', 'ultraguard-pro');
+            $tab_title = ! empty( $tab_config['title'] ) ? $tab_config['title'] : __( 'Untitled Tab', 'ultraguard-security-suite');
 
             $tabs_nav .= sprintf(
                 '<li class="ultraguard-tab-nav-item%s">' .
@@ -622,7 +622,7 @@ class FormBuilder {
         }
 
         if ( ! $has_visible_tabs ) {
-            return '<div class="ultraguard-no-tabs">' . esc_html__( 'No tabs available.', 'ultraguard-pro') . '</div>';
+            return '<div class="ultraguard-no-tabs">' . esc_html__( 'No tabs available.', 'ultraguard-security-suite') . '</div>';
         }
 
         return sprintf(
@@ -808,9 +808,9 @@ class FormBuilder {
         if ( $default_footer_config === null ) {
             $default_footer_config = array(
                 'submit_button' => true,
-                'submit_text'   => __( 'Save Changes', 'ultraguard-pro'),
+                'submit_text'   => __( 'Save Changes', 'ultraguard-security-suite'),
                 'reset_button'  => false,
-                'reset_text'    => __( 'Reset', 'ultraguard-pro'),
+                'reset_text'    => __( 'Reset', 'ultraguard-security-suite'),
                 'actions'       => array(),
             );
         }

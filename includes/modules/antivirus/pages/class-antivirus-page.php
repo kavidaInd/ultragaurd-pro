@@ -30,13 +30,13 @@ class AntivirusPage extends BasePage {
             'class'     => 'ultraguard-antivirus-page',
             'header'    => [
                 'id'       => 'antivirus-header',
-                'title'    => __( 'Antivirus Scanner', 'ultraguard-pro' ),
-                'subtitle' => __( 'Scan for malware, viruses and vulnerabilities', 'ultraguard-pro' ),
+                'title'    => __( 'Antivirus Scanner', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Scan for malware, viruses and vulnerabilities', 'ultraguard-security-suite' ),
                 'actions'  => [
                     $this->create_ajax_button(
                         $is_running
-                            ? __( 'Scanning…', 'ultraguard-pro' )
-                            : __( 'Start Full Scan', 'ultraguard-pro' ),
+                            ? __( 'Scanning…', 'ultraguard-security-suite' )
+                            : __( 'Start Full Scan', 'ultraguard-security-suite' ),
                         'ultraguard_antivirus_start_scan',
                         [ 'scan_type' => 'full' ],
                         'primary',
@@ -51,19 +51,19 @@ class AntivirusPage extends BasePage {
                     'tabs' => [
                         [
                             'id'       => 'scan-results',
-                            'title'    => __( 'Scan Results', 'ultraguard-pro' ),
+                            'title'    => __( 'Scan Results', 'ultraguard-security-suite' ),
                             'icon'     => 'dashicons-search',
                             'data'    => [ $this->scan_results_widget() ],
                         ],
                         [
                             'id'       => 'quarantine',
-                            'title'    => __( 'Quarantine', 'ultraguard-pro' ),
+                            'title'    => __( 'Quarantine', 'ultraguard-security-suite' ),
                             'icon'     => 'dashicons-lock',
                             'data'    => [ $this->quarantine_widget() ],
                         ],
                         [
                             'id'       => 'vulnerabilities',
-                            'title'    => __( 'Vulnerabilities', 'ultraguard-pro' ),
+                            'title'    => __( 'Vulnerabilities', 'ultraguard-security-suite' ),
                             'icon'     => 'dashicons-warning',
                             'data'    => [ $this->vulnerabilities_widget() ],
                         ],
@@ -78,28 +78,28 @@ class AntivirusPage extends BasePage {
         return [
             'type'    => 'data-table',
             'id'      => 'scan-results-table',
-            'title'   => __( 'Scan Results', 'ultraguard-pro' ),
+            'title'   => __( 'Scan Results', 'ultraguard-security-suite' ),
             'source'  => [
                 'ajax'  => 'ultraguard_antivirus_get_results',
                 'nonce' => $this->create_nonce( 'ultraguard_antivirus_get_results' ),
             ],
             'columns' => [
-                'file_path'    => [ 'title' => __( 'File',     'ultraguard-pro' ), 'sortable' => true ],
-                'threat_type'  => [ 'title' => __( 'Threat',   'ultraguard-pro' ) ],
-                'threat_level' => [ 'title' => __( 'Level',    'ultraguard-pro' ) ],
-                'status'       => [ 'title' => __( 'Status',   'ultraguard-pro' ) ],
-                'created_at'   => [ 'title' => __( 'Detected', 'ultraguard-pro' ), 'sortable' => true ],
+                'file_path'    => [ 'title' => __( 'File',     'ultraguard-security-suite' ), 'sortable' => true ],
+                'threat_type'  => [ 'title' => __( 'Threat',   'ultraguard-security-suite' ) ],
+                'threat_level' => [ 'title' => __( 'Level',    'ultraguard-security-suite' ) ],
+                'status'       => [ 'title' => __( 'Status',   'ultraguard-security-suite' ) ],
+                'created_at'   => [ 'title' => __( 'Detected', 'ultraguard-security-suite' ), 'sortable' => true ],
             ],
             'row_actions' => [
                 [
-                    'label'   => __( 'Quarantine', 'ultraguard-pro' ),
+                    'label'   => __( 'Quarantine', 'ultraguard-security-suite' ),
                     'action'  => 'ultraguard_antivirus_quarantine_file',
                     'nonce'   => $this->create_nonce( 'ultraguard_antivirus_quarantine_file' ),
-                    'confirm' => __( 'Move this file to quarantine?', 'ultraguard-pro' ),
+                    'confirm' => __( 'Move this file to quarantine?', 'ultraguard-security-suite' ),
                     'style'   => 'warning',
                 ],
                 [
-                    'label'  => __( 'False Positive', 'ultraguard-pro' ),
+                    'label'  => __( 'False Positive', 'ultraguard-security-suite' ),
                     'action' => 'ultraguard_antivirus_mark_false_positive',
                     'nonce'  => $this->create_nonce( 'ultraguard_antivirus_mark_false_positive' ),
                 ],
@@ -111,30 +111,30 @@ class AntivirusPage extends BasePage {
         return [
             'type'    => 'data-table',
             'id'      => 'quarantine-table',
-            'title'   => __( 'Quarantined Files', 'ultraguard-pro' ),
+            'title'   => __( 'Quarantined Files', 'ultraguard-security-suite' ),
             'source'  => [
                 'ajax'  => 'ultraguard_antivirus_get_quarantine',
                 'nonce' => $this->create_nonce( 'ultraguard_antivirus_get_quarantine' ),
             ],
             'columns' => [
-                'original_path' => [ 'title' => __( 'Original Path', 'ultraguard-pro' ), 'sortable' => true ],
-                'threat_type'   => [ 'title' => __( 'Threat',        'ultraguard-pro' ) ],
-                'threat_level'  => [ 'title' => __( 'Level',         'ultraguard-pro' ) ],
-                'status'        => [ 'title' => __( 'Status',        'ultraguard-pro' ) ],
-                'created_at'    => [ 'title' => __( 'Quarantined',   'ultraguard-pro' ), 'sortable' => true ],
+                'original_path' => [ 'title' => __( 'Original Path', 'ultraguard-security-suite' ), 'sortable' => true ],
+                'threat_type'   => [ 'title' => __( 'Threat',        'ultraguard-security-suite' ) ],
+                'threat_level'  => [ 'title' => __( 'Level',         'ultraguard-security-suite' ) ],
+                'status'        => [ 'title' => __( 'Status',        'ultraguard-security-suite' ) ],
+                'created_at'    => [ 'title' => __( 'Quarantined',   'ultraguard-security-suite' ), 'sortable' => true ],
             ],
             'row_actions' => [
                 [
-                    'label'   => __( 'Restore', 'ultraguard-pro' ),
+                    'label'   => __( 'Restore', 'ultraguard-security-suite' ),
                     'action'  => 'ultraguard_antivirus_restore_file',
                     'nonce'   => $this->create_nonce( 'ultraguard_antivirus_restore_file' ),
-                    'confirm' => __( 'Restore this file to its original location?', 'ultraguard-pro' ),
+                    'confirm' => __( 'Restore this file to its original location?', 'ultraguard-security-suite' ),
                 ],
                 [
-                    'label'   => __( 'Delete', 'ultraguard-pro' ),
+                    'label'   => __( 'Delete', 'ultraguard-security-suite' ),
                     'action'  => 'ultraguard_antivirus_delete_quarantine',
                     'nonce'   => $this->create_nonce( 'ultraguard_antivirus_delete_quarantine' ),
-                    'confirm' => __( 'Permanently delete this file? This cannot be undone.', 'ultraguard-pro' ),
+                    'confirm' => __( 'Permanently delete this file? This cannot be undone.', 'ultraguard-security-suite' ),
                     'style'   => 'danger',
                 ],
             ],
@@ -145,18 +145,18 @@ class AntivirusPage extends BasePage {
         return [
             'type'    => 'data-table',
             'id'      => 'vulnerabilities-table',
-            'title'   => __( 'Vulnerabilities', 'ultraguard-pro' ),
+            'title'   => __( 'Vulnerabilities', 'ultraguard-security-suite' ),
             'source'  => [
                 'ajax'  => 'ultraguard_antivirus_get_vulnerabilities',
                 'nonce' => $this->create_nonce( 'ultraguard_antivirus_get_vulnerabilities' ),
             ],
             'columns' => [
-                'component_slug'     => [ 'title' => __( 'Component',     'ultraguard-pro' ), 'sortable' => true ],
-                'component_type'     => [ 'title' => __( 'Type',          'ultraguard-pro' ) ],
-                'vulnerability_type' => [ 'title' => __( 'Vulnerability', 'ultraguard-pro' ) ],
-                'severity'           => [ 'title' => __( 'Severity',      'ultraguard-pro' ), 'sortable' => true ],
-                'cve_id'             => [ 'title' => __( 'CVE',           'ultraguard-pro' ) ],
-                'status'             => [ 'title' => __( 'Status',        'ultraguard-pro' ) ],
+                'component_slug'     => [ 'title' => __( 'Component',     'ultraguard-security-suite' ), 'sortable' => true ],
+                'component_type'     => [ 'title' => __( 'Type',          'ultraguard-security-suite' ) ],
+                'vulnerability_type' => [ 'title' => __( 'Vulnerability', 'ultraguard-security-suite' ) ],
+                'severity'           => [ 'title' => __( 'Severity',      'ultraguard-security-suite' ), 'sortable' => true ],
+                'cve_id'             => [ 'title' => __( 'CVE',           'ultraguard-security-suite' ) ],
+                'status'             => [ 'title' => __( 'Status',        'ultraguard-security-suite' ) ],
             ],
         ];
     }

@@ -103,7 +103,7 @@ class ModuleRegistry {
                     echo '<div class="notice notice-error"><p>' .
                         esc_html( sprintf(
                             /* translators: %s: module slug */
-                            __( 'UltraGuard Pro: the "%s" module could not be loaded. Check your PHP error log for details.', 'ultraguard-pro' ),
+                            __( 'UltraGuard Pro: the "%s" module could not be loaded. Check your PHP error log for details.', 'ultraguard-security-suite' ),
                             $id
                         ) ) .
                     '</p></div>';

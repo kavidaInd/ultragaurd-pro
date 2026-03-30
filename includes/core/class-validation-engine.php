@@ -357,7 +357,7 @@ class ValidationEngine {
 
         // Check recursion depth
         if ( $context['current_depth'] >= $context['max_depth'] ) {
-            $this->add_error( 'system', __( 'Maximum validation recursion depth exceeded', 'ultraguard-pro' ) );
+            $this->add_error( 'system', __( 'Maximum validation recursion depth exceeded', 'ultraguard-security-suite' ) );
             self::$validation_cache[ $cache_key ] = false;
             return false;
         }
@@ -537,7 +537,7 @@ class ValidationEngine {
                 } catch ( \Exception $e ) {
                     $error_message = sprintf(
                         /* translators: %1$s: field name, %2$s: validation error message. */
-                        __( 'Validation error for %1$s: %2$s', 'ultraguard-pro' ),
+                        __( 'Validation error for %1$s: %2$s', 'ultraguard-security-suite' ),
                         $field,
                         $e->getMessage()
                     );
@@ -558,7 +558,7 @@ class ValidationEngine {
         // Unknown rule
         if ( $context['strict_mode'] ) {
             /* translators: %s: string */
-            $error_message = sprintf( __( 'Unknown validation rule: %s', 'ultraguard-pro' ), $rule_name );
+            $error_message = sprintf( __( 'Unknown validation rule: %s', 'ultraguard-security-suite' ), $rule_name );
             $this->add_error( $field, $error_message );
             return false;
         }
@@ -613,30 +613,30 @@ class ValidationEngine {
         }
 
         $messages = array(
-            'required'      => __( 'This field is required', 'ultraguard-pro' ),
-            'email'         => __( 'Please enter a valid email address', 'ultraguard-pro' ),
-            'url'           => __( 'Please enter a valid URL', 'ultraguard-pro' ),
-            'number'        => __( 'Please enter a valid number', 'ultraguard-pro' ),
+            'required'      => __( 'This field is required', 'ultraguard-security-suite' ),
+            'email'         => __( 'Please enter a valid email address', 'ultraguard-security-suite' ),
+            'url'           => __( 'Please enter a valid URL', 'ultraguard-security-suite' ),
+            'number'        => __( 'Please enter a valid number', 'ultraguard-security-suite' ),
             /* translators: %s: string */
-            'min'           => sprintf( __( 'Value must be at least %s', 'ultraguard-pro' ), esc_html( $args ) ),
+            'min'           => sprintf( __( 'Value must be at least %s', 'ultraguard-security-suite' ), esc_html( $args ) ),
             /* translators: %s: string */
-            'max'           => sprintf( __( 'Value must be at most %s', 'ultraguard-pro' ), esc_html( $args ) ),
+            'max'           => sprintf( __( 'Value must be at most %s', 'ultraguard-security-suite' ), esc_html( $args ) ),
             /* translators: %d: integer */
-            'min_length'    => sprintf( __( 'Must be at least %d characters', 'ultraguard-pro' ), absint( $args ) ),
+            'min_length'    => sprintf( __( 'Must be at least %d characters', 'ultraguard-security-suite' ), absint( $args ) ),
             /* translators: %d: integer */
-            'max_length'    => sprintf( __( 'Must be at most %d characters', 'ultraguard-pro' ), absint( $args ) ),
-            'pattern'       => __( 'Invalid format', 'ultraguard-pro' ),
-            'in'            => __( 'Invalid value selected', 'ultraguard-pro' ),
-            'alpha'         => __( 'Only letters are allowed', 'ultraguard-pro' ),
-            'alphanumeric'  => __( 'Only letters and numbers are allowed', 'ultraguard-pro' ),
-            'hex'           => __( 'Only hexadecimal characters are allowed', 'ultraguard-pro' ),
-            'json'          => __( 'Invalid JSON format', 'ultraguard-pro' ),
-            'date'          => __( 'Invalid date format', 'ultraguard-pro' ),
-            'time'          => __( 'Invalid time format', 'ultraguard-pro' ),
-            'datetime'      => __( 'Invalid date/time format', 'ultraguard-pro' ),
+            'max_length'    => sprintf( __( 'Must be at most %d characters', 'ultraguard-security-suite' ), absint( $args ) ),
+            'pattern'       => __( 'Invalid format', 'ultraguard-security-suite' ),
+            'in'            => __( 'Invalid value selected', 'ultraguard-security-suite' ),
+            'alpha'         => __( 'Only letters are allowed', 'ultraguard-security-suite' ),
+            'alphanumeric'  => __( 'Only letters and numbers are allowed', 'ultraguard-security-suite' ),
+            'hex'           => __( 'Only hexadecimal characters are allowed', 'ultraguard-security-suite' ),
+            'json'          => __( 'Invalid JSON format', 'ultraguard-security-suite' ),
+            'date'          => __( 'Invalid date format', 'ultraguard-security-suite' ),
+            'time'          => __( 'Invalid time format', 'ultraguard-security-suite' ),
+            'datetime'      => __( 'Invalid date/time format', 'ultraguard-security-suite' ),
         );
 
-        $message = $messages[ $rule ] ?? __( 'Validation failed', 'ultraguard-pro' );
+        $message = $messages[ $rule ] ?? __( 'Validation failed', 'ultraguard-security-suite' );
         self::$error_messages[ $cache_key ] = $message;
 
         return $message;
@@ -1098,7 +1098,7 @@ class ValidationEngine {
         }
 
         if ( ! is_string( $value ) ) {
-            return __( 'Invalid IP address format', 'ultraguard-pro' );
+            return __( 'Invalid IP address format', 'ultraguard-security-suite' );
         }
 
         $args = wp_parse_args( $args, array(
@@ -1119,7 +1119,7 @@ class ValidationEngine {
                 if ( ! $this->validate_cidr( $ip, $args['version'] ) ) {
                     self::$validation_cache[ $cache_key ] = sprintf(
                         /* translators: Placeholder values are inserted into this string. */
-                        __( 'Invalid IP range: %s', 'ultraguard-pro' ),
+                        __( 'Invalid IP range: %s', 'ultraguard-security-suite' ),
                         esc_html( $ip )
                     );
                     return self::$validation_cache[ $cache_key ];
@@ -1128,7 +1128,7 @@ class ValidationEngine {
                 if ( ! $this->validate_single_ip( $ip, $args['version'] ) ) {
                     self::$validation_cache[ $cache_key ] = sprintf(
                         /* translators: Placeholder values are inserted into this string. */
-                        __( 'Invalid IP address: %s', 'ultraguard-pro' ),
+                        __( 'Invalid IP address: %s', 'ultraguard-security-suite' ),
                         esc_html( $ip )
                     );
                     return self::$validation_cache[ $cache_key ];
@@ -1521,6 +1521,6 @@ class ValidationEngine {
      * @throws \Exception  Always throws exception when called
      */
     public function __wakeup() {
-        _doing_it_wrong( __FUNCTION__, esc_html__( 'ValidationEngine cannot be unserialized.', 'ultraguard-pro' ), '1.0.0' );
+        _doing_it_wrong( __FUNCTION__, esc_html__( 'ValidationEngine cannot be unserialized.', 'ultraguard-security-suite' ), '1.0.0' );
     }
 }

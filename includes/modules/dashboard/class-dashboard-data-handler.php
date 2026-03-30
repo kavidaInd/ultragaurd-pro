@@ -197,41 +197,41 @@ class DashboardDataHandler extends BaseController {
 
         if ( ! (bool) $this->getSetting( 'firewall_enabled', true ) ) {
             $recs[] = [
-                'title'        => __( 'Enable the Firewall', 'ultraguard-pro' ),
-                'description'  => __( 'The web application firewall protects against malicious requests, SQLi, XSS, and automated bots.', 'ultraguard-pro' ),
+                'title'        => __( 'Enable the Firewall', 'ultraguard-security-suite' ),
+                'description'  => __( 'The web application firewall protects against malicious requests, SQLi, XSS, and automated bots.', 'ultraguard-security-suite' ),
                 'priority'     => 'high',
                 'action'       => 'enable_firewall',
-                'action_label' => __( 'Enable', 'ultraguard-pro' ),
+                'action_label' => __( 'Enable', 'ultraguard-security-suite' ),
             ];
         }
 
         if ( ! (bool) $this->getSetting( 'login_limiter_enabled', true ) ) {
             $recs[] = [
-                'title'        => __( 'Enable Login Protection', 'ultraguard-pro' ),
-                'description'  => __( 'Limit failed login attempts to prevent brute-force attacks on your admin and API endpoints.', 'ultraguard-pro' ),
+                'title'        => __( 'Enable Login Protection', 'ultraguard-security-suite' ),
+                'description'  => __( 'Limit failed login attempts to prevent brute-force attacks on your admin and API endpoints.', 'ultraguard-security-suite' ),
                 'priority'     => 'high',
                 'action'       => 'enable_login_limiter',
-                'action_label' => __( 'Enable', 'ultraguard-pro' ),
+                'action_label' => __( 'Enable', 'ultraguard-security-suite' ),
             ];
         }
 
         if ( ! (bool) $this->getSetting( 'antivirus_enabled', true ) ) {
             $recs[] = [
-                'title'        => __( 'Enable the Antivirus Scanner', 'ultraguard-pro' ),
-                'description'  => __( 'Regular malware scanning catches backdoors and injected code before attackers can exploit them.', 'ultraguard-pro' ),
+                'title'        => __( 'Enable the Antivirus Scanner', 'ultraguard-security-suite' ),
+                'description'  => __( 'Regular malware scanning catches backdoors and injected code before attackers can exploit them.', 'ultraguard-security-suite' ),
                 'priority'     => 'medium',
                 'action'       => 'enable_antivirus',
-                'action_label' => __( 'Enable', 'ultraguard-pro' ),
+                'action_label' => __( 'Enable', 'ultraguard-security-suite' ),
             ];
         }
 
         if ( ! is_ssl() ) {
             $recs[] = [
-                'title'        => __( 'Enable HTTPS', 'ultraguard-pro' ),
-                'description'  => __( 'All traffic should be encrypted with SSL/TLS. Contact your hosting provider to install a free certificate.', 'ultraguard-pro' ),
+                'title'        => __( 'Enable HTTPS', 'ultraguard-security-suite' ),
+                'description'  => __( 'All traffic should be encrypted with SSL/TLS. Contact your hosting provider to install a free certificate.', 'ultraguard-security-suite' ),
                 'priority'     => 'high',
                 'action'       => 'enable_ssl',
-                'action_label' => __( 'Learn More', 'ultraguard-pro' ),
+                'action_label' => __( 'Learn More', 'ultraguard-security-suite' ),
             ];
         }
 
@@ -244,13 +244,13 @@ class DashboardDataHandler extends BaseController {
                 $recs[] = [
                     'title'        => sprintf(
                         /* translators: %s: WordPress version number */
-                        __( 'Update WordPress to %s', 'ultraguard-pro' ),
+                        __( 'Update WordPress to %s', 'ultraguard-security-suite' ),
                         $latest_ver
                     ),
-                    'description'  => __( 'Running an outdated WordPress version exposes your site to known security vulnerabilities.', 'ultraguard-pro' ),
+                    'description'  => __( 'Running an outdated WordPress version exposes your site to known security vulnerabilities.', 'ultraguard-security-suite' ),
                     'priority'     => 'critical',
                     'action'       => 'update_wordpress',
-                    'action_label' => __( 'Update Now', 'ultraguard-pro' ),
+                    'action_label' => __( 'Update Now', 'ultraguard-security-suite' ),
                 ];
             }
         }
@@ -358,7 +358,7 @@ class DashboardDataHandler extends BaseController {
      */
     private function get_disk_free_formatted(): string {
         $free = @disk_free_space( ABSPATH );
-        return ( $free !== false ) ? size_format( (int) $free ) : __( 'N/A', 'ultraguard-pro' );
+        return ( $free !== false ) ? size_format( (int) $free ) : __( 'N/A', 'ultraguard-security-suite' );
     }
 
     /**

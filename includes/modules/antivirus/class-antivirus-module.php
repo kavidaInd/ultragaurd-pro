@@ -116,7 +116,7 @@ class AntivirusModule extends AbstractModule {
             // Also load on root UG dashboard page when no ug_page param (antivirus summary shown)
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen detection.
             $page = sanitize_key( wp_unslash( $_GET['page'] ?? ''  ) );
-            if ( $page !== 'ultraguard-pro-dashboard' || ! empty( $ug_page ) ) {
+            if ( $page !== 'ultraguard-security-suite-dashboard' || ! empty( $ug_page ) ) {
                 return;
             }
         }
@@ -146,11 +146,11 @@ class AntivirusModule extends AbstractModule {
             'ultraguard-antivirus-page',
             'ultraguardI18n',
             [
-                'scanning' => __( 'Running…',  'ultraguard-pro' ),
-                'complete'  => __( 'Complete',       'ultraguard-pro' ),
-                'stopped'   => __( 'Stopped',        'ultraguard-pro' ),
-                'error'     => __( 'Error',          'ultraguard-pro' ),
-                'idle'      => __( 'Idle',           'ultraguard-pro' ),
+                'scanning' => __( 'Running…',  'ultraguard-security-suite' ),
+                'complete'  => __( 'Complete',       'ultraguard-security-suite' ),
+                'stopped'   => __( 'Stopped',        'ultraguard-security-suite' ),
+                'error'     => __( 'Error',          'ultraguard-security-suite' ),
+                'idle'      => __( 'Idle',           'ultraguard-security-suite' ),
             ]
         );
     }
@@ -165,8 +165,8 @@ class AntivirusModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'antivirus',
-            'page_title'      => __( 'Antivirus Scanner', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Antivirus', 'ultraguard-pro' ),
+            'page_title'      => __( 'Antivirus Scanner', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Antivirus', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ pages\AntivirusDashboard::class, $this->plugin ],
             'is_parent'       => true,
@@ -176,10 +176,10 @@ class AntivirusModule extends AbstractModule {
         ] );
 
         $subpages = [
-            [ 'id' => 'file-scanner',         'title' => __( 'File Scanner',           'ultraguard-pro' ), 'menu' => __( 'File Scanner',    'ultraguard-pro' ), 'class' => pages\AntivirusFileScanner::class,          'priority' => 6  ],
-            [ 'id' => 'malware-detection',     'title' => __( 'Malware Detection',      'ultraguard-pro' ), 'menu' => __( 'Detections',      'ultraguard-pro' ), 'class' => pages\AntivirusMalwareDetection::class,     'priority' => 7  ],
-            [ 'id' => 'quarantine',            'title' => __( 'Quarantine',             'ultraguard-pro' ), 'menu' => __( 'Quarantine',      'ultraguard-pro' ), 'class' => pages\AntivirusQuarantine::class,           'priority' => 9  ],
-            [ 'id' => 'scanner-settings',      'title' => __( 'Scanner Settings',       'ultraguard-pro' ), 'menu' => __( 'Settings',        'ultraguard-pro' ), 'class' => pages\AntivirusSettings::class,            'priority' => 10 ],
+            [ 'id' => 'file-scanner',         'title' => __( 'File Scanner',           'ultraguard-security-suite' ), 'menu' => __( 'File Scanner',    'ultraguard-security-suite' ), 'class' => pages\AntivirusFileScanner::class,          'priority' => 6  ],
+            [ 'id' => 'malware-detection',     'title' => __( 'Malware Detection',      'ultraguard-security-suite' ), 'menu' => __( 'Detections',      'ultraguard-security-suite' ), 'class' => pages\AntivirusMalwareDetection::class,     'priority' => 7  ],
+            [ 'id' => 'quarantine',            'title' => __( 'Quarantine',             'ultraguard-security-suite' ), 'menu' => __( 'Quarantine',      'ultraguard-security-suite' ), 'class' => pages\AntivirusQuarantine::class,           'priority' => 9  ],
+            [ 'id' => 'scanner-settings',      'title' => __( 'Scanner Settings',       'ultraguard-security-suite' ), 'menu' => __( 'Settings',        'ultraguard-security-suite' ), 'class' => pages\AntivirusSettings::class,            'priority' => 10 ],
         ];
 
         foreach ( $subpages as $page ) {
@@ -197,7 +197,7 @@ class AntivirusModule extends AbstractModule {
     }
 
     public function add_compliance_sections( array $sections ): array {
-        $sections['malware_scan_history'] = __( 'Malware Scan History', 'ultraguard-pro' );
+        $sections['malware_scan_history'] = __( 'Malware Scan History', 'ultraguard-security-suite' );
         return $sections;
     }
 
@@ -224,7 +224,7 @@ class AntivirusModule extends AbstractModule {
         $recent = method_exists( $scan_table, 'get_recent' ) ? $scan_table->get_recent( 15 ) : $scan_table->get_by( [], 15, 'created_at', 'DESC' );
 
         $sections['malware_scan_history'] = [
-            'title'   => __( 'Malware Scan History', 'ultraguard-pro' ),
+            'title'   => __( 'Malware Scan History', 'ultraguard-security-suite' ),
             'content' => [
                 'summary'         => [
                     'total_results'      => (int) ( $stats['total'] ?? 0 ),

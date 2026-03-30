@@ -52,8 +52,8 @@ class UptimeMonitorDashboard extends BasePage {
         $data = [
             ! $is_pro ? $this->pro_upsell_card( 'uptime_monitor' ) : [],
             $preview_mode ? $this->soft_gated_preview_data_notice(
-                __( 'Uptime & SSL Monitor', 'ultraguard-pro' ),
-                __( 'This status board is showing curated uptime incidents, response-time trends, and SSL health examples. Upgrade to monitor your real endpoints and certificate lifecycle.', 'ultraguard-pro' )
+                __( 'Uptime & SSL Monitor', 'ultraguard-security-suite' ),
+                __( 'This status board is showing curated uptime incidents, response-time trends, and SSL health examples. Upgrade to monitor your real endpoints and certificate lifecycle.', 'ultraguard-security-suite' )
             ) : [],
         ];
 
@@ -62,17 +62,17 @@ class UptimeMonitorDashboard extends BasePage {
             'id'        => 'uptime-monitor-dashboard',
             'page_slug' => 'uptime-monitor',
             'header'    => [
-                'title'    => __( 'Uptime & SSL Monitor', 'ultraguard-pro' ),
-                'subtitle' => __( 'Track uptime, response speed, and SSL health before users notice a problem.', 'ultraguard-pro' ),
+                'title'    => __( 'Uptime & SSL Monitor', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Track uptime, response speed, and SSL health before users notice a problem.', 'ultraguard-security-suite' ),
                 'actions'  => [
-                    $this->create_url_button( __( 'Settings', 'ultraguard-pro' ), $this->get_page_url( 'uptime-monitor-settings' ), 'secondary', 'dashicons-admin-settings' ),
-                    $this->create_ajax_button( __( 'Check Now', 'ultraguard-pro' ), 'ultraguard_uptime_check_now', [], 'primary', 'dashicons-update' ),
+                    $this->create_url_button( __( 'Settings', 'ultraguard-security-suite' ), $this->get_page_url( 'uptime-monitor-settings' ), 'secondary', 'dashicons-admin-settings' ),
+                    $this->create_ajax_button( __( 'Check Now', 'ultraguard-security-suite' ), 'ultraguard_uptime_check_now', [], 'primary', 'dashicons-update' ),
                 ],
             ],
-            'data'      => $this->prepend_soft_gated_module_notice( 'uptime_monitor', __( 'Uptime & SSL Monitor', 'ultraguard-pro' ), array_merge( array_values( array_filter( $data ) ), [
+            'data'      => $this->prepend_soft_gated_module_notice( 'uptime_monitor', __( 'Uptime & SSL Monitor', 'ultraguard-security-suite' ), array_merge( array_values( array_filter( $data ) ), [
                 [
                     'type'  => 'card',
-                    'title' => __( 'Current Status', 'ultraguard-pro' ),
+                    'title' => __( 'Current Status', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-clock',
                     'data'  => [
                         [
@@ -90,25 +90,25 @@ class UptimeMonitorDashboard extends BasePage {
                     'columns' => 12,
                     'gap'     => '16px',
                     'items'   => [
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Uptime 24h', 'ultraguard-pro' ), 'value' => round( $uptime24, 2 ), 'format' => 'percent', 'icon' => 'dashicons-clock', 'class' => $uptime24 >= 99 ? 'success' : 'warning' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Uptime 7d', 'ultraguard-pro' ), 'value' => round( $uptime7d, 2 ), 'format' => 'percent', 'icon' => 'dashicons-chart-line', 'class' => $uptime7d >= 99 ? 'success' : 'warning' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Uptime 30d', 'ultraguard-pro' ), 'value' => round( $uptime30d, 2 ), 'format' => 'percent', 'icon' => 'dashicons-chart-bar', 'class' => $uptime30d >= 99 ? 'success' : 'warning' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Avg Response (ms)', 'ultraguard-pro' ), 'value' => round( $avgResponse, 2 ), 'format' => 'number', 'icon' => 'dashicons-performance', 'class' => $avgResponse > 2500 ? 'warning' : 'info' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Uptime 24h', 'ultraguard-security-suite' ), 'value' => round( $uptime24, 2 ), 'format' => 'percent', 'icon' => 'dashicons-clock', 'class' => $uptime24 >= 99 ? 'success' : 'warning' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Uptime 7d', 'ultraguard-security-suite' ), 'value' => round( $uptime7d, 2 ), 'format' => 'percent', 'icon' => 'dashicons-chart-line', 'class' => $uptime7d >= 99 ? 'success' : 'warning' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Uptime 30d', 'ultraguard-security-suite' ), 'value' => round( $uptime30d, 2 ), 'format' => 'percent', 'icon' => 'dashicons-chart-bar', 'class' => $uptime30d >= 99 ? 'success' : 'warning' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Avg Response (ms)', 'ultraguard-security-suite' ), 'value' => round( $avgResponse, 2 ), 'format' => 'number', 'icon' => 'dashicons-performance', 'class' => $avgResponse > 2500 ? 'warning' : 'info' ] ],
                     ],
                 ],
                 [
                     'type'  => 'card',
-                    'title' => __( 'SSL Status', 'ultraguard-pro' ),
+                    'title' => __( 'SSL Status', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-lock',
                     'data'  => [
                         /* translators: %1$s: string */
-                        [ 'type' => 'paragraph', 'content' => sprintf( __( 'Certificate: %1$s', 'ultraguard-pro' ), ! empty( $ssl['is_valid'] ) ? __( 'Valid', 'ultraguard-pro' ) : __( 'Invalid', 'ultraguard-pro' ) ) ],
+                        [ 'type' => 'paragraph', 'content' => sprintf( __( 'Certificate: %1$s', 'ultraguard-security-suite' ), ! empty( $ssl['is_valid'] ) ? __( 'Valid', 'ultraguard-security-suite' ) : __( 'Invalid', 'ultraguard-security-suite' ) ) ],
                         /* translators: %s: string */
-                        [ 'type' => 'paragraph', 'content' => sprintf( __( 'Expiry Date: %s', 'ultraguard-pro' ), ! empty( $ssl['expiry_date'] ) ? $this->format_date_time( (string) $ssl['expiry_date'] ) : __( 'Unknown', 'ultraguard-pro' ) ) ],
+                        [ 'type' => 'paragraph', 'content' => sprintf( __( 'Expiry Date: %s', 'ultraguard-security-suite' ), ! empty( $ssl['expiry_date'] ) ? $this->format_date_time( (string) $ssl['expiry_date'] ) : __( 'Unknown', 'ultraguard-security-suite' ) ) ],
                         /* translators: %d: integer */
-                        [ 'type' => 'paragraph', 'content' => sprintf( __( 'Days Remaining: %d', 'ultraguard-pro' ), (int) ( $ssl['days_remaining'] ?? 0 ) ) ],
+                        [ 'type' => 'paragraph', 'content' => sprintf( __( 'Days Remaining: %d', 'ultraguard-security-suite' ), (int) ( $ssl['days_remaining'] ?? 0 ) ) ],
                         /* translators: %s: string */
-                        [ 'type' => 'paragraph', 'content' => sprintf( __( 'Issuer: %s', 'ultraguard-pro' ), (string) ( $ssl['issuer'] ?? __( 'Unknown', 'ultraguard-pro' ) ) ) ],
+                        [ 'type' => 'paragraph', 'content' => sprintf( __( 'Issuer: %s', 'ultraguard-security-suite' ), (string) ( $ssl['issuer'] ?? __( 'Unknown', 'ultraguard-security-suite' ) ) ) ],
                     ],
                 ],
                 [
@@ -120,7 +120,7 @@ class UptimeMonitorDashboard extends BasePage {
                             'span'      => 7,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Response Time (24h)', 'ultraguard-pro' ),
+                                'title' => __( 'Response Time (24h)', 'ultraguard-security-suite' ),
                                 'data'  => [
                                     [
                                         'type'       => 'chart',
@@ -128,7 +128,7 @@ class UptimeMonitorDashboard extends BasePage {
                                         'height'     => '250px',
                                         'labels'     => $response['labels'],
                                         'datasets'   => [
-                                            [ 'label' => __( 'Response Time', 'ultraguard-pro' ), 'data' => $response['values'], 'borderColor' => '#155eef', 'backgroundColor' => 'rgba(21,94,239,0.08)', 'fill' => true ],
+                                            [ 'label' => __( 'Response Time', 'ultraguard-security-suite' ), 'data' => $response['values'], 'borderColor' => '#155eef', 'backgroundColor' => 'rgba(21,94,239,0.08)', 'fill' => true ],
                                         ],
                                     ],
                                 ],
@@ -138,7 +138,7 @@ class UptimeMonitorDashboard extends BasePage {
                             'span'      => 5,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Uptime (30 Days)', 'ultraguard-pro' ),
+                                'title' => __( 'Uptime (30 Days)', 'ultraguard-security-suite' ),
                                 'data'  => [
                                     [
                                         'type'       => 'chart',
@@ -146,7 +146,7 @@ class UptimeMonitorDashboard extends BasePage {
                                         'height'     => '250px',
                                         'labels'     => $dailyUptime['labels'],
                                         'datasets'   => [
-                                            [ 'label' => __( 'Uptime %', 'ultraguard-pro' ), 'data' => $dailyUptime['values'], 'backgroundColor' => '#157347' ],
+                                            [ 'label' => __( 'Uptime %', 'ultraguard-security-suite' ), 'data' => $dailyUptime['values'], 'backgroundColor' => '#157347' ],
                                         ],
                                     ],
                                 ],
@@ -156,18 +156,18 @@ class UptimeMonitorDashboard extends BasePage {
                 ],
                 [
                     'type'  => 'card',
-                    'title' => __( 'Recent Incidents', 'ultraguard-pro' ),
+                    'title' => __( 'Recent Incidents', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-warning',
                     'data'  => [
                         [
                             'type'       => 'data-table',
                             'id'         => 'uptime-monitor-incidents',
                             'columns'    => [
-                                'status'        => [ 'title' => __( 'Status', 'ultraguard-pro' ) ],
-                                'time'          => [ 'title' => __( 'Time', 'ultraguard-pro' ) ],
-                                'response_code' => [ 'title' => __( 'Response Code', 'ultraguard-pro' ) ],
-                                'response_time' => [ 'title' => __( 'Response Time', 'ultraguard-pro' ) ],
-                                'error'         => [ 'title' => __( 'Error', 'ultraguard-pro' ) ],
+                                'status'        => [ 'title' => __( 'Status', 'ultraguard-security-suite' ) ],
+                                'time'          => [ 'title' => __( 'Time', 'ultraguard-security-suite' ) ],
+                                'response_code' => [ 'title' => __( 'Response Code', 'ultraguard-security-suite' ) ],
+                                'response_time' => [ 'title' => __( 'Response Time', 'ultraguard-security-suite' ) ],
+                                'error'         => [ 'title' => __( 'Error', 'ultraguard-security-suite' ) ],
                             ],
                             'data'       => $this->build_incident_rows( $incidents ),
                             'searchable' => true,

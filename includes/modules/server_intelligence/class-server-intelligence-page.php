@@ -46,32 +46,32 @@ class ServerIntelligencePage extends BasePage {
             'page_slug' => 'server-intelligence',
 
             'header' => [
-                'title'    => __( 'Server Intelligence', 'ultraguard-pro' ),
+                'title'    => __( 'Server Intelligence', 'ultraguard-security-suite' ),
                 'subtitle' => $is_pro
-                    ? __( 'Pro: All threat data synced immediately. Push events delivered in real-time.', 'ultraguard-pro' )
+                    ? __( 'Pro: All threat data synced immediately. Push events delivered in real-time.', 'ultraguard-security-suite' )
                     : sprintf(
                         /* translators: Placeholder values are inserted into this string. */
-                        __( 'Free: Pull updates delayed %d days. Push events always real-time.', 'ultraguard-pro' ),
+                        __( 'Free: Pull updates delayed %d days. Push events always real-time.', 'ultraguard-security-suite' ),
                         $free_delay
                       ),
                 'badge' => [
                     'text'       => $is_pro
-                        ? __( 'Pro — Immediate Sync', 'ultraguard-pro' )
-                        : __( 'Free — Within 24 Hours', 'ultraguard-pro' ),
+                        ? __( 'Pro — Immediate Sync', 'ultraguard-security-suite' )
+                        : __( 'Free — Within 24 Hours', 'ultraguard-security-suite' ),
                     'badge_type' => $is_pro ? 'success' : 'warning',
                 ],
                 'actions' => [
                     $this->create_ajax_button(
-                        __( 'Pull All Now', 'ultraguard-pro' ),
+                        __( 'Pull All Now', 'ultraguard-security-suite' ),
                         'ultraguard_si_pull_all', [], 'primary', 'dashicons-update',
-                        __( 'Force-sync all intelligence sources from the server?', 'ultraguard-pro' )
+                        __( 'Force-sync all intelligence sources from the server?', 'ultraguard-security-suite' )
                     ),
                     $this->create_ajax_button(
-                        __( 'Test Connection', 'ultraguard-pro' ),
+                        __( 'Test Connection', 'ultraguard-security-suite' ),
                         'ultraguard_si_test_pull', [], 'secondary', 'dashicons-networking'
                     ),
                     $this->create_ajax_button(
-                        __( 'Test Push', 'ultraguard-pro' ),
+                        __( 'Test Push', 'ultraguard-security-suite' ),
                         'ultraguard_si_test_push', [], 'secondary', 'dashicons-upload'
                     ),
                 ],
@@ -85,13 +85,13 @@ class ServerIntelligencePage extends BasePage {
                     'alert_type' => 'warning',
                     'title'      => sprintf(
                         /* translators: Placeholder values are inserted into this string. */
-                        __( 'Free Tier: Intelligence updates delayed %d days', 'ultraguard-pro' ),
+                        __( 'Free Tier: Intelligence updates delayed %d days', 'ultraguard-security-suite' ),
                         $free_delay
                     ),
-                    'message' => __( 'Push events (hack attempts, malware, brute force) are always sent to the server instantly. However, pull updates — threat IPs, signatures, vulnerability DB, firewall rules, .htaccess templates — are available within 24 hours of server release. Upgrade to Pro for real-time sync.', 'ultraguard-pro' ),
+                    'message' => __( 'Push events (hack attempts, malware, brute force) are always sent to the server instantly. However, pull updates — threat IPs, signatures, vulnerability DB, firewall rules, .htaccess templates — are available within 24 hours of server release. Upgrade to Pro for real-time sync.', 'ultraguard-security-suite' ),
                     'actions' => [ [
                         'type'         => 'button',
-                        'text'         => __( 'Upgrade to Pro', 'ultraguard-pro' ),
+                        'text'         => __( 'Upgrade to Pro', 'ultraguard-security-suite' ),
                         'button_style' => 'primary',
                         'url'          => 'https://ultraguard.net/pricing',
                         'target'       => '_blank',
@@ -101,18 +101,18 @@ class ServerIntelligencePage extends BasePage {
                 // Stat row
                 [
                     'type'  => 'card',
-                    'title' => __( 'Automatic Fetch Controls', 'ultraguard-pro' ),
+                    'title' => __( 'Automatic Fetch Controls', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-controls-repeat',
                     'data'  => array_merge(
                         [
                             [
                                 'type'       => 'alert-box',
                                 'alert_type' => 'info',
-                                'title'      => __( 'Granular sync timing', 'ultraguard-pro' ),
+                                'title'      => __( 'Granular sync timing', 'ultraguard-security-suite' ),
                                 'message'    => $is_pro
-                                    ? __( 'Each intelligence feed can now be enabled and scheduled independently. Faster intervals mean fresher cloud data but more frequent remote checks.', 'ultraguard-pro' )
+                                    ? __( 'Each intelligence feed can now be enabled and scheduled independently. Faster intervals mean fresher cloud data but more frequent remote checks.', 'ultraguard-security-suite' )
                                     : sprintf(
-                                        __( 'You can tune how often each feed checks for updates. Free tier updates arrive within 24 hours of server publication.', 'ultraguard-pro' ),
+                                        __( 'You can tune how often each feed checks for updates. Free tier updates arrive within 24 hours of server publication.', 'ultraguard-security-suite' ),
                                         $free_delay
                                     ),
                             ],
@@ -130,7 +130,7 @@ class ServerIntelligencePage extends BasePage {
                             'span' => 3, 'responsive' => [ 'md' => 6, 'sm' => 12 ],
                             'component' => [
                                 'type' => 'stat-card',
-                                'title' => __( 'Push Queue', 'ultraguard-pro' ),
+                                'title' => __( 'Push Queue', 'ultraguard-security-suite' ),
                                 'value' => $queue_size, 'format' => 'number',
                                 'icon' => 'dashicons-upload',
                                 'class' => $queue_size > 20 ? 'warning' : ( $queue_size > 0 ? 'info' : 'success' ),
@@ -140,7 +140,7 @@ class ServerIntelligencePage extends BasePage {
                             'span' => 3, 'responsive' => [ 'md' => 6, 'sm' => 12 ],
                             'component' => [
                                 'type' => 'stat-card',
-                                'title' => __( 'Cloud Threat IPs', 'ultraguard-pro' ),
+                                'title' => __( 'Cloud Threat IPs', 'ultraguard-security-suite' ),
                                 'value' => (int) ( $threat_s['active'] ?? 0 ), 'format' => 'number',
                                 'icon' => 'dashicons-shield-alt',
                                 'class' => ( $threat_s['active'] ?? 0 ) > 0 ? 'info' : 'warning',
@@ -150,8 +150,8 @@ class ServerIntelligencePage extends BasePage {
                             'span' => 3, 'responsive' => [ 'md' => 6, 'sm' => 12 ],
                             'component' => [
                                 'type' => 'stat-card',
-                                'title' => __( 'Signature Version', 'ultraguard-pro' ),
-                                'value' => $sig_ver ?: __( 'Not synced', 'ultraguard-pro' ), 'format' => 'string',
+                                'title' => __( 'Signature Version', 'ultraguard-security-suite' ),
+                                'value' => $sig_ver ?: __( 'Not synced', 'ultraguard-security-suite' ), 'format' => 'string',
                                 'icon' => 'dashicons-search',
                                 'class' => $sig_ver ? 'success' : 'warning',
                             ],
@@ -160,8 +160,8 @@ class ServerIntelligencePage extends BasePage {
                             'span' => 3, 'responsive' => [ 'md' => 6, 'sm' => 12 ],
                             'component' => [
                                 'type' => 'stat-card',
-                                'title' => __( 'Vuln DB Version', 'ultraguard-pro' ),
-                                'value' => $vuln_ver ?: __( 'Not synced', 'ultraguard-pro' ), 'format' => 'string',
+                                'title' => __( 'Vuln DB Version', 'ultraguard-security-suite' ),
+                                'value' => $vuln_ver ?: __( 'Not synced', 'ultraguard-security-suite' ), 'format' => 'string',
                                 'icon' => 'dashicons-warning',
                                 'class' => $vuln_ver ? 'success' : 'warning',
                             ],
@@ -177,23 +177,23 @@ class ServerIntelligencePage extends BasePage {
                             'span' => 7, 'responsive' => [ 'lg' => 12 ],
                             'component' => [
                                 'type' => 'card',
-                                'title' => __( 'Pull Schedule', 'ultraguard-pro' ),
+                                'title' => __( 'Pull Schedule', 'ultraguard-security-suite' ),
                                 'icon' => 'dashicons-calendar-alt',
                                 'data' => [ [
                                     'type'       => 'data-table',
                                     'id'         => 'si-schedule-table',
                                     'columns'    => [
-                                        'resource' => [ 'title' => __( 'Resource',  'ultraguard-pro' ) ],
-                                        'enabled'  => [ 'title' => __( 'Auto Fetch', 'ultraguard-pro' ), 'width' => '120px' ],
-                                        'interval' => [ 'title' => __( 'Frequency', 'ultraguard-pro' ) ],
-                                        'next_run' => [ 'title' => __( 'Next Run',  'ultraguard-pro' ) ],
-                                        'status'   => [ 'title' => __( 'Status',    'ultraguard-pro' ) ],
+                                        'resource' => [ 'title' => __( 'Resource',  'ultraguard-security-suite' ) ],
+                                        'enabled'  => [ 'title' => __( 'Auto Fetch', 'ultraguard-security-suite' ), 'width' => '120px' ],
+                                        'interval' => [ 'title' => __( 'Frequency', 'ultraguard-security-suite' ) ],
+                                        'next_run' => [ 'title' => __( 'Next Run',  'ultraguard-security-suite' ) ],
+                                        'status'   => [ 'title' => __( 'Status',    'ultraguard-security-suite' ) ],
                                         'sync_now' => [ 'title' => '', 'width' => '100px' ],
                                     ],
                                     'data'       => $this->build_schedule_rows( $nonce, $sync_config ),
                                     'searchable' => false,
                                     'pagination' => [ 'enabled' => false ],
-                                    'empty_state' => [ 'title' => '', 'message' => __( 'Cron events not yet registered.', 'ultraguard-pro' ) ],
+                                    'empty_state' => [ 'title' => '', 'message' => __( 'Cron events not yet registered.', 'ultraguard-security-suite' ) ],
                                 ] ],
                             ],
                         ],
@@ -201,18 +201,18 @@ class ServerIntelligencePage extends BasePage {
                             'span' => 5, 'responsive' => [ 'lg' => 12 ],
                             'component' => [
                                 'type' => 'card',
-                                'title' => __( 'Push Queue', 'ultraguard-pro' ),
+                                'title' => __( 'Push Queue', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-cloud-upload',
                                 'data'  => $this->build_queue_panel( $queue ),
                                 'footer_actions' => [
                                     $this->create_ajax_button(
-                                        __( 'Flush Queue', 'ultraguard-pro' ),
+                                        __( 'Flush Queue', 'ultraguard-security-suite' ),
                                         'ultraguard_si_flush_queue', [], 'primary', 'dashicons-upload'
                                     ),
                                     $this->create_ajax_button(
-                                        __( 'Discard All', 'ultraguard-pro' ),
+                                        __( 'Discard All', 'ultraguard-security-suite' ),
                                         'ultraguard_si_clear_queue', [], 'danger', 'dashicons-trash',
-                                        __( 'Permanently discard all queued push events?', 'ultraguard-pro' )
+                                        __( 'Permanently discard all queued push events?', 'ultraguard-security-suite' )
                                     ),
                                 ],
                             ],
@@ -228,16 +228,16 @@ class ServerIntelligencePage extends BasePage {
                             'span' => 7, 'responsive' => [ 'lg' => 12 ],
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Threat Intelligence Breakdown', 'ultraguard-pro' ),
+                                'title' => __( 'Threat Intelligence Breakdown', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-shield-alt',
                                 'data'  => $this->build_threat_panel( $threat_s ),
                                 'footer_actions' => [
                                     $this->create_ajax_button(
-                                        __( 'Purge Expired', 'ultraguard-pro' ),
+                                        __( 'Purge Expired', 'ultraguard-security-suite' ),
                                         'ultraguard_si_purge_old_ips', [], 'secondary', 'dashicons-trash'
                                     ),
                                     $this->create_ajax_button(
-                                        __( 'Sync Blacklist Now', 'ultraguard-pro' ),
+                                        __( 'Sync Blacklist Now', 'ultraguard-security-suite' ),
                                         'ultraguard_si_pull_now', [ 'resource' => 'blacklist' ], 'primary', 'dashicons-update'
                                     ),
                                 ],
@@ -258,7 +258,7 @@ class ServerIntelligencePage extends BasePage {
                 'action' => 'ultraguard_si_save_settings',
                 'nonce'  => $nonce,
                 'submit' => [
-                    'text'         => __( 'Save Sync Settings', 'ultraguard-pro' ),
+                    'text'         => __( 'Save Sync Settings', 'ultraguard-security-suite' ),
                     'button_style' => 'primary',
                     'icon'         => 'dashicons-saved',
                 ],
@@ -278,13 +278,13 @@ class ServerIntelligencePage extends BasePage {
             if ( ! $next_ts ) {
                 $next_str = '—';
             } elseif ( $diff < 60 ) {
-                $next_str = __( '< 1 min', 'ultraguard-pro' );
+                $next_str = __( '< 1 min', 'ultraguard-security-suite' );
             } elseif ( $diff < 3600 ) {
                 /* translators: %d: integer */
-                $next_str = sprintf( __( '%d min', 'ultraguard-pro' ), floor( $diff / 60 ) );
+                $next_str = sprintf( __( '%d min', 'ultraguard-security-suite' ), floor( $diff / 60 ) );
             } elseif ( $diff < 86400 ) {
                 /* translators: %1$d: integer, %2$d: integer */
-                $next_str = sprintf( __( '%1$dh %2$dm', 'ultraguard-pro' ), floor( $diff / 3600 ), floor( ( $diff % 3600 ) / 60 ) );
+                $next_str = sprintf( __( '%1$dh %2$dm', 'ultraguard-security-suite' ), floor( $diff / 3600 ), floor( ( $diff % 3600 ) / 60 ) );
             } else {
                 $next_str = date_i18n( 'M j g:i A', $next_ts );
             }
@@ -292,17 +292,17 @@ class ServerIntelligencePage extends BasePage {
             $rows[] = [
                 'resource' => esc_html( $label ),
                 'enabled'  => [
-                    'content'    => ! empty( $config['enabled'] ) ? __( 'Enabled', 'ultraguard-pro' ) : __( 'Disabled', 'ultraguard-pro' ),
+                    'content'    => ! empty( $config['enabled'] ) ? __( 'Enabled', 'ultraguard-security-suite' ) : __( 'Disabled', 'ultraguard-security-suite' ),
                     'badge_type' => ! empty( $config['enabled'] ) ? 'success' : 'secondary',
                 ],
-                'interval' => esc_html( (string) ( $config['label'] ?? __( 'Custom', 'ultraguard-pro' ) ) ),
+                'interval' => esc_html( (string) ( $config['label'] ?? __( 'Custom', 'ultraguard-security-suite' ) ) ),
                 'next_run' => esc_html( $next_str ),
                 'status'   => [
-                    'content'    => ! empty( $config['enabled'] ) && $next_ts ? __( 'Scheduled', 'ultraguard-pro' ) : __( 'Paused', 'ultraguard-pro' ),
+                    'content'    => ! empty( $config['enabled'] ) && $next_ts ? __( 'Scheduled', 'ultraguard-security-suite' ) : __( 'Paused', 'ultraguard-security-suite' ),
                     'badge_type' => ! empty( $config['enabled'] ) && $next_ts ? 'success' : 'warning',
                 ],
                 'sync_now' => [
-                    'type' => 'button', 'text' => __( 'Sync Now', 'ultraguard-pro' ), 'button_style' => 'secondary', 'size' => 'small',
+                    'type' => 'button', 'text' => __( 'Sync Now', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'size' => 'small',
                     'ajax' => [ 'action' => 'ultraguard_si_pull_now', 'nonce' => $nonce, 'data' => [ 'resource' => $key ] ],
                 ],
             ];
@@ -331,17 +331,17 @@ class ServerIntelligencePage extends BasePage {
                 'type'  => 'toggle',
                 'name'  => 'ultraguard_si_' . $key . '_enabled',
                 /* translators: %s: string */
-                'label' => sprintf( __( 'Auto-fetch %s', 'ultraguard-pro' ), $label ),
+                'label' => sprintf( __( 'Auto-fetch %s', 'ultraguard-security-suite' ), $label ),
                 'value' => ! empty( $config['enabled'] ),
             ];
             $fields[] = [
                 'type'      => 'select',
                 'name'      => 'ultraguard_si_' . $key . '_interval',
                 /* translators: %s: string */
-                'label'     => sprintf( __( '%s fetch interval', 'ultraguard-pro' ), $label ),
+                'label'     => sprintf( __( '%s fetch interval', 'ultraguard-security-suite' ), $label ),
                 'value'     => (string) ( $config['interval'] ?? 'daily' ),
                 'options'   => $interval_options,
-                'help_text' => __( 'Controls how often UltraGuard checks the cloud for fresh data for this feed.', 'ultraguard-pro' ),
+                'help_text' => __( 'Controls how often UltraGuard checks the cloud for fresh data for this feed.', 'ultraguard-security-suite' ),
             ];
         }
 
@@ -350,18 +350,18 @@ class ServerIntelligencePage extends BasePage {
 
     private function get_resource_labels(): array {
         return [
-            'blacklist'  => __( 'Global Threat IPs', 'ultraguard-pro' ),
-            'signatures' => __( 'Malware Signatures', 'ultraguard-pro' ),
-            'vulndb'     => __( 'Vulnerability DB', 'ultraguard-pro' ),
-            'fw_rules'   => __( 'Firewall Rules', 'ultraguard-pro' ),
-            'htaccess'   => __( '.htaccess Templates', 'ultraguard-pro' ),
+            'blacklist'  => __( 'Global Threat IPs', 'ultraguard-security-suite' ),
+            'signatures' => __( 'Malware Signatures', 'ultraguard-security-suite' ),
+            'vulndb'     => __( 'Vulnerability DB', 'ultraguard-security-suite' ),
+            'fw_rules'   => __( 'Firewall Rules', 'ultraguard-security-suite' ),
+            'htaccess'   => __( '.htaccess Templates', 'ultraguard-security-suite' ),
         ];
     }
 
     private function build_queue_panel( array $queue ): array {
         $count = count( $queue );
         if ( $count === 0 ) {
-            return [ [ 'type' => 'alert-box', 'alert_type' => 'success', 'title' => __( 'Queue Empty', 'ultraguard-pro' ), 'message' => __( 'All security events have been delivered to the UltraGuard server.', 'ultraguard-pro' ) ] ];
+            return [ [ 'type' => 'alert-box', 'alert_type' => 'success', 'title' => __( 'Queue Empty', 'ultraguard-security-suite' ), 'message' => __( 'All security events have been delivered to the UltraGuard server.', 'ultraguard-security-suite' ) ] ];
         }
 
         $by_type = [];
@@ -388,9 +388,9 @@ class ServerIntelligencePage extends BasePage {
                 'type' => 'alert-box',
                 'alert_type' => $age_sec > 3600 ? 'warning' : 'info',
                 /* translators: %d: number */
-                'title'   => sprintf( _n( '%d event pending', '%d events pending', $count, 'ultraguard-pro' ), $count ),
+                'title'   => sprintf( _n( '%d event pending', '%d events pending', $count, 'ultraguard-security-suite' ), $count ),
                 /* translators: %s: string */
-                'message' => sprintf( __( 'Oldest: %s ago. Events flush automatically on shutdown.', 'ultraguard-pro' ), human_time_diff( $oldest ) ),
+                'message' => sprintf( __( 'Oldest: %s ago. Events flush automatically on shutdown.', 'ultraguard-security-suite' ), human_time_diff( $oldest ) ),
             ],
             [ 'type' => 'list', 'items' => $items ],
         ];
@@ -399,7 +399,7 @@ class ServerIntelligencePage extends BasePage {
     private function build_threat_panel( array $summary ): array {
         $active = (int) ( $summary['active'] ?? 0 );
         if ( $active === 0 ) {
-            return [ [ 'type' => 'alert-box', 'alert_type' => 'warning', 'title' => __( 'No threat IPs loaded', 'ultraguard-pro' ), 'message' => __( 'Click "Sync Blacklist Now" to download global threat intelligence.', 'ultraguard-pro' ) ] ];
+            return [ [ 'type' => 'alert-box', 'alert_type' => 'warning', 'title' => __( 'No threat IPs loaded', 'ultraguard-security-suite' ), 'message' => __( 'Click "Sync Blacklist Now" to download global threat intelligence.', 'ultraguard-security-suite' ) ] ];
         }
 
         $cloud  = (int) ( $summary['cloud']  ?? 0 );
@@ -411,15 +411,15 @@ class ServerIntelligencePage extends BasePage {
             'type'       => 'data-table',
             'id'         => 'si-threat-table',
             'columns'    => [
-                'source' => [ 'title' => __( 'Source',   'ultraguard-pro' ) ],
-                'count'  => [ 'title' => __( 'IPs',      'ultraguard-pro' ), 'width' => '110px' ],
-                'pct'    => [ 'title' => __( 'Share',    'ultraguard-pro' ), 'width' => '80px'  ],
+                'source' => [ 'title' => __( 'Source',   'ultraguard-security-suite' ) ],
+                'count'  => [ 'title' => __( 'IPs',      'ultraguard-security-suite' ), 'width' => '110px' ],
+                'pct'    => [ 'title' => __( 'Share',    'ultraguard-security-suite' ), 'width' => '80px'  ],
             ],
             'data'       => [
-                [ 'source' => __( 'Cloud Blacklist (server-synced)', 'ultraguard-pro' ), 'count' => number_format_i18n( $cloud ),  'pct' => $pct( $cloud )  ],
-                [ 'source' => __( 'Crowd Reports (other sites)',     'ultraguard-pro' ), 'count' => number_format_i18n( $crowd ),  'pct' => $pct( $crowd )  ],
-                [ 'source' => __( 'Manual (admin-added)',            'ultraguard-pro' ), 'count' => number_format_i18n( $manual ), 'pct' => $pct( $manual ) ],
-                [ 'source' => '<strong>' . __( 'Total Active', 'ultraguard-pro' ) . '</strong>',
+                [ 'source' => __( 'Cloud Blacklist (server-synced)', 'ultraguard-security-suite' ), 'count' => number_format_i18n( $cloud ),  'pct' => $pct( $cloud )  ],
+                [ 'source' => __( 'Crowd Reports (other sites)',     'ultraguard-security-suite' ), 'count' => number_format_i18n( $crowd ),  'pct' => $pct( $crowd )  ],
+                [ 'source' => __( 'Manual (admin-added)',            'ultraguard-security-suite' ), 'count' => number_format_i18n( $manual ), 'pct' => $pct( $manual ) ],
+                [ 'source' => '<strong>' . __( 'Total Active', 'ultraguard-security-suite' ) . '</strong>',
                   'count'  => '<strong>' . number_format_i18n( $active ) . '</strong>',
                   'pct'    => '<strong>100%</strong>' ],
             ],
@@ -431,37 +431,37 @@ class ServerIntelligencePage extends BasePage {
 
     private function build_tier_card( bool $is_pro, int $last_pull ): array {
         /* translators: %s: string */
-        $last_str = $last_pull ? sprintf( __( 'Last pull: %s ago', 'ultraguard-pro' ), human_time_diff( $last_pull ) ) : __( 'Never synced', 'ultraguard-pro' );
+        $last_str = $last_pull ? sprintf( __( 'Last pull: %s ago', 'ultraguard-security-suite' ), human_time_diff( $last_pull ) ) : __( 'Never synced', 'ultraguard-security-suite' );
 
         if ( $is_pro ) {
             return [
-                'type' => 'card', 'title' => __( 'Pro — Immediate Sync', 'ultraguard-pro' ), 'icon' => 'dashicons-awards',
+                'type' => 'card', 'title' => __( 'Pro — Immediate Sync', 'ultraguard-security-suite' ), 'icon' => 'dashicons-awards',
                 'data' => [
-                    [ 'type' => 'alert-box', 'alert_type' => 'success', 'title' => __( 'Pro license active', 'ultraguard-pro' ), 'message' => $last_str ],
+                    [ 'type' => 'alert-box', 'alert_type' => 'success', 'title' => __( 'Pro license active', 'ultraguard-security-suite' ), 'message' => $last_str ],
                     [ 'type' => 'list', 'items' => [
-                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Threat IP blacklist: hourly',   'ultraguard-pro' ) ],
-                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Malware signatures: 0-day',    'ultraguard-pro' ) ],
-                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Vulnerability DB: 0-day',      'ultraguard-pro' ) ],
-                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Cloud firewall rules: instant','ultraguard-pro' ) ],
-                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Push events: real-time',       'ultraguard-pro' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Threat IP blacklist: hourly',   'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Malware signatures: 0-day',    'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Vulnerability DB: 0-day',      'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Cloud firewall rules: instant','ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Push events: real-time',       'ultraguard-security-suite' ) ],
                     ] ],
                 ],
             ];
         }
 
         return [
-            'type' => 'card', 'title' => __( 'Free — 24-Hour Delay', 'ultraguard-pro' ), 'icon' => 'dashicons-clock',
+            'type' => 'card', 'title' => __( 'Free — 24-Hour Delay', 'ultraguard-security-suite' ), 'icon' => 'dashicons-clock',
             'data' => [
-                [ 'type' => 'alert-box', 'alert_type' => 'warning', 'title' => __( 'Pull updates delivered within 24 hours', 'ultraguard-pro' ), 'message' => $last_str ],
+                [ 'type' => 'alert-box', 'alert_type' => 'warning', 'title' => __( 'Pull updates delivered within 24 hours', 'ultraguard-security-suite' ), 'message' => $last_str ],
                 [ 'type' => 'list', 'items' => [
-                    [ 'icon' => 'dashicons-yes',   'text' => __( 'Push events: real-time', 'ultraguard-pro' ) ],
-                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Threat blacklist: within 24h', 'ultraguard-pro' ) ],
-                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Malware signatures: within 24h', 'ultraguard-pro' ) ],
-                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Vulnerability DB: within 24h', 'ultraguard-pro' ) ],
-                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Firewall rules: within 24h', 'ultraguard-pro' ) ],
+                    [ 'icon' => 'dashicons-yes',   'text' => __( 'Push events: real-time', 'ultraguard-security-suite' ) ],
+                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Threat blacklist: within 24h', 'ultraguard-security-suite' ) ],
+                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Malware signatures: within 24h', 'ultraguard-security-suite' ) ],
+                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Vulnerability DB: within 24h', 'ultraguard-security-suite' ) ],
+                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Firewall rules: within 24h', 'ultraguard-security-suite' ) ],
                 ] ],
                 [
-                    'type' => 'button', 'text' => __( 'Upgrade to Pro', 'ultraguard-pro' ),
+                    'type' => 'button', 'text' => __( 'Upgrade to Pro', 'ultraguard-security-suite' ),
                     'button_style' => 'primary', 'icon' => 'dashicons-awards',
                         'url' => 'https://ultraguard.net/pricing', 'target' => '_blank',
                 ],

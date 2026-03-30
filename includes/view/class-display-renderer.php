@@ -325,14 +325,14 @@ class DisplayRenderer extends BaseRenderer {
                         sprintf(
 
                             /* translators: Placeholder values are inserted into this string. */
-                            __( 'DisplayRenderer HTML callback error: %s', 'ultraguard-pro'),
+                            __( 'DisplayRenderer HTML callback error: %s', 'ultraguard-security-suite'),
                             $e->getMessage()
                         )
                     );
                 }
                 $content = $instance->handle_render_error(
                     /* translators: %s: string */
-                    sprintf( __( 'HTML callback error: %s', 'ultraguard-pro'), $e->getMessage() ),
+                    sprintf( __( 'HTML callback error: %s', 'ultraguard-security-suite'), $e->getMessage() ),
                     $scheme
                 );
             }
@@ -422,7 +422,7 @@ class DisplayRenderer extends BaseRenderer {
         $dismiss_html = '';
         if ( $dismissible ) {
             $dismiss_html = '<button type="button" class="ultraguard-message-dismiss" aria-label="' .
-                esc_attr__( 'Dismiss', 'ultraguard-pro') . '">&times;</button>';
+                esc_attr__( 'Dismiss', 'ultraguard-security-suite') . '">&times;</button>';
         }
 
         $content = sprintf(
@@ -862,8 +862,8 @@ class DisplayRenderer extends BaseRenderer {
             case 'progress':
                 $indicator_html = sprintf(
 
-                    '<div class="ultraguard-progress-loading" %s>
-                        <div class="ultraguard-progress-bar" style="width: %d%%"></div>
+                    '<div class="ultraguard-security-suitegress-loading" %s>
+                        <div class="ultraguard-security-suitegress-bar" style="width: %d%%"></div>
                     </div>',
                     $style,
                     $progress
@@ -1221,22 +1221,22 @@ class DisplayRenderer extends BaseRenderer {
                 'secure' => array(
                     'color'       => '#10b981',
                     'icon'        => 'dashicons-shield-alt',
-                    'default_text' => __( 'Secure', 'ultraguard-pro'),
+                    'default_text' => __( 'Secure', 'ultraguard-security-suite'),
                 ),
                 'warning' => array(
                     'color'       => '#d97706',
                     'icon'        => 'dashicons-warning',
-                    'default_text' => __( 'Warning', 'ultraguard-pro'),
+                    'default_text' => __( 'Warning', 'ultraguard-security-suite'),
                 ),
                 'vulnerable' => array(
                     'color'       => '#dc2626',
                     'icon'        => 'dashicons-dismiss',
-                    'default_text' => __( 'Vulnerable', 'ultraguard-pro'),
+                    'default_text' => __( 'Vulnerable', 'ultraguard-security-suite'),
                 ),
                 'info' => array(
                     'color'       => '#2563eb',
                     'icon'        => 'dashicons-info',
-                    'default_text' => __( 'Info', 'ultraguard-pro'),
+                    'default_text' => __( 'Info', 'ultraguard-security-suite'),
                 ),
             );
 
@@ -1330,7 +1330,7 @@ class DisplayRenderer extends BaseRenderer {
         $steps        = $scheme['steps'];
         $current_step = absint( $scheme['current_step'] );
         $style        = sanitize_html_class( $scheme['style'] );
-        $aria_label   = ! empty( $scheme['aria_label'] ) ? esc_attr( $scheme['aria_label'] ) : __( 'Progress steps', 'ultraguard-pro');
+        $aria_label   = ! empty( $scheme['aria_label'] ) ? esc_attr( $scheme['aria_label'] ) : __( 'Progress steps', 'ultraguard-security-suite');
 
         if ( empty( $steps ) || ! is_array( $steps ) ) {
             self::$render_cache[ $cache_key ] = '';
@@ -1353,7 +1353,7 @@ class DisplayRenderer extends BaseRenderer {
                 );
             } else {
                 /* translators: %d: integer */
-                $sanitized_steps[] = sprintf( __( 'Step %d', 'ultraguard-pro'), $index + 1 );
+                $sanitized_steps[] = sprintf( __( 'Step %d', 'ultraguard-security-suite'), $index + 1 );
             }
         }
 
@@ -1555,7 +1555,7 @@ class DisplayRenderer extends BaseRenderer {
             $icon,
             esc_html( $message ),
             $actions_html,
-            esc_attr__( 'Close notification', 'ultraguard-pro')
+            esc_attr__( 'Close notification', 'ultraguard-security-suite')
         );
 
         $output = $instance->render_wrapper( $content, $scheme, $context );
@@ -1605,7 +1605,7 @@ class DisplayRenderer extends BaseRenderer {
         $scheme = wp_parse_args( $scheme, self::$default_schemes['empty_state'] );
 
         $icon         = sanitize_text_field( $scheme['icon'] );
-        $message      = ! empty( $scheme['message'] ) ? $scheme['message'] : __( 'No data available', 'ultraguard-pro');
+        $message      = ! empty( $scheme['message'] ) ? $scheme['message'] : __( 'No data available', 'ultraguard-security-suite');
         $action_button = $scheme['action_button'];
         $style        = sanitize_html_class( $scheme['style'] );
 
@@ -2007,8 +2007,8 @@ class DisplayRenderer extends BaseRenderer {
         $scheme   = $instance->before_render( $scheme, $context );
 
         $scheme = wp_parse_args( $scheme, [
-            'before_label' => __( 'Before', 'ultraguard-pro' ),
-            'after_label'  => __( 'After', 'ultraguard-pro' ),
+            'before_label' => __( 'Before', 'ultraguard-security-suite' ),
+            'after_label'  => __( 'After', 'ultraguard-security-suite' ),
             'before'       => '',
             'after'        => '',
             'id'           => 'ultraguard-compare-' . uniqid(),
@@ -2242,7 +2242,7 @@ class DisplayRenderer extends BaseRenderer {
             . '<ol class="ultraguard-breadcrumb-list" style="display:flex;list-style:none;padding:0;margin:0;gap:4px;flex-wrap:wrap;font-size:13px;align-items:center;">%s</ol>'
             . '</nav>',
             $id_attr, $class_attr,
-            esc_attr__( 'Breadcrumb', 'ultraguard-pro' ),
+            esc_attr__( 'Breadcrumb', 'ultraguard-security-suite' ),
             $crumbs
         );
         $output = $instance->after_render( $output, $scheme, $context );

@@ -61,7 +61,7 @@ abstract class BasePage {
         $this->ajax_response_builder = new AjaxResponseBuilder();
 
         $this->admin_url     = self_admin_url( 'admin.php' );
-        $this->dashboard_url = self_admin_url( 'admin.php?page=ultraguard-pro-dashboard' );
+        $this->dashboard_url = self_admin_url( 'admin.php?page=ultraguard-security-suite-dashboard' );
 
         // Populate handler shortcuts from the module registry
         $dashboard_module = $plugin->modules->get( 'dashboard' );
@@ -89,7 +89,7 @@ abstract class BasePage {
 
     protected function get_page_url( string $page, array $params = [] ): string {
         return add_query_arg(
-            array_merge( [ 'page' => 'ultraguard-pro-dashboard', 'ug_page' => $page ], $params ),
+            array_merge( [ 'page' => 'ultraguard-security-suite-dashboard', 'ug_page' => $page ], $params ),
             $this->admin_url
         );
     }
@@ -160,7 +160,7 @@ abstract class BasePage {
      */
     protected function format_date_time( string $date_string ): string {
         if ( empty( $date_string ) || $date_string === '0000-00-00 00:00:00' ) {
-            return __( 'Unknown', 'ultraguard-pro' );
+            return __( 'Unknown', 'ultraguard-security-suite' );
         }
 
         // Parse as UTC — createFromFormat is more reliable than strtotime + ' UTC'
@@ -209,7 +209,7 @@ abstract class BasePage {
      * @return string
      */
     protected function format_time_ago( int|string $timestamp ): string {
-        if ( ! $timestamp ) { return __( 'Never', 'ultraguard-pro' ); }
+        if ( ! $timestamp ) { return __( 'Never', 'ultraguard-security-suite' ); }
 
         if ( is_string( $timestamp ) ) {
             $dt = \DateTimeImmutable::createFromFormat(
@@ -222,21 +222,21 @@ abstract class BasePage {
             $ts = $timestamp;
         }
 
-        if ( ! $ts || $ts < 0 ) { return __( 'Unknown', 'ultraguard-pro' ); }
+        if ( ! $ts || $ts < 0 ) { return __( 'Unknown', 'ultraguard-security-suite' ); }
 
         // Use time() (UTC Unix) for a timezone-agnostic age calculation.
         $diff = time() - $ts;
 
-        if ( $diff < 60 )     { return __( 'Just now', 'ultraguard-pro' ); }
+        if ( $diff < 60 )     { return __( 'Just now', 'ultraguard-security-suite' ); }
         /* translators: %d: number */
-        if ( $diff < 3600 )   { $m = (int) floor( $diff / 60 );   return sprintf( _n( '%d minute ago', '%d minutes ago', $m, 'ultraguard-pro' ), $m ); }
+        if ( $diff < 3600 )   { $m = (int) floor( $diff / 60 );   return sprintf( _n( '%d minute ago', '%d minutes ago', $m, 'ultraguard-security-suite' ), $m ); }
         /* translators: %d: number */
-        if ( $diff < 86400 )  { $h = (int) floor( $diff / 3600 );  return sprintf( _n( '%d hour ago',   '%d hours ago',   $h, 'ultraguard-pro' ), $h ); }
+        if ( $diff < 86400 )  { $h = (int) floor( $diff / 3600 );  return sprintf( _n( '%d hour ago',   '%d hours ago',   $h, 'ultraguard-security-suite' ), $h ); }
         /* translators: %d: number */
-        if ( $diff < 604800 ) { $d = (int) floor( $diff / 86400 ); return sprintf( _n( '%d day ago',    '%d days ago',    $d, 'ultraguard-pro' ), $d ); }
+        if ( $diff < 604800 ) { $d = (int) floor( $diff / 86400 ); return sprintf( _n( '%d day ago',    '%d days ago',    $d, 'ultraguard-security-suite' ), $d ); }
 
         // Older — show full date using admin's date_format setting via wp_date().
-        return wp_date( (string) get_option( 'date_format', 'Y-m-d' ), $ts ) ?: __( 'Unknown', 'ultraguard-pro' );
+        return wp_date( (string) get_option( 'date_format', 'Y-m-d' ), $ts ) ?: __( 'Unknown', 'ultraguard-security-suite' );
     }
 
     protected function get_plugin_version(): string {
@@ -280,7 +280,7 @@ abstract class BasePage {
             'size'      => 'medium',
             'buttons'   => [
                 $this->create_ajax_button(
-                    __( 'Save Changes', 'ultraguard-pro' ),
+                    __( 'Save Changes', 'ultraguard-security-suite' ),
                     $action,
                     $extra_data,
                     'primary',
@@ -322,21 +322,21 @@ abstract class BasePage {
 
         $feature     = \UltraguardPro\support\UpgradeManager::feature( $feature_key );
         $upgrade_url = \UltraguardPro\support\UpgradeManager::upgrade_page_url();
-        $activate_url = self_admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=upgrade-manager-free' );
+        $activate_url = self_admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=upgrade-manager-free' );
 
         if ( ! $feature ) {
             return [
                 'type'  => 'card',
-                'title' => __( '🔒 Pro Feature', 'ultraguard-pro' ),
-                'class' => 'ultraguard-pro-upsell-card',
+                'title' => __( '🔒 Pro Feature', 'ultraguard-security-suite' ),
+                'class' => 'ultraguard-security-suite-upsell-card',
                 'data'  => [
                     [
                         'type'       => 'alert-box',
                         'alert_type' => 'info',
-                        'title'      => __( 'Upgrade to Pro to unlock this feature.', 'ultraguard-pro' ),
+                        'title'      => __( 'Upgrade to Pro to unlock this feature.', 'ultraguard-security-suite' ),
                         'message'    => '',
                         'actions'    => [
-                            [ 'type' => 'button', 'text' => __( 'Upgrade to Pro →', 'ultraguard-pro' ), 'button_style' => 'primary', 'url' => $upgrade_url ],
+                            [ 'type' => 'button', 'text' => __( 'Upgrade to Pro →', 'ultraguard-security-suite' ), 'button_style' => 'primary', 'url' => $upgrade_url ],
                         ],
                     ],
                 ],
@@ -351,9 +351,9 @@ abstract class BasePage {
         return [
             'type'  => 'card',
             'title' => /* translators: %1$s: feature name, %2$s: 'Pro Feature' label */
-            sprintf( '🔒 %1$s — %2$s', esc_html( $feature['label'] ), esc_html( __( 'Pro Feature', 'ultraguard-pro' ) ) ),
+            sprintf( '🔒 %1$s — %2$s', esc_html( $feature['label'] ), esc_html( __( 'Pro Feature', 'ultraguard-security-suite' ) ) ),
             'icon'  => $feature['icon'] ?? 'dashicons-lock',
-            'class' => 'ultraguard-pro-upsell-card',
+            'class' => 'ultraguard-security-suite-upsell-card',
             'data'  => array_filter( [
                 [
                     'type'       => 'alert-box',
@@ -371,19 +371,19 @@ abstract class BasePage {
                     'buttons'   => [
                         [
                             'type'         => 'button',
-                            'text'         => __( 'Upgrade to Pro →', 'ultraguard-pro' ),
+                            'text'         => __( 'Upgrade to Pro →', 'ultraguard-security-suite' ),
                             'button_style' => 'primary',
                             'url'          => $upgrade_url,
                         ],
                         [
                             'type'         => 'button',
-                            'text'         => __( 'See All Pro Features', 'ultraguard-pro' ),
+                            'text'         => __( 'See All Pro Features', 'ultraguard-security-suite' ),
                             'button_style' => 'secondary',
                             'url'          => $upgrade_url,
                         ],
                         [
                             'type'         => 'button',
-                            'text'         => __( 'Activate Existing License →', 'ultraguard-pro' ),
+                            'text'         => __( 'Activate Existing License →', 'ultraguard-security-suite' ),
                             'button_style' => 'link',
                             'url'          => $activate_url,
                         ],
@@ -411,12 +411,12 @@ abstract class BasePage {
         return [
             'type'       => 'alert-box',
             'alert_type' => 'warning',
-            'title'      => __( '⏳ Free Plan Data Limit', 'ultraguard-pro' ),
+            'title'      => __( '⏳ Free Plan Data Limit', 'ultraguard-security-suite' ),
             'message'    => $message,
             'actions'    => [
                 [
                     'type'         => 'button',
-                    'text'         => __( 'Upgrade to Pro for Full History →', 'ultraguard-pro' ),
+                    'text'         => __( 'Upgrade to Pro for Full History →', 'ultraguard-security-suite' ),
                     'button_style' => 'secondary',
                     'url'          => $upgrade_url,
                 ],
@@ -464,19 +464,19 @@ abstract class BasePage {
                 'alert_type' => 'warning',
                 'title'      => sprintf(
                     /* translators: %s: module name */
-                    __( '%s is a Premium Module', 'ultraguard-pro' ),
+                    __( '%s is a Premium Module', 'ultraguard-security-suite' ),
                     $module_name
                 ),
                 'message'    => sprintf(
                     /* translators: 1: module name, 2: required license tier */
-                    __( 'You are viewing the %1$s dashboard in preview mode. Sample data is shown, and saving changes or running mutating actions is disabled until you upgrade to %2$s.', 'ultraguard-pro' ),
+                    __( 'You are viewing the %1$s dashboard in preview mode. Sample data is shown, and saving changes or running mutating actions is disabled until you upgrade to %2$s.', 'ultraguard-security-suite' ),
                     $module_name,
                     strtoupper( $license_required )
                 ),
                 'actions'    => [
                     [
                         'type'         => 'button',
-                        'text'         => __( 'Upgrade to Pro', 'ultraguard-pro' ),
+                        'text'         => __( 'Upgrade to Pro', 'ultraguard-security-suite' ),
                         'button_style' => 'primary',
                         'url'          => $manager->get_upgrade_url(),
                     ],
@@ -516,10 +516,10 @@ abstract class BasePage {
         return [
             'type'       => 'alert-box',
             'alert_type' => 'info',
-            'title'      => __( 'Preview Data Shown In Free Mode', 'ultraguard-pro' ),
+            'title'      => __( 'Preview Data Shown In Free Mode', 'ultraguard-security-suite' ),
             'message'    => $message ?: sprintf(
                 /* translators: %s: module name */
-                __( '%s is currently showing curated sample data so you can explore the workflow safely. Upgrade to unlock live data, real scans, and save actions.', 'ultraguard-pro' ),
+                __( '%s is currently showing curated sample data so you can explore the workflow safely. Upgrade to unlock live data, real scans, and save actions.', 'ultraguard-security-suite' ),
                 $module_name
             ),
         ];

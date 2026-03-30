@@ -200,7 +200,7 @@ class PasskeyManager {
             'public_key'    => base64_encode( $auth_data['public_key_cbor'] ),
             'sign_count'    => $auth_data['sign_count'],
             'aaguid'        => $auth_data['aaguid'] ?? null,
-            'device_name'   => sanitize_text_field( $device_name ) ?: __( 'Security Key', 'ultraguard-pro' ),
+            'device_name'   => sanitize_text_field( $device_name ) ?: __( 'Security Key', 'ultraguard-security-suite' ),
         ] );
 
         if ( $id ) {

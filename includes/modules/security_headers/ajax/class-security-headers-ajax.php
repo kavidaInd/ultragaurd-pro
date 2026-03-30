@@ -72,8 +72,8 @@ class SecurityHeadersAjax {
         $ok   = $this->plugin->settings->save_module_settings( 'security_headers', $data );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Security header settings saved.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Headers saved!', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Security header settings saved.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Headers saved!', 'ultraguard-security-suite' ), 'success' )
             ->send();
     }
 
@@ -113,7 +113,7 @@ class SecurityHeadersAjax {
                 'header'  => $name,
                 'label'   => $label,
                 'sent'    => ! empty( $sent ),
-                'value'   => $sent ?: __( '(not sent)', 'ultraguard-pro' ),
+                'value'   => $sent ?: __( '(not sent)', 'ultraguard-security-suite' ),
             ];
         }
 
@@ -122,7 +122,7 @@ class SecurityHeadersAjax {
 
         $grade  = $this->score_to_grade( $score );
         /* translators: %1$d: integer, %2$d: integer, %3$d: integer */
-        $msg    = sprintf( __( 'Header test complete: %1$d/%2$d headers present (score %3$d/100)', 'ultraguard-pro' ), $pass_count, count( $expected ), $score );
+        $msg    = sprintf( __( 'Header test complete: %1$d/%2$d headers present (score %3$d/100)', 'ultraguard-security-suite' ), $pass_count, count( $expected ), $score );
         $status = $score >= 75 ? 'success' : ( $score >= 50 ? 'warning' : 'error' );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -147,7 +147,7 @@ class SecurityHeadersAjax {
         $headers = $this->build_headers( $s );
 
         /* translators: %d: integer */
-        $msg = sprintf( __( '%d security headers will be sent.', 'ultraguard-pro' ), count( $headers ) );
+        $msg = sprintf( __( '%d security headers will be sent.', 'ultraguard-security-suite' ), count( $headers ) );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'headers', $headers )
@@ -173,8 +173,8 @@ class SecurityHeadersAjax {
         $this->plugin->settings->save_module_settings( 'security_headers', $data );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Security header settings reset to recommended defaults.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Security header settings reset to recommended defaults.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Security header settings reset to recommended defaults.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Security header settings reset to recommended defaults.', 'ultraguard-security-suite' ), 'success' )
             ->addReload( 1000 )
             ->send();
     }
@@ -275,13 +275,13 @@ class SecurityHeadersAjax {
 
     private function expected_headers(): array {
         return [
-            'X-Frame-Options'           => __( 'X-Frame-Options (clickjacking)', 'ultraguard-pro' ),
-            'X-Content-Type-Options'    => __( 'X-Content-Type-Options (MIME sniffing)', 'ultraguard-pro' ),
-            'X-XSS-Protection'          => __( 'X-XSS-Protection (legacy XSS filter)', 'ultraguard-pro' ),
-            'Referrer-Policy'           => __( 'Referrer-Policy (data leakage)', 'ultraguard-pro' ),
-            'Permissions-Policy'        => __( 'Permissions-Policy (feature control)', 'ultraguard-pro' ),
-            'Strict-Transport-Security' => __( 'Strict-Transport-Security (HSTS)', 'ultraguard-pro' ),
-            'Content-Security-Policy'   => __( 'Content-Security-Policy (XSS / injection)', 'ultraguard-pro' ),
+            'X-Frame-Options'           => __( 'X-Frame-Options (clickjacking)', 'ultraguard-security-suite' ),
+            'X-Content-Type-Options'    => __( 'X-Content-Type-Options (MIME sniffing)', 'ultraguard-security-suite' ),
+            'X-XSS-Protection'          => __( 'X-XSS-Protection (legacy XSS filter)', 'ultraguard-security-suite' ),
+            'Referrer-Policy'           => __( 'Referrer-Policy (data leakage)', 'ultraguard-security-suite' ),
+            'Permissions-Policy'        => __( 'Permissions-Policy (feature control)', 'ultraguard-security-suite' ),
+            'Strict-Transport-Security' => __( 'Strict-Transport-Security (HSTS)', 'ultraguard-security-suite' ),
+            'Content-Security-Policy'   => __( 'Content-Security-Policy (XSS / injection)', 'ultraguard-security-suite' ),
         ];
     }
 

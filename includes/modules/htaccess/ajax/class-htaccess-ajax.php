@@ -142,7 +142,7 @@ class HtaccessAjax {
 	public function handle_read(): void {
 		$this->cap();
 		if ( ! file_exists( $this->htaccess_path ) ) {
-			AjaxResponseBuilder::make()->error( __( '.htaccess file not found', 'ultraguard-pro' ) )->addNotification( __( '.htaccess file not found.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( '.htaccess file not found', 'ultraguard-security-suite' ) )->addNotification( __( '.htaccess file not found.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		AjaxResponseBuilder::make()
@@ -164,11 +164,11 @@ class HtaccessAjax {
 			$this->log_change( 'manual_save', $content, $backup );
 			do_action( 'ultraguard_htaccess_updated' );
 			AjaxResponseBuilder::make()
-				->success( __( '.htaccess saved', 'ultraguard-pro' ) )
-				->addNotification( __( '.htaccess saved successfully.', 'ultraguard-pro' ), 'success' )
+				->success( __( '.htaccess saved', 'ultraguard-security-suite' ) )
+				->addNotification( __( '.htaccess saved successfully.', 'ultraguard-security-suite' ), 'success' )
 				->send();
 		} else {
-			AjaxResponseBuilder::make()->error( __( 'Could not write .htaccess', 'ultraguard-pro' ) )->addNotification( __( 'Could not write .htaccess. Check file permissions.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Could not write .htaccess', 'ultraguard-security-suite' ) )->addNotification( __( 'Could not write .htaccess. Check file permissions.', 'ultraguard-security-suite' ), 'error' )->send();
 		}
 	}
 
@@ -176,7 +176,7 @@ class HtaccessAjax {
 		$this->cap();
 		$backup = sanitize_text_field( wp_unslash( $_POST['backup_path'] ?? '' ) );
 		if ( empty( $backup ) || ! file_exists( $backup ) || ! str_contains( $backup, 'ultraguard' ) ) {
-			AjaxResponseBuilder::make()->error( __( 'Invalid backup path', 'ultraguard-pro' ) )->addNotification( __( 'Invalid backup path.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Invalid backup path', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid backup path.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		$pre_backup = $this->maybe_backup( 'before_restore' );
@@ -184,11 +184,11 @@ class HtaccessAjax {
 			$restored = file_get_contents( $this->htaccess_path );
 			$this->log_change( 'restore', $restored, $pre_backup );
 			AjaxResponseBuilder::make()
-				->success( __( '.htaccess restored', 'ultraguard-pro' ) )
-				->addNotification( __( '.htaccess restored from backup.', 'ultraguard-pro' ), 'success' )
+				->success( __( '.htaccess restored', 'ultraguard-security-suite' ) )
+				->addNotification( __( '.htaccess restored from backup.', 'ultraguard-security-suite' ), 'success' )
 				->send();
 		} else {
-			AjaxResponseBuilder::make()->error( __( 'Restore failed', 'ultraguard-pro' ) )->addNotification( __( 'Restore failed. Check file permissions.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Restore failed', 'ultraguard-security-suite' ) )->addNotification( __( 'Restore failed. Check file permissions.', 'ultraguard-security-suite' ), 'error' )->send();
 		}
 	}
 
@@ -219,7 +219,7 @@ class HtaccessAjax {
 		$recent_chg    = $this->get_recent_change_count( 7 );
 
 		AjaxResponseBuilder::make()
-			->success( __( 'Stats refreshed', 'ultraguard-pro' ) )
+			->success( __( 'Stats refreshed', 'ultraguard-security-suite' ) )
 			->addData( 'exists',         $exists )
 			->addData( 'writable',       $writable )
 			->addData( 'size',           $size )
@@ -237,37 +237,37 @@ class HtaccessAjax {
 	public function handle_create_backup(): void {
 		$this->cap();
 		if ( ! file_exists( $this->htaccess_path ) ) {
-			AjaxResponseBuilder::make()->error( __( '.htaccess not found', 'ultraguard-pro' ) )->addNotification( __( '.htaccess file not found.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( '.htaccess not found', 'ultraguard-security-suite' ) )->addNotification( __( '.htaccess file not found.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		$path = $this->do_backup( 'manual' );
 		if ( $path ) {
 			AjaxResponseBuilder::make()
-				->success( __( 'Backup created', 'ultraguard-pro' ) )
+				->success( __( 'Backup created', 'ultraguard-security-suite' ) )
 				->addData( 'backup_path', $path )
-				->addNotification( __( 'Backup created successfully.', 'ultraguard-pro' ), 'success' )
+				->addNotification( __( 'Backup created successfully.', 'ultraguard-security-suite' ), 'success' )
 				->send();
 		} else {
-			AjaxResponseBuilder::make()->error( __( 'Backup failed', 'ultraguard-pro' ) )->addNotification( __( 'Backup failed. Check directory permissions.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Backup failed', 'ultraguard-security-suite' ) )->addNotification( __( 'Backup failed. Check directory permissions.', 'ultraguard-security-suite' ), 'error' )->send();
 		}
 	}
 
 	public function handle_download_htaccess(): void {
 		$this->cap();
 		if ( ! file_exists( $this->htaccess_path ) ) {
-			AjaxResponseBuilder::make()->error( __( '.htaccess not found', 'ultraguard-pro' ) )->addNotification( __( '.htaccess file not found.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( '.htaccess not found', 'ultraguard-security-suite' ) )->addNotification( __( '.htaccess file not found.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		$dir  = wp_upload_dir();
-		$path = trailingslashit( $dir['basedir'] ) . 'ultraguard-pro/exports/';
+		$path = trailingslashit( $dir['basedir'] ) . 'ultraguard-security-suite/exports/';
 		wp_mkdir_p( $path );
 		$file = 'htaccess-' . gmdate( 'Y-m-d' ) . '.txt';
 		copy( $this->htaccess_path, $path . $file );
-		$dl_url = trailingslashit( $dir['baseurl'] ) . 'ultraguard-pro/exports/' . $file;
+		$dl_url = trailingslashit( $dir['baseurl'] ) . 'ultraguard-security-suite/exports/' . $file;
 		AjaxResponseBuilder::make()
-			->success( __( '.htaccess ready for download', 'ultraguard-pro' ) )
+			->success( __( '.htaccess ready for download', 'ultraguard-security-suite' ) )
 			->addData( 'download_url', $dl_url )
-			->addNotification( __( '.htaccess ready for download.', 'ultraguard-pro' ), 'success' )
+			->addNotification( __( '.htaccess ready for download.', 'ultraguard-security-suite' ), 'success' )
 			->download( $dl_url, 'htaccess.txt' )
 			->send();
 	}
@@ -280,10 +280,10 @@ class HtaccessAjax {
 		$issues  = [];
 
 		if ( str_contains( $content, '<?php' ) ) {
-			$issues[] = __( 'PHP code detected — security risk', 'ultraguard-pro' );
+			$issues[] = __( 'PHP code detected — security risk', 'ultraguard-security-suite' );
 		}
 		if ( str_contains( $content, 'ExecCGI' ) ) {
-			$issues[] = __( 'ExecCGI directive found', 'ultraguard-pro' );
+			$issues[] = __( 'ExecCGI directive found', 'ultraguard-security-suite' );
 		}
 
 		// Cross-check with change-log hash.
@@ -291,7 +291,7 @@ class HtaccessAjax {
 		$hash_ok   = is_array( $integrity ) ? $integrity['match'] : null;
 
 		$valid = empty( $issues );
-		$msg   = $valid ? __( '.htaccess verified OK', 'ultraguard-pro' ) : __( 'Issues found', 'ultraguard-pro' );
+		$msg   = $valid ? __( '.htaccess verified OK', 'ultraguard-security-suite' ) : __( 'Issues found', 'ultraguard-security-suite' );
 		AjaxResponseBuilder::make()
 			->success( $msg )
 			->addData( 'valid', $valid )
@@ -306,8 +306,8 @@ class HtaccessAjax {
 		$this->plugin->cache->flush_group( 'htaccess' );
 		$this->plugin->cache->flush_group( 'ultraguard_htaccess_change_log' );
 		AjaxResponseBuilder::make()
-			->success( __( '.htaccess cache cleared', 'ultraguard-pro' ) )
-			->addNotification( __( '.htaccess cache cleared.', 'ultraguard-pro' ), 'info' )
+			->success( __( '.htaccess cache cleared', 'ultraguard-security-suite' ) )
+			->addNotification( __( '.htaccess cache cleared.', 'ultraguard-security-suite' ), 'info' )
 			->send();
 	}
 
@@ -320,7 +320,7 @@ class HtaccessAjax {
 		} else {
 			$this->restore_from_latest_backup();
 		}
-		$msg = $enabled ? __( 'Emergency access enabled', 'ultraguard-pro' ) : __( 'Emergency mode disabled', 'ultraguard-pro' );
+		$msg = $enabled ? __( 'Emergency access enabled', 'ultraguard-security-suite' ) : __( 'Emergency mode disabled', 'ultraguard-security-suite' );
 		AjaxResponseBuilder::make()
 			->success( $msg )
 			->addData( 'enabled', $enabled )
@@ -337,11 +337,11 @@ class HtaccessAjax {
 		$feature = sanitize_key( wp_unslash( $_POST['feature'] ?? ''  ) );
 		$enabled = filter_var( wp_unslash( $_POST['enabled'] ?? '0' ), FILTER_VALIDATE_BOOLEAN );
 		if ( empty( $feature ) ) {
-			AjaxResponseBuilder::make()->error( __( 'Feature key required', 'ultraguard-pro' ) )->addNotification( __( 'Feature key required.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Feature key required', 'ultraguard-security-suite' ) )->addNotification( __( 'Feature key required.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		if ( ! in_array( $feature, $this->security_features(), true ) ) {
-			AjaxResponseBuilder::make()->error( __( 'Unknown security feature.', 'ultraguard-pro' ) )->addNotification( __( 'Unknown security feature.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Unknown security feature.', 'ultraguard-security-suite' ) )->addNotification( __( 'Unknown security feature.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 
@@ -353,12 +353,12 @@ class HtaccessAjax {
 
 		$msg = $enabled
 			/* translators: %s: string */
-			? sprintf( __( 'Security rule "%s" enabled and applied to .htaccess.', 'ultraguard-pro' ), $feature )
+			? sprintf( __( 'Security rule "%s" enabled and applied to .htaccess.', 'ultraguard-security-suite' ), $feature )
 			/* translators: %s: string */
-			: sprintf( __( 'Security rule "%s" disabled and removed from .htaccess.', 'ultraguard-pro' ), $feature );
+			: sprintf( __( 'Security rule "%s" disabled and removed from .htaccess.', 'ultraguard-security-suite' ), $feature );
 
 		if ( ! $written ) {
-			$msg .= ' ' . __( '(Warning: .htaccess is not writable — change saved to database only.)', 'ultraguard-pro' );
+			$msg .= ' ' . __( '(Warning: .htaccess is not writable — change saved to database only.)', 'ultraguard-security-suite' );
 		}
 
 		$toggle_sel = '.ultraguard-security-feature[data-feature="' . esc_js( $feature ) . '"]';
@@ -452,11 +452,11 @@ class HtaccessAjax {
 			$this->log_change( 'apply_rules', $new, $backup );
 			do_action( 'ultraguard_htaccess_rules_applied' );
 			AjaxResponseBuilder::make()
-				->success( __( 'Security rules applied to .htaccess', 'ultraguard-pro' ) )
-				->addNotification( __( 'Security rules applied successfully.', 'ultraguard-pro' ), 'success' )
+				->success( __( 'Security rules applied to .htaccess', 'ultraguard-security-suite' ) )
+				->addNotification( __( 'Security rules applied successfully.', 'ultraguard-security-suite' ), 'success' )
 				->send();
 		} else {
-			AjaxResponseBuilder::make()->error( __( 'Could not write .htaccess', 'ultraguard-pro' ) )->addNotification( __( 'Could not write .htaccess. Check permissions.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Could not write .htaccess', 'ultraguard-security-suite' ) )->addNotification( __( 'Could not write .htaccess. Check permissions.', 'ultraguard-security-suite' ), 'error' )->send();
 		}
 	}
 
@@ -466,10 +466,10 @@ class HtaccessAjax {
             wp_unslash( (array) ( $_POST['rules'] ?? [] ) )
         );
 		AjaxResponseBuilder::make()
-			->success( __( 'Rules validated', 'ultraguard-pro' ) )
+			->success( __( 'Rules validated', 'ultraguard-security-suite' ) )
 			->addData( 'preview', $this->generate_htaccess_from_rules( $rules ) )
 			->addData( 'valid', true )
-			->addNotification( __( 'Rules validated successfully.', 'ultraguard-pro' ), 'success' )
+			->addNotification( __( 'Rules validated successfully.', 'ultraguard-security-suite' ), 'success' )
 			->send();
 	}
 
@@ -480,8 +480,8 @@ class HtaccessAjax {
 			update_option( 'ultraguard_htaccess_feature_' . $feature, true );
 		}
 		$written = $this->apply_all_enabled_features( $backup, 'apply_rules' );
-		$msg     = __( 'All security features enabled and applied to .htaccess.', 'ultraguard-pro' );
-		if ( ! $written ) { $msg .= ' ' . __( '(Warning: .htaccess is not writable.)', 'ultraguard-pro' ); }
+		$msg     = __( 'All security features enabled and applied to .htaccess.', 'ultraguard-security-suite' );
+		if ( ! $written ) { $msg .= ' ' . __( '(Warning: .htaccess is not writable.)', 'ultraguard-security-suite' ); }
 		AjaxResponseBuilder::make()->success( $msg )->addData( 'written', $written )->addNotification( $msg, 'success' )->send();
 	}
 
@@ -492,8 +492,8 @@ class HtaccessAjax {
 			update_option( 'ultraguard_htaccess_feature_' . $feature, false );
 		}
 		$written = $this->apply_all_enabled_features( $backup, 'apply_rules' );
-		$msg     = __( 'All security features disabled and removed from .htaccess.', 'ultraguard-pro' );
-		if ( ! $written ) { $msg .= ' ' . __( '(Warning: .htaccess is not writable.)', 'ultraguard-pro' ); }
+		$msg     = __( 'All security features disabled and removed from .htaccess.', 'ultraguard-security-suite' );
+		if ( ! $written ) { $msg .= ' ' . __( '(Warning: .htaccess is not writable.)', 'ultraguard-security-suite' ); }
 		AjaxResponseBuilder::make()->success( $msg )->addData( 'written', $written )->addNotification( $msg, 'info' )->send();
 	}
 
@@ -508,15 +508,15 @@ class HtaccessAjax {
 			$rules = $content;
 		}
 		$dir  = wp_upload_dir();
-		$path = trailingslashit( $dir['basedir'] ) . 'ultraguard-pro/exports/';
+		$path = trailingslashit( $dir['basedir'] ) . 'ultraguard-security-suite/exports/';
 		wp_mkdir_p( $path );
 		$file = 'security-rules-' . gmdate( 'Y-m-d' ) . '.txt';
 		file_put_contents( $path . $file, $rules );
-		$url = trailingslashit( $dir['baseurl'] ) . 'ultraguard-pro/exports/' . $file;
+		$url = trailingslashit( $dir['baseurl'] ) . 'ultraguard-security-suite/exports/' . $file;
 		AjaxResponseBuilder::make()
-			->success( __( 'Security rules exported', 'ultraguard-pro' ) )
+			->success( __( 'Security rules exported', 'ultraguard-security-suite' ) )
 			->addData( 'download_url', $url )
-			->addNotification( __( 'Security rules exported.', 'ultraguard-pro' ), 'success' )
+			->addNotification( __( 'Security rules exported.', 'ultraguard-security-suite' ), 'success' )
 			->download( $url )
 			->send();
 	}
@@ -524,7 +524,7 @@ class HtaccessAjax {
 	public function handle_copy_security_rules(): void {
 		$this->cap();
 		$content = file_exists( $this->htaccess_path ) ? file_get_contents( $this->htaccess_path ) : '';
-		AjaxResponseBuilder::make()->success( __( 'Rules ready to copy', 'ultraguard-pro' ) )->addData( 'content', $content )->addNotification( __( 'Rules copied to clipboard.', 'ultraguard-pro' ), 'info' )->send();
+		AjaxResponseBuilder::make()->success( __( 'Rules ready to copy', 'ultraguard-security-suite' ) )->addData( 'content', $content )->addNotification( __( 'Rules copied to clipboard.', 'ultraguard-security-suite' ), 'info' )->send();
 	}
 
 	public function handle_generate_rules(): void {
@@ -534,7 +534,7 @@ class HtaccessAjax {
 			if ( get_option( 'ultraguard_htaccess_feature_' . $f, false ) ) { $features[] = $f; }
 		}
 		$rules = $this->generate_htaccess_from_rules( $features );
-		AjaxResponseBuilder::make()->success( __( 'Rules generated', 'ultraguard-pro' ) )->addData( 'rules', $rules )->addData( 'features', $features )->addNotification( __( 'Rules generated successfully.', 'ultraguard-pro' ), 'success' )->send();
+		AjaxResponseBuilder::make()->success( __( 'Rules generated', 'ultraguard-security-suite' ) )->addData( 'rules', $rules )->addData( 'features', $features )->addNotification( __( 'Rules generated successfully.', 'ultraguard-security-suite' ), 'success' )->send();
 	}
 
 	// =========================================================================
@@ -546,7 +546,7 @@ class HtaccessAjax {
 		$file = sanitize_file_name( wp_unslash( $_POST['backup_file'] ?? ''  ) );
 		$path = $this->backup_dir . $file;
 		if ( empty( $file ) || ! file_exists( $path ) || ! str_contains( $path, $this->backup_dir ) ) {
-			AjaxResponseBuilder::make()->error( __( 'Backup file not found', 'ultraguard-pro' ) )->addNotification( __( 'Backup file not found.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Backup file not found', 'ultraguard-security-suite' ) )->addNotification( __( 'Backup file not found.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		$pre = $this->maybe_backup( 'before_restore' );
@@ -555,11 +555,11 @@ class HtaccessAjax {
 			$this->log_change( 'restore', $restored, $pre );
 			do_action( 'ultraguard_htaccess_restored', $file );
 			AjaxResponseBuilder::make()
-				->success( __( '.htaccess restored from backup', 'ultraguard-pro' ) )
-				->addNotification( __( '.htaccess restored from backup.', 'ultraguard-pro' ), 'success' )
+				->success( __( '.htaccess restored from backup', 'ultraguard-security-suite' ) )
+				->addNotification( __( '.htaccess restored from backup.', 'ultraguard-security-suite' ), 'success' )
 				->send();
 		} else {
-			AjaxResponseBuilder::make()->error( __( 'Restore failed', 'ultraguard-pro' ) )->addNotification( __( 'Restore failed.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Restore failed', 'ultraguard-security-suite' ) )->addNotification( __( 'Restore failed.', 'ultraguard-security-suite' ), 'error' )->send();
 		}
 	}
 
@@ -567,7 +567,7 @@ class HtaccessAjax {
 		$this->cap();
 		$file = sanitize_file_name( wp_unslash( $_POST['backup_file'] ?? ''  ) );
 		if ( empty( $file ) ) {
-			AjaxResponseBuilder::make()->error( __( 'No file specified', 'ultraguard-pro' ) )->addNotification( __( 'No file specified.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'No file specified', 'ultraguard-security-suite' ) )->addNotification( __( 'No file specified.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		$path = $this->backup_dir . $file;
@@ -579,14 +579,14 @@ class HtaccessAjax {
 		$real_bd = realpath( $this->backup_dir );
 
 		if ( $real === false || $real_bd === false || strpos( $real, $real_bd . DIRECTORY_SEPARATOR ) !== 0 ) {
-			AjaxResponseBuilder::make()->error( __( 'Invalid backup file', 'ultraguard-pro' ) )->addNotification( __( 'Invalid backup file.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Invalid backup file', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid backup file.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 
 		wp_delete_file( $real );
 		AjaxResponseBuilder::make()
-			->success( __( 'Backup deleted', 'ultraguard-pro' ) )
-			->addNotification( __( 'Backup deleted.', 'ultraguard-pro' ), 'info' )
+			->success( __( 'Backup deleted', 'ultraguard-security-suite' ) )
+			->addNotification( __( 'Backup deleted.', 'ultraguard-security-suite' ), 'info' )
 			->addRemove( '.ultraguard-backup-row[data-backup-file="' . esc_js( basename( $file ) ) . '"]', true, 300 )
 			->send();
 	}
@@ -596,18 +596,18 @@ class HtaccessAjax {
 		$file = sanitize_file_name( wp_unslash( $_POST['backup_file'] ?? ''  ) );
 		$path = $this->backup_dir . $file;
 		if ( ! file_exists( $path ) ) {
-			AjaxResponseBuilder::make()->error( __( 'Backup not found', 'ultraguard-pro' ) )->addNotification( __( 'Backup not found.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Backup not found', 'ultraguard-security-suite' ) )->addNotification( __( 'Backup not found.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		$dir     = wp_upload_dir();
-		$exp_dir = trailingslashit( $dir['basedir'] ) . 'ultraguard-pro/exports/';
+		$exp_dir = trailingslashit( $dir['basedir'] ) . 'ultraguard-security-suite/exports/';
 		wp_mkdir_p( $exp_dir );
 		copy( $path, $exp_dir . $file );
-		$url = trailingslashit( $dir['baseurl'] ) . 'ultraguard-pro/exports/' . $file;
+		$url = trailingslashit( $dir['baseurl'] ) . 'ultraguard-security-suite/exports/' . $file;
 		AjaxResponseBuilder::make()
-			->success( __( 'Backup ready for download', 'ultraguard-pro' ) )
+			->success( __( 'Backup ready for download', 'ultraguard-security-suite' ) )
 			->addData( 'download_url', $url )
-			->addNotification( __( 'Backup ready for download.', 'ultraguard-pro' ), 'success' )
+			->addNotification( __( 'Backup ready for download.', 'ultraguard-security-suite' ), 'success' )
 			->download( $url )
 			->send();
 	}
@@ -616,7 +616,7 @@ class HtaccessAjax {
 		$this->cap();
 		$backups = $this->list_backups();
 		$dir     = wp_upload_dir();
-		$exp_dir = trailingslashit( $dir['basedir'] ) . 'ultraguard-pro/exports/';
+		$exp_dir = trailingslashit( $dir['basedir'] ) . 'ultraguard-security-suite/exports/';
 		wp_mkdir_p( $exp_dir );
 		$zip_file = $exp_dir . 'htaccess-backups-' . gmdate( 'Y-m-d' ) . '.zip';
 		if ( class_exists( 'ZipArchive' ) ) {
@@ -627,12 +627,12 @@ class HtaccessAjax {
 			}
 			$zip->close();
 		}
-		$url = trailingslashit( $dir['baseurl'] ) . 'ultraguard-pro/exports/' . basename( $zip_file );
+		$url = trailingslashit( $dir['baseurl'] ) . 'ultraguard-security-suite/exports/' . basename( $zip_file );
 		AjaxResponseBuilder::make()
-			->success( __( 'Backup zip ready', 'ultraguard-pro' ) )
+			->success( __( 'Backup zip ready', 'ultraguard-security-suite' ) )
 			->addData( 'download_url', $url )
 			->addData( 'count', count( $backups ) )
-			->addNotification( __( 'Backup zip ready.', 'ultraguard-pro' ), 'success' )
+			->addNotification( __( 'Backup zip ready.', 'ultraguard-security-suite' ), 'success' )
 			->download( $url )
 			->send();
 	}
@@ -647,12 +647,12 @@ class HtaccessAjax {
 			: ( file_exists( $this->backup_dir . $file_b ) ? file_get_contents( $this->backup_dir . $file_b ) : '' );
 		$identical = ( $content_a === $content_b );
 		AjaxResponseBuilder::make()
-			->success( __( 'Comparison complete', 'ultraguard-pro' ) )
+			->success( __( 'Comparison complete', 'ultraguard-security-suite' ) )
 			->addData( 'file_a',    $content_a )
 			->addData( 'file_b',    $content_b )
 			->addData( 'identical', $identical )
 			->addData( 'diff_lines', $this->compute_diff_line_count( $content_a, $content_b ) )
-			->addNotification( $identical ? __( 'Backups are identical.', 'ultraguard-pro' ) : __( 'Backups differ.', 'ultraguard-pro' ), $identical ? 'info' : 'warning' )
+			->addNotification( $identical ? __( 'Backups are identical.', 'ultraguard-security-suite' ) : __( 'Backups differ.', 'ultraguard-security-suite' ), $identical ? 'info' : 'warning' )
 			->send();
 	}
 
@@ -664,7 +664,7 @@ class HtaccessAjax {
 			if ( file_exists( $b['path'] ) && filesize( $b['path'] ) > 0 ) { $valid++; }
 		}
 		/* translators: %1$d: integer, %2$d: integer */
-		$msg = sprintf( __( '%1$d of %2$d backups are valid', 'ultraguard-pro' ), $valid, count( $backups ) );
+		$msg = sprintf( __( '%1$d of %2$d backups are valid', 'ultraguard-security-suite' ), $valid, count( $backups ) );
 		AjaxResponseBuilder::make()
 			->success( $msg )
 			->addData( 'total', count( $backups ) )
@@ -688,7 +688,7 @@ class HtaccessAjax {
 			}
 		}
 		/* translators: %d: integer */
-		$msg = sprintf( __( '%d old backups removed', 'ultraguard-pro' ), $deleted );
+		$msg = sprintf( __( '%d old backups removed', 'ultraguard-security-suite' ), $deleted );
 		AjaxResponseBuilder::make()
 			->success( $msg )
 			->addData( 'deleted', $deleted )
@@ -701,7 +701,7 @@ class HtaccessAjax {
 		$this->cap();
 		$backups = $this->list_backups();
 		if ( empty( $backups ) ) {
-			AjaxResponseBuilder::make()->error( __( 'No backups found', 'ultraguard-pro' ) )->addNotification( __( 'No backups found.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'No backups found', 'ultraguard-security-suite' ) )->addNotification( __( 'No backups found.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		$pre = $this->maybe_backup( 'before_restore' );
@@ -709,11 +709,11 @@ class HtaccessAjax {
 			$restored = file_get_contents( $this->htaccess_path );
 			$this->log_change( 'restore', $restored, $pre );
 			AjaxResponseBuilder::make()
-				->success( __( '.htaccess restored from latest backup', 'ultraguard-pro' ) )
-				->addNotification( __( 'Restored from latest backup.', 'ultraguard-pro' ), 'success' )
+				->success( __( '.htaccess restored from latest backup', 'ultraguard-security-suite' ) )
+				->addNotification( __( 'Restored from latest backup.', 'ultraguard-security-suite' ), 'success' )
 				->send();
 		} else {
-			AjaxResponseBuilder::make()->error( __( 'Restore failed', 'ultraguard-pro' ) )->addNotification( __( 'Restore failed.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Restore failed', 'ultraguard-security-suite' ) )->addNotification( __( 'Restore failed.', 'ultraguard-security-suite' ), 'error' )->send();
 		}
 	}
 
@@ -723,8 +723,8 @@ class HtaccessAjax {
 		update_option( 'ultraguard_htaccess_auto_backup_enabled', filter_var( wp_unslash( $_POST['auto_backup'] ?? '0' ), FILTER_VALIDATE_BOOLEAN ) );
 		update_option( 'ultraguard_htaccess_backup_on_save',      filter_var( wp_unslash( $_POST['backup_on_save'] ?? '1' ), FILTER_VALIDATE_BOOLEAN ) );
 		AjaxResponseBuilder::make()
-			->success( __( 'Backup settings saved', 'ultraguard-pro' ) )
-			->addNotification( __( 'Backup settings saved.', 'ultraguard-pro' ), 'success' )
+			->success( __( 'Backup settings saved', 'ultraguard-security-suite' ) )
+			->addNotification( __( 'Backup settings saved.', 'ultraguard-security-suite' ), 'success' )
 			->send();
 	}
 
@@ -732,7 +732,7 @@ class HtaccessAjax {
 		$this->cap();
 		$enabled = filter_var( wp_unslash( $_POST['enabled'] ?? '0' ), FILTER_VALIDATE_BOOLEAN );
 		update_option( 'ultraguard_htaccess_auto_backup_enabled', $enabled );
-		$msg = $enabled ? __( 'Auto-backup enabled', 'ultraguard-pro' ) : __( 'Auto-backup disabled', 'ultraguard-pro' );
+		$msg = $enabled ? __( 'Auto-backup enabled', 'ultraguard-security-suite' ) : __( 'Auto-backup disabled', 'ultraguard-security-suite' );
 		$builder = AjaxResponseBuilder::make()
 			->success( $msg )
 			->addData( 'enabled', $enabled )
@@ -755,7 +755,7 @@ class HtaccessAjax {
 			'auto_backup'   => \UltraguardPro\ultraguard_pro()->get_option( 'htaccess_auto_backup_enabled', false ),
 			'backup_on_save'=> \UltraguardPro\ultraguard_pro()->get_option( 'htaccess_backup_on_save', true ),
 		];
-		AjaxResponseBuilder::make()->success( __( 'Backup settings exported', 'ultraguard-pro' ) )->addData( 'settings', $s )->addNotification( __( 'Backup settings exported.', 'ultraguard-pro' ), 'info' )->send();
+		AjaxResponseBuilder::make()->success( __( 'Backup settings exported', 'ultraguard-security-suite' ) )->addData( 'settings', $s )->addNotification( __( 'Backup settings exported.', 'ultraguard-security-suite' ), 'info' )->send();
 	}
 
 	public function handle_import_backup_settings(): void {
@@ -763,15 +763,15 @@ class HtaccessAjax {
 		$json = sanitize_textarea_field( wp_unslash( $_POST['settings_json'] ?? '' ) );
 		$s    = json_decode( $json, true );
 		if ( ! is_array( $s ) ) {
-			AjaxResponseBuilder::make()->error( __( 'Invalid JSON', 'ultraguard-pro' ) )->addNotification( __( 'Invalid JSON format.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Invalid JSON', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid JSON format.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		if ( isset( $s['keep_count'] ) )    { update_option( 'ultraguard_htaccess_backup_keep', absint( $s['keep_count'] ) ); }
 		if ( isset( $s['auto_backup'] ) )   { update_option( 'ultraguard_htaccess_auto_backup_enabled', (bool) $s['auto_backup'] ); }
 		if ( isset( $s['backup_on_save'] ) ){ update_option( 'ultraguard_htaccess_backup_on_save', (bool) $s['backup_on_save'] ); }
 		AjaxResponseBuilder::make()
-			->success( __( 'Backup settings imported', 'ultraguard-pro' ) )
-			->addNotification( __( 'Backup settings imported.', 'ultraguard-pro' ), 'success' )
+			->success( __( 'Backup settings imported', 'ultraguard-security-suite' ) )
+			->addNotification( __( 'Backup settings imported.', 'ultraguard-security-suite' ), 'success' )
 			->addReload( 1000 )
 			->send();
 	}
@@ -795,15 +795,15 @@ class HtaccessAjax {
 		$table = $this->plugin->modules->get_db_tables()->get_table( 'security_logs' );
 		$csv   = $table ? $table->export_to_csv( [], [ 'event_type', 'severity', 'ip_address', 'message', 'created_at' ], 100000 ) : '';
 		$dir   = wp_upload_dir();
-		$path  = trailingslashit( $dir['basedir'] ) . 'ultraguard-pro/exports/';
+		$path  = trailingslashit( $dir['basedir'] ) . 'ultraguard-security-suite/exports/';
 		wp_mkdir_p( $path );
 		$file  = 'security-events-' . gmdate( 'Y-m-d' ) . '.csv';
 		file_put_contents( $path . $file, $csv );
-		$url = trailingslashit( $dir['baseurl'] ) . 'ultraguard-pro/exports/' . $file;
+		$url = trailingslashit( $dir['baseurl'] ) . 'ultraguard-security-suite/exports/' . $file;
 		AjaxResponseBuilder::make()
-			->success( __( 'Security events exported', 'ultraguard-pro' ) )
+			->success( __( 'Security events exported', 'ultraguard-security-suite' ) )
 			->addData( 'download_url', $url )
-			->addNotification( __( 'Security events exported.', 'ultraguard-pro' ), 'success' )
+			->addNotification( __( 'Security events exported.', 'ultraguard-security-suite' ), 'success' )
 			->download( $url )
 			->send();
 	}
@@ -813,8 +813,8 @@ class HtaccessAjax {
 		$table = $this->plugin->modules->get_db_tables()->get_table( 'security_logs' );
 		if ( $table ) { $table->truncate(); }
 		AjaxResponseBuilder::make()
-			->success( __( 'Security logs cleared', 'ultraguard-pro' ) )
-			->addNotification( __( 'Security logs cleared.', 'ultraguard-pro' ), 'success' )
+			->success( __( 'Security logs cleared', 'ultraguard-security-suite' ) )
+			->addNotification( __( 'Security logs cleared.', 'ultraguard-security-suite' ), 'success' )
 			->emptyElement( '#ultraguard-htaccess-events-table tbody' )
 			->updateText( '#ultraguard-htaccess-events-count', '0' )
 			->send();
@@ -826,7 +826,7 @@ class HtaccessAjax {
 		$total = $table ? $table->count() : 0;
 		$today = $table ? $table->count( [ 'created_at >=' => gmdate( 'Y-m-d 00:00:00' ) ] ) : 0;
 		AjaxResponseBuilder::make()
-			->success( __( 'Security logs refreshed', 'ultraguard-pro' ) )
+			->success( __( 'Security logs refreshed', 'ultraguard-security-suite' ) )
 			->addData( 'total', $total )
 			->addData( 'today', $today )
 			->updateText( '#ultraguard-htaccess-events-total', (string) $total )
@@ -838,16 +838,16 @@ class HtaccessAjax {
 		$this->cap();
 		$ip = sanitize_text_field( wp_unslash( $_POST['ip_address'] ?? '' ) );
 		if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-			AjaxResponseBuilder::make()->error( __( 'Invalid IP', 'ultraguard-pro' ) )->addNotification( __( 'Invalid IP address.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Invalid IP', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid IP address.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		$wl_t = $this->plugin->modules->get_db_tables()->get_table( 'ip_whitelist' );
 		if ( $wl_t ) { $wl_t->add_ip( $ip, 'whitelisted_from_security_event' ); }
 		AjaxResponseBuilder::make()
 			/* translators: %s: string */
-			->success( sprintf( __( 'IP %s whitelisted', 'ultraguard-pro' ), $ip ) )
+			->success( sprintf( __( 'IP %s whitelisted', 'ultraguard-security-suite' ), $ip ) )
 			/* translators: %s: string */
-			->addNotification( sprintf( __( 'IP %s whitelisted.', 'ultraguard-pro' ), $ip ), 'success' )
+			->addNotification( sprintf( __( 'IP %s whitelisted.', 'ultraguard-security-suite' ), $ip ), 'success' )
 			->send();
 	}
 
@@ -857,7 +857,7 @@ class HtaccessAjax {
 		$table = $this->plugin->modules->get_db_tables()->get_table( 'security_logs' );
 		$event = $table ? $table->get( $id ) : null;
 		if ( ! $event ) {
-			AjaxResponseBuilder::make()->error( __( 'Event not found', 'ultraguard-pro' ) )->addNotification( __( 'Event not found.', 'ultraguard-pro' ), 'error' )->send( 404 );
+			AjaxResponseBuilder::make()->error( __( 'Event not found', 'ultraguard-security-suite' ) )->addNotification( __( 'Event not found.', 'ultraguard-security-suite' ), 'error' )->send( 404 );
 			return;
 		}
 		AjaxResponseBuilder::make()->success()->mergeData( (array) $event )->send();
@@ -874,7 +874,7 @@ class HtaccessAjax {
 			}
 		}
 		/* translators: %d: number */
-		$msg = sprintf( _n( '%d event ignored', '%d events ignored', $count, 'ultraguard-pro' ), $count );
+		$msg = sprintf( _n( '%d event ignored', '%d events ignored', $count, 'ultraguard-security-suite' ), $count );
 		AjaxResponseBuilder::make()
 			->success( $msg )
 			->addData( 'ignored', $count )
@@ -887,7 +887,7 @@ class HtaccessAjax {
 		$this->cap();
 		$enabled = filter_var( wp_unslash( $_POST['enabled'] ?? '0' ), FILTER_VALIDATE_BOOLEAN );
 		update_option( 'ultraguard_htaccess_realtime_monitor', $enabled );
-		$msg = $enabled ? __( 'Realtime monitor enabled', 'ultraguard-pro' ) : __( 'Realtime monitor disabled', 'ultraguard-pro' );
+		$msg = $enabled ? __( 'Realtime monitor enabled', 'ultraguard-security-suite' ) : __( 'Realtime monitor disabled', 'ultraguard-security-suite' );
 		AjaxResponseBuilder::make()
 			->success( $msg )
 			->addData( 'enabled', $enabled )
@@ -922,18 +922,18 @@ class HtaccessAjax {
 			$this->log_change( 'custom_rules_saved', $new, $backup );
 			do_action( 'ultraguard_htaccess_custom_rules_saved' );
 			AjaxResponseBuilder::make()
-				->success( __( 'Custom rules saved', 'ultraguard-pro' ) )
-				->addNotification( __( 'Custom rules saved to .htaccess.', 'ultraguard-pro' ), 'success' )
+				->success( __( 'Custom rules saved', 'ultraguard-security-suite' ) )
+				->addNotification( __( 'Custom rules saved to .htaccess.', 'ultraguard-security-suite' ), 'success' )
 				->send();
 		} else {
-			AjaxResponseBuilder::make()->error( __( 'Could not write .htaccess', 'ultraguard-pro' ) )->addNotification( __( 'Could not write .htaccess. Check permissions.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Could not write .htaccess', 'ultraguard-security-suite' ) )->addNotification( __( 'Could not write .htaccess. Check permissions.', 'ultraguard-security-suite' ), 'error' )->send();
 		}
 	}
 
 	public function handle_preview_htaccess(): void {
 		$this->cap();
 		$content = file_exists( $this->htaccess_path ) ? file_get_contents( $this->htaccess_path ) : '';
-		AjaxResponseBuilder::make()->success( __( 'Preview loaded', 'ultraguard-pro' ) )->addData( 'content', $content )->addData( 'size', strlen( $content ) )->send();
+		AjaxResponseBuilder::make()->success( __( 'Preview loaded', 'ultraguard-security-suite' ) )->addData( 'content', $content )->addData( 'size', strlen( $content ) )->send();
 	}
 
 	public function handle_validate_syntax(): void {
@@ -944,7 +944,7 @@ class HtaccessAjax {
 		$issues  = [];
 
 		if ( str_contains( $content, '<?php' ) || str_contains( $content, '<?' ) ) {
-			$issues[] = __( 'PHP tags detected', 'ultraguard-pro' );
+			$issues[] = __( 'PHP tags detected', 'ultraguard-security-suite' );
 		}
 
 		// Balanced IfModule blocks.
@@ -953,7 +953,7 @@ class HtaccessAjax {
 		if ( $open !== $close ) {
 			$issues[] = sprintf(
 				/* translators: %1$d: count of opening IfModule blocks, %2$d: count of closing IfModule blocks. */
-				__( 'Unbalanced IfModule blocks: %1$d open, %2$d close', 'ultraguard-pro' ),
+				__( 'Unbalanced IfModule blocks: %1$d open, %2$d close', 'ultraguard-security-suite' ),
 				$open, $close
 			);
 		}
@@ -964,12 +964,12 @@ class HtaccessAjax {
 			if ( empty( $line ) || str_starts_with( $line, '#' ) ) { continue; }
 			if ( preg_match( '/^Require\s+ip\s+(\S+)$/', $line, $m ) && ! filter_var( trim( $m[1] ), FILTER_VALIDATE_IP ) ) {
 				/* translators: %d: integer */
-				$issues[] = sprintf( __( 'Line %d: invalid IP in Require directive', 'ultraguard-pro' ), $i + 1 );
+				$issues[] = sprintf( __( 'Line %d: invalid IP in Require directive', 'ultraguard-security-suite' ), $i + 1 );
 			}
 		}
 
 		$valid  = empty( $issues );
-		$msg    = $valid ? __( 'Syntax is valid', 'ultraguard-pro' ) : __( 'Syntax issues found', 'ultraguard-pro' );
+		$msg    = $valid ? __( 'Syntax is valid', 'ultraguard-security-suite' ) : __( 'Syntax issues found', 'ultraguard-security-suite' );
 		AjaxResponseBuilder::make()
 			->success( $msg )
 			->addData( 'valid', $valid )
@@ -985,7 +985,7 @@ class HtaccessAjax {
 		$content = sanitize_textarea_field( wp_unslash( $_POST['htaccess_content'] ?? '' ) );
 		$content = preg_replace( '/<\?(?:php|=)?.*?\?>/si', '', $content );
 		if ( empty( trim( $content ) ) ) {
-			AjaxResponseBuilder::make()->error( __( 'Content cannot be empty', 'ultraguard-pro' ) )->addNotification( __( 'Content cannot be empty.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Content cannot be empty', 'ultraguard-security-suite' ) )->addNotification( __( 'Content cannot be empty.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		$backup = $this->maybe_backup( 'before_import' );
@@ -993,20 +993,20 @@ class HtaccessAjax {
 			$this->log_change( 'import', $content, $backup );
 			do_action( 'ultraguard_htaccess_updated' );
 			AjaxResponseBuilder::make()
-				->success( __( '.htaccess content imported', 'ultraguard-pro' ) )
+				->success( __( '.htaccess content imported', 'ultraguard-security-suite' ) )
 				->closeModal( 'htaccess-import-rules-modal' )
 				->addReload( 800 )
-				->addNotification( __( '.htaccess content imported.', 'ultraguard-pro' ), 'success' )
+				->addNotification( __( '.htaccess content imported.', 'ultraguard-security-suite' ), 'success' )
 				->send();
 		} else {
-			AjaxResponseBuilder::make()->error( __( 'Could not write .htaccess', 'ultraguard-pro' ) )->addNotification( __( 'Could not write .htaccess.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Could not write .htaccess', 'ultraguard-security-suite' ) )->addNotification( __( 'Could not write .htaccess.', 'ultraguard-security-suite' ), 'error' )->send();
 		}
 	}
 
 	public function handle_optimize_htaccess(): void {
 		$this->cap();
 		if ( ! file_exists( $this->htaccess_path ) ) {
-			AjaxResponseBuilder::make()->error( __( '.htaccess not found', 'ultraguard-pro' ) )->addNotification( __( '.htaccess file not found.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( '.htaccess not found', 'ultraguard-security-suite' ) )->addNotification( __( '.htaccess file not found.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		$backup  = $this->maybe_backup( 'before_optimize' );
@@ -1018,12 +1018,12 @@ class HtaccessAjax {
 		if ( file_put_contents( $this->htaccess_path, $content ) !== false ) {
 			$this->log_change( 'optimize', $content, $backup );
 			AjaxResponseBuilder::make()
-				->success( __( '.htaccess optimised', 'ultraguard-pro' ) )
+				->success( __( '.htaccess optimised', 'ultraguard-security-suite' ) )
 				->addData( 'size', strlen( $content ) )
-				->addNotification( __( '.htaccess optimised successfully.', 'ultraguard-pro' ), 'success' )
+				->addNotification( __( '.htaccess optimised successfully.', 'ultraguard-security-suite' ), 'success' )
 				->send();
 		} else {
-			AjaxResponseBuilder::make()->error( __( 'Could not write .htaccess', 'ultraguard-pro' ) )->addNotification( __( 'Could not write .htaccess.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Could not write .htaccess', 'ultraguard-security-suite' ) )->addNotification( __( 'Could not write .htaccess.', 'ultraguard-security-suite' ), 'error' )->send();
 		}
 	}
 
@@ -1032,7 +1032,7 @@ class HtaccessAjax {
 		$template_key = sanitize_key( wp_unslash( $_POST['template'] ?? ''  ) );
 		$template     = $this->get_htaccess_template( $template_key );
 		if ( ! $template ) {
-			AjaxResponseBuilder::make()->error( __( 'Template not found', 'ultraguard-pro' ) )->addNotification( __( 'Template not found.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Template not found', 'ultraguard-security-suite' ) )->addNotification( __( 'Template not found.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 
@@ -1049,11 +1049,11 @@ class HtaccessAjax {
 		}
 
 		AjaxResponseBuilder::make()
-			->success( __( 'Template inserted', 'ultraguard-pro' ) )
+			->success( __( 'Template inserted', 'ultraguard-security-suite' ) )
 			->addData( 'content', $merged_rules )
 			->addData( 'saved_values', [ 'custom_rules' => $merged_rules ] )
 			->updateText( '[name="custom_rules"]', $merged_rules, 'val' )
-			->addNotification( __( 'Template inserted into the editor.', 'ultraguard-pro' ), 'success' )
+			->addNotification( __( 'Template inserted into the editor.', 'ultraguard-security-suite' ), 'success' )
 			->send();
 	}
 
@@ -1062,17 +1062,17 @@ class HtaccessAjax {
 		$content   = file_exists( $this->htaccess_path ) ? file_get_contents( $this->htaccess_path ) : '';
 		$conflicts = [];
 		if ( substr_count( $content, 'RewriteEngine On' ) > 1 ) {
-			$conflicts[] = __( 'Multiple RewriteEngine On directives found', 'ultraguard-pro' );
+			$conflicts[] = __( 'Multiple RewriteEngine On directives found', 'ultraguard-security-suite' );
 		}
 		// Duplicate block markers.
 		foreach ( [ 'WordPress', 'UltraGuard Security Rules', 'UltraGuard Custom Rules' ] as $block ) {
 			if ( substr_count( $content, "# BEGIN {$block}" ) > 1 ) {
 				/* translators: %s: string */
-				$conflicts[] = sprintf( __( 'Duplicate "%s" block detected', 'ultraguard-pro' ), $block );
+				$conflicts[] = sprintf( __( 'Duplicate "%s" block detected', 'ultraguard-security-suite' ), $block );
 			}
 		}
 		$has_conflicts = ! empty( $conflicts );
-		$msg = $has_conflicts ? __( 'Conflicts found', 'ultraguard-pro' ) : __( 'No conflicts detected', 'ultraguard-pro' );
+		$msg = $has_conflicts ? __( 'Conflicts found', 'ultraguard-security-suite' ) : __( 'No conflicts detected', 'ultraguard-security-suite' );
 		AjaxResponseBuilder::make()
 			->success( $msg )
 			->addData( 'conflicts', $conflicts )
@@ -1101,18 +1101,18 @@ class HtaccessAjax {
 		$this->cap();
 		$table = $this->change_log_table();
 		if ( ! $table ) {
-			AjaxResponseBuilder::make()->error( __( 'Change log table unavailable', 'ultraguard-pro' ) )->addNotification( __( 'Change log table unavailable.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Change log table unavailable', 'ultraguard-security-suite' ) )->addNotification( __( 'Change log table unavailable.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		$result = $table->verify_integrity();
 		$msg = $result['match']
-			? __( '.htaccess integrity verified — file matches the last logged write.', 'ultraguard-pro' )
-			: __( 'Integrity mismatch — .htaccess may have been modified outside of UltraGuard.', 'ultraguard-pro' );
+			? __( '.htaccess integrity verified — file matches the last logged write.', 'ultraguard-security-suite' )
+			: __( 'Integrity mismatch — .htaccess may have been modified outside of UltraGuard.', 'ultraguard-security-suite' );
 		AjaxResponseBuilder::make()
 			->success( $msg )
 			->mergeData( $result )
 			->addNotification( $msg, $result['match'] ? 'success' : 'warning' )
-			->updateText( '#ultraguard-htaccess-integrity-status', $result['match'] ? __( 'Verified', 'ultraguard-pro' ) : __( 'Mismatch!', 'ultraguard-pro' ) )
+			->updateText( '#ultraguard-htaccess-integrity-status', $result['match'] ? __( 'Verified', 'ultraguard-security-suite' ) : __( 'Mismatch!', 'ultraguard-security-suite' ) )
 			->send();
 	}
 
@@ -1121,15 +1121,15 @@ class HtaccessAjax {
 		$table = $this->change_log_table();
 		$csv   = $table ? $table->export_to_csv( [], [ 'user_login', 'change_reason', 'feature_key', 'file_size', 'content_hash', 'ip_address', 'created_at' ], 100000 ) : '';
 		$dir   = wp_upload_dir();
-		$path  = trailingslashit( $dir['basedir'] ) . 'ultraguard-pro/exports/';
+		$path  = trailingslashit( $dir['basedir'] ) . 'ultraguard-security-suite/exports/';
 		wp_mkdir_p( $path );
 		$file  = 'htaccess-change-log-' . gmdate( 'Y-m-d' ) . '.csv';
 		file_put_contents( $path . $file, $csv );
-		$url = trailingslashit( $dir['baseurl'] ) . 'ultraguard-pro/exports/' . $file;
+		$url = trailingslashit( $dir['baseurl'] ) . 'ultraguard-security-suite/exports/' . $file;
 		AjaxResponseBuilder::make()
-			->success( __( 'Change log exported', 'ultraguard-pro' ) )
+			->success( __( 'Change log exported', 'ultraguard-security-suite' ) )
 			->addData( 'download_url', $url )
-			->addNotification( __( 'Change log exported.', 'ultraguard-pro' ), 'success' )
+			->addNotification( __( 'Change log exported.', 'ultraguard-security-suite' ), 'success' )
 			->download( $url )
 			->send();
 	}
@@ -1152,8 +1152,8 @@ class HtaccessAjax {
 		}
 		do_action( 'ultraguard_htaccess_settings_saved' );
 		AjaxResponseBuilder::make()
-			->success( __( '.htaccess settings saved', 'ultraguard-pro' ) )
-			->addNotification( __( 'Settings saved.', 'ultraguard-pro' ), 'success' )
+			->success( __( '.htaccess settings saved', 'ultraguard-security-suite' ) )
+			->addNotification( __( 'Settings saved.', 'ultraguard-security-suite' ), 'success' )
 			->send();
 	}
 
@@ -1174,7 +1174,7 @@ class HtaccessAjax {
 		$integrity = $table ? $table->verify_integrity() : null;
 
 		/* translators: %d: integer */
-		$msg = sprintf( __( '.htaccess health score: %d%%', 'ultraguard-pro' ), $score );
+		$msg = sprintf( __( '.htaccess health score: %d%%', 'ultraguard-security-suite' ), $score );
 		AjaxResponseBuilder::make()
 			->success( $msg )
 			->addData( 'checks', $checks )
@@ -1193,11 +1193,11 @@ class HtaccessAjax {
 			$this->log_change( 'reset', $default, $backup );
 			do_action( 'ultraguard_htaccess_updated' );
 			AjaxResponseBuilder::make()
-				->success( __( '.htaccess reset to WordPress default', 'ultraguard-pro' ) )
-				->addNotification( __( '.htaccess reset to WordPress defaults.', 'ultraguard-pro' ), 'success' )
+				->success( __( '.htaccess reset to WordPress default', 'ultraguard-security-suite' ) )
+				->addNotification( __( '.htaccess reset to WordPress defaults.', 'ultraguard-security-suite' ), 'success' )
 				->send();
 		} else {
-			AjaxResponseBuilder::make()->error( __( 'Could not write .htaccess', 'ultraguard-pro' ) )->addNotification( __( 'Could not write .htaccess.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Could not write .htaccess', 'ultraguard-security-suite' ) )->addNotification( __( 'Could not write .htaccess.', 'ultraguard-security-suite' ), 'error' )->send();
 		}
 	}
 
@@ -1482,17 +1482,17 @@ class HtaccessAjax {
 		$id    = absint( $_POST['log_id'] ?? 0 );
 		$table = $this->change_log_table();
 		if ( ! $id || ! $table ) {
-			AjaxResponseBuilder::make()->error( __( 'Invalid log ID.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid log ID.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Invalid log ID.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid log ID.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		if ( $table->delete( $id ) ) {
 			AjaxResponseBuilder::make()
-				->success( __( 'Log entry deleted.', 'ultraguard-pro' ) )
-				->addNotification( __( 'Log entry deleted.', 'ultraguard-pro' ), 'info' )
+				->success( __( 'Log entry deleted.', 'ultraguard-security-suite' ) )
+				->addNotification( __( 'Log entry deleted.', 'ultraguard-security-suite' ), 'info' )
 				->addRemove( '#ug-htaccess-changelog-row-' . $log_id, true, 300 )
 				->send();
 		} else {
-			AjaxResponseBuilder::make()->error( __( 'Could not delete log entry.', 'ultraguard-pro' ) )->addNotification( __( 'Could not delete log entry.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Could not delete log entry.', 'ultraguard-security-suite' ) )->addNotification( __( 'Could not delete log entry.', 'ultraguard-security-suite' ), 'error' )->send();
 		}
 	}
 
@@ -1505,18 +1505,18 @@ class HtaccessAjax {
 		$id    = absint( $_POST['event_id'] ?? 0 );
 		$table = $this->plugin->modules->get_db_tables()->get_table( 'security_logs' );
 		if ( ! $id ) {
-			AjaxResponseBuilder::make()->error( __( 'Invalid event ID.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid event ID.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Invalid event ID.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid event ID.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		if ( $table && $table->update( $id, [ 'status' => 'ignored' ] ) ) {
 			AjaxResponseBuilder::make()
-				->success( __( 'Event marked as ignored.', 'ultraguard-pro' ) )
-				->addNotification( __( 'Event marked as ignored.', 'ultraguard-pro' ), 'info' )
+				->success( __( 'Event marked as ignored.', 'ultraguard-security-suite' ) )
+				->addNotification( __( 'Event marked as ignored.', 'ultraguard-security-suite' ), 'info' )
 				->addClass( '#ug-htaccess-event-row-' . $event_id, 'event-ignored' )
-				->updateText( '#ug-htaccess-event-row-' . $event_id . ' .ultraguard-cell-status', __( 'Ignored', 'ultraguard-pro' ) )
+				->updateText( '#ug-htaccess-event-row-' . $event_id . ' .ultraguard-cell-status', __( 'Ignored', 'ultraguard-security-suite' ) )
 				->send();
 		} else {
-			AjaxResponseBuilder::make()->error( __( 'Could not update event.', 'ultraguard-pro' ) )->addNotification( __( 'Could not update event.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Could not update event.', 'ultraguard-security-suite' ) )->addNotification( __( 'Could not update event.', 'ultraguard-security-suite' ), 'error' )->send();
 		}
 	}
 
@@ -1529,17 +1529,17 @@ class HtaccessAjax {
 		$id    = absint( $_POST['event_id'] ?? 0 );
 		$table = $this->plugin->modules->get_db_tables()->get_table( 'security_logs' );
 		if ( ! $id ) {
-			AjaxResponseBuilder::make()->error( __( 'Invalid event ID.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid event ID.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Invalid event ID.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid event ID.', 'ultraguard-security-suite' ), 'error' )->send();
 			return;
 		}
 		if ( $table && $table->delete( $id ) ) {
 			AjaxResponseBuilder::make()
-				->success( __( 'Security event deleted.', 'ultraguard-pro' ) )
-				->addNotification( __( 'Security event deleted.', 'ultraguard-pro' ), 'info' )
+				->success( __( 'Security event deleted.', 'ultraguard-security-suite' ) )
+				->addNotification( __( 'Security event deleted.', 'ultraguard-security-suite' ), 'info' )
 				->addRemove( '#ug-htaccess-event-row-' . $event_id, true, 300 )
 				->send();
 		} else {
-			AjaxResponseBuilder::make()->error( __( 'Could not delete event.', 'ultraguard-pro' ) )->addNotification( __( 'Could not delete event.', 'ultraguard-pro' ), 'error' )->send();
+			AjaxResponseBuilder::make()->error( __( 'Could not delete event.', 'ultraguard-security-suite' ) )->addNotification( __( 'Could not delete event.', 'ultraguard-security-suite' ), 'error' )->send();
 		}
 	}
 
@@ -1558,7 +1558,7 @@ class HtaccessAjax {
 	public function handle_rt_htaccess_status(): void {
 		if ( ! check_ajax_referer( 'ultraguard_admin_nonce', 'nonce', false ) ) {
 			AjaxResponseBuilder::make()
-				->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+				->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
 				->send( 403 );
 		}
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
@@ -1580,14 +1580,14 @@ class HtaccessAjax {
 		if ( $exists ) {
 			$mtime = filemtime( $this->htaccess_path );
 			if ( $mtime ) {
-				$last_modified_human = human_time_diff( $mtime, time() ) . ' ' . __( 'ago', 'ultraguard-pro' );
+				$last_modified_human = human_time_diff( $mtime, time() ) . ' ' . __( 'ago', 'ultraguard-security-suite' );
 			}
 		}
 
 		$status       = $exists ? ( $writable ? 'ok' : 'warning' ) : 'error';
 		$status_label = $exists
-			? ( $writable ? __( 'Protected', 'ultraguard-pro' ) : __( 'Read-only', 'ultraguard-pro' ) )
-			: __( 'Missing', 'ultraguard-pro' );
+			? ( $writable ? __( 'Protected', 'ultraguard-security-suite' ) : __( 'Read-only', 'ultraguard-security-suite' ) )
+			: __( 'Missing', 'ultraguard-security-suite' );
 
 		AjaxResponseBuilder::make()
 			->success()

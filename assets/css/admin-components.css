@@ -1171,7 +1171,7 @@ body.ultraguard-modal-open { overflow: hidden; }
 /* ==========================================================================
    PROGRESS
    ========================================================================== */
-.ultraguard-progress-container {
+.ultraguard-security-suitegress-container {
   margin-bottom: var(--ug-spacing-lg);
   background: var(--ug-bg-primary);
   border: 1px solid var(--ug-border);
@@ -1179,14 +1179,14 @@ body.ultraguard-modal-open { overflow: hidden; }
   padding: var(--ug-spacing-lg);
 }
 
-.ultraguard-progress-header {
+.ultraguard-security-suitegress-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: var(--ug-spacing-sm);
 }
 
-.ultraguard-progress {
+.ultraguard-security-suitegress {
   width: 100%;
   height: 12px;
   background: var(--ug-bg-tertiary);
@@ -1194,21 +1194,21 @@ body.ultraguard-modal-open { overflow: hidden; }
   overflow: hidden;
 }
 
-.ultraguard-progress-bar {
+.ultraguard-security-suitegress-bar {
   height: 100%;
   background: var(--ug-gradient-primary);
   transition: width var(--ug-transition-slow);
   border-radius: 6px;
 }
 
-.ultraguard-progress-primary { background: var(--ug-gradient-primary) !important; }
-.ultraguard-progress-success { background: var(--ug-gradient-success) !important; }
-.ultraguard-progress-warning { background: var(--ug-gradient-warning) !important; }
-.ultraguard-progress-error   { background: var(--ug-gradient-error)   !important; }
+.ultraguard-security-suitegress-primary { background: var(--ug-gradient-primary) !important; }
+.ultraguard-security-suitegress-success { background: var(--ug-gradient-success) !important; }
+.ultraguard-security-suitegress-warning { background: var(--ug-gradient-warning) !important; }
+.ultraguard-security-suitegress-error   { background: var(--ug-gradient-error)   !important; }
 
-.ultraguard-progress-small  { height: 6px; }
-.ultraguard-progress-medium { height: 12px; }
-.ultraguard-progress-large  { height: 20px; }
+.ultraguard-security-suitegress-small  { height: 6px; }
+.ultraguard-security-suitegress-medium { height: 12px; }
+.ultraguard-security-suitegress-large  { height: 20px; }
 
 /* ==========================================================================
    ALERT BOXES
@@ -1600,26 +1600,26 @@ body.ultraguard-modal-open { overflow: hidden; }
   margin-bottom: 0 !important;
 }
 
-#dashboard-protection-coverage-card .ultraguard-progress-header {
+#dashboard-protection-coverage-card .ultraguard-security-suitegress-header {
   margin-bottom: 6px !important;
 }
 
-#dashboard-protection-coverage-card .ultraguard-progress-title {
+#dashboard-protection-coverage-card .ultraguard-security-suitegress-title {
   margin: 0 !important;
   font-size: 13px;
   line-height: 1.35;
 }
 
-#dashboard-protection-coverage-card .ultraguard-progress-container {
+#dashboard-protection-coverage-card .ultraguard-security-suitegress-container {
   padding: 8px 10px !important;
   margin-bottom: 10px !important;
 }
 
-#dashboard-protection-coverage-card .ultraguard-progress-label {
+#dashboard-protection-coverage-card .ultraguard-security-suitegress-label {
   margin-bottom: 4px !important;
 }
 
-#dashboard-protection-coverage-card .ultraguard-progress-container:last-child {
+#dashboard-protection-coverage-card .ultraguard-security-suitegress-container:last-child {
   margin-bottom: 0 !important;
 }
 
@@ -2121,11 +2121,11 @@ body.ultraguard-modal-open { overflow: hidden; }
 /* ── Button group connected: stack on mobile ─────────────────────────────── */
 /* ── Upsell card: mobile friendly ───────────────────────────────────────── */
 /* Pro upsell card — consistent layout at all sizes */
-.ultraguard-pro-upsell-card {
+.ultraguard-security-suite-upsell-card {
   border-left: 4px solid var(--ug-primary) !important;
 }
 
-.ultraguard-pro-upsell-card .ultraguard-button-group {
+.ultraguard-security-suite-upsell-card .ultraguard-button-group {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 4px;
@@ -2364,7 +2364,7 @@ body.ultraguard-modal-open { overflow: hidden; }
     flex: 1 1 auto;
     justify-content: center;
   }
-.ultraguard-progress-header {
+.ultraguard-security-suitegress-header {
     flex-wrap: wrap;
     gap: 4px;
   }
@@ -2406,13 +2406,13 @@ body.ultraguard-modal-open { overflow: hidden; }
     font-size: 11.5px;
     -webkit-overflow-scrolling: touch;
   }
-.ultraguard-pro-upsell-card .ultraguard-button-group {
+.ultraguard-security-suite-upsell-card .ultraguard-button-group {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
   }
 
-  .ultraguard-pro-upsell-card .ultraguard-button {
+  .ultraguard-security-suite-upsell-card .ultraguard-button {
     width: 100%;
     justify-content: center;
   }

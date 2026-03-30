@@ -73,17 +73,17 @@ class ModulesManagerPage extends BasePage {
             'class'     => 'ultraguard-modules-manager-page ultraguard-page-no-sidebar',
 
             'header' => [
-                'title'    => __( 'Module Manager', 'ultraguard-pro' ),
-                'subtitle' => __( 'Activate, deactivate and install security modules.', 'ultraguard-pro' ),
+                'title'    => __( 'Module Manager', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Activate, deactivate and install security modules.', 'ultraguard-security-suite' ),
                 'icon'     => 'dashicons-plugins-checked',
                 'badge'    => [
                     /* translators: %1$d: integer, %2$d: integer */
-                    'text'       => sprintf( __( '%1$d / %2$d Active', 'ultraguard-pro' ), $active, $total ),
+                    'text'       => sprintf( __( '%1$d / %2$d Active', 'ultraguard-security-suite' ), $active, $total ),
                     'badge_type' => $inactive > 0 ? 'warning' : 'success',
                 ],
                 'actions' => [
                     $this->create_ajax_button(
-                        __( 'Refresh', 'ultraguard-pro' ),
+                        __( 'Refresh', 'ultraguard-security-suite' ),
                         'ultraguard_modules_list',
                         [],
                         'secondary',
@@ -100,10 +100,10 @@ class ModulesManagerPage extends BasePage {
                     'columns' => 12,
                     'gap'     => '16px',
                     'items'   => [
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Modules', 'ultraguard-pro' ), 'value' => $total,    'icon' => 'dashicons-plugins-checked', 'class' => 'info'                               ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Active',        'ultraguard-pro' ), 'value' => $active,   'icon' => 'dashicons-yes-alt',         'class' => 'success'                            ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Inactive',      'ultraguard-pro' ), 'value' => $inactive, 'icon' => 'dashicons-minus',           'class' => $inactive > 0 ? 'warning' : 'success' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Third-Party',   'ultraguard-pro' ), 'value' => $third_p,  'icon' => 'dashicons-upload',          'class' => 'info'                               ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Modules', 'ultraguard-security-suite' ), 'value' => $total,    'icon' => 'dashicons-plugins-checked', 'class' => 'info'                               ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Active',        'ultraguard-security-suite' ), 'value' => $active,   'icon' => 'dashicons-yes-alt',         'class' => 'success'                            ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Inactive',      'ultraguard-security-suite' ), 'value' => $inactive, 'icon' => 'dashicons-minus',           'class' => $inactive > 0 ? 'warning' : 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Third-Party',   'ultraguard-security-suite' ), 'value' => $third_p,  'icon' => 'dashicons-upload',          'class' => 'info'                               ] ],
                     ],
                 ],
 
@@ -125,15 +125,15 @@ class ModulesManagerPage extends BasePage {
                         . '<span class="dashicons dashicons-star-filled"></span>%s</a>'
                         . '</div>'
                         . '</div>',
-                        esc_html__( 'Free Plan Active: ', 'ultraguard-pro' ),
-                        esc_html__( ' Some modules require a Pro license — File Checker, .htaccess Manager and Notifications.', 'ultraguard-pro' ),
+                        esc_html__( 'Free Plan Active: ', 'ultraguard-security-suite' ),
+                        esc_html__( ' Some modules require a Pro license — File Checker, .htaccess Manager and Notifications.', 'ultraguard-security-suite' ),
                         esc_url( $upgrade_url ),
-                        esc_html__( 'Upgrade to Pro', 'ultraguard-pro' )
+                        esc_html__( 'Upgrade to Pro', 'ultraguard-security-suite' )
                     ),
                 ] : [
                     'type'       => 'alert-box',
                     'alert_type' => 'info',
-                    'message'    => __( 'Changes take effect on the next page load. The page reloads automatically after each action.', 'ultraguard-pro' ),
+                    'message'    => __( 'Changes take effect on the next page load. The page reloads automatically after each action.', 'ultraguard-security-suite' ),
                 ],
 
                 // ── Tabs ─────────────────────────────────────────────────────
@@ -143,19 +143,19 @@ class ModulesManagerPage extends BasePage {
                     'tabs' => [
                         [
                             'id'    => 'feature-modules',
-                            'title' => __( 'Feature Modules', 'ultraguard-pro' ) . ' (' . count( $feature_mods ) . ')',
+                            'title' => __( 'Feature Modules', 'ultraguard-security-suite' ) . ' (' . count( $feature_mods ) . ')',
                             'icon'  => 'dashicons-shield',
                             'data'  => [ $this->module_list_component( $feature_mods, $nonce, 'feature', $is_pro ) ],
                         ],
                         [
                             'id'    => 'core-modules',
-                            'title' => __( 'Core', 'ultraguard-pro' ) . ' (' . count( $core_mods ) . ')',
+                            'title' => __( 'Core', 'ultraguard-security-suite' ) . ' (' . count( $core_mods ) . ')',
                             'icon'  => 'dashicons-admin-settings',
                             'data'  => [ $this->module_list_component( $core_mods, $nonce, 'core', $is_pro ) ],
                         ],
                         [
                             'id'    => 'third-party',
-                            'title' => __( 'Third-Party', 'ultraguard-pro' ) . ' (' . $third_p . ')',
+                            'title' => __( 'Third-Party', 'ultraguard-security-suite' ) . ' (' . $third_p . ')',
                             'icon'  => 'dashicons-upload',
                             'data'  => [
                                 $this->module_list_component( $other_mods, $nonce, 'third-party', $is_pro ),
@@ -164,7 +164,7 @@ class ModulesManagerPage extends BasePage {
                         ],
                         [
                             'id'    => 'install-new',
-                            'title' => __( 'Install New', 'ultraguard-pro' ),
+                            'title' => __( 'Install New', 'ultraguard-security-suite' ),
                             'icon'  => 'dashicons-plus-alt',
                             'data'  => [
                                 $this->install_card( $nonce, $is_pro, $upgrade_url ),
@@ -229,10 +229,10 @@ class ModulesManagerPage extends BasePage {
             . '<span class="ug-module-count">%s</span>'
             . '</div>',
             esc_attr( $search_id ),
-            esc_attr__( 'Search modules…', 'ultraguard-pro' ),
+            esc_attr__( 'Search modules…', 'ultraguard-security-suite' ),
             esc_js( $list_id ),
             /* translators: %d: number */
-            esc_html( sprintf( _n( '%d module', '%d modules', $count, 'ultraguard-pro' ), $count ) )
+            esc_html( sprintf( _n( '%d module', '%d modules', $count, 'ultraguard-security-suite' ), $count ) )
         );
 
         echo '<div class="ug-module-list" id="' . esc_attr( $list_id ) . '">';
@@ -306,12 +306,12 @@ class ModulesManagerPage extends BasePage {
             if ( $is_pro ) {
                 printf(
                     '<span class="ug-module-tag ug-module-tag--pro-active"><span class="dashicons dashicons-star-filled"></span>%s</span>',
-                    esc_html__( 'Pro', 'ultraguard-pro' )
+                    esc_html__( 'Pro', 'ultraguard-security-suite' )
                 );
             } else {
                 printf(
                     '<span class="ug-module-tag ug-module-tag--pro-locked"><span class="dashicons dashicons-lock"></span>%s</span>',
-                    esc_html__( 'Pro', 'ultraguard-pro' )
+                    esc_html__( 'Pro', 'ultraguard-security-suite' )
                 );
             }
         }
@@ -319,9 +319,9 @@ class ModulesManagerPage extends BasePage {
         // Status pill
         if ( $license_ok ) {
             $status_map = [
-                'active'   => [ 'label' => __( 'Active',     'ultraguard-pro' ), 'cls' => 'active'   ],
-                'inactive' => [ 'label' => __( 'Inactive',   'ultraguard-pro' ), 'cls' => 'inactive' ],
-                'error'    => [ 'label' => __( 'Not Loaded', 'ultraguard-pro' ), 'cls' => 'error'    ],
+                'active'   => [ 'label' => __( 'Active',     'ultraguard-security-suite' ), 'cls' => 'active'   ],
+                'inactive' => [ 'label' => __( 'Inactive',   'ultraguard-security-suite' ), 'cls' => 'inactive' ],
+                'error'    => [ 'label' => __( 'Not Loaded', 'ultraguard-security-suite' ), 'cls' => 'error'    ],
             ];
             $status = $status_map[ $state ] ?? $status_map['inactive'];
             printf(
@@ -343,7 +343,7 @@ class ModulesManagerPage extends BasePage {
         if ( $is_core ) {
             printf(
                 '<span class="ug-module-core-badge">%s</span>',
-                esc_html__( 'Core', 'ultraguard-pro' )
+                esc_html__( 'Core', 'ultraguard-security-suite' )
             );
 
         } elseif ( ! $license_ok ) {
@@ -353,7 +353,7 @@ class ModulesManagerPage extends BasePage {
                 '<a href="%s" class="button ultraguard-button ug-module-btn ug-module-btn--upgrade">'
                 . '<span class="dashicons dashicons-star-filled"></span>%s</a>',
                 esc_url( $in_plugin_url ),
-                esc_html__( 'See Pro Features', 'ultraguard-pro' )
+                esc_html__( 'See Pro Features', 'ultraguard-security-suite' )
             );
 
         } elseif ( $is_active ) {
@@ -368,8 +368,8 @@ class ModulesManagerPage extends BasePage {
                 esc_attr( $nonce ),
                 esc_attr( $id ),
                 /* translators: %s: string */
-                esc_attr( sprintf( __( 'Deactivate the %s module?', 'ultraguard-pro' ), $m['name'] ?? $id ) ),
-                esc_html__( 'Deactivate', 'ultraguard-pro' )
+                esc_attr( sprintf( __( 'Deactivate the %s module?', 'ultraguard-security-suite' ), $m['name'] ?? $id ) ),
+                esc_html__( 'Deactivate', 'ultraguard-security-suite' )
             );
 
         } else {
@@ -382,7 +382,7 @@ class ModulesManagerPage extends BasePage {
                 . '<span class="dashicons dashicons-yes"></span>%s</button>',
                 esc_attr( $nonce ),
                 esc_attr( $id ),
-                esc_html__( 'Activate', 'ultraguard-pro' )
+                esc_html__( 'Activate', 'ultraguard-security-suite' )
             );
         }
 
@@ -398,7 +398,7 @@ class ModulesManagerPage extends BasePage {
                 esc_attr( $nonce ),
                 esc_attr( $id ),
                 /* translators: %s: string */
-                esc_attr( sprintf( __( 'Permanently uninstall "%s"? This cannot be undone.', 'ultraguard-pro' ), $m['name'] ?? $id ) )
+                esc_attr( sprintf( __( 'Permanently uninstall "%s"? This cannot be undone.', 'ultraguard-security-suite' ), $m['name'] ?? $id ) )
             );
         }
 
@@ -414,8 +414,8 @@ class ModulesManagerPage extends BasePage {
      */
     private function build_empty_state_html( string $group ): string {
         $msg = $group === 'third-party'
-            ? __( 'No third-party modules installed. Use the Install New tab to add extensions.', 'ultraguard-pro' )
-            : __( 'No modules in this group.', 'ultraguard-pro' );
+            ? __( 'No third-party modules installed. Use the Install New tab to add extensions.', 'ultraguard-security-suite' )
+            : __( 'No modules in this group.', 'ultraguard-security-suite' );
         return sprintf(
             '<div class="ug-module-empty"><span class="dashicons dashicons-plugins-checked"></span><p>%s</p></div>',
             esc_html( $msg )
@@ -455,17 +455,17 @@ class ModulesManagerPage extends BasePage {
                     . '<span class="dashicons dashicons-star-filled"></span>%s</a>'
                     . '</td>'
                     . '</tr></table>',
-                    esc_html__( 'Pro Feature', 'ultraguard-pro' ),
-                    esc_html__( 'Third-party module upload requires UltraGuard Pro. See the full comparison to learn what\'s included.', 'ultraguard-pro' ),
+                    esc_html__( 'Pro Feature', 'ultraguard-security-suite' ),
+                    esc_html__( 'Third-party module upload requires UltraGuard Pro. See the full comparison to learn what\'s included.', 'ultraguard-security-suite' ),
                     esc_url( $in_plugin_url ),
-                    esc_html__( 'Compare Free vs Pro', 'ultraguard-pro' )
+                    esc_html__( 'Compare Free vs Pro', 'ultraguard-security-suite' )
                 ),
             ];
         } else {
             $data[] = [
                 'type'       => 'alert-box',
                 'alert_type' => 'info',
-                'message'    => __( 'Upload a ZIP file containing a valid UltraGuard Pro module. The ZIP must include a module.json manifest at its root.', 'ultraguard-pro' ),
+                'message'    => __( 'Upload a ZIP file containing a valid UltraGuard Pro module. The ZIP must include a module.json manifest at its root.', 'ultraguard-security-suite' ),
             ];
             $data[] = [
                 'type'    => 'html',
@@ -476,7 +476,7 @@ class ModulesManagerPage extends BasePage {
         return [
             'type'  => 'card',
             'id'    => 'modules-install-card',
-            'title' => __( 'Install Module from ZIP', 'ultraguard-pro' ),
+            'title' => __( 'Install Module from ZIP', 'ultraguard-security-suite' ),
             'icon'  => 'dashicons-upload',
             'data'  => $data,
         ];
@@ -494,8 +494,8 @@ class ModulesManagerPage extends BasePage {
             <div class="ug-drop-zone" id="module-drop-zone"
                  onclick="document.getElementById('module-zip-input').click()">
                 <span class="dashicons dashicons-upload ug-drop-icon"></span>
-                <p class="ug-drop-title"><?php esc_html_e( 'Drop ZIP here or click to browse', 'ultraguard-pro' ); ?></p>
-                <p class="ug-drop-hint"><?php esc_html_e( 'Maximum 50 MB · must contain module.json', 'ultraguard-pro' ); ?></p>
+                <p class="ug-drop-title"><?php esc_html_e( 'Drop ZIP here or click to browse', 'ultraguard-security-suite' ); ?></p>
+                <p class="ug-drop-hint"><?php esc_html_e( 'Maximum 50 MB · must contain module.json', 'ultraguard-security-suite' ); ?></p>
             </div>
             <div id="module-upload-progress" style="display:none;" class="ug-upload-progress">
                 <div class="ug-upload-track"><div id="module-upload-bar" class="ug-upload-fill"></div></div>
@@ -515,18 +515,18 @@ class ModulesManagerPage extends BasePage {
         return [
             'type'  => 'card',
             'id'    => 'modules-format-card',
-            'title' => __( 'Module Package Format', 'ultraguard-pro' ),
+            'title' => __( 'Module Package Format', 'ultraguard-security-suite' ),
             'icon'  => 'dashicons-info-outline',
             'data'  => [
                 [
                     'type'  => 'list',
                     'items' => [
-                        [ 'icon' => 'dashicons-yes', 'text' => __( 'ZIP must contain one root folder named after the module ID', 'ultraguard-pro' ) ],
-                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Root folder must contain a module.json manifest file', 'ultraguard-pro' ) ],
-                        [ 'icon' => 'dashicons-yes', 'text' => __( 'module.json must define: id, name, description, version, class, type', 'ultraguard-pro' ) ],
-                        [ 'icon' => 'dashicons-yes', 'text' => __( 'The class must extend AbstractModule and implement get_id() and boot()', 'ultraguard-pro' ) ],
-                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Set "license_required": "pro" in module.json to restrict to Pro users', 'ultraguard-pro' ) ],
-                        [ 'icon' => 'dashicons-yes', 'text' => __( 'All cross-module communication must use WordPress actions/filters only', 'ultraguard-pro' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'ZIP must contain one root folder named after the module ID', 'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Root folder must contain a module.json manifest file', 'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'module.json must define: id, name, description, version, class, type', 'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'The class must extend AbstractModule and implement get_id() and boot()', 'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Set "license_required": "pro" in module.json to restrict to Pro users', 'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'All cross-module communication must use WordPress actions/filters only', 'ultraguard-security-suite' ) ],
                     ],
                 ],
                 [
@@ -565,15 +565,15 @@ class ModulesManagerPage extends BasePage {
 
         // All translatable strings encoded once — avoids repeated calls in JS
         $i18n = wp_json_encode( [
-            'zip_only'    => __( 'Only ZIP files are accepted.',           'ultraguard-pro' ),
-            'uploading'   => __( 'Uploading…',                             'ultraguard-pro' ),
-            'installing'  => __( 'Installing…',                            'ultraguard-pro' ),
-            'reloading'   => __( 'Reloading…',                             'ultraguard-pro' ),
-            'up_fail'     => __( 'Upload failed.',                         'ultraguard-pro' ),
-            'bad_resp'    => __( 'Invalid server response.',               'ultraguard-pro' ),
-            'net_up'      => __( 'Network error during upload.',           'ultraguard-pro' ),
-            'inst_fail'   => __( 'Installation failed.',                   'ultraguard-pro' ),
-            'net_inst'    => __( 'Network error during installation.',     'ultraguard-pro' ),
+            'zip_only'    => __( 'Only ZIP files are accepted.',           'ultraguard-security-suite' ),
+            'uploading'   => __( 'Uploading…',                             'ultraguard-security-suite' ),
+            'installing'  => __( 'Installing…',                            'ultraguard-security-suite' ),
+            'reloading'   => __( 'Reloading…',                             'ultraguard-security-suite' ),
+            'up_fail'     => __( 'Upload failed.',                         'ultraguard-security-suite' ),
+            'bad_resp'    => __( 'Invalid server response.',               'ultraguard-security-suite' ),
+            'net_up'      => __( 'Network error during upload.',           'ultraguard-security-suite' ),
+            'inst_fail'   => __( 'Installation failed.',                   'ultraguard-security-suite' ),
+            'net_inst'    => __( 'Network error during installation.',     'ultraguard-security-suite' ),
         ] );
         ?>
         <script id="ultraguard-module-upload-script">

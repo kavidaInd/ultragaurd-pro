@@ -21,16 +21,16 @@ class HtaccessCustomRules extends BasePage {
     private function import_rules_modal(): array {
         return [
             'id'      => 'htaccess-import-rules-modal',
-            'title'   => __( 'Import .htaccess Rules', 'ultraguard-pro' ),
+            'title'   => __( 'Import .htaccess Rules', 'ultraguard-security-suite' ),
             'size'    => 'large',
             'content' => $this->modal_content( [
                 [
                     'type'        => 'textarea',
                     'name'        => 'htaccess_content',
-                    'label'       => __( '.htaccess Content', 'ultraguard-pro' ),
+                    'label'       => __( '.htaccess Content', 'ultraguard-security-suite' ),
                     'rows'        => 16,
                     'placeholder' => "# Paste the .htaccess content you want to import here\n<IfModule mod_rewrite.c>\nRewriteEngine On\n</IfModule>",
-                    'description' => __( 'Paste the full .htaccess content to replace the current file. UltraGuard will create a backup before importing.', 'ultraguard-pro' ),
+                    'description' => __( 'Paste the full .htaccess content to replace the current file. UltraGuard will create a backup before importing.', 'ultraguard-security-suite' ),
                 ],
             ] ),
             'footer'  => $this->modal_footer_save( 'ultraguard_import_htaccess' ),
@@ -51,10 +51,10 @@ class HtaccessCustomRules extends BasePage {
         $size    = strlen( $content );
 
         $templates = [
-            'wp_rewrite'       => __( 'WordPress Rewrite Rules',   'ultraguard-pro' ),
-            'security_headers' => __( 'Security Headers',          'ultraguard-pro' ),
-            'gzip_compression' => __( 'GZIP Compression',          'ultraguard-pro' ),
-            'browser_caching'  => __( 'Browser Caching',           'ultraguard-pro' ),
+            'wp_rewrite'       => __( 'WordPress Rewrite Rules',   'ultraguard-security-suite' ),
+            'security_headers' => __( 'Security Headers',          'ultraguard-security-suite' ),
+            'gzip_compression' => __( 'GZIP Compression',          'ultraguard-security-suite' ),
+            'browser_caching'  => __( 'Browser Caching',           'ultraguard-security-suite' ),
         ];
 
         $cloud_templates = (array) get_option( 'ultraguard_cloud_htaccess_rules', [] );
@@ -65,7 +65,7 @@ class HtaccessCustomRules extends BasePage {
 
             $templates[ sanitize_key( (string) $template['id'] ) ] = sprintf(
                 /* translators: Placeholder values are inserted into this string. */
-                __( 'Cloud: %s', 'ultraguard-pro' ),
+                __( 'Cloud: %s', 'ultraguard-security-suite' ),
                 sanitize_text_field( (string) $template['title'] )
             );
         }
@@ -77,15 +77,15 @@ class HtaccessCustomRules extends BasePage {
             'class'     => 'ultraguard-htaccess-custom-rules-page',
 
             'header' => [
-                'title'    => __( 'Custom Rules', 'ultraguard-pro' ),
-                'subtitle' => __( 'Edit and manage custom .htaccess directives', 'ultraguard-pro' ),
+                'title'    => __( 'Custom Rules', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Edit and manage custom .htaccess directives', 'ultraguard-security-suite' ),
                 /* translators: %s: string */
-                'badge'    => [ 'text' => sprintf( __( '%s file size', 'ultraguard-pro' ), $this->format_file_size( $size ) ), 'badge_type' => 'info' ],
+                'badge'    => [ 'text' => sprintf( __( '%s file size', 'ultraguard-security-suite' ), $this->format_file_size( $size ) ), 'badge_type' => 'info' ],
                 'actions'  => [
-                    $this->create_ajax_button( __( 'Preview',          'ultraguard-pro' ), 'ultraguard_preview_htaccess',          [], 'secondary', 'dashicons-visibility'   ),
-                    $this->create_ajax_button( __( 'Validate Syntax',  'ultraguard-pro' ), 'ultraguard_validate_htaccess_syntax',  [], 'secondary', 'dashicons-yes'          ),
-                    $this->create_ajax_button( __( 'Check Conflicts',  'ultraguard-pro' ), 'ultraguard_check_conflicts',           [], 'secondary', 'dashicons-warning'      ),
-                    $this->create_ajax_button( __( 'Backup & Save',    'ultraguard-pro' ), 'ultraguard_save_custom_rules',         [], 'primary',   'dashicons-saved',        __( 'Backup current .htaccess and save your custom rules?', 'ultraguard-pro' ) ),
+                    $this->create_ajax_button( __( 'Preview',          'ultraguard-security-suite' ), 'ultraguard_preview_htaccess',          [], 'secondary', 'dashicons-visibility'   ),
+                    $this->create_ajax_button( __( 'Validate Syntax',  'ultraguard-security-suite' ), 'ultraguard_validate_htaccess_syntax',  [], 'secondary', 'dashicons-yes'          ),
+                    $this->create_ajax_button( __( 'Check Conflicts',  'ultraguard-security-suite' ), 'ultraguard_check_conflicts',           [], 'secondary', 'dashicons-warning'      ),
+                    $this->create_ajax_button( __( 'Backup & Save',    'ultraguard-security-suite' ), 'ultraguard_save_custom_rules',         [], 'primary',   'dashicons-saved',        __( 'Backup current .htaccess and save your custom rules?', 'ultraguard-security-suite' ) ),
                 ],
             ],
 
@@ -100,27 +100,27 @@ class HtaccessCustomRules extends BasePage {
                             'span'      => 8,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Custom Rules Editor', 'ultraguard-pro' ),
+                                'title' => __( 'Custom Rules Editor', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-editor-code',
                                 'data'  => [
                                     [
                                         'type'        => 'code-editor',
                                         'name'        => 'custom_rules',
-                                        'label'       => __( 'Your custom .htaccess directives', 'ultraguard-pro' ),
+                                        'label'       => __( 'Your custom .htaccess directives', 'ultraguard-security-suite' ),
                                         'language'    => 'apache',
                                         'rows'        => 20,
                                         'default'     => $custom_rules,
                                         'placeholder' => "# Add your custom Apache directives here\n# Example:\n# Options -Indexes\n# Header set X-Frame-Options SAMEORIGIN",
-                                        'description' => __( 'Rules here are wrapped in UltraGuard Custom Rules markers and inserted into your .htaccess file.', 'ultraguard-pro' ),
+                                        'description' => __( 'Rules here are wrapped in UltraGuard Custom Rules markers and inserted into your .htaccess file.', 'ultraguard-security-suite' ),
                                     ],
                                 ],
                                 'footer' => [
                                     'type'      => 'button-group',
                                     'alignment' => 'right',
                                     'buttons'   => [
-                                        $this->create_ajax_button( __( 'Validate',    'ultraguard-pro' ), 'ultraguard_validate_htaccess_syntax', [], 'secondary', 'dashicons-yes'     ),
-                                        $this->create_ajax_button( __( 'Optimise',    'ultraguard-pro' ), 'ultraguard_optimize_htaccess',        [], 'secondary', 'dashicons-performance' ),
-                                        $this->create_ajax_button( __( 'Save Rules',  'ultraguard-pro' ), 'ultraguard_save_custom_rules',        [], 'primary',   'dashicons-saved',   __( 'Save custom rules to .htaccess?', 'ultraguard-pro' ) ),
+                                        $this->create_ajax_button( __( 'Validate',    'ultraguard-security-suite' ), 'ultraguard_validate_htaccess_syntax', [], 'secondary', 'dashicons-yes'     ),
+                                        $this->create_ajax_button( __( 'Optimise',    'ultraguard-security-suite' ), 'ultraguard_optimize_htaccess',        [], 'secondary', 'dashicons-performance' ),
+                                        $this->create_ajax_button( __( 'Save Rules',  'ultraguard-security-suite' ), 'ultraguard_save_custom_rules',        [], 'primary',   'dashicons-saved',   __( 'Save custom rules to .htaccess?', 'ultraguard-security-suite' ) ),
                                     ],
                                 ],
                             ],
@@ -137,10 +137,10 @@ class HtaccessCustomRules extends BasePage {
                                     // Templates
                                     [ 'component' => [
                                         'type'  => 'card',
-                                        'title' => __( 'Insert Template', 'ultraguard-pro' ),
+                                        'title' => __( 'Insert Template', 'ultraguard-security-suite' ),
                                         'icon'  => 'dashicons-welcome-learn-more',
                                         'data'  => [ [ 'type' => 'list', 'items' => array_map(
-                                            fn( $k, $v ) => [ 'text' => $v, 'actions' => [ $this->create_ajax_button( __( 'Insert', 'ultraguard-pro' ), 'ultraguard_insert_template', [ 'template' => $k ], 'secondary' ) ] ],
+                                            fn( $k, $v ) => [ 'text' => $v, 'actions' => [ $this->create_ajax_button( __( 'Insert', 'ultraguard-security-suite' ), 'ultraguard_insert_template', [ 'template' => $k ], 'secondary' ) ] ],
                                             array_keys( $templates ), $templates
                                         ) ] ],
                                     ] ],
@@ -148,11 +148,11 @@ class HtaccessCustomRules extends BasePage {
                                     // Import / Export
                                     [ 'component' => [
                                         'type'  => 'card',
-                                        'title' => __( 'Import / Export', 'ultraguard-pro' ),
+                                        'title' => __( 'Import / Export', 'ultraguard-security-suite' ),
                                         'icon'  => 'dashicons-migrate',
                                         'data'  => [ [ 'type' => 'button-group', 'alignment' => 'center', 'buttons' => [
-                                            $this->create_ajax_button( __( 'Export .htaccess', 'ultraguard-pro' ), 'ultraguard_export_htaccess', [], 'secondary', 'dashicons-download' ),
-                                            [ 'type' => 'button', 'text' => __( 'Import Rules', 'ultraguard-pro' ), 'button_style' => 'secondary', 'icon' => 'dashicons-upload', 'modal' => $this->import_rules_modal() ],
+                                            $this->create_ajax_button( __( 'Export .htaccess', 'ultraguard-security-suite' ), 'ultraguard_export_htaccess', [], 'secondary', 'dashicons-download' ),
+                                            [ 'type' => 'button', 'text' => __( 'Import Rules', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'icon' => 'dashicons-upload', 'modal' => $this->import_rules_modal() ],
                                         ] ] ],
                                     ] ],
                                 ],
@@ -168,7 +168,7 @@ class HtaccessCustomRules extends BasePage {
                 'ajax'   => true,
                 'action' => 'ultraguard_save_custom_rules',
                 'nonce'  => $nonce,
-                'submit' => [ 'text' => __( 'Save Custom Rules', 'ultraguard-pro' ), 'button_style' => 'primary' ],
+                'submit' => [ 'text' => __( 'Save Custom Rules', 'ultraguard-security-suite' ), 'button_style' => 'primary' ],
             ],
         ], $context );
     }

@@ -130,7 +130,7 @@ class LoginLimiterAjax {
         $blocked_ips     = $bl   ? $bl->count(   [ 'is_active' => 1 ] )                                  : 0;
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Stats refreshed.', 'ultraguard-pro' ) )
+            ->success( __( 'Stats refreshed.', 'ultraguard-security-suite' ) )
             ->addData( 'failed_today',    $failed_today )
             ->addData( 'success_today',   $success_today )
             ->addData( 'active_lockouts', $active_lockouts )
@@ -164,8 +164,8 @@ class LoginLimiterAjax {
         $t = $this->t( 'login_attempts' );
         if ( $t ) { $t->truncate(); }
         AjaxResponseBuilder::make()
-            ->success( __( 'Login attempt logs cleared.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Cleared!', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Login attempt logs cleared.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Cleared!', 'ultraguard-security-suite' ), 'success' )
             ->emptyElement( '#ultraguard-ll-attempts-table tbody' )
             ->updateText( '#ultraguard-ll-attempts-count', '0' )
             ->send();
@@ -195,7 +195,7 @@ class LoginLimiterAjax {
         ) : '';
 
         $url = $this->save_export( 'login-attempts-' . gmdate( 'Y-m-d-His' ) . '.csv', $csv );
-        AjaxResponseBuilder::make()->success( __( 'Logs exported.', 'ultraguard-pro' ) )->addData( 'download_url', $url )->addNotification( __( 'Export ready.', 'ultraguard-pro' ), 'success' )->download( $url )->send();
+        AjaxResponseBuilder::make()->success( __( 'Logs exported.', 'ultraguard-security-suite' ) )->addData( 'download_url', $url )->addNotification( __( 'Export ready.', 'ultraguard-security-suite' ), 'success' )->download( $url )->send();
     }
 
     public function handle_filter_attempts(): void {
@@ -206,7 +206,7 @@ class LoginLimiterAjax {
         $this->verify();
         $ip = sanitize_text_field( wp_unslash( $_POST['ip_address'] ?? '' ) );
         if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid IP address.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid IP address.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid IP address.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid IP address.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
         $t  = $this->t( 'll_blocked_ips' );
@@ -214,14 +214,14 @@ class LoginLimiterAjax {
         if ( $id ) {
             AjaxResponseBuilder::make()
                 /* translators: %s: string */
-                ->success( sprintf( __( 'IP %s blocked.', 'ultraguard-pro' ), $ip ) )
+                ->success( sprintf( __( 'IP %s blocked.', 'ultraguard-security-suite' ), $ip ) )
                 /* translators: %s: string */
-                ->addNotification( sprintf( __( 'IP %s blocked.', 'ultraguard-pro' ), $ip ), 'success' )
+                ->addNotification( sprintf( __( 'IP %s blocked.', 'ultraguard-security-suite' ), $ip ), 'success' )
                 ->send();
         } else {
             AjaxResponseBuilder::make()
-                ->error( __( 'Failed to block IP.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Failed to block IP.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Failed to block IP.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Failed to block IP.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
         }
     }
@@ -230,7 +230,7 @@ class LoginLimiterAjax {
         $this->verify();
         $ip = sanitize_text_field( wp_unslash( $_POST['ip_address'] ?? '' ) );
         if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid IP address.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid IP address.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid IP address.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid IP address.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -241,9 +241,9 @@ class LoginLimiterAjax {
         $id = $t ? $t->allow_ip( $ip, 'allowed_from_attempt_log' ) : false;
         AjaxResponseBuilder::make()
             /* translators: %s: string */
-            ->success( sprintf( __( 'IP %s added to allow list.', 'ultraguard-pro' ), $ip ) )
+            ->success( sprintf( __( 'IP %s added to allow list.', 'ultraguard-security-suite' ), $ip ) )
             /* translators: %s: string */
-            ->addNotification( sprintf( __( 'IP %s added to allow list.', 'ultraguard-pro' ), $ip ), 'success' )
+            ->addNotification( sprintf( __( 'IP %s added to allow list.', 'ultraguard-security-suite' ), $ip ), 'success' )
             ->send();
     }
 
@@ -257,7 +257,7 @@ class LoginLimiterAjax {
         $expires  = sanitize_text_field( wp_unslash( $_POST['expires_at']  ?? '' ) ) ?: null;
 
         if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid IP address.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid IP address.', 'ultraguard-pro' ), 'error' )->send(); return;
+            AjaxResponseBuilder::make()->error( __( 'Invalid IP address.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid IP address.', 'ultraguard-security-suite' ), 'error' )->send(); return;
         }
 
         $t  = $this->t( 'll_blocked_ips' );
@@ -267,12 +267,12 @@ class LoginLimiterAjax {
             do_action( 'ultraguard_ip_list_updated', 'blocked', $ip );
             AjaxResponseBuilder::make()
                 /* translators: %s: string */
-                ->success( sprintf( __( 'IP %s blocked.', 'ultraguard-pro' ), $ip ) )
+                ->success( sprintf( __( 'IP %s blocked.', 'ultraguard-security-suite' ), $ip ) )
                 ->addData( 'id', $id )
-                ->addNotification( __( 'IP blocked!', 'ultraguard-pro' ), 'success' )
+                ->addNotification( __( 'IP blocked!', 'ultraguard-security-suite' ), 'success' )
                 ->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'Failed to block IP (may already be blocked).', 'ultraguard-pro' ) )->addNotification( __( 'IP may already be blocked.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Failed to block IP (may already be blocked).', 'ultraguard-security-suite' ) )->addNotification( __( 'IP may already be blocked.', 'ultraguard-security-suite' ), 'error' )->send();
         }
     }
 
@@ -282,7 +282,7 @@ class LoginLimiterAjax {
         $label = sanitize_text_field( wp_unslash( $_POST['label']      ?? '' ) );
 
         if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid IP address.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid IP address.', 'ultraguard-pro' ), 'error' )->send(); return;
+            AjaxResponseBuilder::make()->error( __( 'Invalid IP address.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid IP address.', 'ultraguard-security-suite' ), 'error' )->send(); return;
         }
 
         $t  = $this->t( 'll_allowed_ips' );
@@ -295,13 +295,13 @@ class LoginLimiterAjax {
             do_action( 'ultraguard_ip_list_updated', 'allowed', $ip );
             AjaxResponseBuilder::make()
                 /* translators: %s: string */
-                ->success( sprintf( __( 'IP %s added to allow list.', 'ultraguard-pro' ), $ip ) )
+                ->success( sprintf( __( 'IP %s added to allow list.', 'ultraguard-security-suite' ), $ip ) )
                 ->addData( 'id', $id )
                 /* translators: %s: string */
-                ->addNotification( sprintf( __( 'IP %s added to allow list.', 'ultraguard-pro' ), $ip ), 'success' )
+                ->addNotification( sprintf( __( 'IP %s added to allow list.', 'ultraguard-security-suite' ), $ip ), 'success' )
                 ->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'IP already in allow list or invalid.', 'ultraguard-pro' ) )->addNotification( __( 'IP already in allow list or invalid.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'IP already in allow list or invalid.', 'ultraguard-security-suite' ) )->addNotification( __( 'IP already in allow list or invalid.', 'ultraguard-security-suite' ), 'error' )->send();
         }
     }
 
@@ -311,12 +311,12 @@ class LoginLimiterAjax {
         $t  = $this->t( 'll_blocked_ips' );
         if ( $t && $t->unblock( $id ) ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'IP removed from block list.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'IP removed from block list.', 'ultraguard-pro' ), 'info' )
+                ->success( __( 'IP removed from block list.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'IP removed from block list.', 'ultraguard-security-suite' ), 'info' )
                 ->addRemove( '#ug-ll-blocked-ip-row-' . $id, true, 300 )
                 ->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'Failed to remove IP.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to remove IP.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Failed to remove IP.', 'ultraguard-security-suite' ) )->addNotification( __( 'Failed to remove IP.', 'ultraguard-security-suite' ), 'error' )->send();
         }
     }
 
@@ -326,12 +326,12 @@ class LoginLimiterAjax {
         $t  = $this->t( 'll_allowed_ips' );
         if ( $t && $t->remove( $id ) ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'IP removed from allow list.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'IP removed from allow list.', 'ultraguard-pro' ), 'info' )
+                ->success( __( 'IP removed from allow list.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'IP removed from allow list.', 'ultraguard-security-suite' ), 'info' )
                 ->addRemove( '#ug-ll-allowed-ip-row-' . $id, true, 300 )
                 ->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'Failed to remove IP.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to remove IP.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Failed to remove IP.', 'ultraguard-security-suite' ) )->addNotification( __( 'Failed to remove IP.', 'ultraguard-security-suite' ), 'error' )->send();
         }
     }
 
@@ -345,7 +345,7 @@ class LoginLimiterAjax {
         }
         do_action( 'ultraguard_ip_list_updated', 'blocked', null );
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d IP blocked.', '%d IPs blocked.', $count, 'ultraguard-pro' ), $count );
+        $msg = sprintf( _n( '%d IP blocked.', '%d IPs blocked.', $count, 'ultraguard-security-suite' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'blocked', $count )
@@ -363,7 +363,7 @@ class LoginLimiterAjax {
             if ( $t && $t->allow_ip( $ip, 'bulk_allow' ) ) { $count++; }
         }
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d IP allowed.', '%d IPs allowed.', $count, 'ultraguard-pro' ), $count );
+        $msg = sprintf( _n( '%d IP allowed.', '%d IPs allowed.', $count, 'ultraguard-security-suite' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'allowed', $count )
@@ -379,7 +379,7 @@ class LoginLimiterAjax {
         $count = 0;
         if ( $t ) { foreach ( $ids as $id ) { if ( $t->unblock( $id ) ) { $count++; } } }
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d IP removed.', '%d IPs removed.', $count, 'ultraguard-pro' ), $count );
+        $msg = sprintf( _n( '%d IP removed.', '%d IPs removed.', $count, 'ultraguard-security-suite' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'removed', $count )
@@ -404,7 +404,7 @@ class LoginLimiterAjax {
             }
         }
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d IP imported.', '%d IPs imported.', $count, 'ultraguard-pro' ), $count );
+        $msg = sprintf( _n( '%d IP imported.', '%d IPs imported.', $count, 'ultraguard-security-suite' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'imported', $count )
@@ -419,7 +419,7 @@ class LoginLimiterAjax {
         $t    = $list === 'allowed' ? $this->t( 'll_allowed_ips' ) : $this->t( 'll_blocked_ips' );
         $rows = $t ? $t->get_by( [], 100000, 'created_at', 'DESC' ) : [];
         $url  = $this->save_export( $list . '-ips-' . gmdate( 'Y-m-d-His' ) . '.json', wp_json_encode( $rows, JSON_PRETTY_PRINT ) );
-        AjaxResponseBuilder::make()->success( __( 'IPs exported.', 'ultraguard-pro' ) )->addData( 'download_url', $url )->addData( 'count', count( $rows ) )->addNotification( __( 'IPs exported.', 'ultraguard-pro' ), 'success' )->download( $url )->send();
+        AjaxResponseBuilder::make()->success( __( 'IPs exported.', 'ultraguard-security-suite' ) )->addData( 'download_url', $url )->addData( 'count', count( $rows ) )->addNotification( __( 'IPs exported.', 'ultraguard-security-suite' ), 'success' )->download( $url )->send();
     }
 
     public function handle_validate_ips(): void {
@@ -435,7 +435,7 @@ class LoginLimiterAjax {
             ->addData( 'valid_count',   count( $valid ) )
             ->addData( 'invalid_count', count( $invalid ) )
             /* translators: %1$d: integer, %2$d: integer */
-            ->addNotification( sprintf( __( '%1$d valid, %2$d invalid IPs.', 'ultraguard-pro' ), count( $valid ), count( $invalid ) ), count( $invalid ) > 0 ? 'warning' : 'success' )
+            ->addNotification( sprintf( __( '%1$d valid, %2$d invalid IPs.', 'ultraguard-security-suite' ), count( $valid ), count( $invalid ) ), count( $invalid ) > 0 ? 'warning' : 'success' )
             ->send();
     }
 
@@ -466,7 +466,7 @@ class LoginLimiterAjax {
         $blocked = $bl ? $bl->count( [ 'is_active' => 1 ] ) : 0;
         $allowed = $wl ? $wl->count() : 0;
         AjaxResponseBuilder::make()
-            ->success( __( 'IP stats refreshed.', 'ultraguard-pro' ) )
+            ->success( __( 'IP stats refreshed.', 'ultraguard-security-suite' ) )
             ->addData( 'blocked', $blocked )
             ->addData( 'allowed', $allowed )
             ->updateText( '#ultraguard-ll-stat-blocked-ips', (string) $blocked )
@@ -479,8 +479,8 @@ class LoginLimiterAjax {
         $t = $this->t( 'll_blocked_ips' );
         if ( $t ) { $t->clear_expired(); }
         AjaxResponseBuilder::make()
-            ->success( __( 'Expired IP blocks cleared.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Expired IP blocks cleared.', 'ultraguard-pro' ), 'info' )
+            ->success( __( 'Expired IP blocks cleared.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Expired IP blocks cleared.', 'ultraguard-security-suite' ), 'info' )
             ->addReload( 800 )
             ->send();
     }
@@ -490,19 +490,19 @@ class LoginLimiterAjax {
     public function handle_unlock_ip(): void {
         $this->verify();
         $ip = sanitize_text_field( wp_unslash( $_POST['ip_address'] ?? '' ) );
-        if ( ! $ip ) { AjaxResponseBuilder::make()->error( __( 'IP address required.', 'ultraguard-pro' ) )->addNotification( __( 'IP address required.', 'ultraguard-pro' ), 'error' )->send(); return; }
+        if ( ! $ip ) { AjaxResponseBuilder::make()->error( __( 'IP address required.', 'ultraguard-security-suite' ) )->addNotification( __( 'IP address required.', 'ultraguard-security-suite' ), 'error' )->send(); return; }
         $lo = $this->t( 'login_limiter_lockouts' );
         if ( $lo && $lo->release( $ip ) ) {
             do_action( 'ultraguard_ip_unlocked', $ip );
             AjaxResponseBuilder::make()
                 /* translators: %s: string */
-                ->success( sprintf( __( 'IP %s unlocked.', 'ultraguard-pro' ), $ip ) )
+                ->success( sprintf( __( 'IP %s unlocked.', 'ultraguard-security-suite' ), $ip ) )
                 /* translators: %s: string */
-                ->addNotification( sprintf( __( 'IP %s unlocked.', 'ultraguard-pro' ), $ip ), 'success' )
+                ->addNotification( sprintf( __( 'IP %s unlocked.', 'ultraguard-security-suite' ), $ip ), 'success' )
                 ->addRemove( '.ultraguard-lockout-row[data-ip="' . esc_js( $ip ) . '"]', true, 300 )
                 ->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'IP not found or already unlocked.', 'ultraguard-pro' ) )->addNotification( __( 'IP not found or already unlocked.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'IP not found or already unlocked.', 'ultraguard-security-suite' ) )->addNotification( __( 'IP not found or already unlocked.', 'ultraguard-security-suite' ), 'error' )->send();
         }
     }
 
@@ -512,9 +512,9 @@ class LoginLimiterAjax {
         $count = $lo ? $lo->release_all() : 0;
         do_action( 'ultraguard_all_lockouts_cleared' );
         AjaxResponseBuilder::make()
-            ->success( __( 'All active lockouts cleared.', 'ultraguard-pro' ) )
+            ->success( __( 'All active lockouts cleared.', 'ultraguard-security-suite' ) )
             ->addData( 'cleared', $count )
-            ->addNotification( __( 'All lockouts cleared!', 'ultraguard-pro' ), 'success' )
+            ->addNotification( __( 'All lockouts cleared!', 'ultraguard-security-suite' ), 'success' )
             ->emptyElement( '#ultraguard-ll-lockouts-table tbody' )
             ->updateText( '#ultraguard-ll-stat-active-lockouts', '0' )
             ->send();
@@ -527,7 +527,7 @@ class LoginLimiterAjax {
         $count = 0;
         if ( $lo ) { foreach ( $ips as $ip ) { if ( $lo->release( $ip ) ) { $count++; } } }
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d IP unlocked.', '%d IPs unlocked.', $count, 'ultraguard-pro' ), $count );
+        $msg = sprintf( _n( '%d IP unlocked.', '%d IPs unlocked.', $count, 'ultraguard-security-suite' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'unlocked', $count )
@@ -545,7 +545,7 @@ class LoginLimiterAjax {
             if ( $t && $t->block_ip( $ip, 'bulk_blacklist_from_lockouts', 'bulk', 'high' ) ) { $count++; }
         }
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d IP blocked.', '%d IPs blocked.', $count, 'ultraguard-pro' ), $count );
+        $msg = sprintf( _n( '%d IP blocked.', '%d IPs blocked.', $count, 'ultraguard-security-suite' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'blocked', $count )
@@ -565,7 +565,7 @@ class LoginLimiterAjax {
             if ( $t && $t->allow_ip( $ip, 'bulk_allowlist_from_lockouts' ) ) { $count++; }
         }
         /* translators: %d: number */
-        $msg = sprintf( _n( '%d IP allowed.', '%d IPs allowed.', $count, 'ultraguard-pro' ), $count );
+        $msg = sprintf( _n( '%d IP allowed.', '%d IPs allowed.', $count, 'ultraguard-security-suite' ), $count );
         AjaxResponseBuilder::make()
             ->success( $msg )
             ->addData( 'allowed', $count )
@@ -579,7 +579,7 @@ class LoginLimiterAjax {
         $lo   = $this->t( 'login_limiter_lockouts' );
         $rows = $lo ? $lo->get_by( [], 100000, 'locked_at', 'DESC' ) : [];
         $url  = $this->save_export( 'lockouts-' . gmdate( 'Y-m-d-His' ) . '.json', wp_json_encode( $rows, JSON_PRETTY_PRINT ) );
-        AjaxResponseBuilder::make()->success( __( 'Lockouts exported.', 'ultraguard-pro' ) )->addData( 'download_url', $url )->addData( 'count', count( $rows ) )->addNotification( __( 'Lockouts exported.', 'ultraguard-pro' ), 'success' )->download( $url )->send();
+        AjaxResponseBuilder::make()->success( __( 'Lockouts exported.', 'ultraguard-security-suite' ) )->addData( 'download_url', $url )->addData( 'count', count( $rows ) )->addNotification( __( 'Lockouts exported.', 'ultraguard-security-suite' ), 'success' )->download( $url )->send();
     }
 
     public function handle_clear_expired_lockouts(): void {
@@ -587,9 +587,9 @@ class LoginLimiterAjax {
         $lo    = $this->t( 'login_limiter_lockouts' );
         $count = $lo ? $lo->cleanup_expired() : 0;
         AjaxResponseBuilder::make()
-            ->success( __( 'Expired lockouts cleared.', 'ultraguard-pro' ) )
+            ->success( __( 'Expired lockouts cleared.', 'ultraguard-security-suite' ) )
             ->addData( 'cleared', $count )
-            ->addNotification( __( 'Expired lockouts cleared.', 'ultraguard-pro' ), 'info' )
+            ->addNotification( __( 'Expired lockouts cleared.', 'ultraguard-security-suite' ), 'info' )
             ->addReload( 800 )
             ->send();
     }
@@ -600,7 +600,7 @@ class LoginLimiterAjax {
         $active_lockouts = $lo ? $lo->count( [ 'is_active' => 1 ] ) : 0;
         $total_lockouts  = $lo ? $lo->count() : 0;
         AjaxResponseBuilder::make()
-            ->success( __( 'Lockouts refreshed.', 'ultraguard-pro' ) )
+            ->success( __( 'Lockouts refreshed.', 'ultraguard-security-suite' ) )
             ->addData( 'active_lockouts', $active_lockouts )
             ->addData( 'total_lockouts',  $total_lockouts )
             ->updateText( '#ultraguard-ll-stat-active-lockouts', (string) $active_lockouts )
@@ -618,18 +618,18 @@ class LoginLimiterAjax {
         $this->verify();
         $id = absint( $_POST['attempt_id'] ?? 0 );
         if ( ! $id ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid attempt ID.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid attempt ID.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid attempt ID.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid attempt ID.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
         $t = $this->t( 'login_attempts' );
         if ( $t && $t->delete( $id ) ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Log entry deleted.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Log entry deleted.', 'ultraguard-pro' ), 'info' )
+                ->success( __( 'Log entry deleted.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Log entry deleted.', 'ultraguard-security-suite' ), 'info' )
                 ->addRemove( '#ug-ll-attempt-row-' . $id, true, 300 )
                 ->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'Failed to delete log entry.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to delete log entry.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Failed to delete log entry.', 'ultraguard-security-suite' ) )->addNotification( __( 'Failed to delete log entry.', 'ultraguard-security-suite' ), 'error' )->send();
         }
     }
 
@@ -648,7 +648,7 @@ class LoginLimiterAjax {
         $expires_at   = $expires_raw !== '' ? $expires_raw : null;
 
         if ( ! $id ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid record ID.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid record ID.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid record ID.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid record ID.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
@@ -661,7 +661,7 @@ class LoginLimiterAjax {
         if ( $expires_at !== null ) {
             $dt = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $expires_at, new \DateTimeZone( 'UTC' ) );
             if ( ! $dt ) {
-                AjaxResponseBuilder::make()->error( __( 'Invalid date format — use YYYY-MM-DD HH:MM:SS.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid date format.', 'ultraguard-pro' ), 'error' )->send();
+                AjaxResponseBuilder::make()->error( __( 'Invalid date format — use YYYY-MM-DD HH:MM:SS.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid date format.', 'ultraguard-security-suite' ), 'error' )->send();
                 return;
             }
         }
@@ -673,15 +673,15 @@ class LoginLimiterAjax {
             'expires_at'   => $expires_at,
         ] ) ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Blocked IP record updated.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Saved!', 'ultraguard-pro' ), 'success' )
+                ->success( __( 'Blocked IP record updated.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Saved!', 'ultraguard-security-suite' ), 'success' )
                 ->closeModal( 'ultraguard-ll-edit-blocked-modal' )
                 ->updateText( '#ug-ll-blocked-ip-row-' . $id . ' .ultraguard-cell-reason',       esc_html( $reason ) )
                 ->updateText( '#ug-ll-blocked-ip-row-' . $id . ' .ultraguard-cell-threat-level', esc_html( $threat_level ) )
-                ->updateText( '#ug-ll-blocked-ip-row-' . $id . ' .ultraguard-cell-expires',      $expires_at ? esc_html( $expires_at ) : __( 'Never', 'ultraguard-pro' ) )
+                ->updateText( '#ug-ll-blocked-ip-row-' . $id . ' .ultraguard-cell-expires',      $expires_at ? esc_html( $expires_at ) : __( 'Never', 'ultraguard-security-suite' ) )
                 ->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'Failed to update record.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to update record.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Failed to update record.', 'ultraguard-security-suite' ) )->addNotification( __( 'Failed to update record.', 'ultraguard-security-suite' ), 'error' )->send();
         }
     }
 
@@ -697,20 +697,20 @@ class LoginLimiterAjax {
         $label = sanitize_text_field( wp_unslash( $_POST['label'] ?? '' ) );
 
         if ( ! $id ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid record ID.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid record ID.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid record ID.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid record ID.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
         $t = $this->t( 'll_allowed_ips' );
         if ( $t && $t->update( $id, [ 'label' => $label ] ) ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Allowed IP label updated.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Saved!', 'ultraguard-pro' ), 'success' )
+                ->success( __( 'Allowed IP label updated.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Saved!', 'ultraguard-security-suite' ), 'success' )
                 ->closeModal( 'ultraguard-ll-edit-allowed-modal' )
                 ->updateText( '#ug-ll-allowed-ip-row-' . $id . ' .ultraguard-cell-label', esc_html( $label ) )
                 ->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'Failed to update label.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to update label.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Failed to update label.', 'ultraguard-security-suite' ) )->addNotification( __( 'Failed to update label.', 'ultraguard-security-suite' ), 'error' )->send();
         }
     }
 
@@ -724,19 +724,19 @@ class LoginLimiterAjax {
 
         $id = absint( $_POST['lockout_id'] ?? 0 );
         if ( ! $id ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid lockout ID.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid lockout ID.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Invalid lockout ID.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid lockout ID.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
         $t = $this->t( 'login_limiter_lockouts' );
         if ( $t && $t->delete( $id ) ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Lockout record deleted.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Lockout record deleted.', 'ultraguard-pro' ), 'info' )
+                ->success( __( 'Lockout record deleted.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Lockout record deleted.', 'ultraguard-security-suite' ), 'info' )
                 ->addRemove( '#ug-ll-lockout-row-' . $id, true, 300 )
                 ->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'Failed to delete lockout record.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to delete lockout record.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Failed to delete lockout record.', 'ultraguard-security-suite' ) )->addNotification( __( 'Failed to delete lockout record.', 'ultraguard-security-suite' ), 'error' )->send();
         }
     }
 
@@ -758,12 +758,12 @@ class LoginLimiterAjax {
         $t  = $this->t( 'user_sessions' );
         if ( $t && $t->revoke( $id ) ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Session revoked.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Session revoked.', 'ultraguard-pro' ), 'info' )
+                ->success( __( 'Session revoked.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Session revoked.', 'ultraguard-security-suite' ), 'info' )
                 ->addRemove( '#ug-ll-session-row-' . $id, true, 300 )
                 ->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'Failed to revoke session.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to revoke session.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Failed to revoke session.', 'ultraguard-security-suite' ) )->addNotification( __( 'Failed to revoke session.', 'ultraguard-security-suite' ), 'error' )->send();
         }
     }
 
@@ -773,7 +773,7 @@ class LoginLimiterAjax {
         $t       = $this->t( 'user_sessions' );
         if ( $t && $user_id ) { $t->revoke_all_for_user( $user_id ); }
         /* translators: %d: integer */
-        AjaxResponseBuilder::make()->success( sprintf( __( 'All sessions revoked for user #%d.', 'ultraguard-pro' ), $user_id ) )->addNotification( sprintf( __( 'All sessions revoked for user #%d.', 'ultraguard-pro' ), $user_id ), 'success' )->emptyElement( '#ultraguard-ll-sessions-table tbody[data-user-id="' . $user_id . '"]' )->send();
+        AjaxResponseBuilder::make()->success( sprintf( __( 'All sessions revoked for user #%d.', 'ultraguard-security-suite' ), $user_id ) )->addNotification( sprintf( __( 'All sessions revoked for user #%d.', 'ultraguard-security-suite' ), $user_id ), 'success' )->emptyElement( '#ultraguard-ll-sessions-table tbody[data-user-id="' . $user_id . '"]' )->send();
     }
 
     // ── Settings ───────────────────────────────────────────────────────────────
@@ -854,15 +854,15 @@ class LoginLimiterAjax {
         $ok = $ok_login_limiter && $ok_login_protect;
 
         if ( ! $ok ) {
-            AjaxResponseBuilder::make()->error( __( 'Failed to save Login Limiter settings.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to save Login Limiter settings.', 'ultraguard-pro' ), 'error' )->send();
+            AjaxResponseBuilder::make()->error( __( 'Failed to save Login Limiter settings.', 'ultraguard-security-suite' ) )->addNotification( __( 'Failed to save Login Limiter settings.', 'ultraguard-security-suite' ), 'error' )->send();
             return;
         }
 
         do_action( 'ultraguard_login_limiter_settings_saved' );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Login Limiter settings saved.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Settings saved!', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Login Limiter settings saved.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Settings saved!', 'ultraguard-security-suite' ), 'success' )
             ->send();
     }
 
@@ -870,7 +870,7 @@ class LoginLimiterAjax {
         $this->verify();
         $result = $this->engine()->run_protection_test();
         /* translators: %1$s: string, %2$d: integer */
-        $msg = sprintf( __( 'Protection test complete — grade: %1$s (%2$d/100)', 'ultraguard-pro' ), $result['grade'], $result['score'] );
+        $msg = sprintf( __( 'Protection test complete — grade: %1$s (%2$d/100)', 'ultraguard-security-suite' ), $result['grade'], $result['score'] );
         $score = (int) ( $result['score'] ?? 0 );
         AjaxResponseBuilder::make()
             ->success( $msg )
@@ -887,7 +887,7 @@ class LoginLimiterAjax {
         $att    = $this->t( 'login_attempts' );
         $result['brute_force_24h'] = $att ? $att->count( [ 'status' => 'failed', 'created_at >=' => gmdate( 'Y-m-d H:i:s', strtotime( '-24 hours' ) ) ] ) : 0;
         /* translators: %d: integer */
-        $audit_msg = sprintf( __( 'Security audit complete — score: %d/100', 'ultraguard-pro' ), $result['score'] );
+        $audit_msg = sprintf( __( 'Security audit complete — score: %d/100', 'ultraguard-security-suite' ), $result['score'] );
         AjaxResponseBuilder::make()
             ->success( $audit_msg )
             ->mergeData( $result )
@@ -911,7 +911,7 @@ class LoginLimiterAjax {
         ];
 
         $url = $this->save_export( 'login-audit-' . gmdate( 'Y-m-d-His' ) . '.json', wp_json_encode( $report, JSON_PRETTY_PRINT ) );
-        AjaxResponseBuilder::make()->success( __( 'Audit report exported.', 'ultraguard-pro' ) )->addData( 'download_url', $url )->addNotification( __( 'Audit report ready.', 'ultraguard-pro' ), 'success' )->download( $url )->send();
+        AjaxResponseBuilder::make()->success( __( 'Audit report exported.', 'ultraguard-security-suite' ) )->addData( 'download_url', $url )->addNotification( __( 'Audit report ready.', 'ultraguard-security-suite' ), 'success' )->download( $url )->send();
     }
 
     public function handle_reset_stats(): void {
@@ -919,8 +919,8 @@ class LoginLimiterAjax {
         $t = $this->t( 'login_attempts' );
         if ( $t ) { $t->truncate(); }
         AjaxResponseBuilder::make()
-            ->success( __( 'Login statistics reset.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Stats reset!', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Login statistics reset.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Stats reset!', 'ultraguard-security-suite' ), 'success' )
             ->emptyElement( '#ultraguard-ll-attempts-table tbody' )
             ->updateText( '#ultraguard-ll-stat-failed-today',  '0' )
             ->updateText( '#ultraguard-ll-stat-success-today', '0' )
@@ -935,12 +935,12 @@ class LoginLimiterAjax {
     private function verify(): void {
         if ( ! check_ajax_referer( self::NONCE, 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()
-                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->permissionError( __( 'Permission denied.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
     }
@@ -978,7 +978,7 @@ class LoginLimiterAjax {
      */
     private function save_export( string $filename, string $content ): string {
         $upload = wp_upload_dir();
-        $dir    = trailingslashit( $upload['basedir'] ) . 'ultraguard-pro/exports/';
+        $dir    = trailingslashit( $upload['basedir'] ) . 'ultraguard-security-suite/exports/';
         wp_mkdir_p( $dir );
 
         if ( ! file_exists( $dir . 'index.php' ) ) {
@@ -987,7 +987,7 @@ class LoginLimiterAjax {
 
         file_put_contents( $dir . $filename, $content );
 
-        return trailingslashit( $upload['baseurl'] ) . 'ultraguard-pro/exports/' . $filename;
+        return trailingslashit( $upload['baseurl'] ) . 'ultraguard-security-suite/exports/' . $filename;
     }
     // ── Realtime fallback handler ─────────────────────────────────────────────
 
@@ -998,12 +998,12 @@ class LoginLimiterAjax {
     public function handle_rt_login_status(): void {
         if ( ! check_ajax_referer( 'ultraguard_admin_nonce', 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()
-                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->permissionError( __( 'Permission denied.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
             return;
         }
@@ -1022,7 +1022,7 @@ class LoginLimiterAjax {
             $row = $att_tbl->get_last_row( [ 'status' => 'failed' ] );
             if ( ! empty( $row['created_at'] ) ) {
                 $last_attempt_human = human_time_diff( strtotime( $row['created_at'] ), time() )
-                    . ' ' . __( 'ago', 'ultraguard-pro' );
+                    . ' ' . __( 'ago', 'ultraguard-security-suite' );
             }
         }
 

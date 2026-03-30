@@ -53,8 +53,8 @@ class SecurityHeadersModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'security-headers',
-            'page_title'      => __( 'Security Headers', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Sec Headers', 'ultraguard-pro' ),
+            'page_title'      => __( 'Security Headers', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Sec Headers', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ pages\SecurityHeadersPage::class, $this->plugin ],
             'is_parent'       => true,

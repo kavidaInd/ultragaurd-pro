@@ -305,7 +305,7 @@ class SseStream {
 
         return [
             'status'           => $is_scanning ? 'scanning' : 'idle',
-            'status_label'     => $is_scanning ? __( 'Scanning', 'ultraguard-pro' ) : __( 'Idle', 'ultraguard-pro' ),
+            'status_label'     => $is_scanning ? __( 'Scanning', 'ultraguard-security-suite' ) : __( 'Idle', 'ultraguard-security-suite' ),
             'is_scanning'      => $is_scanning,
             'progress'         => (int) ( $scan['progress'] ?? 0 ),
             'progress_label'   => ( $scan['progress'] ?? 0 ) . '%',
@@ -337,12 +337,12 @@ class SseStream {
 
         $last_check = get_option( 'ultraguard_fc_last_scan', '' );
         $last_check_human = $last_check
-            ? human_time_diff( strtotime( $last_check ), time() ) . ' ' . __( 'ago', 'ultraguard-pro' )
-            : __( 'Never', 'ultraguard-pro' );
+            ? human_time_diff( strtotime( $last_check ), time() ) . ' ' . __( 'ago', 'ultraguard-security-suite' )
+            : __( 'Never', 'ultraguard-security-suite' );
 
         return [
             'status'            => $is_scanning ? 'scanning' : ( $changes > 0 ? 'warning' : 'ok' ),
-            'status_label'      => $is_scanning ? __( 'Scanning', 'ultraguard-pro' ) : ( $changes > 0 ? __( 'Changes Detected', 'ultraguard-pro' ) : __( 'Protected', 'ultraguard-pro' ) ),
+            'status_label'      => $is_scanning ? __( 'Scanning', 'ultraguard-security-suite' ) : ( $changes > 0 ? __( 'Changes Detected', 'ultraguard-security-suite' ) : __( 'Protected', 'ultraguard-security-suite' ) ),
             'files_checked'     => (int) ( $progress['files_processed'] ?? get_option( 'ultraguard_fc_last_files_checked', 0 ) ),
             'changes_detected'  => $changes,
             'last_check_human'  => $last_check_human,
@@ -374,7 +374,7 @@ class SseStream {
 
         return [
             'status'        => $active_rules > 0 ? 'active' : 'inactive',
-            'status_label'  => $active_rules > 0 ? __( 'Active', 'ultraguard-pro' ) : __( 'Inactive', 'ultraguard-pro' ),
+            'status_label'  => $active_rules > 0 ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Inactive', 'ultraguard-security-suite' ),
             'blocked_today' => $blocked_today,
             'blocked_total' => $blocked_total,
             'active_rules'  => $active_rules,
@@ -398,7 +398,7 @@ class SseStream {
         if ( $att_tbl && method_exists( $att_tbl, 'get_last_row' ) ) {
             $row = $att_tbl->get_last_row( [ 'status' => 'failed' ] );
             if ( ! empty( $row['created_at'] ) ) {
-                $last_attempt_human = human_time_diff( strtotime( $row['created_at'] ), time() ) . ' ' . __( 'ago', 'ultraguard-pro' );
+                $last_attempt_human = human_time_diff( strtotime( $row['created_at'] ), time() ) . ' ' . __( 'ago', 'ultraguard-security-suite' );
             }
         }
 
@@ -430,7 +430,7 @@ class SseStream {
         if ( $exists ) {
             $mtime = filemtime( $htaccess_path );
             if ( $mtime ) {
-                $last_modified_human = human_time_diff( $mtime, time() ) . ' ' . __( 'ago', 'ultraguard-pro' );
+                $last_modified_human = human_time_diff( $mtime, time() ) . ' ' . __( 'ago', 'ultraguard-security-suite' );
             }
         }
 
@@ -442,7 +442,7 @@ class SseStream {
 
         return [
             'status'             => $exists ? ( $writable ? 'ok' : 'warning' ) : 'error',
-            'status_label'       => $exists ? ( $writable ? __( 'Protected', 'ultraguard-pro' ) : __( 'Read-only', 'ultraguard-pro' ) ) : __( 'Missing', 'ultraguard-pro' ),
+            'status_label'       => $exists ? ( $writable ? __( 'Protected', 'ultraguard-security-suite' ) : __( 'Read-only', 'ultraguard-security-suite' ) ) : __( 'Missing', 'ultraguard-security-suite' ),
             'rules_active'       => $rules_active,
             'blocks_today'       => $blocks_today,
             'last_modified_human'=> $last_modified_human,
@@ -508,7 +508,7 @@ class SseStream {
                 $row = (array) $row;
                 $created = $row['created_at'] ?? '';
                 $feed[] = [
-                    'time_human' => $created ? human_time_diff( strtotime( $created ), time() ) . ' ' . __( 'ago', 'ultraguard-pro' ) : '',
+                    'time_human' => $created ? human_time_diff( strtotime( $created ), time() ) . ' ' . __( 'ago', 'ultraguard-security-suite' ) : '',
                     'ip'         => $row['ip_address'] ?? $row['ip'] ?? '',
                     'rule'       => $row['rule_name']  ?? $row['rule'] ?? '',
                     'action'     => $row['action']     ?? 'block',

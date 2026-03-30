@@ -316,7 +316,7 @@ class RemoteIntelligence {
                     [],
                     $signing_key,
                     home_url(),
-                    'UltraGuard-Pro/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '0' ),
+                    'UltraGuard-Security-Suite/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '0' ),
                     [
                         'timeout'   => self::TIMEOUT,
                         'sslverify' => $this->should_verify_ssl_for_url( $url ),
@@ -659,7 +659,7 @@ class RemoteIntelligence {
     /**
      * Absolute path to the bundled JSON assets directory.
      *
-     * @return string  e.g. /var/www/html/wp-content/plugins/ultraguard-pro/assets/json/
+     * @return string  e.g. /var/www/html/wp-content/plugins/ultraguard-security-suite/assets/json/
      */
     private function json_dir(): string {
         $base = defined( 'ULTRAGUARD_PRO_PATH' )

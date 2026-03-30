@@ -100,8 +100,8 @@ class NotificationsModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'notifications',
-            'page_title'      => __( 'Notifications', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Notifications', 'ultraguard-pro' ),
+            'page_title'      => __( 'Notifications', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Notifications', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ pages\NotificationsDashboard::class, $this->plugin ],
             'is_parent'       => true,
@@ -111,11 +111,11 @@ class NotificationsModule extends AbstractModule {
         ] );
 
         $subpages = [
-            [ 'id' => 'notifications-rules',     'title' => __( 'Alert Rules',           'ultraguard-pro' ), 'menu' => __( 'Alert Rules', 'ultraguard-pro' ), 'class' => pages\NotificationsRules::class,      'p' => 46, 'icon' => 'dashicons-filter'        ],
-            [ 'id' => 'notifications-channels',  'title' => __( 'Delivery Channels',     'ultraguard-pro' ), 'menu' => __( 'Channels',    'ultraguard-pro' ), 'class' => pages\NotificationsChannels::class,   'p' => 47, 'icon' => 'dashicons-admin-links'   ],
-            [ 'id' => 'notifications-log',       'title' => __( 'Notification Log',      'ultraguard-pro' ), 'menu' => __( 'Log',         'ultraguard-pro' ), 'class' => pages\NotificationsLog::class,        'p' => 48, 'icon' => 'dashicons-list-view'     ],
-            [ 'id' => 'notifications-statistics','title' => __( 'Statistics',            'ultraguard-pro' ), 'menu' => __( 'Statistics',  'ultraguard-pro' ), 'class' => pages\NotificationsStatistics::class, 'p' => 49, 'icon' => 'dashicons-chart-bar'     ],
-            [ 'id' => 'notifications-settings',  'title' => __( 'Notification Settings', 'ultraguard-pro' ), 'menu' => __( 'Settings',    'ultraguard-pro' ), 'class' => pages\NotificationsSettings::class,  'p' => 50, 'icon' => 'dashicons-admin-settings' ],
+            [ 'id' => 'notifications-rules',     'title' => __( 'Alert Rules',           'ultraguard-security-suite' ), 'menu' => __( 'Alert Rules', 'ultraguard-security-suite' ), 'class' => pages\NotificationsRules::class,      'p' => 46, 'icon' => 'dashicons-filter'        ],
+            [ 'id' => 'notifications-channels',  'title' => __( 'Delivery Channels',     'ultraguard-security-suite' ), 'menu' => __( 'Channels',    'ultraguard-security-suite' ), 'class' => pages\NotificationsChannels::class,   'p' => 47, 'icon' => 'dashicons-admin-links'   ],
+            [ 'id' => 'notifications-log',       'title' => __( 'Notification Log',      'ultraguard-security-suite' ), 'menu' => __( 'Log',         'ultraguard-security-suite' ), 'class' => pages\NotificationsLog::class,        'p' => 48, 'icon' => 'dashicons-list-view'     ],
+            [ 'id' => 'notifications-statistics','title' => __( 'Statistics',            'ultraguard-security-suite' ), 'menu' => __( 'Statistics',  'ultraguard-security-suite' ), 'class' => pages\NotificationsStatistics::class, 'p' => 49, 'icon' => 'dashicons-chart-bar'     ],
+            [ 'id' => 'notifications-settings',  'title' => __( 'Notification Settings', 'ultraguard-security-suite' ), 'menu' => __( 'Settings',    'ultraguard-security-suite' ), 'class' => pages\NotificationsSettings::class,  'p' => 50, 'icon' => 'dashicons-admin-settings' ],
         ];
 
         foreach ( $subpages as $p ) {
@@ -388,10 +388,10 @@ class NotificationsModule extends AbstractModule {
             'time'       => current_time( 'mysql', true ),
             'site_name'  => get_bloginfo( 'name' ),
             'site_url'   => home_url(),
-            'admin_url'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=server-intelligence' ),
+            'admin_url'  => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=server-intelligence' ),
             'message'    => sprintf(
                 /* translators: Placeholder values are inserted into this string. */
-                __( '%d threat IP addresses have been added to your local protection database from the UltraGuard cloud.', 'ultraguard-pro' ),
+                __( '%d threat IP addresses have been added to your local protection database from the UltraGuard cloud.', 'ultraguard-security-suite' ),
                 $count
             ),
         ] );
@@ -414,10 +414,10 @@ class NotificationsModule extends AbstractModule {
             'time'       => current_time( 'mysql', true ),
             'site_name'  => get_bloginfo( 'name' ),
             'site_url'   => home_url(),
-            'admin_url'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=server-intelligence' ),
+            'admin_url'  => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=server-intelligence' ),
             'message'    => sprintf(
                 /* translators: %1$d: number of newly added signatures, %2$d: number of refreshed signatures. */
-                __( 'Malware signature database updated: %1$d new, %2$d refreshed.', 'ultraguard-pro' ),
+                __( 'Malware signature database updated: %1$d new, %2$d refreshed.', 'ultraguard-security-suite' ),
                 $inserted,
                 $updated
             ),
@@ -439,10 +439,10 @@ class NotificationsModule extends AbstractModule {
             'time'       => current_time( 'mysql', true ),
             'site_name'  => get_bloginfo( 'name' ),
             'site_url'   => home_url(),
-            'admin_url'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=vulnerability-scanner' ),
+            'admin_url'  => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=vulnerability-scanner' ),
             'message'    => sprintf(
                 /* translators: Placeholder values are inserted into this string. */
-                __( 'Vulnerability database updated: %d new CVE entries added.', 'ultraguard-pro' ),
+                __( 'Vulnerability database updated: %d new CVE entries added.', 'ultraguard-security-suite' ),
                 $inserted
             ),
         ] );
@@ -466,10 +466,10 @@ class NotificationsModule extends AbstractModule {
             'time'        => current_time( 'mysql', true ),
             'site_name'   => get_bloginfo( 'name' ),
             'site_url'    => home_url(),
-            'admin_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=filechecker-changes' ),
+            'admin_url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=filechecker-changes' ),
             'message'     => sprintf(
                 /* translators: Placeholder values are inserted into this string. */
-                __( 'Suspicious file detected: %s', 'ultraguard-pro' ),
+                __( 'Suspicious file detected: %s', 'ultraguard-security-suite' ),
                 wp_basename( $path )
             ),
         ] );
@@ -496,10 +496,10 @@ class NotificationsModule extends AbstractModule {
             'time'          => current_time( 'mysql', true ),
             'site_name'     => get_bloginfo( 'name' ),
             'site_url'      => home_url(),
-            'admin_url'     => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=filechecker-changes' ),
+            'admin_url'     => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=filechecker-changes' ),
             'message'       => sprintf(
                 /* translators: Placeholder values are inserted into this string. */
-                __( 'WordPress core file modified: %s — this may indicate a hack.', 'ultraguard-pro' ),
+                __( 'WordPress core file modified: %s — this may indicate a hack.', 'ultraguard-security-suite' ),
                 ltrim( str_replace( ABSPATH, '', $path ), '/' )
             ),
         ] );

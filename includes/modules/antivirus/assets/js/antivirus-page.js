@@ -8,10 +8,10 @@
  *      .ultraguard-badge             status badge (no id; swapped by setBadgeState())
  *    #ug-progress-fill               render_wrapper outer div (show/hide + class toggle)
  *      .ultraguard-component
- *        .ultraguard-progress-container
- *          .ultraguard-progress-label  "Scanning… X%" text — updated by JS
- *          .ultraguard-progress
- *            .ultraguard-progress-bar  actual CSS fill bar — width set by JS
+ *        .ultraguard-security-suitegress-container
+ *          .ultraguard-security-suitegress-label  "Scanning… X%" text — updated by JS
+ *          .ultraguard-security-suitegress
+ *            .ultraguard-security-suitegress-bar  actual CSS fill bar — width set by JS
  *          [data-rt-progress-label]    percentage span — updated by JS
  *    .ug-scan-live-stats              PHP-rendered list (only when $is_running=true at load)
  *      .ultraguard-list-item (×2)     Files / Threats — badge updated by position
@@ -59,10 +59,10 @@
     function progressWrap() { return $('#ug-progress-fill'); }
 
     // Actual CSS fill bar (nested inside render_wrapper outer div)
-    function progressBar()  { return $('#ug-progress-fill .ultraguard-progress-bar'); }
+    function progressBar()  { return $('#ug-progress-fill .ultraguard-security-suitegress-bar'); }
 
     // Progress label text "Scanning… X%" — rendered by PHP, updated by JS
-    function progressLabel(){ return $('#ug-progress-fill .ultraguard-progress-label'); }
+    function progressLabel(){ return $('#ug-progress-fill .ultraguard-security-suitegress-label'); }
 
     // Percentage span with [data-rt-progress-label]
     function progressPct()  { return $('#ug-progress-fill [data-rt-progress-label]'); }

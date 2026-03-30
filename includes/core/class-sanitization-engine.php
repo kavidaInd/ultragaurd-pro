@@ -384,7 +384,7 @@ class SanitizationEngine {
         // Check recursion depth
         if ( $context['current_depth'] >= $context['max_depth'] ) {
             $result = $this->handle_sanitization_error(
-                __( 'Maximum recursion depth exceeded', 'ultraguard-pro' ),
+                __( 'Maximum recursion depth exceeded', 'ultraguard-security-suite' ),
                 $data,
                 $context
             );
@@ -574,7 +574,7 @@ class SanitizationEngine {
                 } catch ( \Exception $e ) {
                     self::$cache[ $cache_key ] = $this->handle_sanitization_error(
                         /* translators: %1$s: string, %2$s: string */
-                        sprintf( __( 'Sanitizer error for rule "%1$s": %2$s', 'ultraguard-pro' ), $rule_name, $e->getMessage() ),
+                        sprintf( __( 'Sanitizer error for rule "%1$s": %2$s', 'ultraguard-security-suite' ), $rule_name, $e->getMessage() ),
                         $value,
                         $context
                     );
@@ -588,7 +588,7 @@ class SanitizationEngine {
         if ( $context['strict_mode'] ) {
             return $this->handle_sanitization_error(
                 /* translators: %s: string */
-                sprintf( __( 'Unknown sanitizer rule: %s', 'ultraguard-pro' ), $rule_name ),
+                sprintf( __( 'Unknown sanitizer rule: %s', 'ultraguard-security-suite' ), $rule_name ),
                 $value,
                 $context
             );
@@ -1418,6 +1418,6 @@ class SanitizationEngine {
      * @see    _doing_it_wrong()
      */
     public function __wakeup() {
-        _doing_it_wrong( __FUNCTION__, esc_html__( 'SanitizationEngine cannot be unserialized.', 'ultraguard-pro' ), '1.0.0' );
+        _doing_it_wrong( __FUNCTION__, esc_html__( 'SanitizationEngine cannot be unserialized.', 'ultraguard-security-suite' ), '1.0.0' );
     }
 }

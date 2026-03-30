@@ -59,7 +59,7 @@ class AuditLogAjax {
         foreach ( $data['records'] as &$r ) {
             $uid  = (int) ( $r['user_id'] ?? 0 );
             $user = $uid ? get_userdata( $uid ) : null;
-            $r['user_display'] = $user ? $user->display_name . ' (#' . $uid . ')' : ( $uid ? '#' . $uid : __( 'System', 'ultraguard-pro' ) );
+            $r['user_display'] = $user ? $user->display_name . ' (#' . $uid . ')' : ( $uid ? '#' . $uid : __( 'System', 'ultraguard-security-suite' ) );
             $r['old_values']   = $r['old_values'] ? json_decode( $r['old_values'], true ) : null;
             $r['new_values']   = $r['new_values'] ? json_decode( $r['new_values'], true ) : null;
         }
@@ -73,8 +73,8 @@ class AuditLogAjax {
         $table = $this->t( 'audit_logs' );
         if ( ! $table ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Audit log table not available.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Audit log table not available.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Audit log table not available.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Audit log table not available.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
             return;
         }
@@ -84,10 +84,10 @@ class AuditLogAjax {
             $table->export_to_csv( [], [ 'id', 'action', 'entity_type', 'entity_id', 'user_id', 'ip_address', 'old_values', 'new_values', 'created_at' ], 100000 ) );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Audit log exported.', 'ultraguard-pro' ) )
+            ->success( __( 'Audit log exported.', 'ultraguard-security-suite' ) )
             ->addData( 'download_url', $url )
             ->addData( 'count', count( $rows ) )
-            ->addNotification( __( 'Audit log exported successfully.', 'ultraguard-pro' ), 'success' )
+            ->addNotification( __( 'Audit log exported successfully.', 'ultraguard-security-suite' ), 'success' )
             ->download( $url, 'audit-log.csv' )
             ->send();
     }
@@ -98,8 +98,8 @@ class AuditLogAjax {
         $table = $this->t( 'audit_logs' );
         if ( ! $table ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Audit log table not available.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Audit log table not available.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Audit log table not available.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Audit log table not available.', 'ultraguard-security-suite' ), 'error' )
                 ->send();
             return;
         }
@@ -107,10 +107,10 @@ class AuditLogAjax {
         if ( $days > 0 ) {
             $table->delete_older_than( $days, 'created_at' );
             /* translators: %d: integer */
-            $msg = sprintf( __( 'Audit log entries older than %d days cleared.', 'ultraguard-pro' ), $days );
+            $msg = sprintf( __( 'Audit log entries older than %d days cleared.', 'ultraguard-security-suite' ), $days );
         } else {
             $table->truncate();
-            $msg = __( 'Entire audit log cleared.', 'ultraguard-pro' );
+            $msg = __( 'Entire audit log cleared.', 'ultraguard-security-suite' );
         }
 
         AjaxResponseBuilder::make()
@@ -158,11 +158,11 @@ class AuditLogAjax {
 
     private function save_export( string $filename, string $content ): string {
         $upload = wp_upload_dir();
-        $dir    = trailingslashit( $upload['basedir'] ) . 'ultraguard-pro/exports/';
+        $dir    = trailingslashit( $upload['basedir'] ) . 'ultraguard-security-suite/exports/';
         wp_mkdir_p( $dir );
         if ( ! file_exists( $dir . 'index.php' ) ) { file_put_contents( $dir . 'index.php', '<?php // silence' ); }
         file_put_contents( $dir . $filename, $content );
-        return trailingslashit( $upload['baseurl'] ) . 'ultraguard-pro/exports/' . $filename;
+        return trailingslashit( $upload['baseurl'] ) . 'ultraguard-security-suite/exports/' . $filename;
     }
 }
 

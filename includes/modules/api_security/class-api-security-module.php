@@ -70,8 +70,8 @@ class ApiSecurityModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'api-security',
-            'page_title'      => __( 'REST API & XML-RPC Security', 'ultraguard-pro' ),
-            'menu_title'      => __( 'API Security', 'ultraguard-pro' ),
+            'page_title'      => __( 'REST API & XML-RPC Security', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'API Security', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\ApiSecurityDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'       => '',
@@ -82,8 +82,8 @@ class ApiSecurityModule extends AbstractModule {
 
         $admin->register_page( [
             'id'              => 'api-security-settings',
-            'page_title'      => __( 'API Security Settings', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Settings', 'ultraguard-pro' ),
+            'page_title'      => __( 'API Security Settings', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Settings', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\ApiSecuritySettings( $this->plugin ), 'get_scheme' ],
             'parent_id'       => 'api-security',
@@ -237,9 +237,9 @@ class ApiSecurityModule extends AbstractModule {
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),
             'ajaxUrl' => self_admin_url( 'admin-ajax.php' ),
             'i18n'    => [
-                'creating' => __( 'Creating API key...', 'ultraguard-pro' ),
-                'created'  => __( 'API key created. Copy it now because it will only be shown once.', 'ultraguard-pro' ),
-                'failed'   => __( 'Unable to complete the requested API security action.', 'ultraguard-pro' ),
+                'creating' => __( 'Creating API key...', 'ultraguard-security-suite' ),
+                'created'  => __( 'API key created. Copy it now because it will only be shown once.', 'ultraguard-security-suite' ),
+                'failed'   => __( 'Unable to complete the requested API security action.', 'ultraguard-security-suite' ),
             ],
         ] );
     }

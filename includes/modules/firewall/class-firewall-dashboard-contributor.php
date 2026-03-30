@@ -46,7 +46,7 @@ class FirewallDashboardContributor {
         // Stat card
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-threats-blocked',
-            'title'    => __( 'Threats Blocked', 'ultraguard-pro' ),
+            'title'    => __( 'Threats Blocked', 'ultraguard-security-suite' ),
             'value'    => $total_blocked,
             'format'   => 'number',
             'icon'     => 'dashicons-lock',
@@ -61,14 +61,14 @@ class FirewallDashboardContributor {
         do_action( 'ultraguard_dashboard_register_status', [
             'id'       => 'status-firewall',
             'icon'     => 'dashicons-shield',
-            'text'     => __( 'Firewall', 'ultraguard-pro' ),
-            'badge'    => [ 'text' => $enabled ? __( 'Active', 'ultraguard-pro' ) : __( 'Off', 'ultraguard-pro' ), 'badge_type' => $enabled ? 'success' : 'secondary' ],
+            'text'     => __( 'Firewall', 'ultraguard-security-suite' ),
+            'badge'    => [ 'text' => $enabled ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Off', 'ultraguard-security-suite' ), 'badge_type' => $enabled ? 'success' : 'secondary' ],
             'actions'  => [ [
                 'type' => 'button',
-                'text' => __( 'Manage', 'ultraguard-pro' ),
+                'text' => __( 'Manage', 'ultraguard-security-suite' ),
                 'button_style' => 'secondary',
                 'size'=>'small',
-                'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=firewall' )
+                'url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=firewall' )
                 ] ],
             'priority' => 10,
         ] );
@@ -76,20 +76,20 @@ class FirewallDashboardContributor {
         // Coverage bar
         do_action( 'ultraguard_dashboard_register_coverage', [
             'id'       => 'coverage-firewall',
-            'title'    => __( 'Firewall', 'ultraguard-pro' ),
+            'title'    => __( 'Firewall', 'ultraguard-security-suite' ),
             'value'    => $enabled ? 100 : 0,
             'max'      => 100,
             'status'   => $enabled ? 'success' : 'secondary',
-            'label'    => $active_rules . ' ' . __( 'active rules', 'ultraguard-pro' ),
+            'label'    => $active_rules . ' ' . __( 'active rules', 'ultraguard-security-suite' ),
             'priority' => 10,
         ] );
 
         // Quick tile
         do_action( 'ultraguard_dashboard_register_tile', [
-            'title'    => __( 'Firewall', 'ultraguard-pro' ),
+            'title'    => __( 'Firewall', 'ultraguard-security-suite' ),
             'icon'     => 'dashicons-shield',
-            'content'  => $enabled ? __( 'Active', 'ultraguard-pro' ) : __( 'Inactive', 'ultraguard-pro' ),
-            'footer'   => [ 'type' => 'button', 'text' => __( 'Open', 'ultraguard-pro' ), 'button_style' => 'secondary', 'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=firewall' ) ],
+            'content'  => $enabled ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Inactive', 'ultraguard-security-suite' ),
+            'footer'   => [ 'type' => 'button', 'text' => __( 'Open', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=firewall' ) ],
             'priority' => 10,
         ] );
     }

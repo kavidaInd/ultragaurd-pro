@@ -108,8 +108,8 @@ class FilecheckerModule extends AbstractModule {
         // Parent page — File Integrity Checker dashboard
         $admin->register_page( [
             'id'              => 'filechecker',
-            'page_title'      => __( 'File Integrity Checker', 'ultraguard-pro' ),
-            'menu_title'      => __( 'File Checker',           'ultraguard-pro' ),
+            'page_title'      => __( 'File Integrity Checker', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'File Checker',           'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ pages\FilecheckerDashboard::class, $this->plugin ],
             'is_parent'       => true,
@@ -121,40 +121,40 @@ class FilecheckerModule extends AbstractModule {
         $subpages = [
             [
                 'id'       => 'filechecker-monitoring',
-                'title'    => __( 'File Monitoring',         'ultraguard-pro' ),
-                'menu'     => __( 'File Monitoring',         'ultraguard-pro' ),
+                'title'    => __( 'File Monitoring',         'ultraguard-security-suite' ),
+                'menu'     => __( 'File Monitoring',         'ultraguard-security-suite' ),
                 'class'    => pages\FilecheckerMonitoring::class,
                 'priority' => 26,
                 'icon'     => 'dashicons-visibility',
             ],
             [
                 'id'       => 'filechecker-changes',
-                'title'    => __( 'File Changes',            'ultraguard-pro' ),
-                'menu'     => __( 'File Changes',            'ultraguard-pro' ),
+                'title'    => __( 'File Changes',            'ultraguard-security-suite' ),
+                'menu'     => __( 'File Changes',            'ultraguard-security-suite' ),
                 'class'    => pages\FilecheckerChanges::class,
                 'priority' => 27,
                 'icon'     => 'dashicons-update',
             ],
             [
                 'id'       => 'filechecker-quarantine',
-                'title'    => __( 'Quarantine',              'ultraguard-pro' ),
-                'menu'     => __( 'Quarantine',              'ultraguard-pro' ),
+                'title'    => __( 'Quarantine',              'ultraguard-security-suite' ),
+                'menu'     => __( 'Quarantine',              'ultraguard-security-suite' ),
                 'class'    => pages\FilecheckerQuarantine::class,
                 'priority' => 28,
                 'icon'     => 'dashicons-lock',
             ],
             [
                 'id'       => 'filechecker-history',
-                'title'    => __( 'Scan History',            'ultraguard-pro' ),
-                'menu'     => __( 'Scan History',            'ultraguard-pro' ),
+                'title'    => __( 'Scan History',            'ultraguard-security-suite' ),
+                'menu'     => __( 'Scan History',            'ultraguard-security-suite' ),
                 'class'    => pages\FilecheckerHistory::class,
                 'priority' => 29,
                 'icon'     => 'dashicons-backup',
             ],
             [
                 'id'       => 'filechecker-settings',
-                'title'    => __( 'File Checker Settings',   'ultraguard-pro' ),
-                'menu'     => __( 'Settings',                'ultraguard-pro' ),
+                'title'    => __( 'File Checker Settings',   'ultraguard-security-suite' ),
+                'menu'     => __( 'Settings',                'ultraguard-security-suite' ),
                 'class'    => pages\FilecheckerSettings::class,
                 'priority' => 30,
                 'icon'     => 'dashicons-admin-settings',
@@ -307,15 +307,15 @@ class FilecheckerModule extends AbstractModule {
             [
                 'nonce'  => $nonce,
                 'i18n'   => [
-                    'running'        => __( 'Runningâ¦',                             'ultraguard-pro' ),
-                    'scanning'       => __( 'Scanningâ¦',                            'ultraguard-pro' ),
-                    'idle'           => __( 'Idle',                                            'ultraguard-pro' ),
-                    'complete'       => __( 'Complete',                                        'ultraguard-pro' ),
-                    'cancelled'      => __( 'Cancelled',                                       'ultraguard-pro' ),
-                    'error'          => __( 'Error',                                           'ultraguard-pro' ),
-                    'scanComplete'   => __( 'Scan complete â results updated.',     'ultraguard-pro' ),
-                    'scanCancelled'  => __( 'Scan cancelled.',                                 'ultraguard-pro' ),
-                    'lostConnection' => __( 'Lost connection to scan. Please refresh the page.', 'ultraguard-pro' ),
+                    'running'        => __( 'Runningâ¦',                             'ultraguard-security-suite' ),
+                    'scanning'       => __( 'Scanningâ¦',                            'ultraguard-security-suite' ),
+                    'idle'           => __( 'Idle',                                            'ultraguard-security-suite' ),
+                    'complete'       => __( 'Complete',                                        'ultraguard-security-suite' ),
+                    'cancelled'      => __( 'Cancelled',                                       'ultraguard-security-suite' ),
+                    'error'          => __( 'Error',                                           'ultraguard-security-suite' ),
+                    'scanComplete'   => __( 'Scan complete â results updated.',     'ultraguard-security-suite' ),
+                    'scanCancelled'  => __( 'Scan cancelled.',                                 'ultraguard-security-suite' ),
+                    'lostConnection' => __( 'Lost connection to scan. Please refresh the page.', 'ultraguard-security-suite' ),
                 ],
             ]
         );
@@ -333,13 +333,13 @@ class FilecheckerModule extends AbstractModule {
     public function handle_rt_filechecker_progress(): void {
         if ( ! check_ajax_referer( 'ultraguard_admin_nonce', 'nonce', false ) ) {
             AjaxResponseBuilder::make()
-                ->nonceError( __( 'Security check failed.', 'ultraguard-pro' ) )
+                ->nonceError( __( 'Security check failed.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
 
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             AjaxResponseBuilder::make()
-                ->permissionError( __( 'Permission denied.', 'ultraguard-pro' ) )
+                ->permissionError( __( 'Permission denied.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
             return;
         }

@@ -104,8 +104,8 @@ class FirewallModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'firewall',
-            'page_title'      => __( 'Firewall', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Firewall', 'ultraguard-pro' ),
+            'page_title'      => __( 'Firewall', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Firewall', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ pages\FirewallDashboard::class, $this->plugin ],
             'is_parent'       => true,
@@ -115,12 +115,12 @@ class FirewallModule extends AbstractModule {
         ] );
 
         $subpages = [
-            [ 'id' => 'firewall-rules',           'title' => __( 'Firewall Rules',    'ultraguard-pro' ), 'menu' => __( 'Rules',            'ultraguard-pro' ), 'class' => pages\FirewallRules::class,           'p' => 20 ],
-            [ 'id' => 'firewall-logs',             'title' => __( 'Firewall Logs',     'ultraguard-pro' ), 'menu' => __( 'Logs',             'ultraguard-pro' ), 'class' => pages\FirewallLogs::class,            'p' => 30 ],
-            [ 'id' => 'firewall-ip-management',    'title' => __( 'IP Management',     'ultraguard-pro' ), 'menu' => __( 'IP Management',    'ultraguard-pro' ), 'class' => pages\FirewallIpManagement::class,    'p' => 35 ],
-            [ 'id' => 'firewall-country-blocking', 'title' => __( 'Country Blocking',  'ultraguard-pro' ), 'menu' => __( 'Country Blocking', 'ultraguard-pro' ), 'class' => pages\FirewallCountryBlocking::class, 'p' => 40 ],
-            [ 'id' => 'firewall-add-rules',        'title' => __( 'Add Rule',          'ultraguard-pro' ), 'menu' => __( 'Add Rule',         'ultraguard-pro' ), 'class' => pages\FirewallRulesAdd::class,        'p' => 45 ],
-            [ 'id' => 'firewall-settings',         'title' => __( 'Firewall Settings', 'ultraguard-pro' ), 'menu' => __( 'Settings',         'ultraguard-pro' ), 'class' => pages\FirewallSettings::class,        'p' => 50 ],
+            [ 'id' => 'firewall-rules',           'title' => __( 'Firewall Rules',    'ultraguard-security-suite' ), 'menu' => __( 'Rules',            'ultraguard-security-suite' ), 'class' => pages\FirewallRules::class,           'p' => 20 ],
+            [ 'id' => 'firewall-logs',             'title' => __( 'Firewall Logs',     'ultraguard-security-suite' ), 'menu' => __( 'Logs',             'ultraguard-security-suite' ), 'class' => pages\FirewallLogs::class,            'p' => 30 ],
+            [ 'id' => 'firewall-ip-management',    'title' => __( 'IP Management',     'ultraguard-security-suite' ), 'menu' => __( 'IP Management',    'ultraguard-security-suite' ), 'class' => pages\FirewallIpManagement::class,    'p' => 35 ],
+            [ 'id' => 'firewall-country-blocking', 'title' => __( 'Country Blocking',  'ultraguard-security-suite' ), 'menu' => __( 'Country Blocking', 'ultraguard-security-suite' ), 'class' => pages\FirewallCountryBlocking::class, 'p' => 40 ],
+            [ 'id' => 'firewall-add-rules',        'title' => __( 'Add Rule',          'ultraguard-security-suite' ), 'menu' => __( 'Add Rule',         'ultraguard-security-suite' ), 'class' => pages\FirewallRulesAdd::class,        'p' => 45 ],
+            [ 'id' => 'firewall-settings',         'title' => __( 'Firewall Settings', 'ultraguard-security-suite' ), 'menu' => __( 'Settings',         'ultraguard-security-suite' ), 'class' => pages\FirewallSettings::class,        'p' => 50 ],
         ];
 
         foreach ( $subpages as $p ) {
@@ -184,7 +184,7 @@ class FirewallModule extends AbstractModule {
     }
 
     public function add_compliance_sections( array $sections ): array {
-        $sections['firewall_rules'] = __( 'Firewall Rules', 'ultraguard-pro' );
+        $sections['firewall_rules'] = __( 'Firewall Rules', 'ultraguard-security-suite' );
         return $sections;
     }
 
@@ -206,7 +206,7 @@ class FirewallModule extends AbstractModule {
         $critical_rules = array_filter( $active_rules, static fn( array $row ): bool => ( $row['action'] ?? '' ) === 'block' );
 
         $sections['firewall_rules'] = [
-            'title'   => __( 'Firewall Rules', 'ultraguard-pro' ),
+            'title'   => __( 'Firewall Rules', 'ultraguard-security-suite' ),
             'content' => [
                 'summary'       => [
                     'active_rules'      => (int) $rules_table->count( [ 'is_active' => 1 ] ),
@@ -813,8 +813,8 @@ class FirewallModule extends AbstractModule {
             }
             $this->log_request( $ip, 'blocked', 'high', null, 'Login brute-force' );
             wp_die(
-                esc_html__( 'Too many login attempts. Please wait before trying again.', 'ultraguard-pro' ),
-                esc_html__( 'Access Denied', 'ultraguard-pro' ),
+                esc_html__( 'Too many login attempts. Please wait before trying again.', 'ultraguard-security-suite' ),
+                esc_html__( 'Access Denied', 'ultraguard-security-suite' ),
                 [ 'response' => 429 ]
             );
         }
@@ -1029,13 +1029,13 @@ class FirewallModule extends AbstractModule {
         $code    = str_contains( $reason, 'Rate limit' ) ? 429 : 403;
         $message = apply_filters(
             'ultraguard_firewall_block_message',
-            esc_html__( 'Access denied. Your request has been blocked by the security firewall.', 'ultraguard-pro' ),
+            esc_html__( 'Access denied. Your request has been blocked by the security firewall.', 'ultraguard-security-suite' ),
             $reason, $threat
         );
 
         status_header( $code );
         nocache_headers();
-        wp_die( esc_html( $message ), esc_html__( 'Access Denied', 'ultraguard-pro' ), [ 'response' => absint( $code ) ] );
+        wp_die( esc_html( $message ), esc_html__( 'Access Denied', 'ultraguard-security-suite' ), [ 'response' => absint( $code ) ] );
     }
 
     /**

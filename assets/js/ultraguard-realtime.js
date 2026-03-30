@@ -66,7 +66,7 @@
                 $('.ultraguard-batch-info').text('Batch ' + d.current_batch + ' of ' + d.total_batches);
             }
             if (d.phase_label && s) {
-                $('.ultraguard-progress-label').text(d.phase_label);
+                $('.ultraguard-security-suitegress-label').text(d.phase_label);
             }
             // Update class-based stat containers (legacy antivirus-page.js card)
             $('.ultraguard-stat-scanned-files  .ultraguard-stat-value, .ultraguard-stat-scanned-files  .ultraguard-metric-value').text(_f(d.files_scanned));
@@ -234,9 +234,9 @@
             var pct     = parseFloat(d.progress) || 0;
             var phase   = d.phase || '';
 
-            $('#db-scan-progress-bar .ultraguard-progress-bar').css('width', pct.toFixed(0) + '%').attr('aria-valuenow', pct.toFixed(0));
+            $('#db-scan-progress-bar .ultraguard-security-suitegress-bar').css('width', pct.toFixed(0) + '%').attr('aria-valuenow', pct.toFixed(0));
             $('#db-scan-progress-bar [data-rt-progress-label]').text(pct.toFixed(0) + '%');
-            $('#db-scan-progress-bar .ultraguard-progress-label').text('Scanning… ' + pct.toFixed(0) + '%');
+            $('#db-scan-progress-bar .ultraguard-security-suitegress-label').text('Scanning… ' + pct.toFixed(0) + '%');
             $('#db-scan-phase').text(phase || 'Preparing scan…');
 
             // Badge

@@ -28,7 +28,7 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     public function handle_generate(): void {
-        $this->require_pro_feature( 'compliance_reports', __( 'generate compliance reports', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'compliance_reports', __( 'generate compliance reports', 'ultraguard-security-suite' ) );
         $type      = sanitize_key( wp_unslash( $_POST['report_type'] ?? 'security_audit' ) );
         $title     = sanitize_text_field( wp_unslash( $_POST['report_title'] ?? '' ) );
         $date_from = sanitize_text_field( wp_unslash( $_POST['date_from'] ?? gmdate( 'Y-m-01' ) ) );
@@ -46,7 +46,7 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
         ] );
 
         if ( empty( $result['success'] ) ) {
-            $this->send_error( $result['message'] ?? __( 'Report generation failed.', 'ultraguard-pro' ), 500, 'generation_failed' );
+            $this->send_error( $result['message'] ?? __( 'Report generation failed.', 'ultraguard-security-suite' ), 500, 'generation_failed' );
         }
 
         // Return only the report ID and a page-reload instruction.
@@ -54,7 +54,7 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
         // a "Print / Download PDF" button that opens the print view.
         // No file_url or download_url in the response — browser handles printing.
         $this->send_success( [
-            'message'   => __( 'Report generated. Use the Print / Download PDF button to save it.', 'ultraguard-pro' ),
+            'message'   => __( 'Report generated. Use the Print / Download PDF button to save it.', 'ultraguard-security-suite' ),
             'report_id' => $result['report_id'],
             'reload'    => true,
         ] );
@@ -63,7 +63,7 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     public function handle_get_status(): void {
         $report = $this->get_report( absint( $_POST['report_id'] ?? 0 ) );
         if ( empty( $report ) ) {
-            $this->send_error( __( 'Report not found.', 'ultraguard-pro' ), 404, 'not_found' );
+            $this->send_error( __( 'Report not found.', 'ultraguard-security-suite' ), 404, 'not_found' );
         }
 
         $this->send_success( [ 'report' => $report ] );
@@ -84,7 +84,7 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
         }
 
         if ( empty( $report['file_path'] ) || ! file_exists( $report['file_path'] ) ) {
-            $this->send_error( __( 'The report file is unavailable.', 'ultraguard-pro' ), 404, 'missing_file' );
+            $this->send_error( __( 'The report file is unavailable.', 'ultraguard-security-suite' ), 404, 'missing_file' );
         }
 
         $mime = 'pdf' === ( $report['format'] ?? 'html' ) && 'pdf' === strtolower( pathinfo( $report['file_path'], PATHINFO_EXTENSION ) ) ? 'application/pdf' : 'text/html; charset=utf-8';
@@ -98,11 +98,11 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     public function handle_delete_report(): void {
-        $this->require_pro_feature( 'compliance_reports', __( 'manage generated compliance reports', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'compliance_reports', __( 'manage generated compliance reports', 'ultraguard-security-suite' ) );
         $report_id = absint( $_POST['report_id'] ?? 0 );
         $report    = $this->get_report( $report_id );
         if ( empty( $report ) ) {
-            $this->send_error( __( 'Report not found.', 'ultraguard-pro' ), 404, 'not_found' );
+            $this->send_error( __( 'Report not found.', 'ultraguard-security-suite' ), 404, 'not_found' );
         }
 
         if ( ! empty( $report['file_path'] ) && file_exists( $report['file_path'] ) ) {
@@ -111,14 +111,14 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
 
         $table = $this->t( 'generated_reports' );
         if ( ! $table || ! method_exists( $table, 'delete' ) || ! $table->delete( $report_id ) ) {
-            $this->send_error( __( 'Could not delete the report.', 'ultraguard-pro' ), 500, 'delete_failed' );
+            $this->send_error( __( 'Could not delete the report.', 'ultraguard-security-suite' ), 500, 'delete_failed' );
         }
 
-        $this->send_success( [ 'message' => __( 'Report deleted.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Report deleted.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_save_settings(): void {
-        $this->require_pro_feature( 'compliance_reports', __( 'save Compliance Reports settings', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'compliance_reports', __( 'save Compliance Reports settings', 'ultraguard-security-suite' ) );
 
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'compliance_reports_organization_name' => [ 'type' => 'text', 'default' => get_bloginfo( 'name' ) ],
@@ -134,7 +134,7 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
 
         $ok = $this->plugin->settings->save_module_settings( 'compliance_reports', $data );
         if ( ! $ok ) {
-            $this->send_error( __( 'Failed to save Compliance Reports settings.', 'ultraguard-pro' ), 500, 'save_failed' );
+            $this->send_error( __( 'Failed to save Compliance Reports settings.', 'ultraguard-security-suite' ), 500, 'save_failed' );
         }
 
         $module = $this->plugin->modules->get( 'compliance_reports' );
@@ -142,7 +142,7 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
             $module->maybe_setup_schedule();
         }
 
-        $this->send_success( [ 'message' => __( 'Compliance Reports settings saved.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Compliance Reports settings saved.', 'ultraguard-security-suite' ) ] );
     }
 
     private function get_download_url( int $report_id ): string {

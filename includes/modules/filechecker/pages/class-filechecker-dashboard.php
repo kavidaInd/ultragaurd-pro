@@ -71,16 +71,16 @@ class FilecheckerDashboard extends BasePage {
             'class'     => 'ultraguard-filechecker-dashboard-page',
 
             'header' => [
-                'title'    => __( 'File Integrity Checker', 'ultraguard-pro' ),
-                'subtitle' => __( 'Monitor file changes and detect unauthorised modifications across your WordPress installation.', 'ultraguard-pro' ),
+                'title'    => __( 'File Integrity Checker', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Monitor file changes and detect unauthorised modifications across your WordPress installation.', 'ultraguard-security-suite' ),
                 'badge'    => [
-                    'text'       => $is_scanning ? ( $scan_type . ' ' . __( 'Scan Running', 'ultraguard-pro' ) ) : __( 'Idle', 'ultraguard-pro' ),
+                    'text'       => $is_scanning ? ( $scan_type . ' ' . __( 'Scan Running', 'ultraguard-security-suite' ) ) : __( 'Idle', 'ultraguard-security-suite' ),
                     'badge_type' => $is_scanning ? 'info' : 'success',
                 ],
                 'actions' => [
                     [
                         'type'         => 'button',
-                        'text'         => __( 'Quick Scan', 'ultraguard-pro' ),
+                        'text'         => __( 'Quick Scan', 'ultraguard-security-suite' ),
                         'button_style' => 'primary',
                         'icon'         => 'dashicons-clock',
                         'disabled'     => $is_scanning,
@@ -91,14 +91,14 @@ class FilecheckerDashboard extends BasePage {
                     ],
                     [
                         'type'         => 'button',
-                        'text'         => __( 'Full System Scan', 'ultraguard-pro' ),
+                        'text'         => __( 'Full System Scan', 'ultraguard-security-suite' ),
                         'button_style' => 'secondary',
                         'icon'         => 'dashicons-search',
                         'disabled'     => $is_scanning,
                         'ajax'         => [
                             'action'  => 'ultraguard_fc_start_full_scan',
                             'nonce'   => $nonce,
-                            'confirm' => __( 'Start a full system integrity check? This may take several minutes.', 'ultraguard-pro' ),
+                            'confirm' => __( 'Start a full system integrity check? This may take several minutes.', 'ultraguard-security-suite' ),
                         ],
                     ],
                 ],
@@ -108,8 +108,8 @@ class FilecheckerDashboard extends BasePage {
                 // Pro upsell card — shown only to free users, auto-hidden for Pro
                 ! $is_pro ? $this->pro_upsell_card( 'file_integrity_scan' ) : [],
                 $preview_mode ? $this->soft_gated_preview_data_notice(
-                    __( 'File Integrity Checker', 'ultraguard-pro' ),
-                    __( 'These changed files, quarantine counts, and scan summaries are sample integrity records. Upgrade to scan your live filesystem and review real modifications safely.', 'ultraguard-pro' )
+                    __( 'File Integrity Checker', 'ultraguard-security-suite' ),
+                    __( 'These changed files, quarantine counts, and scan summaries are sample integrity records. Upgrade to scan your live filesystem and review real modifications safely.', 'ultraguard-security-suite' )
                 ) : [],
 
                 // Row 1 → stat cards
@@ -174,7 +174,7 @@ class FilecheckerDashboard extends BasePage {
                     'responsive'=> [ 'sm' => 12, 'md' => 6, 'lg' => 3 ],
                     'component' => [
                         'type'   => 'stat-card',
-                        'title'  => __( 'Total Files', 'ultraguard-pro' ),
+                        'title'  => __( 'Total Files', 'ultraguard-security-suite' ),
                         'value'  => $total,
                         'format' => 'number',
                         'icon'   => 'dashicons-media-document',
@@ -187,13 +187,13 @@ class FilecheckerDashboard extends BasePage {
                     'responsive'=> [ 'sm' => 12, 'md' => 6, 'lg' => 3 ],
                     'component' => [
                         'type'   => 'stat-card',
-                        'title'  => __( 'Changes Found', 'ultraguard-pro' ),
+                        'title'  => __( 'Changes Found', 'ultraguard-security-suite' ),
                         'value'  => $changes + $added,
                         'format' => 'number',
                         'icon'   => 'dashicons-warning',
                         'class'  => ( $changes + $added ) > 0 ? 'warning' : 'success',
                         'trend'  => $added > 0
-                            ? [ 'direction' => 'up', 'value' => $added, 'text' => __( 'new files', 'ultraguard-pro' ) ]
+                            ? [ 'direction' => 'up', 'value' => $added, 'text' => __( 'new files', 'ultraguard-security-suite' ) ]
                             : [],
                         'hide_when_empty' => true,
                     ],
@@ -203,7 +203,7 @@ class FilecheckerDashboard extends BasePage {
                     'responsive'=> [ 'sm' => 12, 'md' => 6, 'lg' => 3 ],
                     'component' => [
                         'type'   => 'stat-card',
-                        'title'  => __( 'Suspicious Files', 'ultraguard-pro' ),
+                        'title'  => __( 'Suspicious Files', 'ultraguard-security-suite' ),
                         'value'  => $suspicious,
                         'format' => 'number',
                         'icon'   => 'dashicons-shield-alt',
@@ -216,7 +216,7 @@ class FilecheckerDashboard extends BasePage {
                     'responsive'=> [ 'sm' => 12, 'md' => 6, 'lg' => 3 ],
                     'component' => [
                         'type'   => 'stat-card',
-                        'title'  => __( 'In Quarantine', 'ultraguard-pro' ),
+                        'title'  => __( 'In Quarantine', 'ultraguard-security-suite' ),
                         'value'  => $quarantine,
                         'format' => 'number',
                         'icon'   => 'dashicons-lock',
@@ -235,10 +235,10 @@ class FilecheckerDashboard extends BasePage {
         $card = [
             'type'  => 'card',
             'id'    => 'fc-scan-progress-card',
-            'title' => __( 'Scan Status', 'ultraguard-pro' ),
+            'title' => __( 'Scan Status', 'ultraguard-security-suite' ),
             'icon'  => 'dashicons-update',
             'badge' => [
-                'text'       => $is_scanning ? ( $scan_type . ' — ' . __( 'Running…', 'ultraguard-pro' ) ) : __( 'Idle', 'ultraguard-pro' ),
+                'text'       => $is_scanning ? ( $scan_type . ' — ' . __( 'Running…', 'ultraguard-security-suite' ) ) : __( 'Idle', 'ultraguard-security-suite' ),
                 'badge_type' => $is_scanning ? 'warning' : 'secondary',
             ],
             'data'  => [
@@ -254,8 +254,8 @@ class FilecheckerDashboard extends BasePage {
                     'striped'       => $is_scanning,
                     'label'         => $is_scanning
                         /* translators: %d: integer */
-                        ? sprintf( __( 'Scanning… %d%%', 'ultraguard-pro' ), $pct )
-                        : __( 'Scanning… 0%', 'ultraguard-pro' ),
+                        ? sprintf( __( 'Scanning… %d%%', 'ultraguard-security-suite' ), $pct )
+                        : __( 'Scanning… 0%', 'ultraguard-security-suite' ),
                     'show_value'    => true,
                 ],
                 [
@@ -264,17 +264,17 @@ class FilecheckerDashboard extends BasePage {
                     'items' => [
                         [
                             'icon'  => 'dashicons-update',
-                            'text'  => __( 'Live — Files', 'ultraguard-pro' ),
+                            'text'  => __( 'Live — Files', 'ultraguard-security-suite' ),
                             'badge' => [ 'text' => '0', 'badge_type' => 'info' ],
                         ],
                         [
                             'icon'  => 'dashicons-hammer',
-                            'text'  => __( 'Live — Changes', 'ultraguard-pro' ),
+                            'text'  => __( 'Live — Changes', 'ultraguard-security-suite' ),
                             'badge' => [ 'text' => '0', 'badge_type' => 'warning' ],
                         ],
                         [
                             'icon'  => 'dashicons-clock',
-                            'text'  => __( 'Live — Elapsed', 'ultraguard-pro' ),
+                            'text'  => __( 'Live — Elapsed', 'ultraguard-security-suite' ),
                             'badge' => [ 'text' => '0s', 'badge_type' => 'secondary' ],
                         ],
                     ],
@@ -287,7 +287,7 @@ class FilecheckerDashboard extends BasePage {
                 [
                     'type'    => 'paragraph',
                     'class'   => $is_scanning ? 'fc-hidden' : 'ug-scan-status-note',
-                    'content' => __( 'No scan in progress.', 'ultraguard-pro' ),
+                    'content' => __( 'No scan in progress.', 'ultraguard-security-suite' ),
                 ],
             ],
         ];
@@ -298,18 +298,18 @@ class FilecheckerDashboard extends BasePage {
                 'alignment' => 'center',
                 'buttons'   => [ [
                     'type'         => 'button',
-                    'text'         => __( 'Cancel Scan', 'ultraguard-pro' ),
+                    'text'         => __( 'Cancel Scan', 'ultraguard-security-suite' ),
                     'button_style' => 'warning',
                     'icon'         => 'dashicons-no',
                     'ajax'         => [
                         'action'  => 'ultraguard_fc_cancel_scan',
                         'nonce'   => $nonce,
-                        'confirm' => __( 'Cancel the running scan?', 'ultraguard-pro' ),
+                        'confirm' => __( 'Cancel the running scan?', 'ultraguard-security-suite' ),
                     ],
                 ] ],
             ];
         } else {
-            $card['footer'] = __( 'Use the header buttons to start a scan.', 'ultraguard-pro' );
+            $card['footer'] = __( 'Use the header buttons to start a scan.', 'ultraguard-security-suite' );
         }
 
         return $card;
@@ -340,7 +340,7 @@ class FilecheckerDashboard extends BasePage {
                 'actions'      => $this->row_actions( [
                     [
                         'type'         => 'button',
-                        'text'         => __( 'Approve', 'ultraguard-pro' ),
+                        'text'         => __( 'Approve', 'ultraguard-security-suite' ),
                         'button_style' => 'secondary',
                         'ajax'         => [
                             'action' => 'ultraguard_fc_approve_change',
@@ -355,12 +355,12 @@ class FilecheckerDashboard extends BasePage {
         return [
             'type'    => 'card',
             'id'      => 'fc-recent-changes-card',
-            'title'   => __( 'Recent File Changes', 'ultraguard-pro' ),
+            'title'   => __( 'Recent File Changes', 'ultraguard-security-suite' ),
             'icon'    => 'dashicons-warning',
             'actions' => [
                 $this->create_url_button(
-                    __( 'View All Changes', 'ultraguard-pro' ),
-                    admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=filechecker-changes' ),
+                    __( 'View All Changes', 'ultraguard-security-suite' ),
+                    admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=filechecker-changes' ),
                     'secondary',
                     'dashicons-external'
                 ),
@@ -370,17 +370,17 @@ class FilecheckerDashboard extends BasePage {
                     'type'       => 'data-table',
                     'id'         => 'fc-recent-changes-table',
                     'columns'    => [
-                        'file'     => [ 'title' => __( 'File',        'ultraguard-pro' ) ],
-                        'status'   => [ 'title' => __( 'Status',      'ultraguard-pro' ) ],
-                        'type'     => [ 'title' => __( 'Change Type', 'ultraguard-pro' ) ],
-                        'detected' => [ 'title' => __( 'Detected',    'ultraguard-pro' ) ],
-                        'actions'  => [ 'title' => __( 'Action',      'ultraguard-pro' ) ],
+                        'file'     => [ 'title' => __( 'File',        'ultraguard-security-suite' ) ],
+                        'status'   => [ 'title' => __( 'Status',      'ultraguard-security-suite' ) ],
+                        'type'     => [ 'title' => __( 'Change Type', 'ultraguard-security-suite' ) ],
+                        'detected' => [ 'title' => __( 'Detected',    'ultraguard-security-suite' ) ],
+                        'actions'  => [ 'title' => __( 'Action',      'ultraguard-security-suite' ) ],
                     ],
                     'data'        => $rows,
                     'pagination'  => [ 'enabled' => true, 'page_size' => 5 ],
                     'empty_state' => [
-                        'title'       => __( 'No file changes detected', 'ultraguard-pro' ),
-                        'description' => __( 'All monitored files are clean.', 'ultraguard-pro' ),
+                        'title'       => __( 'No file changes detected', 'ultraguard-security-suite' ),
+                        'description' => __( 'All monitored files are clean.', 'ultraguard-security-suite' ),
                     ],
                 ],
             ],
@@ -394,7 +394,7 @@ class FilecheckerDashboard extends BasePage {
         return [
             'type'  => 'card',
             'id'    => 'fc-quick-actions-card',
-            'title' => __( 'Quick Actions', 'ultraguard-pro' ),
+            'title' => __( 'Quick Actions', 'ultraguard-security-suite' ),
             'icon'  => 'dashicons-admin-tools',
             'data'  => [
                 [
@@ -403,7 +403,7 @@ class FilecheckerDashboard extends BasePage {
                     'buttons'   => [
                         [
                             'type'         => 'button',
-                            'text'         => __( 'Quick Scan', 'ultraguard-pro' ),
+                            'text'         => __( 'Quick Scan', 'ultraguard-security-suite' ),
                             'button_style' => 'primary',
                             'icon'         => 'dashicons-clock',
                             'disabled'     => $is_scanning,
@@ -411,29 +411,29 @@ class FilecheckerDashboard extends BasePage {
                         ],
                         [
                             'type'         => 'button',
-                            'text'         => __( 'Full Scan', 'ultraguard-pro' ),
+                            'text'         => __( 'Full Scan', 'ultraguard-security-suite' ),
                             'button_style' => 'secondary',
                             'icon'         => 'dashicons-search',
                             'disabled'     => $is_scanning,
                             'ajax'         => [
                                 'action'  => 'ultraguard_fc_start_full_scan',
                                 'nonce'   => $nonce,
-                                'confirm' => __( 'Start full scan?', 'ultraguard-pro' ),
+                                'confirm' => __( 'Start full scan?', 'ultraguard-security-suite' ),
                             ],
                         ],
                         $this->create_url_button(
-                            __( 'File Monitoring', 'ultraguard-pro' ),
-                            admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=filechecker-monitoring' ),
+                            __( 'File Monitoring', 'ultraguard-security-suite' ),
+                            admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=filechecker-monitoring' ),
                             'secondary', 'dashicons-visibility'
                         ),
                         $this->create_url_button(
-                            __( 'Quarantine', 'ultraguard-pro' ),
-                            admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=filechecker-quarantine' ),
+                            __( 'Quarantine', 'ultraguard-security-suite' ),
+                            admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=filechecker-quarantine' ),
                             'secondary', 'dashicons-lock'
                         ),
                         $this->create_url_button(
-                            __( 'Settings', 'ultraguard-pro' ),
-                            admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=filechecker-settings' ),
+                            __( 'Settings', 'ultraguard-security-suite' ),
+                            admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=filechecker-settings' ),
                             'secondary', 'dashicons-admin-settings'
                         ),
                     ],
@@ -456,23 +456,23 @@ class FilecheckerDashboard extends BasePage {
         return [
             'type'  => 'card',
             'id'    => 'fc-status-card',
-            'title' => __( 'System Status', 'ultraguard-pro' ),
+            'title' => __( 'System Status', 'ultraguard-security-suite' ),
             'icon'  => 'dashicons-yes-alt',
             'badge' => [
-                'text'       => $enabled ? __( 'Active', 'ultraguard-pro' ) : __( 'Disabled', 'ultraguard-pro' ),
+                'text'       => $enabled ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Disabled', 'ultraguard-security-suite' ),
                 'badge_type' => $enabled ? 'success' : 'secondary',
             ],
             'data'  => [
                 [
                     'type'  => 'list',
                     'items' => [
-                        [ 'icon' => 'dashicons-visibility',    'text' => __( 'Monitoring',   'ultraguard-pro' ), 'badge' => [ 'text' => $enabled  ? __( 'Active',    'ultraguard-pro' ) : __( 'Off',      'ultraguard-pro' ), 'badge_type' => $enabled  ? 'success' : 'secondary' ] ],
-                        [ 'icon' => 'dashicons-wordpress',     'text' => __( 'WP Core',      'ultraguard-pro' ), 'badge' => [ 'text' => $core     ? __( 'Monitored', 'ultraguard-pro' ) : __( 'Skipped',  'ultraguard-pro' ), 'badge_type' => $core     ? 'success' : 'secondary' ] ],
-                        [ 'icon' => 'dashicons-admin-plugins', 'text' => __( 'Plugins',      'ultraguard-pro' ), 'badge' => [ 'text' => $plugins  ? __( 'Monitored', 'ultraguard-pro' ) : __( 'Skipped',  'ultraguard-pro' ), 'badge_type' => $plugins  ? 'success' : 'secondary' ] ],
-                        [ 'icon' => 'dashicons-admin-appearance','text'=> __( 'Themes',      'ultraguard-pro' ), 'badge' => [ 'text' => $themes   ? __( 'Monitored', 'ultraguard-pro' ) : __( 'Skipped',  'ultraguard-pro' ), 'badge_type' => $themes   ? 'success' : 'secondary' ] ],
-                        [ 'icon' => 'dashicons-shield-alt',    'text' => __( 'Malware Scan', 'ultraguard-pro' ), 'badge' => [ 'text' => $malware  ? __( 'Enabled',   'ultraguard-pro' ) : __( 'Disabled', 'ultraguard-pro' ), 'badge_type' => $malware  ? 'success' : 'secondary' ] ],
-                        [ 'icon' => 'dashicons-clock',         'text' => __( 'Schedule',     'ultraguard-pro' ), 'badge' => [ 'text' => ucfirst( $schedule ), 'badge_type' => 'info' ] ],
-                        [ 'icon' => 'dashicons-backup',        'text' => __( 'Last Scan',    'ultraguard-pro' ), 'badge' => [ 'text' => $last_scan ? $this->format_time_ago( $last_scan ) : __( 'Never', 'ultraguard-pro' ), 'badge_type' => 'secondary' ] ],
+                        [ 'icon' => 'dashicons-visibility',    'text' => __( 'Monitoring',   'ultraguard-security-suite' ), 'badge' => [ 'text' => $enabled  ? __( 'Active',    'ultraguard-security-suite' ) : __( 'Off',      'ultraguard-security-suite' ), 'badge_type' => $enabled  ? 'success' : 'secondary' ] ],
+                        [ 'icon' => 'dashicons-wordpress',     'text' => __( 'WP Core',      'ultraguard-security-suite' ), 'badge' => [ 'text' => $core     ? __( 'Monitored', 'ultraguard-security-suite' ) : __( 'Skipped',  'ultraguard-security-suite' ), 'badge_type' => $core     ? 'success' : 'secondary' ] ],
+                        [ 'icon' => 'dashicons-admin-plugins', 'text' => __( 'Plugins',      'ultraguard-security-suite' ), 'badge' => [ 'text' => $plugins  ? __( 'Monitored', 'ultraguard-security-suite' ) : __( 'Skipped',  'ultraguard-security-suite' ), 'badge_type' => $plugins  ? 'success' : 'secondary' ] ],
+                        [ 'icon' => 'dashicons-admin-appearance','text'=> __( 'Themes',      'ultraguard-security-suite' ), 'badge' => [ 'text' => $themes   ? __( 'Monitored', 'ultraguard-security-suite' ) : __( 'Skipped',  'ultraguard-security-suite' ), 'badge_type' => $themes   ? 'success' : 'secondary' ] ],
+                        [ 'icon' => 'dashicons-shield-alt',    'text' => __( 'Malware Scan', 'ultraguard-security-suite' ), 'badge' => [ 'text' => $malware  ? __( 'Enabled',   'ultraguard-security-suite' ) : __( 'Disabled', 'ultraguard-security-suite' ), 'badge_type' => $malware  ? 'success' : 'secondary' ] ],
+                        [ 'icon' => 'dashicons-clock',         'text' => __( 'Schedule',     'ultraguard-security-suite' ), 'badge' => [ 'text' => ucfirst( $schedule ), 'badge_type' => 'info' ] ],
+                        [ 'icon' => 'dashicons-backup',        'text' => __( 'Last Scan',    'ultraguard-security-suite' ), 'badge' => [ 'text' => $last_scan ? $this->format_time_ago( $last_scan ) : __( 'Never', 'ultraguard-security-suite' ), 'badge_type' => 'secondary' ] ],
                     ],
                 ],
             ],
@@ -484,23 +484,23 @@ class FilecheckerDashboard extends BasePage {
      */
     private function navigation_card(): array {
         $pages = [
-            [ 'dashicons-visibility',   __( 'File Monitoring', 'ultraguard-pro' ), 'filechecker-monitoring' ],
-            [ 'dashicons-edit',         __( 'File Changes',    'ultraguard-pro' ), 'filechecker-changes'    ],
-            [ 'dashicons-lock',         __( 'Quarantine',      'ultraguard-pro' ), 'filechecker-quarantine' ],
-            [ 'dashicons-backup',       __( 'Scan History',    'ultraguard-pro' ), 'filechecker-history'    ],
-            [ 'dashicons-admin-settings',__( 'Settings',       'ultraguard-pro' ), 'filechecker-settings'   ],
+            [ 'dashicons-visibility',   __( 'File Monitoring', 'ultraguard-security-suite' ), 'filechecker-monitoring' ],
+            [ 'dashicons-edit',         __( 'File Changes',    'ultraguard-security-suite' ), 'filechecker-changes'    ],
+            [ 'dashicons-lock',         __( 'Quarantine',      'ultraguard-security-suite' ), 'filechecker-quarantine' ],
+            [ 'dashicons-backup',       __( 'Scan History',    'ultraguard-security-suite' ), 'filechecker-history'    ],
+            [ 'dashicons-admin-settings',__( 'Settings',       'ultraguard-security-suite' ), 'filechecker-settings'   ],
         ];
 
         $items = array_map( fn( $p ) => [
             'icon'    => $p[0],
             'text'    => $p[1],
-            'actions' => [ $this->create_url_button( __( 'View', 'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=' . $p[2] ), 'secondary' ) ],
+            'actions' => [ $this->create_url_button( __( 'View', 'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=' . $p[2] ), 'secondary' ) ],
         ], $pages );
 
         return [
             'type'  => 'card',
             'id'    => 'fc-nav-card',
-            'title' => __( 'Navigate', 'ultraguard-pro' ),
+            'title' => __( 'Navigate', 'ultraguard-security-suite' ),
             'icon'  => 'dashicons-admin-links',
             'data'  => [ [ 'type' => 'list', 'items' => $items ] ],
         ];
@@ -521,7 +521,7 @@ class FilecheckerDashboard extends BasePage {
         return [
             'type'  => 'card',
             'id'    => 'fc-breakdown-card',
-            'title' => __( 'File Breakdown', 'ultraguard-pro' ),
+            'title' => __( 'File Breakdown', 'ultraguard-security-suite' ),
             'icon'  => 'dashicons-chart-pie',
             'data'  => [
                 [
@@ -529,11 +529,11 @@ class FilecheckerDashboard extends BasePage {
                     'chart_type' => 'doughnut',
                     'height'     => '200px',
                     'labels'     => [
-                        __( 'Clean',       'ultraguard-pro' ),
-                        __( 'Modified',    'ultraguard-pro' ),
-                        __( 'Added',       'ultraguard-pro' ),
-                        __( 'Suspicious',  'ultraguard-pro' ),
-                        __( 'Quarantine',  'ultraguard-pro' ),
+                        __( 'Clean',       'ultraguard-security-suite' ),
+                        __( 'Modified',    'ultraguard-security-suite' ),
+                        __( 'Added',       'ultraguard-security-suite' ),
+                        __( 'Suspicious',  'ultraguard-security-suite' ),
+                        __( 'Quarantine',  'ultraguard-security-suite' ),
                     ],
                     'datasets'   => [
                         [

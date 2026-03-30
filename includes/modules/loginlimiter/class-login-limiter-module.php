@@ -120,8 +120,8 @@ class LoginLimiterModule extends AbstractModule {
         // Parent page — Login Protection dashboard
         $admin->register_page( [
             'id'              => 'login-limiter',
-            'page_title'      => __( 'Login Protection', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Login Limiter',   'ultraguard-pro' ),
+            'page_title'      => __( 'Login Protection', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Login Limiter',   'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ pages\LoginLimiterDashboard::class, $this->plugin ],
             'is_parent'       => true,
@@ -133,32 +133,32 @@ class LoginLimiterModule extends AbstractModule {
         $subpages = [
             [
                 'id'    => 'login-attempts',
-                'title' => __( 'Login Attempts',        'ultraguard-pro' ),
-                'menu'  => __( 'Login Attempts',        'ultraguard-pro' ),
+                'title' => __( 'Login Attempts',        'ultraguard-security-suite' ),
+                'menu'  => __( 'Login Attempts',        'ultraguard-security-suite' ),
                 'class' => pages\LoginAttemptsPage::class,
                 'p'     => 16,
                 'icon'  => 'dashicons-chart-bar',
             ],
             [
                 'id'    => 'ip-management',
-                'title' => __( 'IP Management',         'ultraguard-pro' ),
-                'menu'  => __( 'IP Management',         'ultraguard-pro' ),
+                'title' => __( 'IP Management',         'ultraguard-security-suite' ),
+                'menu'  => __( 'IP Management',         'ultraguard-security-suite' ),
                 'class' => pages\IpManagementPage::class,
                 'p'     => 17,
                 'icon'  => 'dashicons-networking',
             ],
             [
                 'id'    => 'lockouts',
-                'title' => __( 'Lockouts',              'ultraguard-pro' ),
-                'menu'  => __( 'Lockouts',              'ultraguard-pro' ),
+                'title' => __( 'Lockouts',              'ultraguard-security-suite' ),
+                'menu'  => __( 'Lockouts',              'ultraguard-security-suite' ),
                 'class' => pages\LockoutsPage::class,
                 'p'     => 18,
                 'icon'  => 'dashicons-dismiss',
             ],
             [
                 'id'    => 'login-limiter-settings',
-                'title' => __( 'Login Limiter Settings','ultraguard-pro' ),
-                'menu'  => __( 'Settings',              'ultraguard-pro' ),
+                'title' => __( 'Login Limiter Settings','ultraguard-security-suite' ),
+                'menu'  => __( 'Settings',              'ultraguard-security-suite' ),
                 'class' => pages\LoginLimiterSettingsPage::class,
                 'p'     => 19,
                 'icon'  => 'dashicons-admin-settings',
@@ -181,7 +181,7 @@ class LoginLimiterModule extends AbstractModule {
     }
 
     public function add_compliance_sections( array $sections ): array {
-        $sections['authentication_events'] = __( 'Authentication Events', 'ultraguard-pro' );
+        $sections['authentication_events'] = __( 'Authentication Events', 'ultraguard-security-suite' );
         return $sections;
     }
 
@@ -206,7 +206,7 @@ class LoginLimiterModule extends AbstractModule {
         $recent = method_exists( $attempts_table, 'get_recent' ) ? $attempts_table->get_recent( 15 ) : $attempts_table->get_by( [], 15, 'created_at', 'DESC' );
 
         $section = $sections['authentication_events'] ?? [
-            'title'   => __( 'Authentication Events', 'ultraguard-pro' ),
+            'title'   => __( 'Authentication Events', 'ultraguard-security-suite' ),
             'content' => [],
         ];
 
@@ -248,8 +248,8 @@ class LoginLimiterModule extends AbstractModule {
         if ( is_user_logged_in() && \UltraguardPro\ultraguard_current_user_can_manage() ) { return; }
             status_header( 403 );
             wp_die(
-                esc_html__( 'Access denied. Your IP address has been flagged by UltraGuard threat intelligence.', 'ultraguard-pro' ),
-                esc_html__( 'Access Denied', 'ultraguard-pro' ),
+                esc_html__( 'Access denied. Your IP address has been flagged by UltraGuard threat intelligence.', 'ultraguard-security-suite' ),
+                esc_html__( 'Access Denied', 'ultraguard-security-suite' ),
                 [ 'response' => 403 ]
             );
         }
@@ -279,9 +279,9 @@ class LoginLimiterModule extends AbstractModule {
         wp_die(
             esc_html( apply_filters(
                 'ultraguard_lockout_message',
-                __( 'Too many failed login attempts. Please try again later.', 'ultraguard-pro' )
+                __( 'Too many failed login attempts. Please try again later.', 'ultraguard-security-suite' )
             ) ),
-            esc_html__( 'Access Denied', 'ultraguard-pro' ),
+            esc_html__( 'Access Denied', 'ultraguard-security-suite' ),
             [ 'response' => 403 ]
         );
     }
@@ -395,8 +395,8 @@ class LoginLimiterModule extends AbstractModule {
      */
     public function maybe_hide_errors( string $error_html ): string {
         if ( $this->option( 'loginlimiter_hide_errors', true ) ) {
-            return '<strong>' . esc_html__( 'Error:', 'ultraguard-pro' ) . '</strong> '
-                 . esc_html__( 'Invalid credentials. Please try again.', 'ultraguard-pro' );
+            return '<strong>' . esc_html__( 'Error:', 'ultraguard-security-suite' ) . '</strong> '
+                 . esc_html__( 'Invalid credentials. Please try again.', 'ultraguard-security-suite' );
         }
         return $error_html;
     }
@@ -473,7 +473,7 @@ class LoginLimiterModule extends AbstractModule {
         if ( ! $captcha->verify( $token ) ) {
             return new WP_Error(
                 'ultraguard_captcha_failed',
-                __( '<strong>Error:</strong> CAPTCHA verification failed. Please try again.', 'ultraguard-pro' )
+                __( '<strong>Error:</strong> CAPTCHA verification failed. Please try again.', 'ultraguard-security-suite' )
             );
         }
 

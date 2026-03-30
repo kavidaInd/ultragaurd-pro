@@ -31,7 +31,7 @@ class TwoFactorAjax extends AbstractAjaxHandler {
 
     public function handle_setup_begin(): void {
         $this->verify();
-        $this->require_pro_feature( 'all_users_2fa', __( 'start the two-factor setup wizard', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'all_users_2fa', __( 'start the two-factor setup wizard', 'ultraguard-security-suite' ) );
 
         $user         = wp_get_current_user();
         $secret       = $this->engine()->generate_secret();
@@ -49,37 +49,37 @@ class TwoFactorAjax extends AbstractAjaxHandler {
             // We generate the QR code locally so the TOTP secret is never sent to a third-party API.
             'qr_datauri'   => $this->engine()->generate_qr_datauri( $secret, $user->user_login, $issuer ),
             'backup_codes' => $backup_codes,
-            'message'      => __( 'Authenticator setup started.', 'ultraguard-pro' ),
+            'message'      => __( 'Authenticator setup started.', 'ultraguard-security-suite' ),
         ] );
     }
 
     public function handle_setup_verify(): void {
         $this->verify();
-        $this->require_pro_feature( 'all_users_2fa', __( 'verify a two-factor setup code', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'all_users_2fa', __( 'verify a two-factor setup code', 'ultraguard-security-suite' ) );
 
         $code  = sanitize_text_field( wp_unslash( $_POST['code'] ?? '' ) );
         $setup = get_transient( 'ultraguard_2fa_setup_' . get_current_user_id() );
 
         if ( empty( $setup['secret'] ) ) {
-            $this->send_error( __( 'Setup session expired. Start again.', 'ultraguard-pro' ), 400, 'setup_expired' );
+            $this->send_error( __( 'Setup session expired. Start again.', 'ultraguard-security-suite' ), 400, 'setup_expired' );
         }
 
         if ( ! $this->engine()->verify_code( $setup['secret'], $code, 0 ) ) {
-            $this->send_error( __( 'The code was invalid. Please try again.', 'ultraguard-pro' ), 403, 'invalid_code' );
+            $this->send_error( __( 'The code was invalid. Please try again.', 'ultraguard-security-suite' ), 403, 'invalid_code' );
         }
 
-        $this->send_success( [ 'message' => __( 'Code verified.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Code verified.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_setup_complete(): void {
         $this->verify();
-        $this->require_pro_feature( 'all_users_2fa', __( 'enable two-factor authentication', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'all_users_2fa', __( 'enable two-factor authentication', 'ultraguard-security-suite' ) );
 
         $table = $this->t( 'totp_credentials' );
         $setup = get_transient( 'ultraguard_2fa_setup_' . get_current_user_id() );
 
         if ( ! $table || empty( $setup['secret'] ) ) {
-            $this->send_error( __( 'Unable to save two-factor setup.', 'ultraguard-pro' ), 500, 'setup_missing' );
+            $this->send_error( __( 'Unable to save two-factor setup.', 'ultraguard-security-suite' ), 500, 'setup_missing' );
         }
 
         $table->upsert_user( get_current_user_id(), [
@@ -96,45 +96,45 @@ class TwoFactorAjax extends AbstractAjaxHandler {
         delete_transient( 'ultraguard_2fa_setup_' . get_current_user_id() );
         do_action( 'ultraguard_pro/two_factor/enabled', get_current_user_id(), [ 'source' => 'setup_complete' ] );
 
-        $this->send_success( [ 'message' => __( 'Two-factor authentication enabled.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Two-factor authentication enabled.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_disable(): void {
         $this->verify();
-        $this->require_pro_feature( 'all_users_2fa', __( 'disable two-factor authentication', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'all_users_2fa', __( 'disable two-factor authentication', 'ultraguard-security-suite' ) );
 
         $password = sanitize_text_field( wp_unslash( $_POST['password'] ?? '' ) );
         $user     = wp_get_current_user();
 
         if ( ! wp_check_password( $password, $user->user_pass, $user->ID ) ) {
-            $this->send_error( __( 'Password confirmation failed.', 'ultraguard-pro' ), 403, 'password_failed' );
+            $this->send_error( __( 'Password confirmation failed.', 'ultraguard-security-suite' ), 403, 'password_failed' );
         }
 
         $table = $this->t( 'totp_credentials' );
         if ( ! $table || ! $table->disable_for_user( $user->ID ) ) {
-            $this->send_error( __( 'Unable to disable two-factor authentication.', 'ultraguard-pro' ), 500, 'disable_failed' );
+            $this->send_error( __( 'Unable to disable two-factor authentication.', 'ultraguard-security-suite' ), 500, 'disable_failed' );
         }
 
         do_action( 'ultraguard_pro/two_factor/disabled', $user->ID, [ 'source' => 'self_service' ] );
-        $this->send_success( [ 'message' => __( 'Two-factor authentication disabled.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Two-factor authentication disabled.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_regenerate_backup(): void {
         $this->verify();
-        $this->require_pro_feature( 'all_users_2fa', __( 'regenerate backup codes', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'all_users_2fa', __( 'regenerate backup codes', 'ultraguard-security-suite' ) );
 
         $count = (int) $this->plugin->settings->get_option( 'two_factor_backup_code_count', 8 );
         $codes = $this->engine()->generate_backup_codes( $count );
         $table = $this->t( 'totp_credentials' );
 
         if ( ! $table || ! $table->replace_backup_codes( get_current_user_id(), $this->engine()->hash_backup_codes( $codes ) ) ) {
-            $this->send_error( __( 'Unable to regenerate backup codes.', 'ultraguard-pro' ), 500, 'backup_failed' );
+            $this->send_error( __( 'Unable to regenerate backup codes.', 'ultraguard-security-suite' ), 500, 'backup_failed' );
         }
 
         do_action( 'ultraguard_pro/two_factor/backup_regenerated', get_current_user_id(), [ 'source' => 'user_request' ] );
 
         $this->send_success( [
-            'message'      => __( 'Backup codes regenerated.', 'ultraguard-pro' ),
+            'message'      => __( 'Backup codes regenerated.', 'ultraguard-security-suite' ),
             'backup_codes' => $codes,
         ] );
     }
@@ -149,11 +149,11 @@ class TwoFactorAjax extends AbstractAjaxHandler {
         $table   = $this->t( 'totp_credentials' );
 
         if ( ! $pending || ! $table ) {
-            $this->send_error( __( 'Verification session expired.', 'ultraguard-pro' ), 403, 'session_expired' );
+            $this->send_error( __( 'Verification session expired.', 'ultraguard-security-suite' ), 403, 'session_expired' );
         }
 
         if ( $table->is_locked( (int) $pending['user_id'] ) ) {
-            $this->send_error( __( 'Too many invalid codes. Please wait before trying again.', 'ultraguard-pro' ), 423, 'locked' );
+            $this->send_error( __( 'Too many invalid codes. Please wait before trying again.', 'ultraguard-security-suite' ), 423, 'locked' );
         }
 
         $row    = $table->get_for_user( (int) $pending['user_id'] );
@@ -168,7 +168,7 @@ class TwoFactorAjax extends AbstractAjaxHandler {
                 do_action( 'ultraguard_pro/two_factor/account_locked', (int) $pending['user_id'], [ 'source' => 'totp' ] );
             }
 
-            $this->send_error( __( 'Invalid authentication code.', 'ultraguard-pro' ), 403, 'invalid_code' );
+            $this->send_error( __( 'Invalid authentication code.', 'ultraguard-security-suite' ), 403, 'invalid_code' );
         }
 
         $table->mark_verified( (int) $pending['user_id'], $code );
@@ -176,7 +176,7 @@ class TwoFactorAjax extends AbstractAjaxHandler {
         $module->complete_pending_login( $token, ! empty( $pending['remember'] ) );
 
         $redirect = apply_filters( 'login_redirect', admin_url(), '', get_userdata( (int) $pending['user_id'] ) );
-        $this->send_success( [ 'message' => __( 'Verification successful.', 'ultraguard-pro' ), 'redirect' => esc_url_raw( $redirect ) ] );
+        $this->send_success( [ 'message' => __( 'Verification successful.', 'ultraguard-security-suite' ), 'redirect' => esc_url_raw( $redirect ) ] );
     }
 
     public function handle_verify_backup(): void {
@@ -189,13 +189,13 @@ class TwoFactorAjax extends AbstractAjaxHandler {
         $table   = $this->t( 'totp_credentials' );
 
         if ( ! $pending || ! $table ) {
-            $this->send_error( __( 'Verification session expired.', 'ultraguard-pro' ), 403, 'session_expired' );
+            $this->send_error( __( 'Verification session expired.', 'ultraguard-security-suite' ), 403, 'session_expired' );
         }
 
         if ( ! $this->engine()->verify_backup_code( (int) $pending['user_id'], $code ) ) {
             $this->engine()->record_metric( 'failure' );
             $table->record_failed_attempt( (int) $pending['user_id'] );
-            $this->send_error( __( 'Invalid backup code.', 'ultraguard-pro' ), 403, 'invalid_backup' );
+            $this->send_error( __( 'Invalid backup code.', 'ultraguard-security-suite' ), 403, 'invalid_backup' );
         }
 
         $table->mark_verified( (int) $pending['user_id'], 'backup' );
@@ -203,20 +203,20 @@ class TwoFactorAjax extends AbstractAjaxHandler {
         $module->complete_pending_login( $token, ! empty( $pending['remember'] ) );
 
         $redirect = apply_filters( 'login_redirect', admin_url(), '', get_userdata( (int) $pending['user_id'] ) );
-        $this->send_success( [ 'message' => __( 'Backup code accepted.', 'ultraguard-pro' ), 'redirect' => esc_url_raw( $redirect ) ] );
+        $this->send_success( [ 'message' => __( 'Backup code accepted.', 'ultraguard-security-suite' ), 'redirect' => esc_url_raw( $redirect ) ] );
     }
 
     public function handle_save_settings(): void {
-        $this->require_pro_feature( 'all_users_2fa', __( 'save authenticator settings', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'all_users_2fa', __( 'save authenticator settings', 'ultraguard-security-suite' ) );
 
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), $this->field_schema() );
         $ok   = $this->plugin->settings->save_module_settings( 'two_factor', $data );
 
         if ( ! $ok ) {
-            $this->send_error( __( 'Failed to save two-factor settings.', 'ultraguard-pro' ), 500, 'save_failed' );
+            $this->send_error( __( 'Failed to save two-factor settings.', 'ultraguard-security-suite' ), 500, 'save_failed' );
         }
 
-        $this->send_success( [ 'message' => __( 'Two-factor settings saved.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Two-factor settings saved.', 'ultraguard-security-suite' ) ] );
     }
 
     private function engine(): TwoFactorEngine {

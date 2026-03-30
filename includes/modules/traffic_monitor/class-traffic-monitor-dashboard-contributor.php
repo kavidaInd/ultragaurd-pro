@@ -28,7 +28,7 @@ class TrafficMonitorDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-traffic-requests-24h',
-            'title'    => __( 'Traffic Requests', 'ultraguard-pro' ),
+            'title'    => __( 'Traffic Requests', 'ultraguard-security-suite' ),
             'value'    => $stats['total_requests'],
             'format'   => 'number',
             'icon'     => 'dashicons-chart-area',
@@ -41,7 +41,7 @@ class TrafficMonitorDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-traffic-threats-24h',
-            'title'    => __( 'Traffic Threats', 'ultraguard-pro' ),
+            'title'    => __( 'Traffic Threats', 'ultraguard-security-suite' ),
             'value'    => $stats['threats'],
             'format'   => 'number',
             'icon'     => 'dashicons-warning',
@@ -54,7 +54,7 @@ class TrafficMonitorDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-traffic-blocked-24h',
-            'title'    => __( 'Blocked Traffic', 'ultraguard-pro' ),
+            'title'    => __( 'Blocked Traffic', 'ultraguard-security-suite' ),
             'value'    => $stats['blocked'],
             'format'   => 'number',
             'icon'     => 'dashicons-shield',
@@ -68,9 +68,9 @@ class TrafficMonitorDashboardContributor {
         do_action( 'ultraguard_dashboard_register_status', [
             'id'      => 'status-traffic-monitor',
             'icon'    => 'dashicons-chart-area',
-            'text'    => __( 'Live Traffic Monitor', 'ultraguard-pro' ),
+            'text'    => __( 'Live Traffic Monitor', 'ultraguard-security-suite' ),
             'badge'   => [
-                'text'       => $this->plugin->settings->get_option( 'traffic_monitor_enabled', true ) ? __( 'Active', 'ultraguard-pro' ) : __( 'Disabled', 'ultraguard-pro' ),
+                'text'       => $this->plugin->settings->get_option( 'traffic_monitor_enabled', true ) ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Disabled', 'ultraguard-security-suite' ),
                 'badge_type' => $this->plugin->settings->get_option( 'traffic_monitor_enabled', true ) ? 'success' : 'secondary',
             ],
             'actions' => [
@@ -78,8 +78,8 @@ class TrafficMonitorDashboardContributor {
                     'type' => 'button',
                     'button_style' => 'secondary',
                     'size'  => 'small',
-                    'text' => __( 'Open', 'ultraguard-pro' ),
-                    'url'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=traffic-monitor' ),
+                    'text' => __( 'Open', 'ultraguard-security-suite' ),
+                    'url'  => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=traffic-monitor' ),
                 ],
             ],
         ] );

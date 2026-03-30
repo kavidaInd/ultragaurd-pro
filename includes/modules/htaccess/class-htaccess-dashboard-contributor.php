@@ -73,7 +73,7 @@ class HtaccessDashboardContributor {
 		// ── Stat card: Security Score ─────────────────────────────────────────
 //		do_action( 'ultraguard_dashboard_register_stat', [
 //			'id'       => 'stat-htaccess-score',
-//			'title'    => __( '.htaccess Score', 'ultraguard-pro' ),
+//			'title'    => __( '.htaccess Score', 'ultraguard-security-suite' ),
 //			'value'    => $score,
 //			'format'   => 'number',
 //			'icon'     => 'dashicons-media-code',
@@ -88,34 +88,34 @@ class HtaccessDashboardContributor {
 		do_action( 'ultraguard_dashboard_register_status', [
 			'id'      => 'status-htaccess',
 			'icon'    => 'dashicons-media-code',
-			'text'    => __( '.htaccess Manager', 'ultraguard-pro' ),
+			'text'    => __( '.htaccess Manager', 'ultraguard-security-suite' ),
 			'badge'   => [
-				'text'       => $exists ? ( $writable ? __( 'Writable', 'ultraguard-pro' ) : __( 'Read-only', 'ultraguard-pro' ) ) : __( 'Missing', 'ultraguard-pro' ),
+				'text'       => $exists ? ( $writable ? __( 'Writable', 'ultraguard-security-suite' ) : __( 'Read-only', 'ultraguard-security-suite' ) ) : __( 'Missing', 'ultraguard-security-suite' ),
 				'badge_type' => $exists ? ( $writable ? 'success' : 'warning' ) : 'danger',
 			],
-			'actions' => [ [ 'type' => 'button', 'text' => __( 'Manage', 'ultraguard-pro' ), 'button_style' => 'secondary','size'=>'small', 'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=htaccess' ) ] ],
+			'actions' => [ [ 'type' => 'button', 'text' => __( 'Manage', 'ultraguard-security-suite' ), 'button_style' => 'secondary','size'=>'small', 'url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=htaccess' ) ] ],
 			'priority' => 40,
 		] );
 
 		// ── Coverage bar ──────────────────────────────────────────────────────
 		do_action( 'ultraguard_dashboard_register_coverage', [
 			'id'       => 'coverage-htaccess',
-			'title'    => __( '.htaccess', 'ultraguard-pro' ),
+			'title'    => __( '.htaccess', 'ultraguard-security-suite' ),
 			'value'    => $score,
 			'max'      => 100,
 			'status'   => $score >= 75 ? 'success' : ( $score >= 50 ? 'warning' : 'secondary' ),
 			/* translators: %1$d: integer, %2$d: integer */
-			'label'    => sprintf( __( '%1$d / %2$d rules active', 'ultraguard-pro' ), $enabled_count, $total_features ),
+			'label'    => sprintf( __( '%1$d / %2$d rules active', 'ultraguard-security-suite' ), $enabled_count, $total_features ),
 			'priority' => 40,
 		] );
 
 		// ── Quick tile ────────────────────────────────────────────────────────
 		do_action( 'ultraguard_dashboard_register_tile', [
-			'title'    => __( '.htaccess', 'ultraguard-pro' ),
+			'title'    => __( '.htaccess', 'ultraguard-security-suite' ),
 			'icon'     => 'dashicons-media-code',
 			/* translators: %d: integer */
-			'content'  => $exists ? sprintf( __( '%d%% protected', 'ultraguard-pro' ), $score ) : __( 'File missing', 'ultraguard-pro' ),
-			'footer'   => [ 'type' => 'button', 'text' => __( 'Open', 'ultraguard-pro' ), 'button_style' => 'secondary', 'url' => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=htaccess' ) ],
+			'content'  => $exists ? sprintf( __( '%d%% protected', 'ultraguard-security-suite' ), $score ) : __( 'File missing', 'ultraguard-security-suite' ),
+			'footer'   => [ 'type' => 'button', 'text' => __( 'Open', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=htaccess' ) ],
 			'priority' => 40,
 		] );
 
@@ -123,7 +123,7 @@ class HtaccessDashboardContributor {
 		if ( $backup_count > 0 ) {
 			do_action( 'ultraguard_dashboard_register_stat', [
 				'id'              => 'stat-htaccess-backups',
-				'title'           => __( '.htaccess Backups', 'ultraguard-pro' ),
+				'title'           => __( '.htaccess Backups', 'ultraguard-security-suite' ),
 				'value'           => $backup_count,
 				'format'          => 'number',
 				'icon'            => 'dashicons-backup',

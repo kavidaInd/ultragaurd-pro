@@ -87,7 +87,7 @@ class PasskeysAjax extends AbstractAjaxHandler {
     public function handle_registration_options(): void {
         if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Preview mode: registration options are not issued on the free plan.', 'ultraguard-pro' ) )
+                ->success( __( 'Preview mode: registration options are not issued on the free plan.', 'ultraguard-security-suite' ) )
                 ->addData( 'preview', true )
                 ->addData( 'options', [] )
                 ->send();
@@ -106,7 +106,7 @@ class PasskeysAjax extends AbstractAjaxHandler {
      */
     public function handle_complete_registration(): void {
         if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            \UltraguardPro\support\UpgradeManager::soft_gate_response( 'all_users_2fa', __( 'register passkeys', 'ultraguard-pro' ) );
+            \UltraguardPro\support\UpgradeManager::soft_gate_response( 'all_users_2fa', __( 'register passkeys', 'ultraguard-security-suite' ) );
         }
 
         $user_id     = get_current_user_id();
@@ -114,21 +114,21 @@ class PasskeysAjax extends AbstractAjaxHandler {
         $device_name = sanitize_text_field( wp_unslash( $_POST['device_name'] ?? '' ) );
 
         if ( ! $response ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid credential data.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid credential data.', 'ultraguard-pro' ), 'error' )->send( 400 );
+            AjaxResponseBuilder::make()->error( __( 'Invalid credential data.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid credential data.', 'ultraguard-security-suite' ), 'error' )->send( 400 );
             return;
         }
 
         if ( $this->manager()->complete_registration( $user_id, $response, $device_name ) ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Passkey registered successfully!', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Passkey registered successfully!', 'ultraguard-pro' ), 'success' )
+                ->success( __( 'Passkey registered successfully!', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Passkey registered successfully!', 'ultraguard-security-suite' ), 'success' )
                 ->reloadDataTable( 'passkeys-credentials-table' )
                 ->closeModal( 'passkeys-register-modal' )
                 ->send();
         } else {
             AjaxResponseBuilder::make()
-                ->error( __( 'Registration failed. Please try again.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Registration failed. Please try again.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Registration failed. Please try again.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Registration failed. Please try again.', 'ultraguard-security-suite' ), 'error' )
                 ->send( 400 );
         }
     }
@@ -146,13 +146,13 @@ class PasskeysAjax extends AbstractAjaxHandler {
         $this->verify_nonce_only();
 
         if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            AjaxResponseBuilder::make()->error( __( 'Passkey authentication is available in preview mode only after upgrading.', 'ultraguard-pro' ) )->send( 403 );
+            AjaxResponseBuilder::make()->error( __( 'Passkey authentication is available in preview mode only after upgrading.', 'ultraguard-security-suite' ) )->send( 403 );
             return;
         }
 
         $user_id = absint( $_POST['user_id'] ?? 0 );
         if ( $user_id && ! get_userdata( $user_id ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid user.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid user.', 'ultraguard-pro' ), 'error' )->send( 400 );
+            AjaxResponseBuilder::make()->error( __( 'Invalid user.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid user.', 'ultraguard-security-suite' ), 'error' )->send( 400 );
             return;
         }
 
@@ -171,19 +171,19 @@ class PasskeysAjax extends AbstractAjaxHandler {
         $this->verify_nonce_only();
 
         if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            AjaxResponseBuilder::make()->error( __( 'Passkey authentication is available in preview mode only after upgrading.', 'ultraguard-pro' ) )->send( 403 );
+            AjaxResponseBuilder::make()->error( __( 'Passkey authentication is available in preview mode only after upgrading.', 'ultraguard-security-suite' ) )->send( 403 );
             return;
         }
 
         $response = $this->decode_json_post( 'response' );
         if ( ! $response ) {
-            AjaxResponseBuilder::make()->error( __( 'Invalid credential data.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid credential data.', 'ultraguard-pro' ), 'error' )->send( 400 );
+            AjaxResponseBuilder::make()->error( __( 'Invalid credential data.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid credential data.', 'ultraguard-security-suite' ), 'error' )->send( 400 );
             return;
         }
 
         $user_id = $this->manager()->complete_authentication( $response );
         if ( ! $user_id ) {
-            AjaxResponseBuilder::make()->error( __( 'Authentication failed. Please try again.', 'ultraguard-pro' ) )->addNotification( __( 'Authentication failed. Please try again.', 'ultraguard-pro' ), 'error' )->send( 403 );
+            AjaxResponseBuilder::make()->error( __( 'Authentication failed. Please try again.', 'ultraguard-security-suite' ) )->addNotification( __( 'Authentication failed. Please try again.', 'ultraguard-security-suite' ), 'error' )->send( 403 );
             return;
         }
 
@@ -195,7 +195,7 @@ class PasskeysAjax extends AbstractAjaxHandler {
         $redirect = apply_filters( 'login_redirect', admin_url(), '', $user_data );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Authentication successful.', 'ultraguard-pro' ) )
+            ->success( __( 'Authentication successful.', 'ultraguard-security-suite' ) )
             ->addData( 'redirect_url', esc_url_raw( $redirect ) )
             ->addRedirect( esc_url_raw( $redirect ), 200 )
             ->send();
@@ -210,28 +210,28 @@ class PasskeysAjax extends AbstractAjaxHandler {
      */
     public function handle_delete_credential(): void {
         if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            \UltraguardPro\support\UpgradeManager::soft_gate_response( 'all_users_2fa', __( 'remove registered passkeys', 'ultraguard-pro' ) );
+            \UltraguardPro\support\UpgradeManager::soft_gate_response( 'all_users_2fa', __( 'remove registered passkeys', 'ultraguard-security-suite' ) );
         }
 
         $user_id = get_current_user_id();
         $db_id   = absint( $_POST['credential_id'] ?? 0 );
 
         if ( ! $db_id ) {
-            AjaxResponseBuilder::make()->error( __( 'Missing credential ID.', 'ultraguard-pro' ) )->addNotification( __( 'Missing credential ID.', 'ultraguard-pro' ), 'error' )->send( 400 );
+            AjaxResponseBuilder::make()->error( __( 'Missing credential ID.', 'ultraguard-security-suite' ) )->addNotification( __( 'Missing credential ID.', 'ultraguard-security-suite' ), 'error' )->send( 400 );
             return;
         }
 
         if ( $this->manager()->delete_credential( $user_id, $db_id ) ) {
             AjaxResponseBuilder::make()
-                ->success( __( 'Passkey removed.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Passkey removed.', 'ultraguard-pro' ), 'success' )
+                ->success( __( 'Passkey removed.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Passkey removed.', 'ultraguard-security-suite' ), 'success' )
                 ->addRemove( '#ug-row-' . $db_id, true, 300 )
                 ->reloadDataTable( 'passkeys-credentials-table' )
                 ->send();
         } else {
             AjaxResponseBuilder::make()
-                ->error( __( 'Failed to delete passkey.', 'ultraguard-pro' ) )
-                ->addNotification( __( 'Failed to delete passkey.', 'ultraguard-pro' ), 'error' )
+                ->error( __( 'Failed to delete passkey.', 'ultraguard-security-suite' ) )
+                ->addNotification( __( 'Failed to delete passkey.', 'ultraguard-security-suite' ), 'error' )
                 ->send( 400 );
         }
     }
@@ -260,7 +260,7 @@ class PasskeysAjax extends AbstractAjaxHandler {
                 'id'          => (int) $cred['id'],
                 'device_name' => esc_html( $cred['device_name'] ),
                 'aaguid'      => esc_html( $cred['aaguid'] ?? '' ),
-                'last_used'   => esc_html( $cred['last_used'] ? $this->format_date( $cred['last_used'] ) : __( 'Never', 'ultraguard-pro' ) ),
+                'last_used'   => esc_html( $cred['last_used'] ? $this->format_date( $cred['last_used'] ) : __( 'Never', 'ultraguard-security-suite' ) ),
                 'created_at'  => esc_html( $this->format_date( $cred['created_at'] ) ),
             ];
         }, $credentials );
@@ -285,20 +285,20 @@ class PasskeysAjax extends AbstractAjaxHandler {
      */
     public function handle_generate_recovery_codes(): void {
         if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            \UltraguardPro\support\UpgradeManager::soft_gate_response( 'all_users_2fa', __( 'generate recovery codes', 'ultraguard-pro' ) );
+            \UltraguardPro\support\UpgradeManager::soft_gate_response( 'all_users_2fa', __( 'generate recovery codes', 'ultraguard-security-suite' ) );
         }
 
         $user_id = get_current_user_id();
 
         if ( ! (bool) $this->plugin->settings->get_option( 'passkey_allow_recovery_codes', true ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Recovery codes are disabled by your administrator.', 'ultraguard-pro' ) )->addNotification( __( 'Recovery codes are disabled.', 'ultraguard-pro' ), 'error' )->send( 403 );
+            AjaxResponseBuilder::make()->error( __( 'Recovery codes are disabled by your administrator.', 'ultraguard-security-suite' ) )->addNotification( __( 'Recovery codes are disabled.', 'ultraguard-security-suite' ), 'error' )->send( 403 );
             return;
         }
 
         $codes = $this->manager()->generate_recovery_codes( $user_id );
 
         if ( empty( $codes ) ) {
-            AjaxResponseBuilder::make()->error( __( 'Failed to generate recovery codes. Please try again.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to generate recovery codes.', 'ultraguard-pro' ), 'error' )->send( 500 );
+            AjaxResponseBuilder::make()->error( __( 'Failed to generate recovery codes. Please try again.', 'ultraguard-security-suite' ) )->addNotification( __( 'Failed to generate recovery codes.', 'ultraguard-security-suite' ), 'error' )->send( 500 );
             return;
         }
 
@@ -318,8 +318,8 @@ class PasskeysAjax extends AbstractAjaxHandler {
         $filename  = sanitize_file_name( 'recovery-codes-' . gmdate( 'Y-m-d' ) . '.json' );
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Recovery codes generated! Your download will start automatically. Store the file somewhere safe — these codes will not be shown again.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Recovery codes generated! Keep the downloaded file safe.', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Recovery codes generated! Your download will start automatically. Store the file somewhere safe — these codes will not be shown again.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Recovery codes generated! Keep the downloaded file safe.', 'ultraguard-security-suite' ), 'success' )
             ->addData( 'codes', $codes )
             ->download( $data_url, $filename )
             ->send();
@@ -336,7 +336,7 @@ class PasskeysAjax extends AbstractAjaxHandler {
         $this->verify_nonce_only();
 
         if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            AjaxResponseBuilder::make()->error( __( 'Recovery code login is unavailable until Passkeys is activated on a paid plan.', 'ultraguard-pro' ) )->send( 403 );
+            AjaxResponseBuilder::make()->error( __( 'Recovery code login is unavailable until Passkeys is activated on a paid plan.', 'ultraguard-security-suite' ) )->send( 403 );
             return;
         }
 
@@ -344,7 +344,7 @@ class PasskeysAjax extends AbstractAjaxHandler {
         $code    = sanitize_text_field( wp_unslash( $_POST['code'] ?? '' ) );
 
         if ( ! $user_id || ! $code ) {
-            AjaxResponseBuilder::make()->error( __( 'Missing parameters.', 'ultraguard-pro' ) )->addNotification( __( 'Missing parameters.', 'ultraguard-pro' ), 'error' )->send( 400 );
+            AjaxResponseBuilder::make()->error( __( 'Missing parameters.', 'ultraguard-security-suite' ) )->addNotification( __( 'Missing parameters.', 'ultraguard-security-suite' ), 'error' )->send( 400 );
             return;
         }
 
@@ -355,12 +355,12 @@ class PasskeysAjax extends AbstractAjaxHandler {
             $redirect  = apply_filters( 'login_redirect', admin_url(), '', $user_data );
 
             AjaxResponseBuilder::make()
-                ->success( __( 'Recovery code accepted.', 'ultraguard-pro' ) )
+                ->success( __( 'Recovery code accepted.', 'ultraguard-security-suite' ) )
                 ->addData( 'redirect_url', esc_url_raw( $redirect ) )
                 ->addRedirect( esc_url_raw( $redirect ), 300 )
                 ->send();
         } else {
-            AjaxResponseBuilder::make()->error( __( 'Invalid or already-used recovery code.', 'ultraguard-pro' ) )->addNotification( __( 'Invalid or already-used recovery code.', 'ultraguard-pro' ), 'error' )->send( 403 );
+            AjaxResponseBuilder::make()->error( __( 'Invalid or already-used recovery code.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid or already-used recovery code.', 'ultraguard-security-suite' ), 'error' )->send( 403 );
         }
     }
 
@@ -371,7 +371,7 @@ class PasskeysAjax extends AbstractAjaxHandler {
      */
     public function handle_save_settings(): void {
         if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            \UltraguardPro\support\UpgradeManager::soft_gate_response( 'all_users_2fa', __( 'save passkey settings', 'ultraguard-pro' ) );
+            \UltraguardPro\support\UpgradeManager::soft_gate_response( 'all_users_2fa', __( 'save passkey settings', 'ultraguard-security-suite' ) );
         }
 
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), $this->field_schema() );
@@ -379,13 +379,13 @@ class PasskeysAjax extends AbstractAjaxHandler {
         $ok = $this->plugin->settings->save_module_settings( 'passkeys', $data );
 
         if ( ! $ok ) {
-            AjaxResponseBuilder::make()->error( __( 'Failed to save Passkeys settings.', 'ultraguard-pro' ) )->addNotification( __( 'Failed to save settings.', 'ultraguard-pro' ), 'error' )->send( 500 );
+            AjaxResponseBuilder::make()->error( __( 'Failed to save Passkeys settings.', 'ultraguard-security-suite' ) )->addNotification( __( 'Failed to save settings.', 'ultraguard-security-suite' ), 'error' )->send( 500 );
             return;
         }
 
         AjaxResponseBuilder::make()
-            ->success( __( 'Passkeys settings saved.', 'ultraguard-pro' ) )
-            ->addNotification( __( 'Settings saved!', 'ultraguard-pro' ), 'success' )
+            ->success( __( 'Passkeys settings saved.', 'ultraguard-security-suite' ) )
+            ->addNotification( __( 'Settings saved!', 'ultraguard-security-suite' ), 'success' )
             ->send();
     }
 

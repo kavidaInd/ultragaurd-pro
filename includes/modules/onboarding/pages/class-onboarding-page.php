@@ -141,8 +141,8 @@ class OnboardingPage {
 
     <h1 style="display:flex;align-items:center;gap:10px;margin-bottom:20px;font-size:20px;font-weight:700;color:var(--ug-dark);">
         <span class="ultraguard-app-logo-icon"><span class="dashicons dashicons-shield-alt" style="font-size:20px;width:20px;height:20px;color:#fff;"></span></span>
-        <?php esc_html_e( 'UltraGuard Pro - Setup Wizard', 'ultraguard-pro' ); ?>
-        <span class="ug-pill ug-pill-primary"><?php esc_html_e( 'Getting Started', 'ultraguard-pro' ); ?></span>
+        <?php esc_html_e( 'UltraGuard Pro - Setup Wizard', 'ultraguard-security-suite' ); ?>
+        <span class="ug-pill ug-pill-primary"><?php esc_html_e( 'Getting Started', 'ultraguard-security-suite' ); ?></span>
     </h1>
 
     <div class="ug-wizard-steps" id="ug-step-bar">
@@ -154,23 +154,23 @@ class OnboardingPage {
         <!-- Step 1: Profile -->
         <div class="ug-wpane<?php echo esc_attr( $cur_step === 1 ? ' active' : '' ); ?>" id="ug-pane-1">
             <div class="ug-wizard-card-header">
-                <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-admin-users"></span></span><?php esc_html_e( 'Welcome - Tell Us About Your Site', 'ultraguard-pro' ); ?></div>
-                <p class="ug-step-subtitle"><?php esc_html_e( "Let's get your site secured in minutes. Select your site type so we can recommend the right settings.", 'ultraguard-pro' ); ?></p>
+                <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-admin-users"></span></span><?php esc_html_e( 'Welcome - Tell Us About Your Site', 'ultraguard-security-suite' ); ?></div>
+                <p class="ug-step-subtitle"><?php esc_html_e( "Let's get your site secured in minutes. Select your site type so we can recommend the right settings.", 'ultraguard-security-suite' ); ?></p>
             </div>
             <div class="ug-wizard-card-body">
                 <div class="ug-ialert ug-ialert-error" id="ug-alert-1"></div>
                 <div class="ultraguard-field-wrapper">
-                    <label class="ultraguard-field-label" for="ug-admin-email"><span class="dashicons dashicons-email-alt"></span> <?php esc_html_e( 'Admin notification e-mail', 'ultraguard-pro' ); ?></label>
+                    <label class="ultraguard-field-label" for="ug-admin-email"><span class="dashicons dashicons-email-alt"></span> <?php esc_html_e( 'Admin notification e-mail', 'ultraguard-security-suite' ); ?></label>
                     <input type="email" id="ug-admin-email" class="ultraguard-field" placeholder="you@example.com" value="<?php echo esc_attr( get_option( 'admin_email', '' ) ); ?>">
-                    <p class="ultraguard-field-description"><?php esc_html_e( 'Security alerts and reports will be sent to this address.', 'ultraguard-pro' ); ?></p>
+                    <p class="ultraguard-field-description"><?php esc_html_e( 'Security alerts and reports will be sent to this address.', 'ultraguard-security-suite' ); ?></p>
                 </div>
                 <div class="ultraguard-field-wrapper">
-                    <label class="ultraguard-field-label"><span class="dashicons dashicons-admin-site-alt3"></span> <?php esc_html_e( 'What kind of site is this?', 'ultraguard-pro' ); ?></label>
+                    <label class="ultraguard-field-label"><span class="dashicons dashicons-admin-site-alt3"></span> <?php esc_html_e( 'What kind of site is this?', 'ultraguard-security-suite' ); ?></label>
                     <div class="ug-site-grid">
-                        <button type="button" class="ug-site-card" data-type="blog"><span class="ug-sc-icon">&#x1F4DD;</span><span class="ug-sc-name"><?php esc_html_e( 'Blog / Content', 'ultraguard-pro' ); ?></span><span class="ug-sc-desc"><?php esc_html_e( 'Personal blogs, news sites, magazines', 'ultraguard-pro' ); ?></span></button>
-                        <button type="button" class="ug-site-card" data-type="ecommerce"><span class="ug-sc-icon">&#x1F6D2;</span><span class="ug-sc-name"><?php esc_html_e( 'E-commerce', 'ultraguard-pro' ); ?></span><span class="ug-sc-desc"><?php esc_html_e( 'Online stores, WooCommerce, marketplaces', 'ultraguard-pro' ); ?></span></button>
-                        <button type="button" class="ug-site-card" data-type="agency"><span class="ug-sc-icon">&#x1F3E2;</span><span class="ug-sc-name"><?php esc_html_e( 'Agency / Business', 'ultraguard-pro' ); ?></span><span class="ug-sc-desc"><?php esc_html_e( 'Client sites, corporate, SaaS platforms', 'ultraguard-pro' ); ?></span></button>
-                        <button type="button" class="ug-site-card" data-type="custom"><span class="ug-sc-icon">&#x2699;</span><span class="ug-sc-name"><?php esc_html_e( 'Custom / Other', 'ultraguard-pro' ); ?></span><span class="ug-sc-desc"><?php esc_html_e( "I'll configure settings manually", 'ultraguard-pro' ); ?></span></button>
+                        <button type="button" class="ug-site-card" data-type="blog"><span class="ug-sc-icon">&#x1F4DD;</span><span class="ug-sc-name"><?php esc_html_e( 'Blog / Content', 'ultraguard-security-suite' ); ?></span><span class="ug-sc-desc"><?php esc_html_e( 'Personal blogs, news sites, magazines', 'ultraguard-security-suite' ); ?></span></button>
+                        <button type="button" class="ug-site-card" data-type="ecommerce"><span class="ug-sc-icon">&#x1F6D2;</span><span class="ug-sc-name"><?php esc_html_e( 'E-commerce', 'ultraguard-security-suite' ); ?></span><span class="ug-sc-desc"><?php esc_html_e( 'Online stores, WooCommerce, marketplaces', 'ultraguard-security-suite' ); ?></span></button>
+                        <button type="button" class="ug-site-card" data-type="agency"><span class="ug-sc-icon">&#x1F3E2;</span><span class="ug-sc-name"><?php esc_html_e( 'Agency / Business', 'ultraguard-security-suite' ); ?></span><span class="ug-sc-desc"><?php esc_html_e( 'Client sites, corporate, SaaS platforms', 'ultraguard-security-suite' ); ?></span></button>
+                        <button type="button" class="ug-site-card" data-type="custom"><span class="ug-sc-icon">&#x2699;</span><span class="ug-sc-name"><?php esc_html_e( 'Custom / Other', 'ultraguard-security-suite' ); ?></span><span class="ug-sc-desc"><?php esc_html_e( "I'll configure settings manually", 'ultraguard-security-suite' ); ?></span></button>
                     </div>
                 </div>
             </div>
@@ -179,13 +179,13 @@ class OnboardingPage {
         <!-- Step 2: Modules -->
         <div class="ug-wpane<?php echo esc_attr( $cur_step === 2 ? ' active' : '' ); ?>" id="ug-pane-2">
             <div class="ug-wizard-card-header">
-                <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-plugins-checked"></span></span><?php esc_html_e( 'Choose Your Security Modules', 'ultraguard-pro' ); ?></div>
-                <p class="ug-step-subtitle"><?php esc_html_e( 'Activate the features you need. You can change these any time from the Modules Manager.', 'ultraguard-pro' ); ?></p>
+                <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-plugins-checked"></span></span><?php esc_html_e( 'Choose Your Security Modules', 'ultraguard-security-suite' ); ?></div>
+                <p class="ug-step-subtitle"><?php esc_html_e( 'Activate the features you need. You can change these any time from the Modules Manager.', 'ultraguard-security-suite' ); ?></p>
             </div>
             <div class="ug-wizard-card-body">
                 <div class="ug-ialert ug-ialert-error" id="ug-alert-2"></div>
                 <div class="ug-module-grid" id="ug-module-grid">
-                    <div style="grid-column:span 2;text-align:center;padding:22px;color:var(--ug-gray-light);"><span class="ultraguard-spinner" style="display:block;margin:0 auto 10px;"></span><?php esc_html_e( 'Loading modules...', 'ultraguard-pro' ); ?></div>
+                    <div style="grid-column:span 2;text-align:center;padding:22px;color:var(--ug-gray-light);"><span class="ultraguard-spinner" style="display:block;margin:0 auto 10px;"></span><?php esc_html_e( 'Loading modules...', 'ultraguard-security-suite' ); ?></div>
                 </div>
             </div>
         </div>
@@ -193,25 +193,25 @@ class OnboardingPage {
         <!-- Step 3: Settings -->
         <div class="ug-wpane<?php echo esc_attr( $cur_step === 3 ? ' active' : '' ); ?>" id="ug-pane-3">
             <div class="ug-wizard-card-header">
-                <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-admin-settings"></span></span><?php esc_html_e( 'Recommended Settings', 'ultraguard-pro' ); ?></div>
-                <p class="ug-step-subtitle" id="ug-pane3-sub"><?php esc_html_e( 'Based on your site profile, here are the recommended settings. Click Apply & Continue to configure them automatically.', 'ultraguard-pro' ); ?></p>
+                <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-admin-settings"></span></span><?php esc_html_e( 'Recommended Settings', 'ultraguard-security-suite' ); ?></div>
+                <p class="ug-step-subtitle" id="ug-pane3-sub"><?php esc_html_e( 'Based on your site profile, here are the recommended settings. Click Apply & Continue to configure them automatically.', 'ultraguard-security-suite' ); ?></p>
             </div>
             <div class="ug-wizard-card-body">
                 <div class="ug-ialert ug-ialert-success" id="ug-alert-3"></div>
-                <div class="ug-preset-table" id="ug-preset-preview"><div class="ug-preset-row" style="color:var(--ug-gray-light);font-style:italic;"><?php esc_html_e( 'Select a site type on step 1 first.', 'ultraguard-pro' ); ?></div></div>
+                <div class="ug-preset-table" id="ug-preset-preview"><div class="ug-preset-row" style="color:var(--ug-gray-light);font-style:italic;"><?php esc_html_e( 'Select a site type on step 1 first.', 'ultraguard-security-suite' ); ?></div></div>
             </div>
         </div>
 
         <!-- Step 4: Baseline -->
         <div class="ug-wpane<?php echo esc_attr( $cur_step === 4 ? ' active' : '' ); ?>" id="ug-pane-4">
             <div class="ug-wizard-card-header">
-                <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-database-import"></span></span><?php esc_html_e( 'Setting Up Your Security Baseline', 'ultraguard-pro' ); ?></div>
-                <p class="ug-step-subtitle"><?php esc_html_e( 'Populating your database with firewall rules, attack signatures, and default configurations.', 'ultraguard-pro' ); ?></p>
+                <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-database-import"></span></span><?php esc_html_e( 'Setting Up Your Security Baseline', 'ultraguard-security-suite' ); ?></div>
+                <p class="ug-step-subtitle"><?php esc_html_e( 'Populating your database with firewall rules, attack signatures, and default configurations.', 'ultraguard-security-suite' ); ?></p>
             </div>
             <div class="ug-wizard-card-body">
                 <div class="ug-ialert ug-ialert-success" id="ug-alert-4"></div>
                 <div class="ug-baseline-wrap">
-                    <div class="ug-prog-meta"><span id="ug-task-label"><?php esc_html_e( 'Ready...', 'ultraguard-pro' ); ?></span><span id="ug-task-pct">0%</span></div>
+                    <div class="ug-prog-meta"><span id="ug-task-label"><?php esc_html_e( 'Ready...', 'ultraguard-security-suite' ); ?></span><span id="ug-task-pct">0%</span></div>
                     <div class="ug-prog-track"><div class="ug-prog-fill" id="ug-prog-fill"></div></div>
                 </div>
                 <div class="ug-task-list" id="ug-task-list"></div>
@@ -221,32 +221,32 @@ class OnboardingPage {
         <!-- Step 5: Licence -->
         <div class="ug-wpane<?php echo esc_attr( $cur_step === 5 ? ' active' : '' ); ?>" id="ug-pane-5">
             <div class="ug-wizard-card-header">
-                <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-admin-network"></span></span><?php esc_html_e( 'Activate Your Licence', 'ultraguard-pro' ); ?></div>
-                <p class="ug-step-subtitle"><?php esc_html_e( 'Enter your licence key to unlock Pro features and receive real-time security updates.', 'ultraguard-pro' ); ?></p>
+                <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-admin-network"></span></span><?php esc_html_e( 'Activate Your Licence', 'ultraguard-security-suite' ); ?></div>
+                <p class="ug-step-subtitle"><?php esc_html_e( 'Enter your licence key to unlock Pro features and receive real-time security updates.', 'ultraguard-security-suite' ); ?></p>
             </div>
             <div class="ug-wizard-card-body">
                 <div class="ug-upgrade-hero">
-                    <span class="ug-pill ug-pill-primary" style="margin-bottom:10px;"><?php esc_html_e( 'PRO', 'ultraguard-pro' ); ?></span>
-                    <h3><?php esc_html_e( 'Upgrade to UltraGuard Pro', 'ultraguard-pro' ); ?></h3>
-                    <p><?php esc_html_e( 'Get real-time threat intelligence, priority support, and instant security updates the moment new threats are discovered.', 'ultraguard-pro' ); ?></p>
+                    <span class="ug-pill ug-pill-primary" style="margin-bottom:10px;"><?php esc_html_e( 'PRO', 'ultraguard-security-suite' ); ?></span>
+                    <h3><?php esc_html_e( 'Upgrade to UltraGuard Pro', 'ultraguard-security-suite' ); ?></h3>
+                    <p><?php esc_html_e( 'Get real-time threat intelligence, priority support, and instant security updates the moment new threats are discovered.', 'ultraguard-security-suite' ); ?></p>
                     <div class="ug-upgrade-feats">
-                        <div class="ug-upgrade-feat"><?php esc_html_e( 'Real-time update feed', 'ultraguard-pro' ); ?></div>
-                        <div class="ug-upgrade-feat"><?php esc_html_e( 'Advanced firewall rules', 'ultraguard-pro' ); ?></div>
-                        <div class="ug-upgrade-feat"><?php esc_html_e( 'Priority support', 'ultraguard-pro' ); ?></div>
-                        <div class="ug-upgrade-feat"><?php esc_html_e( 'Virtual patching', 'ultraguard-pro' ); ?></div>
-                        <div class="ug-upgrade-feat"><?php esc_html_e( 'Malware auto-removal', 'ultraguard-pro' ); ?></div>
-                        <div class="ug-upgrade-feat"><?php esc_html_e( 'Unlimited sites', 'ultraguard-pro' ); ?></div>
+                        <div class="ug-upgrade-feat"><?php esc_html_e( 'Real-time update feed', 'ultraguard-security-suite' ); ?></div>
+                        <div class="ug-upgrade-feat"><?php esc_html_e( 'Advanced firewall rules', 'ultraguard-security-suite' ); ?></div>
+                        <div class="ug-upgrade-feat"><?php esc_html_e( 'Priority support', 'ultraguard-security-suite' ); ?></div>
+                        <div class="ug-upgrade-feat"><?php esc_html_e( 'Virtual patching', 'ultraguard-security-suite' ); ?></div>
+                        <div class="ug-upgrade-feat"><?php esc_html_e( 'Malware auto-removal', 'ultraguard-security-suite' ); ?></div>
+                        <div class="ug-upgrade-feat"><?php esc_html_e( 'Unlimited sites', 'ultraguard-security-suite' ); ?></div>
                     </div>
                 </div>
                 <div class="ug-ialert ug-ialert-error"   id="ug-alert-5"></div>
                 <div class="ug-ialert ug-ialert-success" id="ug-alert-5s"></div>
                 <div class="ultraguard-field-wrapper">
-                    <label class="ultraguard-field-label" for="ug-license-key"><span class="dashicons dashicons-admin-network"></span> <?php esc_html_e( 'Licence Key', 'ultraguard-pro' ); ?></label>
+                    <label class="ultraguard-field-label" for="ug-license-key"><span class="dashicons dashicons-admin-network"></span> <?php esc_html_e( 'Licence Key', 'ultraguard-security-suite' ); ?></label>
                     <input type="text" id="ug-license-key" class="ultraguard-field" placeholder="UGPRO-XXXX-XXXX-XXXX-XXXX">
                 </div>
                 <div class="ug-delay-warning" id="ug-delay-warning">
-                    <strong><?php esc_html_e( 'Important:', 'ultraguard-pro' ); ?></strong>
-                    <?php esc_html_e( 'Without a Pro licence, security definition updates are delivered within 24 hours. Pro users receive them instantly — including zero-day signatures within minutes of publication.', 'ultraguard-pro' ); ?>
+                    <strong><?php esc_html_e( 'Important:', 'ultraguard-security-suite' ); ?></strong>
+                    <?php esc_html_e( 'Without a Pro licence, security definition updates are delivered within 24 hours. Pro users receive them instantly — including zero-day signatures within minutes of publication.', 'ultraguard-security-suite' ); ?>
                 </div>
             </div>
         </div>
@@ -256,8 +256,8 @@ class OnboardingPage {
             <div class="ug-wizard-card-body">
                 <div class="ug-done-pane">
                     <div class="ug-done-icon">&#10003;</div>
-                    <h2><?php esc_html_e( "You're All Set!", 'ultraguard-pro' ); ?></h2>
-                    <p><?php esc_html_e( 'UltraGuard Pro is configured and protecting your site.', 'ultraguard-pro' ); ?><br><?php esc_html_e( 'Redirecting you to the security dashboard...', 'ultraguard-pro' ); ?></p>
+                    <h2><?php esc_html_e( "You're All Set!", 'ultraguard-security-suite' ); ?></h2>
+                    <p><?php esc_html_e( 'UltraGuard Pro is configured and protecting your site.', 'ultraguard-security-suite' ); ?><br><?php esc_html_e( 'Redirecting you to the security dashboard...', 'ultraguard-security-suite' ); ?></p>
                 </div>
             </div>
         </div>
@@ -265,12 +265,12 @@ class OnboardingPage {
         <!-- Footer buttons -->
         <div class="ug-wizard-card-footer" id="ug-wizard-footer">
             <div style="display:flex;align-items:center;gap:12px;">
-                <button type="button" class="ultraguard-button ultraguard-button-secondary" id="ug-btn-back" style="display:none;"><span class="dashicons dashicons-arrow-left-alt"></span> <?php esc_html_e( 'Back', 'ultraguard-pro' ); ?></button>
-                <button type="button" class="ug-ghost" id="ug-btn-dismiss"><?php esc_html_e( 'Skip setup wizard', 'ultraguard-pro' ); ?></button>
+                <button type="button" class="ultraguard-button ultraguard-button-secondary" id="ug-btn-back" style="display:none;"><span class="dashicons dashicons-arrow-left-alt"></span> <?php esc_html_e( 'Back', 'ultraguard-security-suite' ); ?></button>
+                <button type="button" class="ug-ghost" id="ug-btn-dismiss"><?php esc_html_e( 'Skip setup wizard', 'ultraguard-security-suite' ); ?></button>
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
-                <button type="button" class="ultraguard-button ultraguard-button-secondary" id="ug-btn-skip" style="display:none;"><?php esc_html_e( 'Skip this step', 'ultraguard-pro' ); ?></button>
-                <button type="button" class="ultraguard-button ultraguard-button-primary ultraguard-button-large" id="ug-btn-next"><?php esc_html_e( 'Get Started', 'ultraguard-pro' ); ?> <span class="dashicons dashicons-arrow-right-alt"></span></button>
+                <button type="button" class="ultraguard-button ultraguard-button-secondary" id="ug-btn-skip" style="display:none;"><?php esc_html_e( 'Skip this step', 'ultraguard-security-suite' ); ?></button>
+                <button type="button" class="ultraguard-button ultraguard-button-primary ultraguard-button-large" id="ug-btn-next"><?php esc_html_e( 'Get Started', 'ultraguard-security-suite' ); ?> <span class="dashicons dashicons-arrow-right-alt"></span></button>
             </div>
         </div>
 
@@ -291,11 +291,11 @@ class OnboardingPage {
     // -------------------------------------------------------------------------
     private function render_step_bar( int $cur ): void {
         $steps = [
-            1 => __( 'Profile',  'ultraguard-pro' ),
-            2 => __( 'Modules',  'ultraguard-pro' ),
-            3 => __( 'Settings', 'ultraguard-pro' ),
-            4 => __( 'Baseline', 'ultraguard-pro' ),
-            5 => __( 'Licence',  'ultraguard-pro' ),
+            1 => __( 'Profile',  'ultraguard-security-suite' ),
+            2 => __( 'Modules',  'ultraguard-security-suite' ),
+            3 => __( 'Settings', 'ultraguard-security-suite' ),
+            4 => __( 'Baseline', 'ultraguard-security-suite' ),
+            5 => __( 'Licence',  'ultraguard-security-suite' ),
         ];
         $i = 0;
         foreach ( $steps as $n => $label ) {
@@ -396,14 +396,14 @@ function handleSkip(){
     }
 }
 function handleDismiss(){
-    if(!confirm('<?php echo esc_js( __( 'Skip the setup wizard? You can run it again by resetting the onboarding option.', 'ultraguard-pro' ) ); ?>'))return;
+    if(!confirm('<?php echo esc_js( __( 'Skip the setup wizard? You can run it again by resetting the onboarding option.', 'ultraguard-security-suite' ) ); ?>'))return;
     req('ultraguard_onboarding_dismiss',{}).then(function(){location.href=DASH;}).catch(function(){location.href=DASH;});
 }
 
 function saveProfile(){
     var email=$('ug-admin-email').value.trim();
-    if(!siteType)return Promise.reject(new Error('<?php echo esc_js( __( 'Please select a site type before continuing.', 'ultraguard-pro' ) ); ?>'));
-    if(!email||email.indexOf('@')<0)return Promise.reject(new Error('<?php echo esc_js( __( 'Please enter a valid admin e-mail address.', 'ultraguard-pro' ) ); ?>'));
+    if(!siteType)return Promise.reject(new Error('<?php echo esc_js( __( 'Please select a site type before continuing.', 'ultraguard-security-suite' ) ); ?>'));
+    if(!email||email.indexOf('@')<0)return Promise.reject(new Error('<?php echo esc_js( __( 'Please enter a valid admin e-mail address.', 'ultraguard-security-suite' ) ); ?>'));
     return req('ultraguard_onboarding_save_profile',{admin_email:email,site_type:siteType}).then(function(r){if(!r.success)throw new Error(r.data&&r.data.message?r.data.message:'Failed.');});
 }
 
@@ -458,14 +458,14 @@ function applyPreset(){
 }
 
 var TL=[
-    '<?php echo esc_js( __( 'Applying default settings...', 'ultraguard-pro' ) ); ?>',
-    '<?php echo esc_js( __( 'Seeding firewall rules...', 'ultraguard-pro' ) ); ?>',
-    '<?php echo esc_js( __( 'Seeding attack pattern signatures...', 'ultraguard-pro' ) ); ?>',
-    '<?php echo esc_js( __( 'Configuring login protection...', 'ultraguard-pro' ) ); ?>',
-    '<?php echo esc_js( __( 'Setting up security headers...', 'ultraguard-pro' ) ); ?>',
-    '<?php echo esc_js( __( 'Initialising audit log...', 'ultraguard-pro' ) ); ?>',
-    '<?php echo esc_js( __( 'Configuring notification channels...', 'ultraguard-pro' ) ); ?>',
-    '<?php echo esc_js( __( 'Finalising database tables...', 'ultraguard-pro' ) ); ?>'
+    '<?php echo esc_js( __( 'Applying default settings...', 'ultraguard-security-suite' ) ); ?>',
+    '<?php echo esc_js( __( 'Seeding firewall rules...', 'ultraguard-security-suite' ) ); ?>',
+    '<?php echo esc_js( __( 'Seeding attack pattern signatures...', 'ultraguard-security-suite' ) ); ?>',
+    '<?php echo esc_js( __( 'Configuring login protection...', 'ultraguard-security-suite' ) ); ?>',
+    '<?php echo esc_js( __( 'Setting up security headers...', 'ultraguard-security-suite' ) ); ?>',
+    '<?php echo esc_js( __( 'Initialising audit log...', 'ultraguard-security-suite' ) ); ?>',
+    '<?php echo esc_js( __( 'Configuring notification channels...', 'ultraguard-security-suite' ) ); ?>',
+    '<?php echo esc_js( __( 'Finalising database tables...', 'ultraguard-security-suite' ) ); ?>'
 ];
 function startBaseline(){
     baselineStarted=true;baselineDone=false;
@@ -479,12 +479,12 @@ function startBaseline(){
 function runTask(i){
     var total=TL.length;
     if(i>=total){
-        setP(total,total,'<?php echo esc_js( __( 'Complete!', 'ultraguard-pro' ) ); ?>');
+        setP(total,total,'<?php echo esc_js( __( 'Complete!', 'ultraguard-security-suite' ) ); ?>');
         baselineDone=true;
         var b=$('ug-btn-next');
         b.disabled=false;
-        b.innerHTML='<?php echo esc_js( __( 'Continue', 'ultraguard-pro' ) ); ?> <span class="dashicons dashicons-arrow-right-alt"></span>';
-        showA(4,'<?php echo esc_js( __( 'Security baseline setup complete.', 'ultraguard-pro' ) ); ?>','success');
+        b.innerHTML='<?php echo esc_js( __( 'Continue', 'ultraguard-security-suite' ) ); ?> <span class="dashicons dashicons-arrow-right-alt"></span>';
+        showA(4,'<?php echo esc_js( __( 'Security baseline setup complete.', 'ultraguard-security-suite' ) ); ?>','success');
         return;
     }
     var row=$('ugt-'+i);
@@ -495,11 +495,11 @@ function runTask(i){
         setTimeout(function(){runTask(i+1);},260);
     }).catch(function(e){
         if(row){row.className='ug-task-row failed';row.querySelector('.ug-task-dot').textContent='!';}
-        showA(4,'<?php echo esc_js( __( 'A task failed - you can continue anyway.', 'ultraguard-pro' ) ); ?>','error');
+        showA(4,'<?php echo esc_js( __( 'A task failed - you can continue anyway.', 'ultraguard-security-suite' ) ); ?>','error');
         baselineDone=true;
         var b=$('ug-btn-next');
         b.disabled=false;
-        b.innerHTML='<?php echo esc_js( __( 'Continue anyway', 'ultraguard-pro' ) ); ?> <span class="dashicons dashicons-arrow-right-alt"></span>';
+        b.innerHTML='<?php echo esc_js( __( 'Continue anyway', 'ultraguard-security-suite' ) ); ?> <span class="dashicons dashicons-arrow-right-alt"></span>';
     });
 }
 function setP(done,total,label){
@@ -511,7 +511,7 @@ function setP(done,total,label){
 
 function activateLicence(){
     var key=$('ug-license-key').value.trim();
-    if(!key)return Promise.reject(new Error('<?php echo esc_js( __( 'Please enter a licence key or use "Skip this step".', 'ultraguard-pro' ) ); ?>'));
+    if(!key)return Promise.reject(new Error('<?php echo esc_js( __( 'Please enter a licence key or use "Skip this step".', 'ultraguard-security-suite' ) ); ?>'));
     return req('ultraguard_onboarding_save_license',{license_key:key,skipped:0}).then(function(r){
         if(!r.success)throw new Error(r.data&&r.data.message?r.data.message:'Failed.');
         showA(5,r.data.message,'success','s');

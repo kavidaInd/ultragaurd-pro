@@ -29,22 +29,22 @@ class IpIntelligenceNotifications {
             return;
         }
 
-        $subject = __( 'UltraGuard IP Intelligence synced new high-confidence threats', 'ultraguard-pro' );
+        $subject = __( 'UltraGuard IP Intelligence synced new high-confidence threats', 'ultraguard-security-suite' );
         MailManager::notification( [
             'to'        => $email,
             'subject'   => $subject,
-            'title'     => __( 'New high-confidence threats added', 'ultraguard-pro' ),
-            'message'   => __( 'UltraGuard synchronized new high-confidence threat intelligence records.', 'ultraguard-pro' ),
+            'title'     => __( 'New high-confidence threats added', 'ultraguard-security-suite' ),
+            'message'   => __( 'UltraGuard synchronized new high-confidence threat intelligence records.', 'ultraguard-security-suite' ),
             'tone'      => 'danger',
             'details'   => [
-                __( 'AbuseIPDB', 'ultraguard-pro' )          => (int) ( $summary['abuseipdb'] ?? 0 ),
-                __( 'Spamhaus', 'ultraguard-pro' )           => (int) ( $summary['spamhaus'] ?? 0 ),
-                __( 'UltraGuard Network', 'ultraguard-pro' ) => (int) ( $summary['ultraguard_network'] ?? 0 ),
-                __( 'Total', 'ultraguard-pro' )              => (int) ( $summary['total'] ?? 0 ),
-                __( 'Synced', 'ultraguard-pro' )             => (string) ( $summary['synced_at'] ?? current_time( 'mysql', true ) ),
+                __( 'AbuseIPDB', 'ultraguard-security-suite' )          => (int) ( $summary['abuseipdb'] ?? 0 ),
+                __( 'Spamhaus', 'ultraguard-security-suite' )           => (int) ( $summary['spamhaus'] ?? 0 ),
+                __( 'UltraGuard Network', 'ultraguard-security-suite' ) => (int) ( $summary['ultraguard_network'] ?? 0 ),
+                __( 'Total', 'ultraguard-security-suite' )              => (int) ( $summary['total'] ?? 0 ),
+                __( 'Synced', 'ultraguard-security-suite' )             => (string) ( $summary['synced_at'] ?? current_time( 'mysql', true ) ),
             ],
-            'cta_url'   => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=ip-intelligence' ),
-            'cta_label' => __( 'Open IP Intelligence', 'ultraguard-pro' ),
+            'cta_url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=ip-intelligence' ),
+            'cta_label' => __( 'Open IP Intelligence', 'ultraguard-security-suite' ),
         ] );
     }
 }

@@ -47,7 +47,7 @@ class NotificationsDashboardContributor {
         // ── Stat: Notifications sent today ────────────────────────────────────
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'             => 'stat-notifications-sent',
-            'title'          => __( 'Alerts Sent Today', 'ultraguard-pro' ),
+            'title'          => __( 'Alerts Sent Today', 'ultraguard-security-suite' ),
             'value'          => $sent_today,
             'format'         => 'number',
             'icon'           => 'dashicons-bell',
@@ -62,21 +62,21 @@ class NotificationsDashboardContributor {
         do_action( 'ultraguard_dashboard_register_status', [
             'id'       => 'status-notifications',
             'icon'     => 'dashicons-bell',
-            'text'     => __( 'Notifications', 'ultraguard-pro' ),
+            'text'     => __( 'Notifications', 'ultraguard-security-suite' ),
             'badge'    => [
                 'text'       => $active_rules > 0
                     /* translators: %d: number */
-                    ? sprintf( _n( '%d rule', '%d rules', $active_rules, 'ultraguard-pro' ), $active_rules )
-                    : __( 'No Rules', 'ultraguard-pro' ),
+                    ? sprintf( _n( '%d rule', '%d rules', $active_rules, 'ultraguard-security-suite' ), $active_rules )
+                    : __( 'No Rules', 'ultraguard-security-suite' ),
                 'badge_type' => $active_rules > 0 ? 'success' : 'secondary',
             ],
             'actions'  => [
                 [
                     'type'         => 'button',
                     'size'         => 'small',
-                    'text'         => __( 'Manage', 'ultraguard-pro' ),
+                    'text'         => __( 'Manage', 'ultraguard-security-suite' ),
                     'button_style' => 'secondary',
-                    'url'          => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications' ),
+                    'url'          => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications' ),
                 ],
             ],
             'priority' => 60,
@@ -84,20 +84,20 @@ class NotificationsDashboardContributor {
 
         // ── Quick tile ─────────────────────────────────────────────────────────
         do_action( 'ultraguard_dashboard_register_tile', [
-            'title'    => __( 'Notifications', 'ultraguard-pro' ),
+            'title'    => __( 'Notifications', 'ultraguard-security-suite' ),
             'icon'     => 'dashicons-bell',
             'content'  => $active_rules > 0
                 /* translators: %d: number */
-                ? sprintf( _n( '%d active rule', '%d active rules', $active_rules, 'ultraguard-pro' ), $active_rules )
-                : __( 'No rules', 'ultraguard-pro' ),
+                ? sprintf( _n( '%d active rule', '%d active rules', $active_rules, 'ultraguard-security-suite' ), $active_rules )
+                : __( 'No rules', 'ultraguard-security-suite' ),
             'badge'    => $failed > 0
-                ? [ 'text' => $failed . ' ' . __( 'failed', 'ultraguard-pro' ), 'badge_type' => 'danger' ]
+                ? [ 'text' => $failed . ' ' . __( 'failed', 'ultraguard-security-suite' ), 'badge_type' => 'danger' ]
                 : [],
             'footer'   => [
                 'type'         => 'button',
-                'text'         => __( 'Open', 'ultraguard-pro' ),
+                'text'         => __( 'Open', 'ultraguard-security-suite' ),
                 'button_style' => 'secondary',
-                'url'          => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications' ),
+                'url'          => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications' ),
             ],
             'priority' => 60,
         ] );
@@ -111,20 +111,20 @@ class NotificationsDashboardContributor {
                         '%d notification failed to deliver — check email settings or channel configuration.',
                         '%d notifications failed to deliver — check email settings or channel configuration.',
                         $failed,
-                        'ultraguard-pro'
+                        'ultraguard-security-suite'
                     ),
                     $failed
                 ),
                 'priority' => 'medium',
-                'url'      => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-log' ),
+                'url'      => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications-log' ),
             ] );
         }
 
         if ( $active_rules === 0 ) {
             do_action( 'ultraguard_dashboard_register_recommendation', [
-                'title'    => __( 'No active notification rules — you will not receive alerts about security events.', 'ultraguard-pro' ),
+                'title'    => __( 'No active notification rules — you will not receive alerts about security events.', 'ultraguard-security-suite' ),
                 'priority' => 'low',
-                'url'      => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=notifications-rules' ),
+                'url'      => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications-rules' ),
             ] );
         }
     }

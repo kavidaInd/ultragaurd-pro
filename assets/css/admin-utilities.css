@@ -248,7 +248,7 @@
 /* ==========================================================================
    CIRCULAR PROGRESS
    ========================================================================== */
-.ultraguard-progress-circle-container {
+.ultraguard-security-suitegress-circle-container {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -260,38 +260,38 @@
   padding: var(--ug-spacing-lg);
 }
 
-.ultraguard-progress-circle-wrapper {
+.ultraguard-security-suitegress-circle-wrapper {
   position: relative;
   width: 100px;
   height: 100px;
   margin: var(--ug-spacing-md) 0;
 }
 
-.ultraguard-progress-circle {
+.ultraguard-security-suitegress-circle {
   width: 100%;
   height: 100%;
   transform: rotate(-90deg);
 }
 
-.ultraguard-progress-circle-bg {
+.ultraguard-security-suitegress-circle-bg {
   fill: none;
   stroke: var(--ug-bg-tertiary);
   stroke-width: 7;
 }
 
-.ultraguard-progress-circle-fill {
+.ultraguard-security-suitegress-circle-fill {
   fill: none;
   stroke-width: 7;
   stroke-linecap: round;
   transition: stroke-dashoffset var(--ug-transition-slow);
 }
 
-.ultraguard-progress-circle-fill.ultraguard-progress-primary { stroke: var(--ug-primary); }
-.ultraguard-progress-circle-fill.ultraguard-progress-success { stroke: var(--ug-success); }
-.ultraguard-progress-circle-fill.ultraguard-progress-warning { stroke: var(--ug-warning); }
-.ultraguard-progress-circle-fill.ultraguard-progress-error   { stroke: var(--ug-error); }
+.ultraguard-security-suitegress-circle-fill.ultraguard-security-suitegress-primary { stroke: var(--ug-primary); }
+.ultraguard-security-suitegress-circle-fill.ultraguard-security-suitegress-success { stroke: var(--ug-success); }
+.ultraguard-security-suitegress-circle-fill.ultraguard-security-suitegress-warning { stroke: var(--ug-warning); }
+.ultraguard-security-suitegress-circle-fill.ultraguard-security-suitegress-error   { stroke: var(--ug-error); }
 
-.ultraguard-progress-circle-content {
+.ultraguard-security-suitegress-circle-content {
   position: absolute;
   inset: 0;
   display: flex;
@@ -301,14 +301,14 @@
   text-align: center;
 }
 
-.ultraguard-progress-circle-value {
+.ultraguard-security-suitegress-circle-value {
   font-size: 20px;
   font-weight: 700;
   color: var(--ug-dark);
   line-height: 1;
 }
 
-.ultraguard-progress-circle-label {
+.ultraguard-security-suitegress-circle-label {
   font-size: 11px;
   color: var(--ug-gray);
   margin-top: 2px;

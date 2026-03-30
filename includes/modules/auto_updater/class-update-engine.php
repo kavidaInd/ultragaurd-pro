@@ -58,7 +58,7 @@ class UpdateEngine extends BaseController {
             $updates[] = [
                 'type'         => 'core',
                 'slug'         => 'wordpress',
-                'name'         => __( 'WordPress Core', 'ultraguard-pro' ),
+                'name'         => __( 'WordPress Core', 'ultraguard-security-suite' ),
                 'old_version'  => get_bloginfo( 'version' ),
                 'new_version'  => (string) $core_updates[0]->current,
                 'auto_allowed' => $this->should_auto_update( 'core', 'wordpress', (string) $core_updates[0]->current ),
@@ -128,7 +128,7 @@ class UpdateEngine extends BaseController {
 
         $target   = $updates[0];
         $snapshot = $this->fire_pre_update_snapshot( 'core', 'wordpress' );
-        $log_id   = $this->create_log_entry( 'core', 'wordpress', __( 'WordPress Core', 'ultraguard-pro' ), get_bloginfo( 'version' ), (string) $target->current, $trigger_type, $snapshot );
+        $log_id   = $this->create_log_entry( 'core', 'wordpress', __( 'WordPress Core', 'ultraguard-security-suite' ), get_bloginfo( 'version' ), (string) $target->current, $trigger_type, $snapshot );
         $upgrader = new Core_Upgrader( new Automatic_Upgrader_Skin() );
         $result   = $upgrader->upgrade( $target );
 

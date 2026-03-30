@@ -26,7 +26,7 @@ class UptimeMonitorDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-uptime-24h',
-            'title'    => __( 'Uptime (24h)', 'ultraguard-pro' ),
+            'title'    => __( 'Uptime (24h)', 'ultraguard-security-suite' ),
             'value'    => round( $engine->get_uptime_percentage( 24 ), 2 ),
             'format'   => 'percent',
             'icon'     => 'dashicons-clock',
@@ -40,7 +40,7 @@ class UptimeMonitorDashboardContributor {
         do_action( 'ultraguard_dashboard_register_status', [
             'id'      => 'status-uptime-monitor',
             'icon'    => 'dashicons-clock',
-            'text'    => __( 'Uptime Monitor', 'ultraguard-pro' ),
+            'text'    => __( 'Uptime Monitor', 'ultraguard-security-suite' ),
             'badge'   => [
                 'text'       => strtoupper( $engine->get_current_status() ),
                 'badge_type' => 'up' === $engine->get_current_status() ? 'success' : 'warning',
@@ -50,8 +50,8 @@ class UptimeMonitorDashboardContributor {
                     'type' => 'button',
                     'button_style' => 'secondary',
                     'size'  => 'small',
-                    'text' => __( 'Manage', 'ultraguard-pro' ),
-                    'url'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=uptime-monitor' ),
+                    'text' => __( 'Manage', 'ultraguard-security-suite' ),
+                    'url'  => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=uptime-monitor' ),
                 ],
             ],
         ] );
@@ -59,7 +59,7 @@ class UptimeMonitorDashboardContributor {
         if ( ! empty( $ssl['days_remaining'] ) && (int) $ssl['days_remaining'] < 30 ) {
             do_action( 'ultraguard_dashboard_register_stat', [
                 'id'       => 'stat-ssl-days-remaining',
-                'title'    => __( 'SSL Days Left', 'ultraguard-pro' ),
+                'title'    => __( 'SSL Days Left', 'ultraguard-security-suite' ),
                 'value'    => (int) $ssl['days_remaining'],
                 'format'   => 'number',
                 'icon'     => 'dashicons-lock',

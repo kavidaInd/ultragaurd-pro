@@ -592,7 +592,7 @@
     // ==================== Progress Bar Component ====================
     window.UltraGuardComponents.initializeProgressBars = function(container = document) {
         const $container = $(container);
-        $container.find('.ultraguard-progress-bar').each((index, element) => {
+        $container.find('.ultraguard-security-suitegress-bar').each((index, element) => {
             const $bar = $(element);
             const percentage = parseFloat($bar.data('percentage')) || 
                               parseFloat($bar.css('width')) || 
@@ -600,7 +600,7 @@
 
             $bar.css('width', `${percentage}%`);
             
-            const $value = $bar.closest('.ultraguard-progress-container').find('.ultraguard-progress-value');
+            const $value = $bar.closest('.ultraguard-security-suitegress-container').find('.ultraguard-security-suitegress-value');
             if ($value.length && !$value.text().trim()) {
                 $value.text(`${percentage}%`);
             }

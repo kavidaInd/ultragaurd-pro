@@ -48,7 +48,7 @@ class DatabaseScannerDashboard extends BasePage {
 
         // Threats grouped by severity level
         $severity_chart = [
-            'labels' => [ __( 'Critical', 'ultraguard-pro' ), __( 'High', 'ultraguard-pro' ), __( 'Medium', 'ultraguard-pro' ), __( 'Low', 'ultraguard-pro' ) ],
+            'labels' => [ __( 'Critical', 'ultraguard-security-suite' ), __( 'High', 'ultraguard-security-suite' ), __( 'Medium', 'ultraguard-security-suite' ), __( 'Low', 'ultraguard-security-suite' ) ],
             'data'   => [
                 (int) $summary['critical'],
                 (int) $summary['high'],
@@ -99,20 +99,20 @@ class DatabaseScannerDashboard extends BasePage {
             $view_modal = [
                 'id'      => 'dbs-view-result-' . $id,
                 /* translators: %1$d: integer, %2$s: string */
-                'title'   => sprintf( __( 'DB Threat #%1$d — %2$s', 'ultraguard-pro' ), $id, esc_html( $r['db_table'] ?? '' ) ),
+                'title'   => sprintf( __( 'DB Threat #%1$d — %2$s', 'ultraguard-security-suite' ), $id, esc_html( $r['db_table'] ?? '' ) ),
                 'size'    => 'medium',
                 'content' => $this->modal_content( [
-                    [ 'type' => 'text',     'name' => 'vdr_tbl',  'label' => __( 'DB Table',        'ultraguard-pro' ), 'value' => esc_html( $r['db_table']        ?? '' ),                                'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vdr_col',  'label' => __( 'Column',          'ultraguard-pro' ), 'value' => esc_html( $r['column_name']     ?? '' ),                                'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vdr_row',  'label' => __( 'Row ID',          'ultraguard-pro' ), 'value' => (string) (int) ( $r['row_id']   ?? 0 ),                                 'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vdr_type', 'label' => __( 'Threat Type',     'ultraguard-pro' ), 'value' => esc_html( str_replace( '_', ' ', ucfirst( $r['threat_type'] ?? '' ) ) ), 'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vdr_lvl',  'label' => __( 'Severity',        'ultraguard-pro' ), 'value' => esc_html( ucfirst( $r['threat_level'] ?? '' ) ),                         'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vdr_sts',  'label' => __( 'Status',          'ultraguard-pro' ), 'value' => esc_html( ucfirst( $status ) ),                                          'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vdr_scan', 'label' => __( 'Scan ID',         'ultraguard-pro' ), 'value' => esc_html( $r['scan_id']         ?? '' ),                                'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vdr_dt',   'label' => __( 'Detected',        'ultraguard-pro' ), 'value' => esc_html( $this->format_date_time( $r['created_at'] ?? '' ) ),          'readonly' => true ],
-                    [ 'type' => 'text',     'name' => 'vdr_cln',  'label' => __( 'Cleaned At',      'ultraguard-pro' ), 'value' => $r['cleaned_at'] ? esc_html( $this->format_date_time( $r['cleaned_at'] ) ) : __( '—', 'ultraguard-pro' ), 'readonly' => true ],
-                    [ 'type' => 'textarea', 'name' => 'vdr_ptn',  'label' => __( 'Matched Pattern', 'ultraguard-pro' ), 'value' => esc_html( $r['matched_pattern'] ?? '—' ), 'rows' => 3,                  'readonly' => true ],
-                    [ 'type' => 'textarea', 'name' => 'vdr_exc',  'label' => __( 'Content Excerpt', 'ultraguard-pro' ), 'value' => esc_html( $r['content_excerpt'] ?? '—' ), 'rows' => 4,                  'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vdr_tbl',  'label' => __( 'DB Table',        'ultraguard-security-suite' ), 'value' => esc_html( $r['db_table']        ?? '' ),                                'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vdr_col',  'label' => __( 'Column',          'ultraguard-security-suite' ), 'value' => esc_html( $r['column_name']     ?? '' ),                                'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vdr_row',  'label' => __( 'Row ID',          'ultraguard-security-suite' ), 'value' => (string) (int) ( $r['row_id']   ?? 0 ),                                 'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vdr_type', 'label' => __( 'Threat Type',     'ultraguard-security-suite' ), 'value' => esc_html( str_replace( '_', ' ', ucfirst( $r['threat_type'] ?? '' ) ) ), 'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vdr_lvl',  'label' => __( 'Severity',        'ultraguard-security-suite' ), 'value' => esc_html( ucfirst( $r['threat_level'] ?? '' ) ),                         'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vdr_sts',  'label' => __( 'Status',          'ultraguard-security-suite' ), 'value' => esc_html( ucfirst( $status ) ),                                          'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vdr_scan', 'label' => __( 'Scan ID',         'ultraguard-security-suite' ), 'value' => esc_html( $r['scan_id']         ?? '' ),                                'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vdr_dt',   'label' => __( 'Detected',        'ultraguard-security-suite' ), 'value' => esc_html( $this->format_date_time( $r['created_at'] ?? '' ) ),          'readonly' => true ],
+                    [ 'type' => 'text',     'name' => 'vdr_cln',  'label' => __( 'Cleaned At',      'ultraguard-security-suite' ), 'value' => $r['cleaned_at'] ? esc_html( $this->format_date_time( $r['cleaned_at'] ) ) : __( '—', 'ultraguard-security-suite' ), 'readonly' => true ],
+                    [ 'type' => 'textarea', 'name' => 'vdr_ptn',  'label' => __( 'Matched Pattern', 'ultraguard-security-suite' ), 'value' => esc_html( $r['matched_pattern'] ?? '—' ), 'rows' => 3,                  'readonly' => true ],
+                    [ 'type' => 'textarea', 'name' => 'vdr_exc',  'label' => __( 'Content Excerpt', 'ultraguard-security-suite' ), 'value' => esc_html( $r['content_excerpt'] ?? '—' ), 'rows' => 4,                  'readonly' => true ],
                 ] ),
             ];
 
@@ -123,7 +123,7 @@ class DatabaseScannerDashboard extends BasePage {
                     'text'         => '',
                     'icon'         => 'dashicons-visibility',
                     'button_style' => 'secondary',
-                    'title'        => __( 'View full details', 'ultraguard-pro' ),
+                    'title'        => __( 'View full details', 'ultraguard-security-suite' ),
                     'modal'        => $view_modal,
                 ],
             ];
@@ -134,12 +134,12 @@ class DatabaseScannerDashboard extends BasePage {
                     'text'         => '',
                     'icon'         => 'dashicons-shield-alt',
                     'button_style' => 'primary',
-                    'title'        => __( 'Clean injection', 'ultraguard-pro' ),
+                    'title'        => __( 'Clean injection', 'ultraguard-security-suite' ),
                     'ajax'         => [
                         'action'  => 'ultraguard_db_scanner_clean_injection',
                         'nonce'   => $nonce,
                         'data'    => [ 'result_id' => $id, 'clean_value' => '' ],
-                        'confirm' => __( 'Remove this injection from the database?', 'ultraguard-pro' ),
+                        'confirm' => __( 'Remove this injection from the database?', 'ultraguard-security-suite' ),
                     ],
                 ];
             }
@@ -150,12 +150,12 @@ class DatabaseScannerDashboard extends BasePage {
                     'text'         => '',
                     'icon'         => 'dashicons-hidden',
                     'button_style' => 'secondary',
-                    'title'        => __( 'Mark as false positive', 'ultraguard-pro' ),
+                    'title'        => __( 'Mark as false positive', 'ultraguard-security-suite' ),
                     'ajax'         => [
                         'action'  => 'ultraguard_db_scanner_ignore_result',
                         'nonce'   => $nonce,
                         'data'    => [ 'result_id' => $id ],
-                        'confirm' => __( 'Mark as false positive and hide from results?', 'ultraguard-pro' ),
+                        'confirm' => __( 'Mark as false positive and hide from results?', 'ultraguard-security-suite' ),
                     ],
                 ];
             }
@@ -165,12 +165,12 @@ class DatabaseScannerDashboard extends BasePage {
                 'text'         => '',
                 'icon'         => 'dashicons-trash',
                 'button_style' => 'danger',
-                'title'        => __( 'Delete result', 'ultraguard-pro' ),
+                'title'        => __( 'Delete result', 'ultraguard-security-suite' ),
                 'ajax'         => [
                     'action'  => 'ultraguard_db_scanner_delete_result',
                     'nonce'   => $nonce,
                     'data'    => [ 'result_id' => $id ],
-                    'confirm' => __( 'Delete this scan result log entry?', 'ultraguard-pro' ),
+                    'confirm' => __( 'Delete this scan result log entry?', 'ultraguard-security-suite' ),
                 ],
             ];
 
@@ -196,14 +196,14 @@ class DatabaseScannerDashboard extends BasePage {
             'page_slug' => 'database-scanner',
             'class'     => 'ultraguard-db-scanner-page ultraguard-page-no-sidebar',
             'header'    => [
-                'title'    => __( 'Database Scanner', 'ultraguard-pro' ),
-                'subtitle' => __( 'Scan WordPress database tables for injected malicious content, SEO spam, and hidden backdoors.', 'ultraguard-pro' ),
+                'title'    => __( 'Database Scanner', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Scan WordPress database tables for injected malicious content, SEO spam, and hidden backdoors.', 'ultraguard-security-suite' ),
                 'icon'     => 'dashicons-database',
                 'badge'    => [
                     'text'       => $is_pro
                         /* translators: %d: integer */
-                        ? sprintf( __( '%d threats', 'ultraguard-pro' ), (int) $summary['pending'] )
-                        : __( 'Pro', 'ultraguard-pro' ),
+                        ? sprintf( __( '%d threats', 'ultraguard-security-suite' ), (int) $summary['pending'] )
+                        : __( 'Pro', 'ultraguard-security-suite' ),
                     'badge_type' => $is_pro
                         ? ( $summary['pending'] > 0 ? 'danger' : 'success' )
                         : 'warning',
@@ -211,13 +211,13 @@ class DatabaseScannerDashboard extends BasePage {
                 // BUG FIX: ternary now has proper else branch
                 'actions'  => ! $is_running ? [
                     $this->create_ajax_button(
-                        __( 'Scan Database', 'ultraguard-pro' ),
+                        __( 'Scan Database', 'ultraguard-security-suite' ),
                         'ultraguard_db_scanner_start_scan', [],
                         'primary', 'dashicons-search',
-                        __( 'Start a full database scan? This may take a moment on large sites.', 'ultraguard-pro' )
+                        __( 'Start a full database scan? This may take a moment on large sites.', 'ultraguard-security-suite' )
                     ),
                     $this->create_ajax_button(
-                        __( 'Export CSV', 'ultraguard-pro' ),
+                        __( 'Export CSV', 'ultraguard-security-suite' ),
                         'ultraguard_db_scanner_export_results', [],
                         'secondary', 'dashicons-download'
                     ),
@@ -232,22 +232,22 @@ class DatabaseScannerDashboard extends BasePage {
                 'action' => 'ultraguard_save_db_scanner_settings',
                 'nonce'  => $nonce,
                 'submit' => [
-                    'text'         => __( 'Save Settings', 'ultraguard-pro' ),
+                    'text'         => __( 'Save Settings', 'ultraguard-security-suite' ),
                     'button_style' => 'primary',
                 ],
             ],
 
             'data' => array_values( array_filter( [
                 $preview_mode ? $this->soft_gated_preview_data_notice(
-                    __( 'Database Scanner', 'ultraguard-pro' ),
-                    __( 'These malicious SQL findings, table hotspots, and cleanup actions are sample database-scan results. Upgrade to scan your live WordPress tables and remediate real injections safely.', 'ultraguard-pro' )
+                    __( 'Database Scanner', 'ultraguard-security-suite' ),
+                    __( 'These malicious SQL findings, table hotspots, and cleanup actions are sample database-scan results. Upgrade to scan your live WordPress tables and remediate real injections safely.', 'ultraguard-security-suite' )
                 ) : null,
 
                 // ── Soft nudge for free users (non-blocking) ───────────────────
                 UpgradeManager::should_show_nudge()
                     ? UpgradeManager::inline_hint(
                         'database_scan',
-                        __( 'Scan your WordPress database to detect injected malware, SEO spam, and hidden backdoors — then remove them with one click.', 'ultraguard-pro' )
+                        __( 'Scan your WordPress database to detect injected malware, SEO spam, and hidden backdoors — then remove them with one click.', 'ultraguard-security-suite' )
                     )
                     : null,
 
@@ -260,12 +260,12 @@ class DatabaseScannerDashboard extends BasePage {
                     'columns' => 12,
                     'gap'     => '16px',
                     'items'   => [
-                        [ 'span' => 2, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total',    'ultraguard-pro' ), 'value' => $summary['total'],    'icon' => 'dashicons-database', 'class' => 'info' ] ],
-                        [ 'span' => 2, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Pending',  'ultraguard-pro' ), 'value' => $summary['pending'],  'icon' => 'dashicons-flag',     'class' => $summary['pending']  > 0 ? 'warning' : 'success' ] ],
-                        [ 'span' => 2, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Critical', 'ultraguard-pro' ), 'value' => $summary['critical'], 'icon' => 'dashicons-warning',  'class' => $summary['critical'] > 0 ? 'danger'  : 'success' ] ],
-                        [ 'span' => 2, 'component' => [ 'type' => 'stat-card', 'title' => __( 'High',     'ultraguard-pro' ), 'value' => $summary['high'],     'icon' => 'dashicons-shield',   'class' => $summary['high']     > 0 ? 'warning' : 'success' ] ],
-                        [ 'span' => 2, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Cleaned',  'ultraguard-pro' ), 'value' => $summary['cleaned'],  'icon' => 'dashicons-yes-alt',  'class' => 'success' ] ],
-                        [ 'span' => 2, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Ignored',  'ultraguard-pro' ), 'value' => $summary['ignored'],  'icon' => 'dashicons-hidden',   'class' => 'secondary' ] ],
+                        [ 'span' => 2, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total',    'ultraguard-security-suite' ), 'value' => $summary['total'],    'icon' => 'dashicons-database', 'class' => 'info' ] ],
+                        [ 'span' => 2, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Pending',  'ultraguard-security-suite' ), 'value' => $summary['pending'],  'icon' => 'dashicons-flag',     'class' => $summary['pending']  > 0 ? 'warning' : 'success' ] ],
+                        [ 'span' => 2, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Critical', 'ultraguard-security-suite' ), 'value' => $summary['critical'], 'icon' => 'dashicons-warning',  'class' => $summary['critical'] > 0 ? 'danger'  : 'success' ] ],
+                        [ 'span' => 2, 'component' => [ 'type' => 'stat-card', 'title' => __( 'High',     'ultraguard-security-suite' ), 'value' => $summary['high'],     'icon' => 'dashicons-shield',   'class' => $summary['high']     > 0 ? 'warning' : 'success' ] ],
+                        [ 'span' => 2, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Cleaned',  'ultraguard-security-suite' ), 'value' => $summary['cleaned'],  'icon' => 'dashicons-yes-alt',  'class' => 'success' ] ],
+                        [ 'span' => 2, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Ignored',  'ultraguard-security-suite' ), 'value' => $summary['ignored'],  'icon' => 'dashicons-hidden',   'class' => 'secondary' ] ],
                     ],
                 ],
 
@@ -284,10 +284,10 @@ class DatabaseScannerDashboard extends BasePage {
                             'span'      => 5,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Threat Types Found', 'ultraguard-pro' ),
+                                'title' => __( 'Threat Types Found', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-chart-pie',
                                 'data'  => empty( $threat_type_chart['data'] ) ? [
-                                    [ 'type' => 'paragraph', 'content' => __( 'No pending threats. Run a scan to populate this chart.', 'ultraguard-pro' ) ],
+                                    [ 'type' => 'paragraph', 'content' => __( 'No pending threats. Run a scan to populate this chart.', 'ultraguard-security-suite' ) ],
                                 ] : [
                                     [
                                         'type'           => 'chart',
@@ -310,10 +310,10 @@ class DatabaseScannerDashboard extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Threats by Severity', 'ultraguard-pro' ),
+                                'title' => __( 'Threats by Severity', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-chart-bar',
                                 'data'  => array_sum( $severity_chart['data'] ) === 0 ? [
-                                    [ 'type' => 'paragraph', 'content' => __( 'No severity data yet.', 'ultraguard-pro' ) ],
+                                    [ 'type' => 'paragraph', 'content' => __( 'No severity data yet.', 'ultraguard-security-suite' ) ],
                                 ] : [
                                     [
                                         'type'           => 'chart',
@@ -322,14 +322,14 @@ class DatabaseScannerDashboard extends BasePage {
                                         'labels'         => $severity_chart['labels'],
                                         'datasets'       => [
                                             [
-                                                'label'           => __( 'Threats', 'ultraguard-pro' ),
+                                                'label'           => __( 'Threats', 'ultraguard-security-suite' ),
                                                 'data'            => $severity_chart['data'],
                                                 'backgroundColor' => $severity_chart['colors'],
                                                 'borderWidth'     => 1,
                                             ],
                                         ],
-                                        'x_axis_title'   => __( 'Severity', 'ultraguard-pro' ),
-                                        'y_axis_title'   => __( 'Count', 'ultraguard-pro' ),
+                                        'x_axis_title'   => __( 'Severity', 'ultraguard-security-suite' ),
+                                        'y_axis_title'   => __( 'Count', 'ultraguard-security-suite' ),
                                         'security_theme' => true,
                                     ],
                                 ],
@@ -339,10 +339,10 @@ class DatabaseScannerDashboard extends BasePage {
                             'span'      => 3,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Affected Tables', 'ultraguard-pro' ),
+                                'title' => __( 'Affected Tables', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-database',
                                 'data'  => empty( $table_dist_chart['data'] ) ? [
-                                    [ 'type' => 'paragraph', 'content' => __( 'No table data yet.', 'ultraguard-pro' ) ],
+                                    [ 'type' => 'paragraph', 'content' => __( 'No table data yet.', 'ultraguard-security-suite' ) ],
                                 ] : [
                                     [
                                         'type'           => 'chart',
@@ -365,30 +365,30 @@ class DatabaseScannerDashboard extends BasePage {
                 ],
                 [
                     'type'  => 'card',
-                    'title' => __( 'Database Scan Results', 'ultraguard-pro' ),
+                    'title' => __( 'Database Scan Results', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-warning',
                     'data'  => [ [
                         'type'       => 'data-table',
                         'id'         => 'db-scan-results-table',
                         'columns'    => [
-                            'db_table'    => [ 'title' => __( 'Table',    'ultraguard-pro' ), 'sortable' => true ],
-                            'column'      => [ 'title' => __( 'Column',   'ultraguard-pro' ) ],
-                            'row_id'      => [ 'title' => __( 'Row ID',   'ultraguard-pro' ) ],
-                            'threat_type' => [ 'title' => __( 'Threat',   'ultraguard-pro' ), 'sortable' => true ],
-                            'severity'    => [ 'title' => __( 'Severity', 'ultraguard-pro' ), 'sortable' => true ],
-                            'excerpt'     => [ 'title' => __( 'Excerpt',  'ultraguard-pro' ) ],
-                            'status'      => [ 'title' => __( 'Status',   'ultraguard-pro' ) ],
-                            'found_at'    => [ 'title' => __( 'Found',    'ultraguard-pro' ), 'sortable' => true ],
-                            'actions'     => [ 'title' => __( 'Actions',  'ultraguard-pro' ), 'width' => '130px' ],
+                            'db_table'    => [ 'title' => __( 'Table',    'ultraguard-security-suite' ), 'sortable' => true ],
+                            'column'      => [ 'title' => __( 'Column',   'ultraguard-security-suite' ) ],
+                            'row_id'      => [ 'title' => __( 'Row ID',   'ultraguard-security-suite' ) ],
+                            'threat_type' => [ 'title' => __( 'Threat',   'ultraguard-security-suite' ), 'sortable' => true ],
+                            'severity'    => [ 'title' => __( 'Severity', 'ultraguard-security-suite' ), 'sortable' => true ],
+                            'excerpt'     => [ 'title' => __( 'Excerpt',  'ultraguard-security-suite' ) ],
+                            'status'      => [ 'title' => __( 'Status',   'ultraguard-security-suite' ) ],
+                            'found_at'    => [ 'title' => __( 'Found',    'ultraguard-security-suite' ), 'sortable' => true ],
+                            'actions'     => [ 'title' => __( 'Actions',  'ultraguard-security-suite' ), 'width' => '130px' ],
                         ],
                         'data'        => $rows,
                         'searchable'  => true,
                         'pagination'  => [ 'enabled' => count( $rows ) > 25, 'page_size' => 25 ],
                         'empty_state' => [
-                            'title'       => __( 'No threats found', 'ultraguard-pro' ),
+                            'title'       => __( 'No threats found', 'ultraguard-security-suite' ),
                             'description' => $is_pro
-                                ? __( 'No database injections detected. Run a scan to check your database.', 'ultraguard-pro' )
-                                : __( 'Upgrade to Pro and run your first scan to see results here.', 'ultraguard-pro' ),
+                                ? __( 'No database injections detected. Run a scan to check your database.', 'ultraguard-security-suite' )
+                                : __( 'Upgrade to Pro and run your first scan to see results here.', 'ultraguard-security-suite' ),
                         ],
                     ] ],
                 ],
@@ -396,19 +396,19 @@ class DatabaseScannerDashboard extends BasePage {
                 // ── Settings — Pro users only ──────────────────────────────────
                 [
                     'type'  => 'card',
-                    'title' => __( 'Scanner Settings', 'ultraguard-pro' ),
+                    'title' => __( 'Scanner Settings', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-admin-settings',
                     'data'  => array_values( array_filter( [
                         ! $is_pro ? [
                             'type'       => 'paragraph',
                             'class'      => 'ug-upgrade-preview-hint',
-                            'content'    => __( 'Preview mode: scheduled scans become available after upgrading to Pro.', 'ultraguard-pro' ),
+                            'content'    => __( 'Preview mode: scheduled scans become available after upgrading to Pro.', 'ultraguard-security-suite' ),
                         ] : null,
                         [
                             'type'        => 'toggle',
                             'name'        => 'database_scanner_scheduled',
-                            'label'       => __( 'Scheduled Daily Scan', 'ultraguard-pro' ),
-                            'description' => __( "Automatically run a database scan as part of UltraGuard's daily cron sweep.", 'ultraguard-pro' ),
+                            'label'       => __( 'Scheduled Daily Scan', 'ultraguard-security-suite' ),
+                            'description' => __( "Automatically run a database scan as part of UltraGuard's daily cron sweep.", 'ultraguard-security-suite' ),
                             'default'     => (bool) ( $settings['database_scanner_scheduled'] ?? false ),
                         ],
                     ] ) ),
@@ -457,8 +457,8 @@ class DatabaseScannerDashboard extends BasePage {
             'striped'       => $running,
             'label'         => $running
                 /* translators: %d: integer */
-                ? sprintf( __( 'Scanning… %d%%', 'ultraguard-pro' ), $progress )
-                : __( 'Scanning… 0%', 'ultraguard-pro' ),
+                ? sprintf( __( 'Scanning… %d%%', 'ultraguard-security-suite' ), $progress )
+                : __( 'Scanning… 0%', 'ultraguard-security-suite' ),
             'show_value'    => true,
         ];
 
@@ -466,7 +466,7 @@ class DatabaseScannerDashboard extends BasePage {
             'type'       => 'paragraph',
             'id'         => 'db-scan-phase',
             'class'      => $running ? 'ug-db-scan-phase' : 'ug-db-scan-phase ultraguard-hidden',
-            'content'    => $phase !== '' ? esc_html( $phase ) : __( 'Preparing scan…', 'ultraguard-pro' ),
+            'content'    => $phase !== '' ? esc_html( $phase ) : __( 'Preparing scan…', 'ultraguard-security-suite' ),
             'attributes' => [ 'data-db-phase' => '1' ],
         ];
 
@@ -491,7 +491,7 @@ class DatabaseScannerDashboard extends BasePage {
                 'items' => [
                     [
                         'icon'  => 'dashicons-database',
-                        'text'  => __( 'Rows Checked', 'ultraguard-pro' ),
+                        'text'  => __( 'Rows Checked', 'ultraguard-security-suite' ),
                         'badge' => [
                             'text'       => number_format_i18n( $total_checked ),
                             'badge_type' => 'info',
@@ -499,7 +499,7 @@ class DatabaseScannerDashboard extends BasePage {
                     ],
                     [
                         'icon'  => 'dashicons-warning',
-                        'text'  => __( 'Threats Found', 'ultraguard-pro' ),
+                        'text'  => __( 'Threats Found', 'ultraguard-security-suite' ),
                         'badge' => [
                             'text'       => number_format_i18n( $threats_found ),
                             'badge_type' => $threats_found > 0 ? 'danger' : 'success',
@@ -507,33 +507,33 @@ class DatabaseScannerDashboard extends BasePage {
                     ],
                     [
                         'icon'  => 'dashicons-admin-post',
-                        'text'  => __( 'Posts / Pages', 'ultraguard-pro' ),
+                        'text'  => __( 'Posts / Pages', 'ultraguard-security-suite' ),
                         'badge' => [
-                            'text'       => __( 'Pending', 'ultraguard-pro' ),
+                            'text'       => __( 'Pending', 'ultraguard-security-suite' ),
                             'badge_type' => 'secondary',
                         ],
                     ],
                     [
                         'icon'  => 'dashicons-admin-settings',
-                        'text'  => __( 'Site Options', 'ultraguard-pro' ),
+                        'text'  => __( 'Site Options', 'ultraguard-security-suite' ),
                         'badge' => [
-                            'text'       => __( 'Pending', 'ultraguard-pro' ),
+                            'text'       => __( 'Pending', 'ultraguard-security-suite' ),
                             'badge_type' => 'secondary',
                         ],
                     ],
                     [
                         'icon'  => 'dashicons-admin-users',
-                        'text'  => __( 'User Records', 'ultraguard-pro' ),
+                        'text'  => __( 'User Records', 'ultraguard-security-suite' ),
                         'badge' => [
-                            'text'       => __( 'Pending', 'ultraguard-pro' ),
+                            'text'       => __( 'Pending', 'ultraguard-security-suite' ),
                             'badge_type' => 'secondary',
                         ],
                     ],
                     [
                         'icon'  => 'dashicons-id-alt',
-                        'text'  => __( 'User Metadata', 'ultraguard-pro' ),
+                        'text'  => __( 'User Metadata', 'ultraguard-security-suite' ),
                         'badge' => [
-                            'text'       => __( 'Pending', 'ultraguard-pro' ),
+                            'text'       => __( 'Pending', 'ultraguard-security-suite' ),
                             'badge_type' => 'secondary',
                         ],
                     ],
@@ -548,7 +548,7 @@ class DatabaseScannerDashboard extends BasePage {
                 'icon'       => 'dashicons-yes-alt',
                 'message'    => sprintf(
                     /* translators: Placeholder values are inserted into this string. */
-                    __( 'Scan complete. %d threats found.', 'ultraguard-pro' ),
+                    __( 'Scan complete. %d threats found.', 'ultraguard-security-suite' ),
                     (int) ( $scan['threats_found'] ?? 0 )
                 ),
             ];
@@ -559,7 +559,7 @@ class DatabaseScannerDashboard extends BasePage {
                 'content' => esc_html(
                     sprintf(
                         /* translators: Placeholder values are inserted into this string. */
-                        __( '%d threats found.', 'ultraguard-pro' ),
+                        __( '%d threats found.', 'ultraguard-security-suite' ),
                         (int) ( $scan['threats_found'] ?? 0 )
                     )
                 ),
@@ -572,7 +572,7 @@ class DatabaseScannerDashboard extends BasePage {
             if ( $running ) {
                 $buttons[] = [
                     'type'         => 'button',
-                    'text'         => __( 'Stop', 'ultraguard-pro' ),
+                    'text'         => __( 'Stop', 'ultraguard-security-suite' ),
                     'button_style' => 'secondary',
                     'icon'         => 'dashicons-no-alt',
                     'id'           => 'ug-db-stop-btn',
@@ -586,7 +586,7 @@ class DatabaseScannerDashboard extends BasePage {
             } else {
                 $buttons[] = [
                     'type'         => 'button',
-                    'text'         => __( 'Scan Database', 'ultraguard-pro' ),
+                    'text'         => __( 'Scan Database', 'ultraguard-security-suite' ),
                     'button_style' => 'primary',
                     'icon'         => 'dashicons-search',
                     'id'           => 'ug-db-scan-btn',
@@ -594,7 +594,7 @@ class DatabaseScannerDashboard extends BasePage {
                     'ajax'         => [
                         'action'  => 'ultraguard_db_scanner_start_scan',
                         'nonce'   => $nonce,
-                        'confirm' => __( 'Start a full database scan? This may take a moment on large sites.', 'ultraguard-pro' ),
+                        'confirm' => __( 'Start a full database scan? This may take a moment on large sites.', 'ultraguard-security-suite' ),
                     ],
                 ];
             }
@@ -602,7 +602,7 @@ class DatabaseScannerDashboard extends BasePage {
             // Free user — keep the action visible and let AJAX return the upgrade gate.
             $buttons[] = [
                 'type'         => 'button',
-                'text'         => __( 'Scan Database', 'ultraguard-pro' ),
+                'text'         => __( 'Scan Database', 'ultraguard-security-suite' ),
                 'button_style' => 'primary',
                 'icon'         => 'dashicons-search',
                 'id'           => 'ug-db-scan-btn',
@@ -610,7 +610,7 @@ class DatabaseScannerDashboard extends BasePage {
                 'ajax'         => [
                     'action'  => 'ultraguard_db_scanner_start_scan',
                     'nonce'   => $nonce,
-                    'confirm' => __( 'Start a full database scan? This may take a moment on large sites.', 'ultraguard-pro' ),
+                    'confirm' => __( 'Start a full database scan? This may take a moment on large sites.', 'ultraguard-security-suite' ),
                 ],
             ];
         }
@@ -625,10 +625,10 @@ class DatabaseScannerDashboard extends BasePage {
         return [
             'type'       => 'card',
             'id'         => 'ug-db-scan-panel',
-            'title'      => __( 'Scan Status', 'ultraguard-pro' ),
+            'title'      => __( 'Scan Status', 'ultraguard-security-suite' ),
             'icon'       => 'dashicons-database',
             'badge'      => [
-                'text'       => $running ? __( 'Running', 'ultraguard-pro' ) : ucfirst( $status ),
+                'text'       => $running ? __( 'Running', 'ultraguard-security-suite' ) : ucfirst( $status ),
                 'badge_type' => $running ? 'warning' : ( $status === 'error' ? 'danger' : 'info' ),
             ],
             'attributes' => [

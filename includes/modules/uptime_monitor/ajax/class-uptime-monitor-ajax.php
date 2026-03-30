@@ -24,17 +24,17 @@ class UptimeMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_check_now(): void {
-        $this->require_pro_feature( 'uptime_monitor', __( 'run an uptime and SSL check', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'uptime_monitor', __( 'run an uptime and SSL check', 'ultraguard-security-suite' ) );
         $module = $this->plugin->modules->get( 'uptime_monitor' );
         if ( ! $module || ! method_exists( $module, 'run_uptime_check' ) ) {
-            $this->send_error( __( 'Uptime monitor module is not available.', 'ultraguard-pro' ), 500, 'module_missing' );
+            $this->send_error( __( 'Uptime monitor module is not available.', 'ultraguard-security-suite' ), 500, 'module_missing' );
         }
 
         $module->run_uptime_check();
         $module->run_ssl_check();
 
         $this->send_success( [
-            'message'    => __( 'Uptime and SSL checks completed.', 'ultraguard-pro' ),
+            'message'    => __( 'Uptime and SSL checks completed.', 'ultraguard-security-suite' ),
             'status'     => $this->engine()->get_current_status(),
             'ssl_status' => $this->engine()->get_ssl_status(),
         ] );
@@ -61,7 +61,7 @@ class UptimeMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
-        $this->require_pro_feature( 'uptime_monitor', __( 'save Uptime Monitor settings', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'uptime_monitor', __( 'save Uptime Monitor settings', 'ultraguard-security-suite' ) );
 
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [ // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Ajax action registered through the shared protected handler stack.
             'uptime_monitor_enabled'           => [ 'type' => 'bool', 'default' => true ],
@@ -79,7 +79,7 @@ class UptimeMonitorAjax extends AbstractAjaxHandler {
 
         $ok = $this->plugin->settings->save_module_settings( 'uptime_monitor', $data );
         if ( ! $ok ) {
-            $this->send_error( __( 'Failed to save Uptime Monitor settings.', 'ultraguard-pro' ), 500, 'save_failed' );
+            $this->send_error( __( 'Failed to save Uptime Monitor settings.', 'ultraguard-security-suite' ), 500, 'save_failed' );
         }
 
         $module = $this->plugin->modules->get( 'uptime_monitor' );
@@ -87,7 +87,7 @@ class UptimeMonitorAjax extends AbstractAjaxHandler {
             $module->maybe_setup_schedule();
         }
 
-        $this->send_success( [ 'message' => __( 'Uptime Monitor settings saved.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Uptime Monitor settings saved.', 'ultraguard-security-suite' ) ] );
     }
 
     private function engine(): UptimeCheckEngine {

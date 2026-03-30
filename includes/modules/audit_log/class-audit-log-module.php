@@ -112,8 +112,8 @@ class AuditLogModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'audit-log',
-            'page_title'      => __( 'Audit Log', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Audit Log', 'ultraguard-pro' ),
+            'page_title'      => __( 'Audit Log', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Audit Log', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ pages\AuditLogPage::class, $this->plugin ],
             'is_parent'       => true,
@@ -432,7 +432,7 @@ class AuditLogModule extends AbstractModule {
     }
 
     public function add_compliance_sections( array $sections ): array {
-        $sections['audit_log'] = __( 'Audit Log', 'ultraguard-pro' );
+        $sections['audit_log'] = __( 'Audit Log', 'ultraguard-security-suite' );
         return $sections;
     }
 
@@ -450,7 +450,7 @@ class AuditLogModule extends AbstractModule {
         $recent = method_exists( $table, 'get_recent' ) ? $table->get_recent( 20 ) : $table->get_by( [], 20, 'created_at', 'DESC' );
 
         $sections['audit_log'] = [
-            'title'   => __( 'Audit Log', 'ultraguard-pro' ),
+            'title'   => __( 'Audit Log', 'ultraguard-security-suite' ),
             'content' => [
                 'summary' => [
                     'total_entries' => (int) $table->count(),

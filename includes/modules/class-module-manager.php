@@ -83,14 +83,14 @@ class ModuleManager {
     public function activate( string $id ): array {
         if ( ! $this->module_exists( $id ) ) {
             /* translators: %s: string */
-            return [ 'success' => false, 'message' => sprintf( __( 'Module "%s" not found.', 'ultraguard-pro' ), $id ) ];
+            return [ 'success' => false, 'message' => sprintf( __( 'Module "%s" not found.', 'ultraguard-security-suite' ), $id ) ];
         }
 
         $required = $this->get_license_required( $id );
         if ( $required === 'pro' && ! LicenseInfo::instance()->isPro() ) {
             return [
                 'success'      => false,
-                'message'      => __( 'This module requires UltraGuard Pro.', 'ultraguard-pro' ),
+                'message'      => __( 'This module requires UltraGuard Pro.', 'ultraguard-security-suite' ),
                 'code'         => 'upgrade_required',
                 'upgrade_url'  => self_admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN ),
                 'external_url' => \UltraguardPro\support\UpgradeManager::external_upgrade_url(),
@@ -99,7 +99,7 @@ class ModuleManager {
 
         $is_core = ( $this->get_builtin_manifests()[ $id ]['type'] ?? '' ) === 'core';
         if ( $is_core ) {
-            return [ 'success' => false, 'message' => __( 'Core modules cannot be deactivated or re-activated.', 'ultraguard-pro' ) ];
+            return [ 'success' => false, 'message' => __( 'Core modules cannot be deactivated or re-activated.', 'ultraguard-security-suite' ) ];
         }
 
         delete_option( self::DISABLED_OPTION . $id );
@@ -113,7 +113,7 @@ class ModuleManager {
         return [
             'success'   => true,
             /* translators: %s: string */
-            'message'   => sprintf( __( 'Module "%s" activated. The page will reload to apply changes.', 'ultraguard-pro' ), $this->get_module_name( $id ) ),
+            'message'   => sprintf( __( 'Module "%s" activated. The page will reload to apply changes.', 'ultraguard-security-suite' ), $this->get_module_name( $id ) ),
             'module_id' => $id,
             'reload'    => true,
         ];
@@ -122,14 +122,14 @@ class ModuleManager {
     public function deactivate( string $id ): array {
         if ( ! $this->module_exists( $id ) ) {
             /* translators: %s: string */
-            return [ 'success' => false, 'message' => sprintf( __( 'Module "%s" not found.', 'ultraguard-pro' ), $id ) ];
+            return [ 'success' => false, 'message' => sprintf( __( 'Module "%s" not found.', 'ultraguard-security-suite' ), $id ) ];
         }
 
         // Guard core modules dynamically from the manifest — mirrors the is_core check
         // in activate(). Hardcoding IDs here would silently miss any new type:core modules.
         $is_core = ( $this->get_builtin_manifests()[ $id ]['type'] ?? '' ) === 'core';
         if ( $is_core ) {
-            return [ 'success' => false, 'message' => __( 'Core modules cannot be deactivated.', 'ultraguard-pro' ) ];
+            return [ 'success' => false, 'message' => __( 'Core modules cannot be deactivated.', 'ultraguard-security-suite' ) ];
         }
 
         update_option( self::DISABLED_OPTION . $id, true );
@@ -142,7 +142,7 @@ class ModuleManager {
         return [
             'success'   => true,
             /* translators: %s: string */
-            'message'   => sprintf( __( 'Module "%s" deactivated. The page will reload to apply changes.', 'ultraguard-pro' ), $this->get_module_name( $id ) ),
+            'message'   => sprintf( __( 'Module "%s" deactivated. The page will reload to apply changes.', 'ultraguard-security-suite' ), $this->get_module_name( $id ) ),
             'module_id' => $id,
             'reload'    => true,
         ];
@@ -150,14 +150,14 @@ class ModuleManager {
 
     public function install_from_zip( string $zip_path ): array {
         if ( ! file_exists( $zip_path ) ) {
-            return [ 'success' => false, 'message' => __( 'ZIP file not found.', 'ultraguard-pro' ) ];
+            return [ 'success' => false, 'message' => __( 'ZIP file not found.', 'ultraguard-security-suite' ) ];
         }
 
         if ( ! LicenseInfo::instance()->isPro() ) {
             wp_delete_file( $zip_path );
             return [
                 'success'      => false,
-                'message'      => __( 'Uploading third-party modules requires UltraGuard Pro.', 'ultraguard-pro' ),
+                'message'      => __( 'Uploading third-party modules requires UltraGuard Pro.', 'ultraguard-security-suite' ),
                 'code'         => 'upgrade_required',
                 'upgrade_url'  => self_admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN ),
                 'external_url' => \UltraguardPro\support\UpgradeManager::external_upgrade_url(),
@@ -177,7 +177,7 @@ class ModuleManager {
         $dirs = glob( $tmp . '*', GLOB_ONLYDIR );
         if ( empty( $dirs ) ) {
             $this->rmdir_recursive( $tmp );
-            return [ 'success' => false, 'message' => __( 'ZIP must contain exactly one module directory.', 'ultraguard-pro' ) ];
+            return [ 'success' => false, 'message' => __( 'ZIP must contain exactly one module directory.', 'ultraguard-security-suite' ) ];
         }
 
         $module_tmp    = trailingslashit( $dirs[0] );
@@ -185,13 +185,13 @@ class ModuleManager {
 
         if ( ! file_exists( $manifest_file ) ) {
             $this->rmdir_recursive( $tmp );
-            return [ 'success' => false, 'message' => __( 'Missing module.json.', 'ultraguard-pro' ) ];
+            return [ 'success' => false, 'message' => __( 'Missing module.json.', 'ultraguard-security-suite' ) ];
         }
 
         $manifest = json_decode( file_get_contents( $manifest_file ), true );
         if ( ! is_array( $manifest ) || empty( $manifest['id'] ) || empty( $manifest['class'] ) ) {
             $this->rmdir_recursive( $tmp );
-            return [ 'success' => false, 'message' => __( 'Invalid module.json — must define at minimum: id, class.', 'ultraguard-pro' ) ];
+            return [ 'success' => false, 'message' => __( 'Invalid module.json — must define at minimum: id, class.', 'ultraguard-security-suite' ) ];
         }
 
         $id = sanitize_key( $manifest['id'] );
@@ -199,13 +199,13 @@ class ModuleManager {
         if ( $this->is_builtin( $id ) ) {
             $this->rmdir_recursive( $tmp );
             /* translators: %s: string */
-            return [ 'success' => false, 'message' => sprintf( __( 'Cannot overwrite built-in module "%s".', 'ultraguard-pro' ), $id ) ];
+            return [ 'success' => false, 'message' => sprintf( __( 'Cannot overwrite built-in module "%s".', 'ultraguard-security-suite' ), $id ) ];
         }
 
         if ( ! empty( $manifest['requires'] ) && version_compare( ULTRAGUARD_PRO_VERSION, $manifest['requires'], '<' ) ) {
             $this->rmdir_recursive( $tmp );
             /* translators: %s: string */
-            return [ 'success' => false, 'message' => sprintf( __( 'Module requires UltraGuard Pro %s or newer.', 'ultraguard-pro' ), $manifest['requires'] ) ];
+            return [ 'success' => false, 'message' => sprintf( __( 'Module requires UltraGuard Pro %s or newer.', 'ultraguard-security-suite' ), $manifest['requires'] ) ];
         }
 
         $dest = $this->modules_dir . $id . '/';
@@ -214,7 +214,7 @@ class ModuleManager {
         // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- moving validated extracted module directory into its final plugin-owned location.
         if ( ! rename( $module_tmp, $dest ) ) {
             $this->rmdir_recursive( $tmp );
-            return [ 'success' => false, 'message' => __( 'Failed to move module files into place.', 'ultraguard-pro' ) ];
+            return [ 'success' => false, 'message' => __( 'Failed to move module files into place.', 'ultraguard-security-suite' ) ];
         }
 
         $this->rmdir_recursive( $tmp );
@@ -231,7 +231,7 @@ class ModuleManager {
         return [
             'success'   => true,
             /* translators: %s: string */
-            'message'   => sprintf( __( 'Module "%s" installed and activated successfully.', 'ultraguard-pro' ), $manifest['name'] ?? $id ),
+            'message'   => sprintf( __( 'Module "%s" installed and activated successfully.', 'ultraguard-security-suite' ), $manifest['name'] ?? $id ),
             'module_id' => $id,
             'reload'    => true,
         ];
@@ -239,12 +239,12 @@ class ModuleManager {
 
     public function uninstall( string $id ): array {
         if ( $this->is_builtin( $id ) ) {
-            return [ 'success' => false, 'message' => __( 'Built-in modules cannot be uninstalled — use Deactivate instead.', 'ultraguard-pro' ) ];
+            return [ 'success' => false, 'message' => __( 'Built-in modules cannot be uninstalled — use Deactivate instead.', 'ultraguard-security-suite' ) ];
         }
 
         $stored = $this->get_installed_option();
         if ( ! isset( $stored[ $id ] ) ) {
-            return [ 'success' => false, 'message' => __( 'Module not found.', 'ultraguard-pro' ) ];
+            return [ 'success' => false, 'message' => __( 'Module not found.', 'ultraguard-security-suite' ) ];
         }
 
         $manifest = $stored[ $id ];
@@ -268,7 +268,7 @@ class ModuleManager {
         return [
             'success' => true,
             /* translators: %s: string */
-            'message' => sprintf( __( 'Module "%s" uninstalled successfully.', 'ultraguard-pro' ), $name ),
+            'message' => sprintf( __( 'Module "%s" uninstalled successfully.', 'ultraguard-security-suite' ), $name ),
             'reload'  => true,
         ];
     }

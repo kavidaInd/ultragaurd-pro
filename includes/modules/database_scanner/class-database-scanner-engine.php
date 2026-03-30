@@ -81,10 +81,10 @@ class DatabaseScannerEngine {
         $tables_scanned = 0;
 
         $scan_sections = [
-            'scan_posts'    => [ 'progress' => 40, 'phase' => __( 'Scanning posts & pages…',  'ultraguard-pro' ) ],
-            'scan_options'  => [ 'progress' => 65, 'phase' => __( 'Scanning site options…',   'ultraguard-pro' ) ],
-            'scan_users'    => [ 'progress' => 80, 'phase' => __( 'Scanning user records…',   'ultraguard-pro' ) ],
-            'scan_usermeta' => [ 'progress' => 92, 'phase' => __( 'Scanning user metadata…',  'ultraguard-pro' ) ],
+            'scan_posts'    => [ 'progress' => 40, 'phase' => __( 'Scanning posts & pages…',  'ultraguard-security-suite' ) ],
+            'scan_options'  => [ 'progress' => 65, 'phase' => __( 'Scanning site options…',   'ultraguard-security-suite' ) ],
+            'scan_users'    => [ 'progress' => 80, 'phase' => __( 'Scanning user records…',   'ultraguard-security-suite' ) ],
+            'scan_usermeta' => [ 'progress' => 92, 'phase' => __( 'Scanning user metadata…',  'ultraguard-security-suite' ) ],
         ];
 
         foreach ( $scan_sections as $method => $meta ) {

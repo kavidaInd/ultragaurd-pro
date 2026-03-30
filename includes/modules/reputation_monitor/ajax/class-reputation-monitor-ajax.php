@@ -25,7 +25,7 @@ class ReputationMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_check_now(): void {
-        $this->require_pro_feature( 'reputation_monitor', __( 'run a blacklist and reputation check', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'reputation_monitor', __( 'run a blacklist and reputation check', 'ultraguard-security-suite' ) );
         $this->send_success( $this->engine()->run_all_checks() );
     }
 
@@ -46,7 +46,7 @@ class ReputationMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
-        $this->require_pro_feature( 'reputation_monitor', __( 'save Reputation Monitor settings', 'ultraguard-pro' ) );
+        $this->require_pro_feature( 'reputation_monitor', __( 'save Reputation Monitor settings', 'ultraguard-security-suite' ) );
 
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'reputation_monitor_enabled'           => [ 'type' => 'bool', 'default' => true ],
@@ -67,7 +67,7 @@ class ReputationMonitorAjax extends AbstractAjaxHandler {
 
         $ok = $this->plugin->settings->save_module_settings( 'reputation_monitor', $data );
         if ( ! $ok ) {
-            $this->send_error( __( 'Failed to save Reputation Monitor settings.', 'ultraguard-pro' ), 500, 'save_failed' );
+            $this->send_error( __( 'Failed to save Reputation Monitor settings.', 'ultraguard-security-suite' ), 500, 'save_failed' );
         }
 
         $module = $this->plugin->modules->get( 'reputation_monitor' );
@@ -75,7 +75,7 @@ class ReputationMonitorAjax extends AbstractAjaxHandler {
             $module->maybe_setup_schedule();
         }
 
-        $this->send_success( [ 'message' => __( 'Reputation Monitor settings saved.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Reputation Monitor settings saved.', 'ultraguard-security-suite' ) ] );
     }
 
     private function engine(): ReputationCheckEngine {

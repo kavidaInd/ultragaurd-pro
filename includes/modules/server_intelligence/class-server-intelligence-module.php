@@ -43,8 +43,8 @@ class ServerIntelligenceModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'server-intelligence',
-            'page_title'      => __( 'Server Intelligence', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Intelligence', 'ultraguard-pro' ),
+            'page_title'      => __( 'Server Intelligence', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Intelligence', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\ServerIntelligenceDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'       => '',
@@ -55,8 +55,8 @@ class ServerIntelligenceModule extends AbstractModule {
 
         $admin->register_page( [
             'id'              => 'server-intelligence-settings',
-            'page_title'      => __( 'Server Intelligence Settings', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Settings', 'ultraguard-pro' ),
+            'page_title'      => __( 'Server Intelligence Settings', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Settings', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ new pages\ServerIntelligenceSettings( $this->plugin ), 'get_scheme' ],
             'parent_id'       => 'server-intelligence',

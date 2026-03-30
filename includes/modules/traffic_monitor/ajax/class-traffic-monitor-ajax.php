@@ -44,13 +44,13 @@ class TrafficMonitorAjax extends AbstractAjaxHandler {
     public function handle_block_ip(): void {
         $ip = sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
         do_action( 'ultraguard_pro/traffic_monitor/block_ip', $ip, 'Blocked from traffic monitor', 'high' );
-        $this->send_success( [ 'message' => __( 'IP blocked.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'IP blocked.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_whitelist_ip(): void {
         $ip = sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.
         do_action( 'ultraguard_pro/traffic_monitor/whitelist_ip', $ip, 'Whitelisted from traffic monitor' );
-        $this->send_success( [ 'message' => __( 'IP whitelisted.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'IP whitelisted.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_get_stats(): void {
@@ -59,13 +59,13 @@ class TrafficMonitorAjax extends AbstractAjaxHandler {
 
     public function handle_clear_logs(): void {
         DatabaseCrud::delete_all( 'ultraguard_traffic_logs' );
-        $this->send_success( [ 'message' => __( 'Traffic logs cleared.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Traffic logs cleared.', 'ultraguard-security-suite' ) ] );
     }
 
     public function handle_export(): void {
         // Export is a Pro-only feature
         if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            $this->require_pro_feature( 'traffic_history', __( 'export traffic logs', 'ultraguard-pro' ) );
+            $this->require_pro_feature( 'traffic_history', __( 'export traffic logs', 'ultraguard-security-suite' ) );
             return;
         }
 
@@ -94,7 +94,7 @@ class TrafficMonitorAjax extends AbstractAjaxHandler {
 
         $data_url = 'data:text/csv;charset=utf-8,' . rawurlencode( $csv );
         $this->send_success( [
-            'message'  => __( 'Traffic export ready.', 'ultraguard-pro' ),
+            'message'  => __( 'Traffic export ready.', 'ultraguard-security-suite' ),
             'download' => [
                 'url'      => $data_url,
                 'filename' => 'traffic-monitor-export-' . gmdate( 'Y-m-d-His' ) . '.csv',
@@ -117,10 +117,10 @@ class TrafficMonitorAjax extends AbstractAjaxHandler {
 
         $ok = $this->plugin->settings->save_module_settings( 'traffic_monitor', $data );
         if ( ! $ok ) {
-            $this->send_error( __( 'Failed to save traffic monitor settings.', 'ultraguard-pro' ), 500, 'save_failed' );
+            $this->send_error( __( 'Failed to save traffic monitor settings.', 'ultraguard-security-suite' ), 500, 'save_failed' );
         }
 
-        $this->send_success( [ 'message' => __( 'Traffic monitor settings saved.', 'ultraguard-pro' ) ] );
+        $this->send_success( [ 'message' => __( 'Traffic monitor settings saved.', 'ultraguard-security-suite' ) ] );
     }
 
     private function engine(): TrafficCaptureEngine {

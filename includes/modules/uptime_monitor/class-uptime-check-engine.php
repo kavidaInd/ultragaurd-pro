@@ -89,7 +89,7 @@ class UptimeCheckEngine extends BaseController {
                 'issuer'        => '',
                 'subject'       => '',
                 'fingerprint'   => '',
-                'error_message' => $errstr ? sanitize_text_field( $errstr ) : __( 'Unable to connect to SSL endpoint.', 'ultraguard-pro' ),
+                'error_message' => $errstr ? sanitize_text_field( $errstr ) : __( 'Unable to connect to SSL endpoint.', 'ultraguard-security-suite' ),
                 'checked_at'    => current_time( 'mysql', true ),
             ];
         } else {
@@ -106,7 +106,7 @@ class UptimeCheckEngine extends BaseController {
                     'issuer'        => '',
                     'subject'       => '',
                     'fingerprint'   => '',
-                    'error_message' => __( 'Unable to parse SSL certificate details.', 'ultraguard-pro' ),
+                    'error_message' => __( 'Unable to parse SSL certificate details.', 'ultraguard-security-suite' ),
                     'checked_at'    => current_time( 'mysql', true ),
                 ];
             } else {

@@ -516,7 +516,7 @@ class CronManager {
         } catch ( \Exception $e ) {
             $this->log( sprintf( 'Failed to register cron job "%s": %s', $this->hook, $e->getMessage() ), 'error' );
             // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception is chained for debugging, not rendered as output.
-            throw new \RuntimeException( esc_html__( 'Failed to register cron job.', 'ultraguard-pro' ), 0, $e );
+            throw new \RuntimeException( esc_html__( 'Failed to register cron job.', 'ultraguard-security-suite' ), 0, $e );
         }
 
         return $this;
@@ -876,20 +876,20 @@ class CronManager {
         $ts = $this->nextRun();
 
         if ( ! $ts ) {
-            return __( 'Not scheduled', 'ultraguard-pro' );
+            return __( 'Not scheduled', 'ultraguard-security-suite' );
         }
 
         if ( $ts < time() ) {
             return sprintf(
                 /* translators: Placeholder values are inserted into this string. */
-                __( '%s ago (overdue)', 'ultraguard-pro' ),
+                __( '%s ago (overdue)', 'ultraguard-security-suite' ),
                 human_time_diff( $ts, time() )
             );
         }
 
         return sprintf(
             /* translators: Placeholder values are inserted into this string. */
-            __( 'In %s', 'ultraguard-pro' ),
+            __( 'In %s', 'ultraguard-security-suite' ),
             human_time_diff( time(), $ts )
         );
     }
@@ -1091,7 +1091,7 @@ class CronManager {
                 'recurrence'         => $schedule_info['schedule'] ?? false,
                 'interval'           => $schedule_info['interval'] ?? 0,
                 'last_run'           => $last_run,
-                'last_run_formatted' => $last_run ? wp_date( 'Y-m-d H:i:s', $last_run ) : __( 'Never', 'ultraguard-pro' ),
+                'last_run_formatted' => $last_run ? wp_date( 'Y-m-d H:i:s', $last_run ) : __( 'Never', 'ultraguard-security-suite' ),
                 'is_scheduled'       => (bool) $next,
             ];
         }
@@ -1130,20 +1130,20 @@ class CronManager {
      */
     private static function format_next_run( $next ): string {
         if ( ! $next ) {
-            return __( 'Not scheduled', 'ultraguard-pro' );
+            return __( 'Not scheduled', 'ultraguard-security-suite' );
         }
 
         if ( $next < time() ) {
             return sprintf(
                 /* translators: Placeholder values are inserted into this string. */
-                __( '%s ago (overdue)', 'ultraguard-pro' ),
+                __( '%s ago (overdue)', 'ultraguard-security-suite' ),
                 human_time_diff( $next, time() )
             );
         }
 
         return sprintf(
             /* translators: Placeholder values are inserted into this string. */
-            __( 'In %s', 'ultraguard-pro' ),
+            __( 'In %s', 'ultraguard-security-suite' ),
             human_time_diff( time(), $next )
         );
     }

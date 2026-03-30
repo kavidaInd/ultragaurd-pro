@@ -69,8 +69,8 @@ class HardeningModule extends AbstractModule {
     public function register_pages( $admin ): void {
         $admin->register_page( [
             'id'              => 'hardening',
-            'page_title'      => __( 'WordPress Hardening', 'ultraguard-pro' ),
-            'menu_title'      => __( 'Hardening', 'ultraguard-pro' ),
+            'page_title'      => __( 'WordPress Hardening', 'ultraguard-security-suite' ),
+            'menu_title'      => __( 'Hardening', 'ultraguard-security-suite' ),
             'capability'      => 'manage_options',
             'scheme_callback' => [ pages\HardeningPage::class, $this->plugin ],
             'is_parent'       => true,
@@ -81,7 +81,7 @@ class HardeningModule extends AbstractModule {
     }
 
     public function add_compliance_sections( array $sections ): array {
-        $sections['hardening_checks'] = __( 'Hardening Checks', 'ultraguard-pro' );
+        $sections['hardening_checks'] = __( 'Hardening Checks', 'ultraguard-security-suite' );
         return $sections;
     }
 
@@ -107,7 +107,7 @@ class HardeningModule extends AbstractModule {
         $enabled = array_filter( $checks );
 
         $sections['hardening_checks'] = [
-            'title'   => __( 'Hardening Checks', 'ultraguard-pro' ),
+            'title'   => __( 'Hardening Checks', 'ultraguard-security-suite' ),
             'content' => [
                 'summary' => [
                     'enabled_checks' => count( $enabled ),
@@ -193,7 +193,7 @@ class HardeningModule extends AbstractModule {
                 'lost_password_errors',
                 static fn( $errors ) => new \WP_Error(
                     'invalidcombo',
-                    __( '<strong>Error:</strong> The email address entered does not match any account.', 'ultraguard-pro' )
+                    __( '<strong>Error:</strong> The email address entered does not match any account.', 'ultraguard-security-suite' )
                 ),
                 999
             );
@@ -207,7 +207,7 @@ class HardeningModule extends AbstractModule {
         if ( ! is_user_logged_in() ) {
             return new \WP_Error(
                 'rest_not_logged_in',
-                __( 'REST API access requires authentication.', 'ultraguard-pro' ),
+                __( 'REST API access requires authentication.', 'ultraguard-security-suite' ),
                 [ 'status' => 401 ]
             );
         }

@@ -26,7 +26,7 @@ class ReputationMonitorDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-reputation-sources',
-            'title'    => __( 'Reputation Sources', 'ultraguard-pro' ),
+            'title'    => __( 'Reputation Sources', 'ultraguard-security-suite' ),
             'value'    => (int) $summary['sources_monitoring'],
             'format'   => 'number',
             'icon'     => 'dashicons-search',
@@ -39,7 +39,7 @@ class ReputationMonitorDashboardContributor {
 
         do_action( 'ultraguard_dashboard_register_stat', [
             'id'       => 'stat-reputation-blacklisted',
-            'title'    => __( 'Blacklisted Sources', 'ultraguard-pro' ),
+            'title'    => __( 'Blacklisted Sources', 'ultraguard-security-suite' ),
             'value'    => (int) $summary['currently_blacklisted'],
             'format'   => 'number',
             'icon'     => 'dashicons-warning',
@@ -53,9 +53,9 @@ class ReputationMonitorDashboardContributor {
         do_action( 'ultraguard_dashboard_register_status', [
             'id'      => 'status-reputation-monitor',
             'icon'    => 'dashicons-search',
-            'text'    => __( 'Reputation Monitor', 'ultraguard-pro' ),
+            'text'    => __( 'Reputation Monitor', 'ultraguard-security-suite' ),
             'badge'   => [
-                'text'       => 'clean' === $summary['overall_status'] ? __( 'Clean', 'ultraguard-pro' ) : __( 'Needs Attention', 'ultraguard-pro' ),
+                'text'       => 'clean' === $summary['overall_status'] ? __( 'Clean', 'ultraguard-security-suite' ) : __( 'Needs Attention', 'ultraguard-security-suite' ),
                 'badge_type' => 'clean' === $summary['overall_status'] ? 'success' : 'danger',
             ],
             'actions' => [
@@ -63,8 +63,8 @@ class ReputationMonitorDashboardContributor {
                     'type' => 'button',
                     'button_style' => 'secondary',
                     'size'  => 'small',
-                    'text' => __( 'Manage', 'ultraguard-pro' ),
-                    'url'  => admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=reputation-monitor' ),
+                    'text' => __( 'Manage', 'ultraguard-security-suite' ),
+                    'url'  => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=reputation-monitor' ),
                 ],
             ],
         ] );

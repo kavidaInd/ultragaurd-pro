@@ -59,7 +59,7 @@ abstract class UpgradeManagerPage extends BasePage {
         return [
             'status'             => (string) ( $status['status'] ?? 'free' ),
             'plan'               => $plan_slug ?: 'free',
-            'plan_label'         => $plan_label ?: __( 'Free', 'ultraguard-pro' ),
+            'plan_label'         => $plan_label ?: __( 'Free', 'ultraguard-security-suite' ),
             'is_pro'             => (bool) ( $status['is_pro'] ?? false ),
             'is_valid'           => (bool) ( $status['is_valid'] ?? false ),
             'license_key'        => (string) ( $status['license_key'] ?? '' ),
@@ -134,7 +134,7 @@ abstract class UpgradeManagerPage extends BasePage {
                 'license'     => [
                     'content' => [
                         'type'       => 'badge',
-                        'content'    => 'pro' === $required ? __( 'Licensed', 'ultraguard-pro' ) : __( 'Free', 'ultraguard-pro' ),
+                        'content'    => 'pro' === $required ? __( 'Licensed', 'ultraguard-security-suite' ) : __( 'Free', 'ultraguard-security-suite' ),
                         'badge_type' => 'pro' === $required ? 'info' : 'secondary',
                     ],
                     'class'   => 'ultraguard-license-plan-cell',
@@ -143,7 +143,7 @@ abstract class UpgradeManagerPage extends BasePage {
                 'status'      => [
                     'content' => [
                         'type'       => 'badge',
-                        'content'    => ! empty( $module['license_ok'] ) ? __( 'Available', 'ultraguard-pro' ) : __( 'License Required', 'ultraguard-pro' ),
+                        'content'    => ! empty( $module['license_ok'] ) ? __( 'Available', 'ultraguard-security-suite' ) : __( 'License Required', 'ultraguard-security-suite' ),
                         'badge_type' => ! empty( $module['license_ok'] ) ? 'success' : 'warning',
                     ],
                     'class'   => ! empty( $module['license_ok'] )
@@ -160,39 +160,39 @@ abstract class UpgradeManagerPage extends BasePage {
         if ( $status['is_pro'] && $status['is_valid'] ) {
             return [
                 /* translators: %s: string */
-                'text'       => sprintf( __( '%s Active', 'ultraguard-pro' ), $status['plan_label'] ),
+                'text'       => sprintf( __( '%s Active', 'ultraguard-security-suite' ), $status['plan_label'] ),
                 'badge_type' => 'success',
             ];
         }
 
         if ( ! empty( $status['license_key'] ) && ! $status['is_valid'] ) {
             return [
-                'text'       => __( 'Attention Needed', 'ultraguard-pro' ),
+                'text'       => __( 'Attention Needed', 'ultraguard-security-suite' ),
                 'badge_type' => 'warning',
             ];
         }
 
         return [
-            'text'       => __( 'Free Mode', 'ultraguard-pro' ),
+            'text'       => __( 'Free Mode', 'ultraguard-security-suite' ),
             'badge_type' => 'warning',
         ];
     }
 
     protected function plan_overview_rows( array $status ): array {
         $rows = [
-            [ 'item' => __( 'Plan', 'ultraguard-pro' ), 'value' => esc_html( $status['plan_label'] ) ],
-            [ 'item' => __( 'Status', 'ultraguard-pro' ), 'value' => esc_html( ucfirst( $status['status'] ?: 'free' ) ) ],
-            [ 'item' => __( 'License Key', 'ultraguard-pro' ), 'value' => esc_html( $status['license_key_masked'] ?: __( 'Not activated', 'ultraguard-pro' ) ) ],
-            [ 'item' => __( 'Account Email', 'ultraguard-pro' ), 'value' => esc_html( $status['email'] ?: __( 'Not set', 'ultraguard-pro' ) ) ],
+            [ 'item' => __( 'Plan', 'ultraguard-security-suite' ), 'value' => esc_html( $status['plan_label'] ) ],
+            [ 'item' => __( 'Status', 'ultraguard-security-suite' ), 'value' => esc_html( ucfirst( $status['status'] ?: 'free' ) ) ],
+            [ 'item' => __( 'License Key', 'ultraguard-security-suite' ), 'value' => esc_html( $status['license_key_masked'] ?: __( 'Not activated', 'ultraguard-security-suite' ) ) ],
+            [ 'item' => __( 'Account Email', 'ultraguard-security-suite' ), 'value' => esc_html( $status['email'] ?: __( 'Not set', 'ultraguard-security-suite' ) ) ],
         ];
 
         if ( '' !== $status['expires_label'] ) {
-            $rows[] = [ 'item' => __( 'Expires', 'ultraguard-pro' ), 'value' => esc_html( $status['expires_label'] ) ];
+            $rows[] = [ 'item' => __( 'Expires', 'ultraguard-security-suite' ), 'value' => esc_html( $status['expires_label'] ) ];
         }
 
         if ( isset( $status['data']['sites_used'] ) || isset( $status['data']['site_limit'] ) ) {
             $rows[] = [
-                'item'  => __( 'Sites', 'ultraguard-pro' ),
+                'item'  => __( 'Sites', 'ultraguard-security-suite' ),
                 'value' => esc_html(
                     sprintf(
                         '%s / %s',
@@ -226,43 +226,43 @@ abstract class UpgradeManagerPage extends BasePage {
 
         $plans = [
             'free' => [
-                'title'    => __( 'Free', 'ultraguard-pro' ),
-                'price'    => __( '$0', 'ultraguard-pro' ),
-                'subtitle' => __( 'Solid baseline protection for one WordPress site while you evaluate the full UltraGuard stack.', 'ultraguard-pro' ),
+                'title'    => __( 'Free', 'ultraguard-security-suite' ),
+                'price'    => __( '$0', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Solid baseline protection for one WordPress site while you evaluate the full UltraGuard stack.', 'ultraguard-security-suite' ),
                 'features' => [
-                    __( 'Core firewall, login protection, audit logging, and malware defense basics', 'ultraguard-pro' ),
-                    __( 'Preview premium security modules before you commit to a paid rollout', 'ultraguard-pro' ),
+                    __( 'Core firewall, login protection, audit logging, and malware defense basics', 'ultraguard-security-suite' ),
+                    __( 'Preview premium security modules before you commit to a paid rollout', 'ultraguard-security-suite' ),
                     sprintf(
                         /* translators: %d: number of locked premium modules */
-                        __( '%d advanced modules remain in preview-only mode', 'ultraguard-pro' ),
+                        __( '%d advanced modules remain in preview-only mode', 'ultraguard-security-suite' ),
                         $locked_count
                     ),
-                    __( 'Threat intelligence updates arrive with a delay on the free tier', 'ultraguard-pro' ),
+                    __( 'Threat intelligence updates arrive with a delay on the free tier', 'ultraguard-security-suite' ),
                 ],
                 'class'    => 'info',
             ],
             'pro' => [
-                'title'    => __( 'Pro', 'ultraguard-pro' ),
-                'price'    => __( '$149 / year', 'ultraguard-pro' ),
-                'subtitle' => __( 'Unlock the full premium scanning, monitoring, and response toolkit on one production site.', 'ultraguard-pro' ),
+                'title'    => __( 'Pro', 'ultraguard-security-suite' ),
+                'price'    => __( '$149 / year', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Unlock the full premium scanning, monitoring, and response toolkit on one production site.', 'ultraguard-security-suite' ),
                 'features' => [
-                    __( 'File integrity scans, quarantine, restore, vulnerability scans, and database malware checks', 'ultraguard-pro' ),
-                    __( 'Realtime intelligence, IP reputation, uptime monitoring, compliance reports, and WooCommerce security', 'ultraguard-pro' ),
-                    __( 'Slack or webhook notifications, extended history, and deeper response tooling', 'ultraguard-pro' ),
-                    __( 'Best fit for one serious business site or store that needs full-time protection', 'ultraguard-pro' ),
+                    __( 'File integrity scans, quarantine, restore, vulnerability scans, and database malware checks', 'ultraguard-security-suite' ),
+                    __( 'Realtime intelligence, IP reputation, uptime monitoring, compliance reports, and WooCommerce security', 'ultraguard-security-suite' ),
+                    __( 'Slack or webhook notifications, extended history, and deeper response tooling', 'ultraguard-security-suite' ),
+                    __( 'Best fit for one serious business site or store that needs full-time protection', 'ultraguard-security-suite' ),
                 ],
                 'class'    => 'success',
-                'badge'    => __( 'Most Popular', 'ultraguard-pro' ),
+                'badge'    => __( 'Most Popular', 'ultraguard-security-suite' ),
             ],
             'agency' => [
-                'title'    => __( 'Agency', 'ultraguard-pro' ),
-                'price'    => __( '$399 / year', 'ultraguard-pro' ),
-                'subtitle' => __( 'Deploy the full Pro toolkit across client sites, multisite estates, or managed security portfolios.', 'ultraguard-pro' ),
+                'title'    => __( 'Agency', 'ultraguard-security-suite' ),
+                'price'    => __( '$399 / year', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Deploy the full Pro toolkit across client sites, multisite estates, or managed security portfolios.', 'ultraguard-security-suite' ),
                 'features' => [
-                    __( 'Everything in Pro', 'ultraguard-pro' ),
-                    __( 'Cover up to 20 sites under one license', 'ultraguard-pro' ),
-                    __( 'Ideal for agencies, freelancers, hosting teams, and security retainers', 'ultraguard-pro' ),
-                    __( 'Standardize the same advanced protection stack across every managed install', 'ultraguard-pro' ),
+                    __( 'Everything in Pro', 'ultraguard-security-suite' ),
+                    __( 'Cover up to 20 sites under one license', 'ultraguard-security-suite' ),
+                    __( 'Ideal for agencies, freelancers, hosting teams, and security retainers', 'ultraguard-security-suite' ),
+                    __( 'Standardize the same advanced protection stack across every managed install', 'ultraguard-security-suite' ),
                 ],
                 'class'    => 'warning',
             ],
@@ -300,7 +300,7 @@ abstract class UpgradeManagerPage extends BasePage {
                         'type'       => 'alert-box',
                         'alert_type' => 'success',
                         'title'      => (string) $plan['badge'],
-                        'message'    => __( 'A strong fit for most single-site production installs.', 'ultraguard-pro' ),
+                        'message'    => __( 'A strong fit for most single-site production installs.', 'ultraguard-security-suite' ),
                     ]
                 );
             }
@@ -324,23 +324,23 @@ abstract class UpgradeManagerPage extends BasePage {
     protected function build_status_card( array $status ): array {
         $plan_key = $this->current_plan_key( $status );
 
-        $message = __( 'You are currently in free mode. Activate a license key or move to a paid plan to unlock the advanced security modules listed below.', 'ultraguard-pro' );
+        $message = __( 'You are currently in free mode. Activate a license key or move to a paid plan to unlock the advanced security modules listed below.', 'ultraguard-security-suite' );
         $type    = 'warning';
 
         if ( 'agency' === $plan_key && $status['is_valid'] ) {
-            $message = __( 'Your Agency license is active. Premium security modules can be rolled out across up to 20 sites under the same plan.', 'ultraguard-pro' );
+            $message = __( 'Your Agency license is active. Premium security modules can be rolled out across up to 20 sites under the same plan.', 'ultraguard-security-suite' );
             $type    = 'success';
         } elseif ( 'pro' === $plan_key && $status['is_valid'] ) {
-            $message = __( 'Your Pro license is active. This site can use the full premium security stack shown on this page.', 'ultraguard-pro' );
+            $message = __( 'Your Pro license is active. This site can use the full premium security stack shown on this page.', 'ultraguard-security-suite' );
             $type    = 'success';
         } elseif ( ! empty( $status['license_key'] ) && ! $status['is_valid'] ) {
-            $message = __( 'A license key is stored, but the last validation needs attention. Refresh or reactivate to restore premium entitlements.', 'ultraguard-pro' );
+            $message = __( 'A license key is stored, but the last validation needs attention. Refresh or reactivate to restore premium entitlements.', 'ultraguard-security-suite' );
             $type    = 'warning';
         }
 
         return [
             'type'  => 'card',
-            'title' => __( 'Current License Status', 'ultraguard-pro' ),
+            'title' => __( 'Current License Status', 'ultraguard-security-suite' ),
             'icon'  => 'dashicons-admin-network',
             'data'  => [
                 [
@@ -353,8 +353,8 @@ abstract class UpgradeManagerPage extends BasePage {
                     'type'       => 'data-table',
                     'id'         => 'ultraguard-upgrade-license-status',
                     'columns'    => [
-                        'item'  => [ 'title' => __( 'Item', 'ultraguard-pro' ) ],
-                        'value' => [ 'title' => __( 'Value', 'ultraguard-pro' ) ],
+                        'item'  => [ 'title' => __( 'Item', 'ultraguard-security-suite' ) ],
+                        'value' => [ 'title' => __( 'Value', 'ultraguard-security-suite' ) ],
                     ],
                     'data'       => $this->plan_overview_rows( $status ),
                     'searchable' => false,
@@ -366,36 +366,36 @@ abstract class UpgradeManagerPage extends BasePage {
 
     protected function build_next_step_card( array $status ): array {
         $plan_key      = $this->current_plan_key( $status );
-        $primary_label = __( 'Buy Pro License', 'ultraguard-pro' );
-        $message       = __( 'Start with Pro to unlock the full premium security stack on one site. Move to Agency when you need the same protection across multiple installs or client environments.', 'ultraguard-pro' );
+        $primary_label = __( 'Buy Pro License', 'ultraguard-security-suite' );
+        $message       = __( 'Start with Pro to unlock the full premium security stack on one site. Move to Agency when you need the same protection across multiple installs or client environments.', 'ultraguard-security-suite' );
         $buttons       = [
             $this->create_url_button( $primary_label, $status['upgrade_url'], 'primary', 'dashicons-cart' ),
-            $this->create_url_button( __( 'I already have a license key', 'ultraguard-pro' ), $this->get_page_url( 'upgrade-manager-free' ), 'secondary', 'dashicons-admin-network' ),
+            $this->create_url_button( __( 'I already have a license key', 'ultraguard-security-suite' ), $this->get_page_url( 'upgrade-manager-free' ), 'secondary', 'dashicons-admin-network' ),
         ];
 
         if ( 'pro' === $plan_key && $status['is_valid'] ) {
-            $message = __( 'You already have Pro on this site. Step up to Agency when you want to cover more installs, client projects, or managed security environments under one license.', 'ultraguard-pro' );
+            $message = __( 'You already have Pro on this site. Step up to Agency when you want to cover more installs, client projects, or managed security environments under one license.', 'ultraguard-security-suite' );
             $buttons = array_values( array_filter( [
-                $this->create_url_button( __( 'See Agency Plan', 'ultraguard-pro' ), $status['upgrade_url'], 'primary', 'dashicons-chart-line' ),
-                $status['manage_url'] ? $this->create_url_button( __( 'Manage Billing', 'ultraguard-pro' ), $status['manage_url'], 'secondary', 'dashicons-admin-links' ) : null,
+                $this->create_url_button( __( 'See Agency Plan', 'ultraguard-security-suite' ), $status['upgrade_url'], 'primary', 'dashicons-chart-line' ),
+                $status['manage_url'] ? $this->create_url_button( __( 'Manage Billing', 'ultraguard-security-suite' ), $status['manage_url'], 'secondary', 'dashicons-admin-links' ) : null,
             ] ) );
         } elseif ( 'agency' === $plan_key && $status['is_valid'] ) {
-            $message = __( 'Agency already gives you the broadest UltraGuard rollout. Use billing to manage renewals and keep this dashboard as your entitlement reference.', 'ultraguard-pro' );
+            $message = __( 'Agency already gives you the broadest UltraGuard rollout. Use billing to manage renewals and keep this dashboard as your entitlement reference.', 'ultraguard-security-suite' );
             $buttons = array_values( array_filter( [
-                $status['manage_url'] ? $this->create_url_button( __( 'Open Billing Portal', 'ultraguard-pro' ), $status['manage_url'], 'primary', 'dashicons-admin-links' ) : null,
-                $this->create_url_button( __( 'Review Subscription Details', 'ultraguard-pro' ), $this->get_page_url( 'upgrade-manager-paid' ), 'secondary', 'dashicons-visibility' ),
+                $status['manage_url'] ? $this->create_url_button( __( 'Open Billing Portal', 'ultraguard-security-suite' ), $status['manage_url'], 'primary', 'dashicons-admin-links' ) : null,
+                $this->create_url_button( __( 'Review Subscription Details', 'ultraguard-security-suite' ), $this->get_page_url( 'upgrade-manager-paid' ), 'secondary', 'dashicons-visibility' ),
             ] ) );
         }
 
         return [
             'type'  => 'card',
-            'title' => __( 'Next Step', 'ultraguard-pro' ),
+            'title' => __( 'Next Step', 'ultraguard-security-suite' ),
             'icon'  => 'dashicons-arrow-right-alt',
             'data'  => [
                 [
                     'type'       => 'alert-box',
                     'alert_type' => 'info',
-                    'title'      => __( 'Choose the tier that matches your rollout', 'ultraguard-pro' ),
+                    'title'      => __( 'Choose the tier that matches your rollout', 'ultraguard-security-suite' ),
                     'message'    => $message,
                 ],
                 [
@@ -403,15 +403,15 @@ abstract class UpgradeManagerPage extends BasePage {
                     'items' => [
                         [
                             'icon' => 'dashicons-yes-alt',
-                            'text' => __( 'Pro unlocks the complete advanced protection set on one production site.', 'ultraguard-pro' ),
+                            'text' => __( 'Pro unlocks the complete advanced protection set on one production site.', 'ultraguard-security-suite' ),
                         ],
                         [
                             'icon' => 'dashicons-yes-alt',
-                            'text' => __( 'Agency keeps the same premium toolkit and expands coverage up to 20 sites.', 'ultraguard-pro' ),
+                            'text' => __( 'Agency keeps the same premium toolkit and expands coverage up to 20 sites.', 'ultraguard-security-suite' ),
                         ],
                         [
                             'icon' => 'dashicons-yes-alt',
-                            'text' => __( 'You can activate an existing key at any time without losing your configured data.', 'ultraguard-pro' ),
+                            'text' => __( 'You can activate an existing key at any time without losing your configured data.', 'ultraguard-security-suite' ),
                         ],
                     ],
                 ],
@@ -438,7 +438,7 @@ abstract class UpgradeManagerPage extends BasePage {
                 'free'        => [
                     'content' => [
                         'type'       => 'badge',
-                        'content'    => 'pro' === $required ? __( 'Preview Only', 'ultraguard-pro' ) : __( 'Included', 'ultraguard-pro' ),
+                        'content'    => 'pro' === $required ? __( 'Preview Only', 'ultraguard-security-suite' ) : __( 'Included', 'ultraguard-security-suite' ),
                         'badge_type' => 'pro' === $required ? 'warning' : 'success',
                     ],
                     'class'   => 'ultraguard-license-plan-cell',
@@ -446,7 +446,7 @@ abstract class UpgradeManagerPage extends BasePage {
                 'pro'         => [
                     'content' => [
                         'type'       => 'badge',
-                        'content'    => __( 'Included', 'ultraguard-pro' ),
+                        'content'    => __( 'Included', 'ultraguard-security-suite' ),
                         'badge_type' => 'success',
                     ],
                     'class'   => 'ultraguard-license-plan-cell',
@@ -454,7 +454,7 @@ abstract class UpgradeManagerPage extends BasePage {
                 'agency'      => [
                     'content' => [
                         'type'       => 'badge',
-                        'content'    => 'pro' === $required ? __( 'Included (20 Sites)', 'ultraguard-pro' ) : __( 'Included', 'ultraguard-pro' ),
+                        'content'    => 'pro' === $required ? __( 'Included (20 Sites)', 'ultraguard-security-suite' ) : __( 'Included', 'ultraguard-security-suite' ),
                         'badge_type' => 'success',
                     ],
                     'class'   => 'ultraguard-license-plan-cell',
@@ -463,7 +463,7 @@ abstract class UpgradeManagerPage extends BasePage {
                 'access'      => [
                     'content' => [
                         'type'       => 'badge',
-                        'content'    => $included ? __( 'Available Now', 'ultraguard-pro' ) : ( $status['is_pro'] ? __( 'Needs Attention', 'ultraguard-pro' ) : __( 'Upgrade Required', 'ultraguard-pro' ) ),
+                        'content'    => $included ? __( 'Available Now', 'ultraguard-security-suite' ) : ( $status['is_pro'] ? __( 'Needs Attention', 'ultraguard-security-suite' ) : __( 'Upgrade Required', 'ultraguard-security-suite' ) ),
                         'badge_type' => $included ? 'success' : ( $status['is_pro'] ? 'warning' : 'info' ),
                     ],
                     'class'   => $included
@@ -515,22 +515,22 @@ abstract class UpgradeManagerPage extends BasePage {
                     $tier_alert = [
                         'type'       => 'alert-box',
                         'alert_type' => 'info',
-                        'title'      => __( 'Included in Pro and Agency', 'ultraguard-pro' ),
-                        'message'    => __( 'Unlock this on a single production site with Pro, or roll it out across up to 20 sites with Agency.', 'ultraguard-pro' ),
+                        'title'      => __( 'Included in Pro and Agency', 'ultraguard-security-suite' ),
+                        'message'    => __( 'Unlock this on a single production site with Pro, or roll it out across up to 20 sites with Agency.', 'ultraguard-security-suite' ),
                     ];
                 } elseif ( $has_agency ) {
                     $tier_alert = [
                         'type'       => 'alert-box',
                         'alert_type' => 'info',
-                        'title'      => __( 'Included in Agency only', 'ultraguard-pro' ),
-                        'message'    => __( 'This capability is reserved for broader multi-site or agency-style security rollouts.', 'ultraguard-pro' ),
+                        'title'      => __( 'Included in Agency only', 'ultraguard-security-suite' ),
+                        'message'    => __( 'This capability is reserved for broader multi-site or agency-style security rollouts.', 'ultraguard-security-suite' ),
                     ];
                 } else {
                     $tier_alert = [
                         'type'       => 'alert-box',
                         'alert_type' => 'info',
-                        'title'      => __( 'Included in Pro', 'ultraguard-pro' ),
-                        'message'    => __( 'Unlock this with Pro on a single site and keep it when you move into a larger rollout.', 'ultraguard-pro' ),
+                        'title'      => __( 'Included in Pro', 'ultraguard-security-suite' ),
+                        'message'    => __( 'Unlock this with Pro on a single site and keep it when you move into a larger rollout.', 'ultraguard-security-suite' ),
                     ];
                 }
 
@@ -538,24 +538,24 @@ abstract class UpgradeManagerPage extends BasePage {
                     $tier_alert = [
                         'type'       => 'alert-box',
                         'alert_type' => 'success',
-                        'title'      => __( 'Included in your current Pro plan', 'ultraguard-pro' ),
-                        'message'    => __( 'This premium capability is already available on this site. Move to Agency only if you need broader site coverage.', 'ultraguard-pro' ),
+                        'title'      => __( 'Included in your current Pro plan', 'ultraguard-security-suite' ),
+                        'message'    => __( 'This premium capability is already available on this site. Move to Agency only if you need broader site coverage.', 'ultraguard-security-suite' ),
                     ];
                 } elseif ( 'pro' === $plan_key && $has_agency && ! $has_pro ) {
                     $tier_alert = [
                         'type'       => 'alert-box',
                         'alert_type' => 'warning',
-                        'title'      => __( 'Upgrade to Agency to unlock this', 'ultraguard-pro' ),
-                        'message'    => __( 'Your current Pro plan includes the premium toolkit, but this capability is reserved for larger site portfolios or agency-style deployments.', 'ultraguard-pro' ),
+                        'title'      => __( 'Upgrade to Agency to unlock this', 'ultraguard-security-suite' ),
+                        'message'    => __( 'Your current Pro plan includes the premium toolkit, but this capability is reserved for larger site portfolios or agency-style deployments.', 'ultraguard-security-suite' ),
                     ];
                 } elseif ( 'agency' === $plan_key ) {
                     $tier_alert = [
                         'type'       => 'alert-box',
                         'alert_type' => 'success',
-                        'title'      => __( 'Included in your current Agency plan', 'ultraguard-pro' ),
+                        'title'      => __( 'Included in your current Agency plan', 'ultraguard-security-suite' ),
                         'message'    => $has_agency
-                            ? __( 'This capability is already unlocked and can be used across up to 20 licensed sites.', 'ultraguard-pro' )
-                            : __( 'This capability is already unlocked as part of your current paid entitlement.', 'ultraguard-pro' ),
+                            ? __( 'This capability is already unlocked and can be used across up to 20 licensed sites.', 'ultraguard-security-suite' )
+                            : __( 'This capability is already unlocked as part of your current paid entitlement.', 'ultraguard-security-suite' ),
                     ];
                 }
 
@@ -587,7 +587,7 @@ abstract class UpgradeManagerPage extends BasePage {
                 'type'  => 'card',
                 'title' => sprintf(
                     /* translators: %s: module name */
-                    __( '%s Premium Features', 'ultraguard-pro' ),
+                    __( '%s Premium Features', 'ultraguard-security-suite' ),
                     $module_name
                 ),
                 'icon'  => $module_icon,
@@ -597,10 +597,10 @@ abstract class UpgradeManagerPage extends BasePage {
                         'alert_type' => 'info',
                         'title'      => sprintf(
                             /* translators: %s: module name */
-                            __( 'What %s adds to your protection stack', 'ultraguard-pro' ),
+                            __( 'What %s adds to your protection stack', 'ultraguard-security-suite' ),
                             $module_name
                         ),
-                        'message'    => __( 'Each card below explains the protection or response outcome you unlock, not just the module name. This makes it easier to match the upgrade with your real-world security needs.', 'ultraguard-pro' ),
+                        'message'    => __( 'Each card below explains the protection or response outcome you unlock, not just the module name. This makes it easier to match the upgrade with your real-world security needs.', 'ultraguard-security-suite' ),
                     ],
                     [
                         'type'    => 'grid',
@@ -647,7 +647,7 @@ abstract class UpgradeManagerPage extends BasePage {
                         [
                             'type'       => 'alert-box',
                             'alert_type' => 'info',
-                            'title'      => esc_html( (string) ( $module['group'] ?? __( 'Feature', 'ultraguard-pro' ) ) ),
+                            'title'      => esc_html( (string) ( $module['group'] ?? __( 'Feature', 'ultraguard-security-suite' ) ) ),
                             'message'    => esc_html( (string) ( $module['description'] ?? '' ) ),
                         ],
                         [
@@ -671,36 +671,36 @@ abstract class UpgradeManagerPage extends BasePage {
     protected function agency_upsell_cards(): array {
         $cards = [
             [
-                'title'       => __( 'Protect Up To 20 Sites', 'ultraguard-pro' ),
+                'title'       => __( 'Protect Up To 20 Sites', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-admin-multisite',
-                'headline'    => __( 'Turn one proven Pro setup into a portfolio-wide security standard.', 'ultraguard-pro' ),
-                'description' => __( 'Agency expands the same premium UltraGuard stack you already trust on this site across up to 20 installs, so you do not need to buy and track separate licenses one by one.', 'ultraguard-pro' ),
+                'headline'    => __( 'Turn one proven Pro setup into a portfolio-wide security standard.', 'ultraguard-security-suite' ),
+                'description' => __( 'Agency expands the same premium UltraGuard stack you already trust on this site across up to 20 installs, so you do not need to buy and track separate licenses one by one.', 'ultraguard-security-suite' ),
                 'benefits'    => [
-                    __( 'One subscription for client sites, staging stacks, or managed portfolios', 'ultraguard-pro' ),
-                    __( 'Simpler renewals and easier entitlement management', 'ultraguard-pro' ),
-                    __( 'Ideal when you maintain multiple WordPress environments', 'ultraguard-pro' ),
+                    __( 'One subscription for client sites, staging stacks, or managed portfolios', 'ultraguard-security-suite' ),
+                    __( 'Simpler renewals and easier entitlement management', 'ultraguard-security-suite' ),
+                    __( 'Ideal when you maintain multiple WordPress environments', 'ultraguard-security-suite' ),
                 ],
             ],
             [
-                'title'       => __( 'Standardize Every Rollout', 'ultraguard-pro' ),
+                'title'       => __( 'Standardize Every Rollout', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-shield-alt',
-                'headline'    => __( 'Keep the same premium protection baseline everywhere you deploy.', 'ultraguard-pro' ),
-                'description' => __( 'Agency helps teams repeat the same hardened UltraGuard playbook across stores, marketing sites, client projects, and multisite estates without feature compromises.', 'ultraguard-pro' ),
+                'headline'    => __( 'Keep the same premium protection baseline everywhere you deploy.', 'ultraguard-security-suite' ),
+                'description' => __( 'Agency helps teams repeat the same hardened UltraGuard playbook across stores, marketing sites, client projects, and multisite estates without feature compromises.', 'ultraguard-security-suite' ),
                 'benefits'    => [
-                    __( 'Use the same advanced scanning, monitoring, and response workflow on every site', 'ultraguard-pro' ),
-                    __( 'Reduce missed modules and inconsistent client security setups', 'ultraguard-pro' ),
-                    __( 'Scale faster when onboarding new installs', 'ultraguard-pro' ),
+                    __( 'Use the same advanced scanning, monitoring, and response workflow on every site', 'ultraguard-security-suite' ),
+                    __( 'Reduce missed modules and inconsistent client security setups', 'ultraguard-security-suite' ),
+                    __( 'Scale faster when onboarding new installs', 'ultraguard-security-suite' ),
                 ],
             ],
             [
-                'title'       => __( 'Grow Without Reworking Licensing', 'ultraguard-pro' ),
+                'title'       => __( 'Grow Without Reworking Licensing', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-chart-line',
-                'headline'    => __( 'Upgrade once now instead of re-solving licensing every time you add another site.', 'ultraguard-pro' ),
-                'description' => __( 'If you are already seeing value from Pro, Agency gives you room to add more protected installs immediately while keeping the same premium experience for every project you manage.', 'ultraguard-pro' ),
+                'headline'    => __( 'Upgrade once now instead of re-solving licensing every time you add another site.', 'ultraguard-security-suite' ),
+                'description' => __( 'If you are already seeing value from Pro, Agency gives you room to add more protected installs immediately while keeping the same premium experience for every project you manage.', 'ultraguard-security-suite' ),
                 'benefits'    => [
-                    __( 'Support new client launches without waiting on another purchase decision', 'ultraguard-pro' ),
-                    __( 'Keep Agency ready for incident response across multiple properties', 'ultraguard-pro' ),
-                    __( 'A cleaner path for freelancers, agencies, and hosting teams', 'ultraguard-pro' ),
+                    __( 'Support new client launches without waiting on another purchase decision', 'ultraguard-security-suite' ),
+                    __( 'Keep Agency ready for incident response across multiple properties', 'ultraguard-security-suite' ),
+                    __( 'A cleaner path for freelancers, agencies, and hosting teams', 'ultraguard-security-suite' ),
                 ],
             ],
         ];
@@ -740,7 +740,7 @@ abstract class UpgradeManagerPage extends BasePage {
                         'type'      => 'button-group',
                         'alignment' => 'left',
                         'buttons'   => [
-                            $this->create_url_button( __( 'Upgrade To Agency', 'ultraguard-pro' ), $this->license_status()['upgrade_url'], 'primary', 'dashicons-chart-line' ),
+                            $this->create_url_button( __( 'Upgrade To Agency', 'ultraguard-security-suite' ), $this->license_status()['upgrade_url'], 'primary', 'dashicons-chart-line' ),
                         ],
                     ],
                 ],
@@ -753,29 +753,29 @@ abstract class UpgradeManagerPage extends BasePage {
     protected function agency_upsell_summary_card(): array {
         return [
             'type'  => 'card',
-            'title' => __( 'Why Move From Pro To Agency', 'ultraguard-pro' ),
+            'title' => __( 'Why Move From Pro To Agency', 'ultraguard-security-suite' ),
             'icon'  => 'dashicons-groups',
             'data'  => [
                 [
                     'type'       => 'alert-box',
                     'alert_type' => 'info',
-                    'title'      => __( 'Agency keeps the premium stack you already use and scales the license around it.', 'ultraguard-pro' ),
-                    'message'    => __( 'This is the right next step when UltraGuard is working well on one site and you want the same advanced coverage across more projects, clients, or managed WordPress properties.', 'ultraguard-pro' ),
+                    'title'      => __( 'Agency keeps the premium stack you already use and scales the license around it.', 'ultraguard-security-suite' ),
+                    'message'    => __( 'This is the right next step when UltraGuard is working well on one site and you want the same advanced coverage across more projects, clients, or managed WordPress properties.', 'ultraguard-security-suite' ),
                 ],
                 [
                     'type'  => 'list',
                     'items' => [
                         [
                             'icon' => 'dashicons-yes-alt',
-                            'text' => __( 'Cover up to 20 sites under one plan.', 'ultraguard-pro' ),
+                            'text' => __( 'Cover up to 20 sites under one plan.', 'ultraguard-security-suite' ),
                         ],
                         [
                             'icon' => 'dashicons-yes-alt',
-                            'text' => __( 'Keep the same Pro-grade modules and operational workflow everywhere.', 'ultraguard-pro' ),
+                            'text' => __( 'Keep the same Pro-grade modules and operational workflow everywhere.', 'ultraguard-security-suite' ),
                         ],
                         [
                             'icon' => 'dashicons-yes-alt',
-                            'text' => __( 'Reduce per-site purchasing friction when your portfolio grows.', 'ultraguard-pro' ),
+                            'text' => __( 'Reduce per-site purchasing friction when your portfolio grows.', 'ultraguard-security-suite' ),
                         ],
                     ],
                 ],
@@ -784,7 +784,7 @@ abstract class UpgradeManagerPage extends BasePage {
                 'type'      => 'button-group',
                 'alignment' => 'left',
                 'buttons'   => [
-                    $this->create_url_button( __( 'See Agency Pricing', 'ultraguard-pro' ), $this->license_status()['upgrade_url'], 'primary', 'dashicons-external' ),
+                    $this->create_url_button( __( 'See Agency Pricing', 'ultraguard-security-suite' ), $this->license_status()['upgrade_url'], 'primary', 'dashicons-external' ),
                 ],
             ],
         ];

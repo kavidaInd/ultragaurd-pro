@@ -60,17 +60,17 @@ class LoginLimiterDashboard extends BasePage {
             'class'     => 'ultraguard-login-limiter-dashboard-page',
 
             'header' => [
-                'title'    => __( 'Login Protection Dashboard', 'ultraguard-pro' ),
-                'subtitle' => __( 'Brute-force protection, lockout monitoring and session management.', 'ultraguard-pro' ),
+                'title'    => __( 'Login Protection Dashboard', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Brute-force protection, lockout monitoring and session management.', 'ultraguard-security-suite' ),
                 'badge'    => [
-                    'text'       => $enabled ? __( 'Protection Active', 'ultraguard-pro' ) : __( 'Protection Disabled', 'ultraguard-pro' ),
+                    'text'       => $enabled ? __( 'Protection Active', 'ultraguard-security-suite' ) : __( 'Protection Disabled', 'ultraguard-security-suite' ),
                     'badge_type' => $enabled ? 'success' : 'danger',
                 ],
                 'actions' => [
-                    $this->create_ajax_button( __( 'Refresh Stats',   'ultraguard-pro' ), 'ultraguard_ll_refresh_stats', [], 'primary',   'dashicons-update'     ),
-                    $this->create_url_button(  __( 'Login Attempts',  'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=login-attempts' ), 'secondary', 'dashicons-list-view'  ),
-                    $this->create_url_button(  __( 'Manage IPs',      'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=ip-management' ), 'secondary', 'dashicons-networking' ),
-                    $this->create_url_button(  __( 'Lockouts',        'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=lockouts' ), 'secondary', 'dashicons-dismiss'    ),
+                    $this->create_ajax_button( __( 'Refresh Stats',   'ultraguard-security-suite' ), 'ultraguard_ll_refresh_stats', [], 'primary',   'dashicons-update'     ),
+                    $this->create_url_button(  __( 'Login Attempts',  'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=login-attempts' ), 'secondary', 'dashicons-list-view'  ),
+                    $this->create_url_button(  __( 'Manage IPs',      'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=ip-management' ), 'secondary', 'dashicons-networking' ),
+                    $this->create_url_button(  __( 'Lockouts',        'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=lockouts' ), 'secondary', 'dashicons-dismiss'    ),
                 ],
             ],
 
@@ -81,12 +81,12 @@ class LoginLimiterDashboard extends BasePage {
                     'columns' => 12,
                     'gap'     => '16px',
                     'items'   => [
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Failed Today',    'ultraguard-pro' ), 'value' => $failed_today,    'format' => 'number', 'icon' => 'dashicons-dismiss',     'class' => $failed_today    > 10 ? 'danger'  : ( $failed_today > 0 ? 'warning' : 'success' ) ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Success Today',  'ultraguard-pro' ), 'value' => $success_today,   'format' => 'number', 'icon' => 'dashicons-yes-alt',     'class' => 'success' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Active Lockouts','ultraguard-pro' ), 'value' => $active_lockouts, 'format' => 'number', 'icon' => 'dashicons-lock',        'class' => $active_lockouts > 0 ? 'warning' : 'success' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Active Sessions','ultraguard-pro' ), 'value' => $active_sessions, 'format' => 'number', 'icon' => 'dashicons-admin-users', 'class' => 'info' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Blocked IPs',    'ultraguard-pro' ), 'value' => $blocked_ips,     'format' => 'number', 'icon' => 'dashicons-shield-alt',  'class' => $blocked_ips > 0 ? 'warning' : 'success' ] ],
-                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Max Attempts',   'ultraguard-pro' ), 'value' => $max_attempts,    'format' => 'number', 'icon' => 'dashicons-warning',     'class' => 'info' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Failed Today',    'ultraguard-security-suite' ), 'value' => $failed_today,    'format' => 'number', 'icon' => 'dashicons-dismiss',     'class' => $failed_today    > 10 ? 'danger'  : ( $failed_today > 0 ? 'warning' : 'success' ) ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Success Today',  'ultraguard-security-suite' ), 'value' => $success_today,   'format' => 'number', 'icon' => 'dashicons-yes-alt',     'class' => 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Active Lockouts','ultraguard-security-suite' ), 'value' => $active_lockouts, 'format' => 'number', 'icon' => 'dashicons-lock',        'class' => $active_lockouts > 0 ? 'warning' : 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Active Sessions','ultraguard-security-suite' ), 'value' => $active_sessions, 'format' => 'number', 'icon' => 'dashicons-admin-users', 'class' => 'info' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Blocked IPs',    'ultraguard-security-suite' ), 'value' => $blocked_ips,     'format' => 'number', 'icon' => 'dashicons-shield-alt',  'class' => $blocked_ips > 0 ? 'warning' : 'success' ] ],
+                        [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Max Attempts',   'ultraguard-security-suite' ), 'value' => $max_attempts,    'format' => 'number', 'icon' => 'dashicons-warning',     'class' => 'info' ] ],
                     ],
                 ],
 
@@ -100,24 +100,24 @@ class LoginLimiterDashboard extends BasePage {
                             'span'      => 8,
                             'component' => [
                                 'type'    => 'card',
-                                'title'   => __( 'Failed Logins — Last 24 Hours', 'ultraguard-pro' ),
+                                'title'   => __( 'Failed Logins — Last 24 Hours', 'ultraguard-security-suite' ),
                                 'icon'    => 'dashicons-chart-bar',
                                 'actions' => [
                                     [
                                         'type'         => 'button',
-                                        'text'         => __( '6h', 'ultraguard-pro' ),
+                                        'text'         => __( '6h', 'ultraguard-security-suite' ),
                                         'button_style' => 'secondary',
                                         'ajax'         => [ 'action' => 'ultraguard_ll_update_chart_period', 'nonce' => $nonce, 'data' => [ 'period' => 6 ] ],
                                     ],
                                     [
                                         'type'         => 'button',
-                                        'text'         => __( '24h', 'ultraguard-pro' ),
+                                        'text'         => __( '24h', 'ultraguard-security-suite' ),
                                         'button_style' => 'primary',
                                         'ajax'         => [ 'action' => 'ultraguard_ll_update_chart_period', 'nonce' => $nonce, 'data' => [ 'period' => 24 ] ],
                                     ],
                                     [
                                         'type'         => 'button',
-                                        'text'         => __( '7d', 'ultraguard-pro' ),
+                                        'text'         => __( '7d', 'ultraguard-security-suite' ),
                                         'button_style' => 'secondary',
                                         'ajax'         => [ 'action' => 'ultraguard_ll_update_chart_period', 'nonce' => $nonce, 'data' => [ 'period' => 168 ] ],
                                     ],
@@ -130,7 +130,7 @@ class LoginLimiterDashboard extends BasePage {
                                         'labels'     => $chart['labels'],
                                         'datasets'   => [
                                             [
-                                                'label'           => __( 'Failed Logins', 'ultraguard-pro' ),
+                                                'label'           => __( 'Failed Logins', 'ultraguard-security-suite' ),
                                                 'data'            => $chart['data'],
                                                 'backgroundColor' => 'rgba(239,68,68,0.6)',
                                                 'borderColor'     => '#ef4444',
@@ -146,26 +146,26 @@ class LoginLimiterDashboard extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Protection Status', 'ultraguard-pro' ),
+                                'title' => __( 'Protection Status', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-shield',
                                 'badge' => [
-                                    'text'       => $enabled ? __( 'Active', 'ultraguard-pro' ) : __( 'Disabled', 'ultraguard-pro' ),
+                                    'text'       => $enabled ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Disabled', 'ultraguard-security-suite' ),
                                     'badge_type' => $enabled ? 'success' : 'danger',
                                 ],
                                 'data'   => [
                                     [
                                         'type'  => 'list',
                                         'items' => [
-                                            [ 'icon' => 'dashicons-lock',      'text' => __( 'Login Limiting',   'ultraguard-pro' ), 'badge' => [ 'text' => $enabled     ? __( 'Active',   'ultraguard-pro' ) : __( 'Off', 'ultraguard-pro' ), 'badge_type' => $enabled     ? 'success' : 'danger'    ] ],
-                                            [ 'icon' => 'dashicons-warning',   'text' => __( 'Max Attempts',     'ultraguard-pro' ), 'badge' => [ 'text' => $max_attempts . ' ' . __( 'attempts', 'ultraguard-pro' ),                         'badge_type' => 'info'                              ] ],
-                                            [ 'icon' => 'dashicons-clock',     'text' => __( 'Lockout Duration', 'ultraguard-pro' ), 'badge' => [ 'text' => $lockout_mins . ' ' . __( 'min', 'ultraguard-pro' ),                               'badge_type' => 'info'                              ] ],
-                                            [ 'icon' => 'dashicons-smartphone','text' => __( '2FA',              'ultraguard-pro' ), 'badge' => [ 'text' => $two_fa      ? __( 'Enabled',  'ultraguard-pro' ) : __( 'Off', 'ultraguard-pro' ), 'badge_type' => $two_fa      ? 'success' : 'secondary' ] ],
-                                            [ 'icon' => 'dashicons-chart-line','text' => __( 'Progressive',      'ultraguard-pro' ), 'badge' => [ 'text' => $progressive  ? __( 'Enabled',  'ultraguard-pro' ) : __( 'Off', 'ultraguard-pro' ), 'badge_type' => $progressive  ? 'success' : 'secondary' ] ],
-                                            [ 'icon' => 'dashicons-dismiss',   'text' => __( 'Active Lockouts',  'ultraguard-pro' ), 'badge' => [ 'text' => $active_lockouts,                                                                   'badge_type' => $active_lockouts > 0 ? 'danger' : 'success' ] ],
+                                            [ 'icon' => 'dashicons-lock',      'text' => __( 'Login Limiting',   'ultraguard-security-suite' ), 'badge' => [ 'text' => $enabled     ? __( 'Active',   'ultraguard-security-suite' ) : __( 'Off', 'ultraguard-security-suite' ), 'badge_type' => $enabled     ? 'success' : 'danger'    ] ],
+                                            [ 'icon' => 'dashicons-warning',   'text' => __( 'Max Attempts',     'ultraguard-security-suite' ), 'badge' => [ 'text' => $max_attempts . ' ' . __( 'attempts', 'ultraguard-security-suite' ),                         'badge_type' => 'info'                              ] ],
+                                            [ 'icon' => 'dashicons-clock',     'text' => __( 'Lockout Duration', 'ultraguard-security-suite' ), 'badge' => [ 'text' => $lockout_mins . ' ' . __( 'min', 'ultraguard-security-suite' ),                               'badge_type' => 'info'                              ] ],
+                                            [ 'icon' => 'dashicons-smartphone','text' => __( '2FA',              'ultraguard-security-suite' ), 'badge' => [ 'text' => $two_fa      ? __( 'Enabled',  'ultraguard-security-suite' ) : __( 'Off', 'ultraguard-security-suite' ), 'badge_type' => $two_fa      ? 'success' : 'secondary' ] ],
+                                            [ 'icon' => 'dashicons-chart-line','text' => __( 'Progressive',      'ultraguard-security-suite' ), 'badge' => [ 'text' => $progressive  ? __( 'Enabled',  'ultraguard-security-suite' ) : __( 'Off', 'ultraguard-security-suite' ), 'badge_type' => $progressive  ? 'success' : 'secondary' ] ],
+                                            [ 'icon' => 'dashicons-dismiss',   'text' => __( 'Active Lockouts',  'ultraguard-security-suite' ), 'badge' => [ 'text' => $active_lockouts,                                                                   'badge_type' => $active_lockouts > 0 ? 'danger' : 'success' ] ],
                                         ],
                                     ],
                                 ],
-                                'footer' => $this->create_url_button( __( 'Settings', 'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=login-limiter-settings' ), 'secondary', 'dashicons-admin-settings' ),
+                                'footer' => $this->create_url_button( __( 'Settings', 'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=login-limiter-settings' ), 'secondary', 'dashicons-admin-settings' ),
                             ],
                         ],
                     ],
@@ -181,14 +181,14 @@ class LoginLimiterDashboard extends BasePage {
                             'span'      => 8,
                             'component' => [
                                 'type'    => 'card',
-                                'title'   => __( 'Active Lockouts', 'ultraguard-pro' ),
+                                'title'   => __( 'Active Lockouts', 'ultraguard-security-suite' ),
                                 'icon'    => 'dashicons-lock',
                                 'badge'   => [
                                     'text'       => $active_lockouts,
                                     'badge_type' => $active_lockouts > 0 ? 'danger' : 'success',
                                 ],
                                 'actions' => [
-                                    $this->create_url_button( __( 'View All', 'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=lockouts' ), 'secondary', 'dashicons-external' ),
+                                    $this->create_url_button( __( 'View All', 'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=lockouts' ), 'secondary', 'dashicons-external' ),
                                 ],
                                 'data'    => [
                                     [
@@ -200,20 +200,20 @@ class LoginLimiterDashboard extends BasePage {
                                                     '%1$d IP address is currently locked out. <a href="%2$s">Manage lockouts</a>.',
                                                     '%1$d IP addresses are currently locked out. <a href="%2$s">Manage lockouts</a>.',
                                                     $active_lockouts,
-                                                    'ultraguard-pro'
+                                                    'ultraguard-security-suite'
                                                 ),
                                                 $active_lockouts,
-                                                esc_url( admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=lockouts' ) )
+                                                esc_url( admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=lockouts' ) )
                                             )
-                                            : __( 'No IP addresses are currently locked out.', 'ultraguard-pro' ),
+                                            : __( 'No IP addresses are currently locked out.', 'ultraguard-security-suite' ),
                                     ],
                                 ],
                                 'footer'  => $active_lockouts > 0
                                     ? $this->create_ajax_button(
-                                        __( 'Clear All Lockouts', 'ultraguard-pro' ),
+                                        __( 'Clear All Lockouts', 'ultraguard-security-suite' ),
                                         'ultraguard_ll_unlock_all',
                                         [], 'warning', 'dashicons-unlock',
-                                        __( 'Release all active lockouts?', 'ultraguard-pro' )
+                                        __( 'Release all active lockouts?', 'ultraguard-security-suite' )
                                     )
                                     : null,
                             ],
@@ -222,20 +222,20 @@ class LoginLimiterDashboard extends BasePage {
                             'span'      => 4,
                             'component' => [
                                 'type'  => 'card',
-                                'title' => __( 'Quick Actions', 'ultraguard-pro' ),
+                                'title' => __( 'Quick Actions', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-admin-tools',
                                 'data'  => [
                                     [
                                         'type'      => 'button-group',
                                         'alignment' => 'center',
                                         'buttons'   => [
-                                            $this->create_url_button(  __( 'Login Attempts',  'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=login-attempts' ), 'primary',   'dashicons-list-view'  ),
-                                            $this->create_url_button(  __( 'Manage IPs',      'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=ip-management' ), 'secondary', 'dashicons-networking' ),
-                                            $this->create_url_button(  __( 'Lockouts',        'ultraguard-pro' ), admin_url( 'admin.php?page=ultraguard-pro-dashboard&ug_page=lockouts' ), 'secondary', 'dashicons-dismiss'    ),
+                                            $this->create_url_button(  __( 'Login Attempts',  'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=login-attempts' ), 'primary',   'dashicons-list-view'  ),
+                                            $this->create_url_button(  __( 'Manage IPs',      'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=ip-management' ), 'secondary', 'dashicons-networking' ),
+                                            $this->create_url_button(  __( 'Lockouts',        'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=lockouts' ), 'secondary', 'dashicons-dismiss'    ),
                                             $this->create_ajax_button(
-                                                __( 'Clear Attempts', 'ultraguard-pro' ),
+                                                __( 'Clear Attempts', 'ultraguard-security-suite' ),
                                                 'ultraguard_ll_clear_attempts', [], 'secondary', 'dashicons-trash',
-                                                __( 'Clear all login attempt logs?', 'ultraguard-pro' )
+                                                __( 'Clear all login attempt logs?', 'ultraguard-security-suite' )
                                             ),
                                         ],
                                     ],

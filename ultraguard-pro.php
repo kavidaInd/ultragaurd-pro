@@ -3,14 +3,14 @@
  * Plugin Name:       UltraGuard – Security Suite
  * Plugin URI:        https://ultraguard.net
  * Description:       WordPress security suite with firewall protection, malware scanning, login hardening, file integrity monitoring, and security alerts.
- * Version:           6.7.1
+ * Version:           6.7.2
  * Requires at least: 5.6
  * Requires PHP:      8.1
  * Author:            Vikas Bhardwaj
  * Author URI:        https://vikasbhardwaj.in
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       ultraguard-pro
+ * Text Domain:       ultraguard-security-suite
  * Domain Path:       /languages
  * Network:           true
  *
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-define( 'ULTRAGUARD_PRO_VERSION',     '6.7.1' );
+define( 'ULTRAGUARD_PRO_VERSION',     '6.7.2' );
 define( 'ULTRAGUARD_PRO_URL',         plugin_dir_url( __FILE__ ) );
 define( 'ULTRAGUARD_PRO_PATH',        plugin_dir_path( __FILE__ ) );
 define( 'ULTRAGUARD_PRO_BASENAME',    plugin_basename( __FILE__ ) );

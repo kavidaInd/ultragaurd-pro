@@ -733,7 +733,7 @@ class ConditionalRenderer {
                 \UltraguardPro\core\Logger::error(
                     sprintf(
                         /* translators: Placeholder values are inserted into this string. */
-                        __( 'ConditionalRenderer callback error: %s', 'ultraguard-pro'),
+                        __( 'ConditionalRenderer callback error: %s', 'ultraguard-security-suite'),
                         $e->getMessage()
                     )
                 );
@@ -966,7 +966,7 @@ class ConditionalRenderer {
                 \UltraguardPro\core\Logger::error(
                     sprintf(
                         /* translators: Placeholder values are inserted into this string. */
-                        __( 'Ultraguard: Dependency loop detected for field "%1$s". Chain: %2$s', 'ultraguard-pro'),
+                        __( 'Ultraguard: Dependency loop detected for field "%1$s". Chain: %2$s', 'ultraguard-security-suite'),
                         $field_id,
                         implode( ' -> ', $this->dependency_chain )
                     )
@@ -1227,14 +1227,14 @@ class ConditionalRenderer {
 
         if ( ! is_array( $field_config ) ) {
             $result['valid'] = false;
-            $result['errors'][] = __( 'Field configuration must be an array', 'ultraguard-pro');
+            $result['errors'][] = __( 'Field configuration must be an array', 'ultraguard-security-suite');
             return $result;
         }
 
         // Check for field ID
         if ( empty( $field_config['id'] ) || ! is_string( $field_config['id'] ) ) {
             $result['valid'] = false;
-            $result['errors'][] = __( 'Field configuration must have a valid "id" string', 'ultraguard-pro');
+            $result['errors'][] = __( 'Field configuration must have a valid "id" string', 'ultraguard-security-suite');
         }
 
         // Validate depends_on if present
@@ -1243,7 +1243,7 @@ class ConditionalRenderer {
                 $result['valid'] = false;
                 $result['errors'][] = sprintf(
                     /* translators: Placeholder values are inserted into this string. */
-                    __( 'Invalid "depends_on" condition for field "%s"', 'ultraguard-pro'),
+                    __( 'Invalid "depends_on" condition for field "%s"', 'ultraguard-security-suite'),
                     $field_config['id']
                 );
             }
@@ -1255,7 +1255,7 @@ class ConditionalRenderer {
                 $result['valid'] = false;
                 $result['errors'][] = sprintf(
                     /* translators: Placeholder values are inserted into this string. */
-                    __( 'Invalid "permission_condition" for field "%s"', 'ultraguard-pro'),
+                    __( 'Invalid "permission_condition" for field "%s"', 'ultraguard-security-suite'),
                     $field_config['id']
                 );
             }
@@ -1266,7 +1266,7 @@ class ConditionalRenderer {
             if ( $this->has_dependency_loop( $field_config['id'], $field_config['depends_on'] ) ) {
                 $result['warnings'][] = sprintf(
                     /* translators: Placeholder values are inserted into this string. */
-                    __( 'Potential dependency loop detected for field "%s"', 'ultraguard-pro'),
+                    __( 'Potential dependency loop detected for field "%s"', 'ultraguard-security-suite'),
                     $field_config['id']
                 );
             }

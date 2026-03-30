@@ -909,13 +909,13 @@ abstract class BaseWidget {
         // Refresh action
         if ( $this->config['refresh_interval'] > 0 ) {
             $actions[] = '<button type="button" class="ultraguard-widget-refresh" title="' .
-                        esc_attr__( 'Refresh', 'ultraguard-pro' ) .
+                        esc_attr__( 'Refresh', 'ultraguard-security-suite' ) .
                         '"><span class="dashicons dashicons-update"></span></button>';
         }
 
         // Configure action
         $actions[] = '<button type="button" class="ultraguard-widget-configure" title="' .
-                    esc_attr__( 'Configure', 'ultraguard-pro' ) .
+                    esc_attr__( 'Configure', 'ultraguard-security-suite' ) .
                     '"><span class="dashicons dashicons-admin-generic"></span></button>';
 
         if ( empty( $actions ) ) {
@@ -971,7 +971,7 @@ abstract class BaseWidget {
      */
     protected function render_loading( $message = '' ) {
         if ( ! is_string( $message ) || empty( $message ) ) {
-            $message = esc_html__( 'Loading...', 'ultraguard-pro' );
+            $message = esc_html__( 'Loading...', 'ultraguard-security-suite' );
         }
 
         return '<div class="ultraguard-widget-loading">' .
@@ -998,7 +998,7 @@ abstract class BaseWidget {
      */
     protected function render_error( $message, $code = '' ) {
         if ( ! is_string( $message ) || empty( $message ) ) {
-            $message = esc_html__( 'An unknown error occurred', 'ultraguard-pro' );
+            $message = esc_html__( 'An unknown error occurred', 'ultraguard-security-suite' );
         }
 
         $code_html = $code ? ' <small>(' . esc_html( $code ) . ')</small>' : '';
@@ -1026,7 +1026,7 @@ abstract class BaseWidget {
      */
     protected function render_empty( $message = '' ) {
         if ( ! is_string( $message ) || empty( $message ) ) {
-            $message = esc_html__( 'No data available', 'ultraguard-pro' );
+            $message = esc_html__( 'No data available', 'ultraguard-security-suite' );
         }
 
         return '<div class="ultraguard-widget-empty">' .
@@ -1054,7 +1054,7 @@ abstract class BaseWidget {
     protected function render_insufficient_permissions() {
         return '<div class="ultraguard-widget-permission-error">' .
                '<span class="dashicons dashicons-lock"></span>' .
-               '<p>' . esc_html__( 'Insufficient permissions to view this widget', 'ultraguard-pro' ) . '</p>' .
+               '<p>' . esc_html__( 'Insufficient permissions to view this widget', 'ultraguard-security-suite' ) . '</p>' .
                '</div>';
     }
 
@@ -1158,7 +1158,7 @@ abstract class BaseWidget {
         if ( ! $this->user_can_view() ) {
             return array(
                 'success' => false,
-                'error' => esc_html__( 'Insufficient permissions', 'ultraguard-pro' ),
+                'error' => esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ),
                 'content' => $this->render_insufficient_permissions(),
                 'widget_id' => $this->id
             );
@@ -1174,7 +1174,7 @@ abstract class BaseWidget {
 
             // Validate that we got string content
             if ( ! is_string( $content ) ) {
-                throw new \Exception( esc_html__( 'Invalid render output', 'ultraguard-pro' ) );
+                throw new \Exception( esc_html__( 'Invalid render output', 'ultraguard-security-suite' ) );
             }
 
             $response = array(
@@ -1240,7 +1240,7 @@ abstract class BaseWidget {
         if ( ! function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) || ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             return array(
                 'success' => false,
-                'error' => esc_html__( 'Insufficient permissions', 'ultraguard-pro' )
+                'error' => esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' )
             );
         }
 
@@ -1284,7 +1284,7 @@ abstract class BaseWidget {
         if ( ! function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) || ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             return array(
                 'success' => false,
-                'error' => esc_html__( 'Insufficient permissions', 'ultraguard-pro' )
+                'error' => esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' )
             );
         }
 
