@@ -1614,13 +1614,20 @@ class DatabaseCrud {
             return self::$schema_cache['table_names'][$table_key];
         }
 
+        $table_name = false;
         $tables = DatabaseSchema::get_table_names();
 
-        if (!is_array($tables) || !isset($tables[$table_key])) {
-            return false;
+        if ( is_array( $tables ) && isset( $tables[ $table_key ] ) ) {
+            $table_name = $tables[ $table_key ];
+        } elseif ( is_string( $table_key ) && strpos( $table_key, 'ultraguard_' ) === 0 ) {
+            // Bootstrap-safe fallback for module-owned UltraGuard tables during
+            // activation, before the live module registry has finished booting.
+            $table_name = DatabaseSchema::get_table_name( $table_key );
         }
 
-        $table_name = $tables[$table_key];
+        if ( ! $table_name ) {
+            return false;
+        }
 
         // Security: Validate table name
         $table_name = preg_replace('/[^a-zA-Z0-9_]/', '', $table_name);
@@ -1821,9 +1828,11 @@ class DatabaseCrud {
             self::$errors[] = $full_message;
         }
 
-        // Log to WordPress error log only in debug mode
+        // Log to the PHP error log only in debug mode. Do not route database
+        // failures back through the DB-backed plugin logger or they can recurse.
         if (defined('WP_DEBUG') && WP_DEBUG) {
-            \UltraguardPro\core\Logger::error( $full_message );
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Database bootstrap/runtime errors must avoid the DB-backed logger to prevent recursion.
+            error_log( '[UltraGuard Pro][ERROR] ' . $full_message );
         }
 
         // Fire error handling hook

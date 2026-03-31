@@ -1419,17 +1419,19 @@ class MailManager {
         $to_list = implode(', ', array_column($this->to, 'address'));
         $status = $result ? 'SUCCESS' : 'FAILED';
         $error = $this->last_error ? $this->last_error->get_error_message() : 'none';
-
-        \UltraguardPro\core\Logger::log(
-            $result ? 'info' : 'error',
-            sprintf(
-                '[UltraGuard Mail] %s - To: %s, Subject: %s, Error: %s',
-                $status,
-                $to_list,
-                $this->subject,
-                $error
-            )
+        $message = sprintf(
+            '[UltraGuard Mail] %s - To: %s, Subject: %s, Error: %s',
+            $status,
+            $to_list,
+            $this->subject,
+            $error
         );
+
+        if ( $result ) {
+            \UltraguardPro\core\Logger::info( $message );
+        } else {
+            \UltraguardPro\core\Logger::error( $message );
+        }
     }
 
     /**

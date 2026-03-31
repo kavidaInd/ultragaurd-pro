@@ -1238,7 +1238,25 @@ class CronManager {
         if ( self::$logger ) {
             call_user_func( self::$logger, $level, $message );
         } else {
-            \UltraguardPro\core\Logger::log( $level, '[CronManager] ' . $message );
+            $formatted_message = '[CronManager] ' . $message;
+
+            switch ( $level ) {
+                case 'debug':
+                    \UltraguardPro\core\Logger::debug( $formatted_message );
+                    break;
+                case 'warning':
+                    \UltraguardPro\core\Logger::warning( $formatted_message );
+                    break;
+                case 'error':
+                    \UltraguardPro\core\Logger::error( $formatted_message );
+                    break;
+                case 'critical':
+                    \UltraguardPro\core\Logger::critical( $formatted_message );
+                    break;
+                default:
+                    \UltraguardPro\core\Logger::info( $formatted_message );
+                    break;
+            }
         }
     }
 

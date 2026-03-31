@@ -25,6 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 class Logger {
 
     private static ?Logger $instance = null;
+    private static bool $db_write_in_progress = false;
 
     /** Minimum level to write. Set via ultraguard_pro_log_level filter. */
     private string $min_level = 'info';
@@ -124,20 +125,33 @@ class Logger {
     }
 
     private function maybe_write_to_db( string $level, string $message, string $context ): void {
+        if ( self::$db_write_in_progress || ! did_action( 'plugins_loaded' ) ) {
+            return;
+        }
+
         // Verify table exists before attempting an insert.
         $table = DatabaseSchema::get_table_name( 'security_logs' );
         if ( ! $table ) { return; }
 
-        // $internal = true bypasses the manage_options capability check.
-        // Logger is a trusted infrastructure class that must write events from
-        // ANY context — public pages (firewall block), cron, admin, login page.
-        DatabaseCrud::insert( 'ultraguard_security_logs', [
-            'event_type'  => 'plugin_log',
-            'severity'    => $level,
-            'message'     => substr( $message, 0, 65535 ),
-            'ip_address'  => Utils::get_client_ip(),
-            'context'     => $context ?: null,
-            'created_at'  => current_time( 'mysql', true ),
-        ], null, true ); // $internal = true: no cap check needed for logging
+        self::$db_write_in_progress = true;
+
+        try {
+            // $internal = true bypasses the manage_options capability check.
+            // Logger is a trusted infrastructure class that must write events from
+            // ANY context — public pages (firewall block), cron, admin, login page.
+            DatabaseCrud::insert( 'ultraguard_security_logs', [
+                'event_type'  => 'plugin_log',
+                'severity'    => $level,
+                'message'     => substr( $message, 0, 65535 ),
+                'ip_address'  => Utils::get_client_ip(),
+                'context'     => $context ?: null,
+                'created_at'  => current_time( 'mysql', true ),
+            ], null, true ); // $internal = true: no cap check needed for logging
+        } catch ( \Throwable $e ) {
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Last-resort logger fallback must not recurse through the DB layer.
+            error_log( '[UltraGuard Pro][ERROR] Logger DB write skipped: ' . $e->getMessage() );
+        } finally {
+            self::$db_write_in_progress = false;
+        }
     }
 }

@@ -162,7 +162,7 @@ class DatabaseSchema {
             $plugin    = function_exists( '\\UltraguardPro\\ultraguard_pro' )
                 ? \UltraguardPro\ultraguard_pro()
                 : null;
-            $db_tables = $plugin ? $plugin->modules->get_db_tables() : null;
+            $db_tables = ( $plugin && isset( $plugin->modules ) ) ? $plugin->modules->get_db_tables() : null;
 
             if ( $db_tables ) {
                 foreach ( $db_tables->get_registered_schemas() as $schema ) {
@@ -193,7 +193,8 @@ class DatabaseSchema {
             }
         } catch ( \Throwable $e ) {
             if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                \UltraguardPro\core\Logger::error( 'DatabaseSchema registry load failed: ' . $e->getMessage() );
+                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Database bootstrap failures must not recurse back through the DB-backed logger.
+                error_log( '[UltraGuard Pro][ERROR] DatabaseSchema registry load failed: ' . $e->getMessage() );
             }
         }
 
