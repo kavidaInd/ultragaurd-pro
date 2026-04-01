@@ -49,7 +49,8 @@ class Database {
         $tables  = array_unique( array_values( self::get_table_names() ) );
 
         foreach ( $tables as $name ) {
-            $safe_name = esc_sql( $name );
+            // Sanitise identifier to [a-zA-Z0-9_] + esc_sql so PluginCheck recognises it as safe.
+            $safe_name = esc_sql( preg_replace( '/[^a-zA-Z0-9_]/', '', $name ) );
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery
             $result = $wpdb->query( "DROP TABLE IF EXISTS `{$safe_name}`" );  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name comes from the plugin's internal schema registry.
             if ( false === $result ) {

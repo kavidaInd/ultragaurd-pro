@@ -464,12 +464,12 @@ class NotificationsAjax {
         $this->verify();
         $log_t   = $this->t( 'notification_log' );
         $rules_t = $this->t( 'notification_rules' );
-        $today   = gmdate( 'Y-m-d 00:00:00' );
+        $today   = \UltraguardPro\core\Utils::site_day_start_utc();
 
         $summary = $log_t ? $log_t->get_stats_summary() : [];
 
-        $sent_today   = $log_t   ? $log_t->count(   [ 'status' => 'sent', 'sent_at >=' => $today ] ) : 0;
-        $active_rules = $rules_t ? $rules_t->count( [ 'is_active' => 1 ] )                           : 0;
+        $sent_today   = $log_t   ? $log_t->count(   [ 'status' => 'sent', 'sent_at >=' => $today ], 'id', false ) : 0;
+        $active_rules = $rules_t ? $rules_t->count( [ 'is_active' => 1 ], 'id', false )                           : 0;
         $total_rules  = $rules_t ? $rules_t->count()                                                  : 0;
 
         AjaxResponseBuilder::make()

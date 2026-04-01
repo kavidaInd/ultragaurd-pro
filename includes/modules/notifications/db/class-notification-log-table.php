@@ -133,13 +133,13 @@ class NotificationLogTable extends BaseTable {
      * @return array{total_sent_24h:int, total_failed_24h:int, total_sent:int, total_failed:int, delivery_rate:float}
      */
     public function get_stats_summary(): array {
-        $h24   = gmdate( 'Y-m-d H:i:s', strtotime( '-24 hours' ) );
+        $h24   = \UltraguardPro\core\Utils::hours_ago_utc( 24 );
         $sent  = $this->count( [ 'status' => 'sent'   ] );
         $failed= $this->count( [ 'status' => 'failed' ] );
 
         return [
-            'total_sent_24h'   => $this->count( [ 'status' => 'sent',   'sent_at >=' => $h24 ] ),
-            'total_failed_24h' => $this->count( [ 'status' => 'failed', 'created_at >=' => $h24 ] ),
+            'total_sent_24h'   => $this->count( [ 'status' => 'sent',   'sent_at >=' => $h24 ], 'id', false ),
+            'total_failed_24h' => $this->count( [ 'status' => 'failed', 'created_at >=' => $h24 ], 'id', false ),
             'total_sent'       => $sent,
             'total_failed'     => $failed,
             'delivery_rate'    => ( $sent + $failed ) > 0

@@ -39,10 +39,10 @@ class NotificationsDashboardContributor {
         $log_t   = $db ? $db->get_table( 'notification_log' )   : null;
         $rules_t = $db ? $db->get_table( 'notification_rules' ) : null;
 
-        $today        = gmdate( 'Y-m-d 00:00:00' );
-        $sent_today   = $log_t   ? $log_t->count( [ 'status' => 'sent', 'sent_at >=' => $today ] ) : 0;
+        $today        = \UltraguardPro\core\Utils::site_day_start_utc();
+        $sent_today   = $log_t   ? $log_t->count( [ 'status' => 'sent', 'sent_at >=' => $today ], 'id', false ) : 0;
         $failed       = $log_t   ? $log_t->count( [ 'status' => 'failed' ] )                       : 0;
-        $active_rules = $rules_t ? $rules_t->count( [ 'is_active' => 1 ] )                         : 0;
+        $active_rules = $rules_t ? $rules_t->count( [ 'is_active' => 1 ], 'id', false )           : 0;
 
         // ── Stat: Notifications sent today ────────────────────────────────────
         do_action( 'ultraguard_dashboard_register_stat', [

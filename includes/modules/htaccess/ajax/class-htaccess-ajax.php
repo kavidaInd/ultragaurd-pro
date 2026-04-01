@@ -824,7 +824,7 @@ class HtaccessAjax {
 		$this->cap();
 		$table = $this->plugin->modules->get_db_tables()->get_table( 'security_logs' );
 		$total = $table ? $table->count() : 0;
-		$today = $table ? $table->count( [ 'created_at >=' => gmdate( 'Y-m-d 00:00:00' ) ] ) : 0;
+		$today = $table ? $table->count( [ 'created_at >=' => \UltraguardPro\core\Utils::site_day_start_utc() ], 'id', false ) : 0;
 		AjaxResponseBuilder::make()
 			->success( __( 'Security logs refreshed', 'ultraguard-security-suite' ) )
 			->addData( 'total', $total )
@@ -1572,9 +1572,9 @@ class HtaccessAjax {
 
 		$db           = $this->plugin->modules->get_db_tables();
 		$change_tbl   = $db ? $db->get_table( 'htaccess_change_log' ) : null;
-		$today        = gmdate( 'Y-m-d 00:00:00' );
-		$blocks_today = $change_tbl ? (int) $change_tbl->count( [ 'created_at >=' => $today ] ) : 0;
-		$rules_active = $change_tbl ? (int) $change_tbl->count( [ 'type' => 'security_rule' ] ) : 0;
+		$today        = \UltraguardPro\core\Utils::site_day_start_utc();
+		$blocks_today = $change_tbl ? (int) $change_tbl->count( [ 'created_at >=' => $today ], 'id', false ) : 0;
+		$rules_active = $change_tbl ? (int) $change_tbl->count( [ 'type' => 'security_rule' ], 'id', false ) : 0;
 
 		$last_modified_human = '';
 		if ( $exists ) {

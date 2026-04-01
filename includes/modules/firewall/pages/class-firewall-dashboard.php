@@ -7,6 +7,7 @@
 
 namespace UltraguardPro\modules\firewall\pages;
 
+use UltraguardPro\core\DatabaseCrud;
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
 
@@ -19,40 +20,56 @@ class FirewallDashboard extends BasePage {
     }
 
     public function get_scheme( $context ): array {
-        $db      = $this->plugin->modules->get_db_tables();
-        $blocked = $db ? $db->get_table( 'blocked_requests' ) : null;
-        $logs_t  = $db ? $db->get_table( 'firewall_logs' )    : null;
-        $rules_t = $db ? $db->get_table( 'firewall_rules' )   : null;
-        $bl_t    = $db ? $db->get_table( 'ip_blacklist' )     : null;
-        $wl_t    = $db ? $db->get_table( 'ip_whitelist' )     : null;
-        $rl_t    = $db ? $db->get_table( 'rate_limiting' )    : null;
+        $db        = $this->plugin->modules->get_db_tables();
+        $blocked   = $db ? $db->get_table( 'blocked_requests' ) : null;
+        $logs_t    = $db ? $db->get_table( 'firewall_logs' )    : null;
+        $traffic_t = $db ? $db->get_table( 'traffic_logs' )     : null;
+        $rules_t   = $db ? $db->get_table( 'firewall_rules' )   : null;
+        $bl_t      = $db ? $db->get_table( 'ip_blacklist' )     : null;
+        $wl_t      = $db ? $db->get_table( 'ip_whitelist' )     : null;
+        $rl_t      = $db ? $db->get_table( 'rate_limiting' )    : null;
 
-        $today   = gmdate( 'Y-m-d 00:00:00' );
-        $h24     = gmdate( 'Y-m-d H:i:s', strtotime( '-24 hours' ) );
-        $h1      = gmdate( 'Y-m-d H:i:s', strtotime( '-1 hour' ) );
+        $today   = \UltraguardPro\core\Utils::site_day_start_utc();
+        $h24     = \UltraguardPro\core\Utils::hours_ago_utc( 24 );
+        $h1      = \UltraguardPro\core\Utils::hours_ago_utc( 1 );
         $enabled = (bool) get_option( 'firewall_waf_enabled', true );
         $nonce   = $this->create_nonce( 'ultraguard_admin_nonce' );
 
         // ── Stats ─────────────────────────────────────────────────────────
-        $blocked_today  = $blocked ? $blocked->count( [ 'created_at >='  => $today ] ) : 0;
-        $blocked_24h    = $blocked ? $blocked->count( [ 'created_at >='  => $h24   ] ) : 0;
-        $blocked_1h     = $blocked ? $blocked->count( [ 'created_at >='  => $h1    ] ) : 0;
-        $requests_today = $logs_t  ? $logs_t->count(  [ 'created_at >='  => $today ] ) : 0;
-        $active_rules   = $rules_t ? $rules_t->count( [ 'is_active' => 1 ] )            : 0;
-        $blacklisted    = $bl_t    ? $bl_t->count(    [ 'is_active' => 1 ] )             : 0;
-        $whitelisted    = $wl_t    ? $wl_t->count()                                       : 0;
+        $blocked_today  = $logs_t
+            ? DatabaseCrud::count_since( 'ultraguard_firewall_logs', [ 'action' => 'blocked' ], 'created_at', $today )
+            : ( $blocked ? DatabaseCrud::count_since( 'ultraguard_blocked_requests', [], 'created_at', $today ) : 0 );
+        $blocked_24h    = $logs_t
+            ? DatabaseCrud::count_since( 'ultraguard_firewall_logs', [ 'action' => 'blocked' ], 'created_at', $h24 )
+            : ( $blocked ? DatabaseCrud::count_since( 'ultraguard_blocked_requests', [], 'created_at', $h24 ) : 0 );
+        $blocked_1h     = $logs_t
+            ? DatabaseCrud::count_since( 'ultraguard_firewall_logs', [ 'action' => 'blocked' ], 'created_at', $h1 )
+            : ( $blocked ? DatabaseCrud::count_since( 'ultraguard_blocked_requests', [], 'created_at', $h1 ) : 0 );
+        $requests_today = $traffic_t
+            ? DatabaseCrud::count_since( 'ultraguard_traffic_logs', [], 'created_at', $today )
+            : ( $logs_t ? DatabaseCrud::count_since( 'ultraguard_firewall_logs', [], 'created_at', $today ) : 0 );
+        $active_rules   = $rules_t ? $rules_t->count( [ 'is_active' => 1 ], 'id', false ) : 0;
+        $blacklisted    = $bl_t ? $bl_t->count( [ 'is_active' => 1 ], 'id', false ) : 0;
+        $whitelisted    = $wl_t ? $wl_t->count( [], 'id', false ) : 0;
 
         // ── Charts ────────────────────────────────────────────────────────
-        $all_chart     = $logs_t ? $logs_t->get_chart_data( 'created_at', 'id', 'hour', [], 24 ) : [ 'labels' => [], 'data' => [] ];
-        $blocked_chart = $logs_t ? $logs_t->get_chart_data( 'created_at', 'id', 'hour', [ 'action' => 'blocked' ], 24 ) : [ 'labels' => [], 'data' => [] ];
+        $all_chart     = $traffic_t
+            ? $traffic_t->get_chart_data( 'created_at', 'id', 'hour', [ 'created_at >=' => $h24 ], 24, 'COUNT', false )
+            : ( $logs_t ? $logs_t->get_chart_data( 'created_at', 'id', 'hour', [ 'created_at >=' => $h24 ], 24, 'COUNT', false ) : [ 'labels' => [], 'data' => [] ] );
+        $blocked_chart = $logs_t
+            ? $logs_t->get_chart_data( 'created_at', 'id', 'hour', [ 'action' => 'blocked', 'created_at >=' => $h24 ], 24, 'COUNT', false )
+            : ( $blocked ? $blocked->get_chart_data( 'created_at', 'id', 'hour', [ 'created_at >=' => $h24 ], 24, 'COUNT', false ) : [ 'labels' => [], 'data' => [] ] );
 
         // ── Recent blocked ────────────────────────────────────────────────
-        $recent_blocked = $blocked ? $blocked->get_by( [], 8, 'created_at', 'DESC' ) : [];
+        $recent_blocked = $blocked ? $blocked->get_by( [], 8, 'created_at', 'DESC', false ) : [];
+        if ( empty( $recent_blocked ) && $logs_t ) {
+            $recent_blocked = $logs_t->get_by( [ 'action' => 'blocked' ], 8, 'created_at', 'DESC', false );
+        }
         $recent_rows    = array_map( function( array $r ): array {
             return [
                 'ip_address'  => esc_html( $r['ip_address']  ?? '' ),
                 'request_uri' => esc_html( substr( $r['request_uri'] ?? '', 0, 55 ) ),
-                'reason'      => esc_html( substr( $r['block_reason'] ?? '', 0, 40 ) ),
+                'reason'      => esc_html( substr( $r['block_reason'] ?? __( 'Firewall block', 'ultraguard-security-suite' ), 0, 40 ) ),
                 'threat'      => [
                     'content' => ucfirst( $r['threat_level'] ?? 'medium' ),
                     'class'   => $this->threat_badge( $r['threat_level'] ?? 'medium' ),
@@ -74,7 +91,20 @@ class FirewallDashboard extends BasePage {
         }, $top_uris );
 
         // ── Top blocked IPs ───────────────────────────────────────────────
-        $top_ips = $blocked ? $blocked->get_top_blocked_ips( 5, 24 ) : [];
+        $top_ips = [];
+        if ( $logs_t ) {
+            $top_ips = $logs_t->get_top_records(
+                'ip_address',
+                'id',
+                'COUNT',
+                5,
+                [ 'action' => 'blocked', 'created_at >=' => $h24 ],
+                false
+            )['raw'] ?? [];
+        }
+        if ( empty( $top_ips ) && $blocked ) {
+            $top_ips = $blocked->get_top_blocked_ips( 5, 24 );
+        }
         $top_ip_items = array_map( function( array $r ): array {
             return [
                 'icon'  => 'dashicons-dismiss',
@@ -87,7 +117,12 @@ class FirewallDashboard extends BasePage {
         $threat_breakdown = [];
         if ( $logs_t ) {
             foreach ( [ 'critical', 'high', 'medium', 'low' ] as $level ) {
-                $count = $logs_t->count( [ 'threat_level' => $level, 'created_at >=' => $h24 ] );
+                $count = DatabaseCrud::count_since(
+                    'ultraguard_firewall_logs',
+                    [ 'threat_level' => $level ],
+                    'created_at',
+                    $h24
+                );
                 if ( $count > 0 ) {
                     $threat_breakdown[] = [
                         'icon'  => $level === 'critical' ? 'dashicons-warning' : ( $level === 'high' ? 'dashicons-shield-alt' : 'dashicons-info' ),

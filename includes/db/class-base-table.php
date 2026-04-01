@@ -21,6 +21,7 @@ use UltraguardPro\core\DatabaseCrud;
 use UltraguardPro\core\DatabaseSchema;
 use UltraguardPro\core\CacheManager;
 use UltraguardPro\core\DataCodec;
+use UltraguardPro\core\Utils;
 
 // Prevent direct access
 defined('ABSPATH') || exit;
@@ -472,7 +473,7 @@ abstract class BaseTable
         $identifier_hash = $this->generate_identifier_hash($identifier);
 
         return sprintf(
-            '%s_%s_v%s_%s_%s',
+            '%s_%s_q2_v%s_%s_%s',
             sanitize_key($this->cache_group),
             $blog_id,
             sanitize_key($this->cache_version),
@@ -1818,6 +1819,7 @@ abstract class BaseTable
             }
 
             $date_format = $this->get_date_format_sql($group_by);
+            $date_sql = $this->get_local_datetime_sql($date_field);
             $where_sql = $this->build_where_clause($conditions);
             $agg_sql = $this->build_aggregation_sql($agg_function, $value_field);
 
@@ -1831,17 +1833,9 @@ abstract class BaseTable
             // miscount them as additional sprintf-style placeholders (%Y, %m, %d → %%Y, %%m, %%d).
             $escaped_date_format = str_replace( '%', '%%', $date_format );
 
-            $query = "SELECT DATE_FORMAT({$date_field}, '{$escaped_date_format}') as period,
-                             {$agg_sql} as value
-                      FROM {$table_name}
-                      {$where_sql}
-                      GROUP BY period
-                      ORDER BY period DESC
-                      LIMIT %d";
-
             $results = $wpdb->get_results(
                 $wpdb->prepare(
-                    "SELECT DATE_FORMAT({$date_field}, '{$escaped_date_format}') as period,
+                    "SELECT DATE_FORMAT({$date_sql}, '{$escaped_date_format}') as period,
                              {$agg_sql} as value
                       FROM {$table_name}
                       {$where_sql}
@@ -1972,11 +1966,13 @@ abstract class BaseTable
             $formatted_results = [];
 
             foreach ((array) $results as $result) {
-                $result = (array) $result;
-                $group_value = isset($result[$group_field]) ? $result[$group_field] : '';
+                // get_grouped_count() may return OBJECT or ARRAY_A rows depending on the
+                // wpdb output format used. Cast to array to handle both consistently.
+                $result = is_object( $result ) ? (array) $result : (array) $result;
+                $group_value = $result[ $group_field ] ?? '';
                 $formatted_results[] = [
-                    $group_field => $group_value,
-                    'aggregate_value' => isset($result['count']) ? (int) $result['count'] : 0
+                    $group_field      => $group_value,
+                    'aggregate_value' => isset( $result['count'] ) ? (int) $result['count'] : 0,
                 ];
             }
 
@@ -2456,6 +2452,23 @@ abstract class BaseTable
     }
 
     /**
+     * Build a site-local MySQL datetime expression from a UTC datetime column.
+     *
+     * @param string $date_field
+     * @return string
+     * @access protected
+     * @since  1.2.0
+     */
+    protected function get_local_datetime_sql(string $date_field)
+    {
+        $date_field = $this->sanitize_date_field($date_field);
+        $timezone   = esc_sql( Utils::site_mysql_timezone() );
+        $offset     = esc_sql( Utils::site_mysql_utc_offset() );
+
+        return "COALESCE(CONVERT_TZ({$date_field}, '+00:00', '{$timezone}'), CONVERT_TZ({$date_field}, '+00:00', '{$offset}'))";
+    }
+
+    /**
      * Format period label for display
      *
      * Formats period values from database into human-readable labels.
@@ -2473,25 +2486,25 @@ abstract class BaseTable
         }
 
         try {
-            $timestamp = strtotime($period);
-
-            if ($timestamp === false) {
-                return $period;
-            }
+            $site_timezone = wp_timezone();
 
             switch ($group_by) {
                 case 'hour':
-                    return date_i18n('M j, g A', $timestamp);
+                    $date_time = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $period, $site_timezone );
+                    return $date_time ? wp_date( 'M j, g A', $date_time->getTimestamp(), $site_timezone ) : $period;
                 case 'day':
-                    return date_i18n('M j', $timestamp);
+                    $date_time = \DateTimeImmutable::createFromFormat( 'Y-m-d', $period, $site_timezone );
+                    return $date_time ? wp_date( 'M j', $date_time->getTimestamp(), $site_timezone ) : $period;
                 case 'week':
                     $week_number = (int) substr($period, -2);
                     /* translators: %d: integer */
                     return sprintf(__('Week %d', 'ultraguard-security-suite'), $week_number);
                 case 'month':
-                    return date_i18n('M Y', $timestamp);
+                    $date_time = \DateTimeImmutable::createFromFormat( 'Y-m', $period, $site_timezone );
+                    return $date_time ? wp_date( 'M Y', $date_time->getTimestamp(), $site_timezone ) : $period;
                 case 'year':
-                    return date_i18n('Y', $timestamp);
+                    $date_time = \DateTimeImmutable::createFromFormat( 'Y', $period, $site_timezone );
+                    return $date_time ? wp_date( 'Y', $date_time->getTimestamp(), $site_timezone ) : $period;
                 default:
                     return $period;
             }
@@ -3136,8 +3149,9 @@ abstract class BaseTable
      */
     public function get_today(string $date_field = 'created_at', array $additional_conditions = [], bool $use_cache = true)
     {
-        $today_start = gmdate('Y-m-d 00:00:00');
-        $today_end   = gmdate('Y-m-d 23:59:59');
+        $site_now    = new \DateTimeImmutable( 'now', wp_timezone() );
+        $today_start = $this->local_datetime_to_utc_mysql( $site_now->setTime( 0, 0, 0 ) );
+        $today_end   = $this->local_datetime_to_utc_mysql( $site_now->setTime( 23, 59, 59 ) );
 
         return $this->get_by_date_range($today_start, $today_end, $additional_conditions, $date_field, $use_cache);
     }
@@ -3754,7 +3768,7 @@ abstract class BaseTable
         $date_field = sanitize_text_field($date_field) ?: 'created_at';
         $additional_conditions = $this->sanitize_conditions($additional_conditions);
 
-        $cutoff_date = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
+        $cutoff_date = Utils::days_ago_utc( $days );
 
         $conditions = array_merge($additional_conditions, [
             $date_field . ' <' => $cutoff_date
@@ -4467,33 +4481,38 @@ abstract class BaseTable
      * @access private
      * @since  1.2.0
      */
+    private function local_datetime_to_utc_mysql(\DateTimeImmutable $date_time): string
+    {
+        return $date_time->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+    }
+
     private function get_period_ranges(string $period)
     {
-        $now = time(); // UTC Unix timestamp — matches UTC-stored DB datetimes.
+        $site_now = new \DateTimeImmutable( 'now', wp_timezone() );
 
         switch ($period) {
             case 'today':
                 return [
-                    'current_start'  => gmdate('Y-m-d 00:00:00', $now),
-                    'current_end'    => gmdate('Y-m-d 23:59:59', $now),
-                    'previous_start' => gmdate('Y-m-d 00:00:00', strtotime('-1 day', $now)),
-                    'previous_end'   => gmdate('Y-m-d 23:59:59', strtotime('-1 day', $now)),
+                    'current_start'  => $this->local_datetime_to_utc_mysql( $site_now->setTime( 0, 0, 0 ) ),
+                    'current_end'    => $this->local_datetime_to_utc_mysql( $site_now->setTime( 23, 59, 59 ) ),
+                    'previous_start' => $this->local_datetime_to_utc_mysql( $site_now->modify( '-1 day' )->setTime( 0, 0, 0 ) ),
+                    'previous_end'   => $this->local_datetime_to_utc_mysql( $site_now->modify( '-1 day' )->setTime( 23, 59, 59 ) ),
                 ];
 
             case 'week':
                 return [
-                    'current_start'  => gmdate('Y-m-d 00:00:00', strtotime('-7 days', $now)),
-                    'current_end'    => gmdate('Y-m-d 23:59:59', $now),
-                    'previous_start' => gmdate('Y-m-d 00:00:00', strtotime('-14 days', $now)),
-                    'previous_end'   => gmdate('Y-m-d 23:59:59', strtotime('-8 days', $now)),
+                    'current_start'  => $this->local_datetime_to_utc_mysql( $site_now->modify( '-7 days' )->setTime( 0, 0, 0 ) ),
+                    'current_end'    => $this->local_datetime_to_utc_mysql( $site_now->setTime( 23, 59, 59 ) ),
+                    'previous_start' => $this->local_datetime_to_utc_mysql( $site_now->modify( '-14 days' )->setTime( 0, 0, 0 ) ),
+                    'previous_end'   => $this->local_datetime_to_utc_mysql( $site_now->modify( '-8 days' )->setTime( 23, 59, 59 ) ),
                 ];
 
             case 'month':
                 return [
-                    'current_start'  => gmdate('Y-m-01 00:00:00', $now),
-                    'current_end'    => gmdate('Y-m-t 23:59:59', $now),
-                    'previous_start' => gmdate('Y-m-01 00:00:00', strtotime('-1 month', $now)),
-                    'previous_end'   => gmdate('Y-m-t 23:59:59', strtotime('-1 month', $now)),
+                    'current_start'  => $this->local_datetime_to_utc_mysql( $site_now->setDate( (int) $site_now->format( 'Y' ), (int) $site_now->format( 'm' ), 1 )->setTime( 0, 0, 0 ) ),
+                    'current_end'    => $this->local_datetime_to_utc_mysql( $site_now->modify( 'last day of this month' )->setTime( 23, 59, 59 ) ),
+                    'previous_start' => $this->local_datetime_to_utc_mysql( $site_now->modify( 'first day of last month' )->setTime( 0, 0, 0 ) ),
+                    'previous_end'   => $this->local_datetime_to_utc_mysql( $site_now->modify( 'last day of last month' )->setTime( 23, 59, 59 ) ),
                 ];
 
             default:
@@ -5067,7 +5086,7 @@ abstract class BaseTable
         $days     = max(1, absint($days));
         $date_col = $this->sanitize_orderby_field($date_col);
         $table    = DatabaseSchema::get_table_name( $this->table_name ) ?: ( $wpdb->prefix . $this->table_name );
-        $cutoff   = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
+        $cutoff   = Utils::days_ago_utc( $days );
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery
         $deleted = $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()

@@ -1242,13 +1242,14 @@ class ChartRenderer extends BaseRenderer {
 
         // Build a 30-day grid
         $days       = 30;
-        $today      = strtotime( gmdate( 'Y-m-d' ) );
+        $site_today = new \DateTimeImmutable( 'today', wp_timezone() );
         $max_count  = max( 1, ! empty( $threat_data ) ? max( array_values( $threat_data ) ) : 1 );
         $cells      = '';
 
         for ( $i = $days - 1; $i >= 0; $i-- ) {
-            $ts    = $today - ( $i * DAY_IN_SECONDS );
-            $date  = gmdate( 'Y-m-d', $ts );
+            $date_time = $site_today->modify( '-' . $i . ' days' );
+            $ts        = $date_time->getTimestamp();
+            $date      = $date_time->format( 'Y-m-d' );
             $count = isset( $threat_data[ $date ] ) ? absint( $threat_data[ $date ] ) : 0;
             $ratio = $count / $max_count;
 

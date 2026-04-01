@@ -293,28 +293,24 @@ function ultraguard_pro_remove_options_and_transients( bool $include_settings = 
     if ( $include_settings ) {
         if ( ! empty( $bare_enabled_options ) ) {
             $placeholders = implode( ',', array_fill( 0, count( $bare_enabled_options ), '%s' ) );
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- query uses prepare(); interpolated table names come from trusted wpdb properties and placeholders are expanded explicitly.
-            $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name IN ($placeholders)", ...$bare_enabled_options ) );
+            $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name IN ($placeholders)", ...$bare_enabled_options ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- query uses prepare(); interpolated table names come from trusted wpdb properties and placeholders are expanded explicitly.
 
             if ( is_multisite() ) {
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- query uses prepare(); interpolated table names come from trusted wpdb properties and placeholders are expanded explicitly.
-                $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->sitemeta} WHERE meta_key IN ($placeholders)", ...$bare_enabled_options ) );
+                $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->sitemeta} WHERE meta_key IN ($placeholders)", ...$bare_enabled_options ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- query uses prepare(); interpolated table names come from trusted wpdb properties and placeholders are expanded explicitly.
             }
         }
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table names come from trusted wpdb properties.
-        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'ultraguard_' ) . '%' ) );
+        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'ultraguard_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- query uses prepare(); interpolated table names come from trusted wpdb properties.
         $removed[] = 'ultraguard_* options';
 
         if ( is_multisite() ) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- query uses prepare(); interpolated table names come from trusted wpdb properties.
-            $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s", $wpdb->esc_like( 'ultraguard_' ) . '%' ) );
+            $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s", $wpdb->esc_like( 'ultraguard_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- query uses prepare(); interpolated table names come from trusted wpdb properties.
             $removed[] = 'ultraguard_* site options';
         }
     }
 
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-    $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
+    $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- static query; interpolated table name comes from trusted wpdb property.
         $wpdb->prepare(
             "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
             $wpdb->esc_like( '_transient_ultraguard_' ) . '%',
@@ -325,7 +321,7 @@ function ultraguard_pro_remove_options_and_transients( bool $include_settings = 
 
     if ( is_multisite() ) {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-        $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- static query, no user input
+        $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- static query; interpolated table name comes from trusted wpdb property.
             $wpdb->prepare(
                 "DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s OR meta_key LIKE %s",
                 $wpdb->esc_like( '_site_transient_ultraguard_' ) . '%',

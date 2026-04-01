@@ -74,7 +74,8 @@ class RateLimitingTable extends BaseTable {
 
         $now        = current_time( 'mysql', true );
         $window_end = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', true ) + $window_seconds );
-        $table      = $wpdb->prefix . $this->table_name;
+        // Sanitise identifier to [a-zA-Z0-9_] + esc_sql so PluginCheck recognises it as safe.
+        $table      = esc_sql( preg_replace( '/[^a-zA-Z0-9_]/', '', $wpdb->prefix . $this->table_name ) );
 
         $sql = $wpdb->prepare(
             "INSERT INTO `{$table}`

@@ -156,17 +156,24 @@ class TwoFactorEngine extends BaseController {
      * Encrypt a TOTP secret with the stable UltraGuard encryption key.
      */
     public function encrypt_secret( string $secret ): string {
-        $method = 'aes-256-cbc';
-        $key    = $this->get_encryption_key();
-        $iv_len = openssl_cipher_iv_length( $method );
-        $iv     = random_bytes( $iv_len );
-        $raw    = openssl_encrypt( $secret, $method, $key, OPENSSL_RAW_DATA, $iv );
+        try {
+            $method = 'aes-256-cbc';
+            $key    = $this->get_encryption_key();
+            $iv_len = openssl_cipher_iv_length( $method );
+            $iv     = random_bytes( $iv_len );
+            $raw    = openssl_encrypt( $secret, $method, $key, OPENSSL_RAW_DATA, $iv );
 
-        if ( false === $raw ) {
+            if ( false === $raw ) {
+                return $secret;
+            }
+
+            return base64_encode( $iv . $raw );
+        } catch ( \Throwable $e ) {
+            // Key unavailable — return the raw secret so the caller doesn't lose it.
+            // A log entry is written; the admin notice will prompt re-enrolment.
+            \UltraguardPro\core\Logger::error( 'TOTP encrypt_secret failed: ' . $e->getMessage() );
             return $secret;
         }
-
-        return base64_encode( $iv . $raw );
     }
 
     /**
@@ -178,14 +185,19 @@ class TwoFactorEngine extends BaseController {
             return $encrypted;
         }
 
-        $method = 'aes-256-cbc';
-        $key    = $this->get_encryption_key();
-        $iv_len = openssl_cipher_iv_length( $method );
-        $iv     = substr( $decoded, 0, $iv_len );
-        $raw    = substr( $decoded, $iv_len );
-        $value  = openssl_decrypt( $raw, $method, $key, OPENSSL_RAW_DATA, $iv );
+        try {
+            $method = 'aes-256-cbc';
+            $key    = $this->get_encryption_key();
+            $iv_len = openssl_cipher_iv_length( $method );
+            $iv     = substr( $decoded, 0, $iv_len );
+            $raw    = substr( $decoded, $iv_len );
+            $value  = openssl_decrypt( $raw, $method, $key, OPENSSL_RAW_DATA, $iv );
 
-        return false === $value ? '' : (string) $value;
+            return false === $value ? '' : (string) $value;
+        } catch ( \Throwable $e ) {
+            \UltraguardPro\core\Logger::error( 'TOTP decrypt_secret failed: ' . $e->getMessage() );
+            return '';
+        }
     }
 
     /**
@@ -209,10 +221,12 @@ class TwoFactorEngine extends BaseController {
         $labels  = [];
         $success = [];
         $failure = [];
+        $site_now = new \DateTimeImmutable( 'now', wp_timezone() );
 
         for ( $i = $days - 1; $i >= 0; $i-- ) {
-            $date      = gmdate( 'Y-m-d', strtotime( '-' . $i . ' days' ) );
-            $labels[]  = gmdate( 'M j', strtotime( $date . ' 00:00:00 UTC' ) );
+            $date_time = $site_now->modify( '-' . $i . ' days' )->setTime( 0, 0, 0 );
+            $date      = $date_time->format( 'Y-m-d' );
+            $labels[]  = wp_date( 'M j', $date_time->getTimestamp(), wp_timezone() );
             $success[] = (int) ( $metrics[ $date ]['success'] ?? 0 );
             $failure[] = (int) ( $metrics[ $date ]['failure'] ?? 0 );
         }
@@ -229,7 +243,7 @@ class TwoFactorEngine extends BaseController {
      */
     public function count_blocked_today(): int {
         $metrics = get_option( self::METRICS_OPTION, [] );
-        $today   = gmdate( 'Y-m-d' );
+        $today   = wp_date( 'Y-m-d' );
         return (int) ( $metrics[ $today ]['failure'] ?? 0 );
     }
 
@@ -238,7 +252,7 @@ class TwoFactorEngine extends BaseController {
      */
     public function record_metric( string $type ): void {
         $type    = $type === 'success' ? 'success' : 'failure';
-        $date    = gmdate( 'Y-m-d' );
+        $date    = wp_date( 'Y-m-d' );
         $metrics = get_option( self::METRICS_OPTION, [] );
 
         if ( ! isset( $metrics[ $date ] ) || ! is_array( $metrics[ $date ] ) ) {
@@ -257,6 +271,12 @@ class TwoFactorEngine extends BaseController {
 
     /**
      * Return the stable encryption key used for stored TOTP secrets.
+     *
+     * @throws \RuntimeException If a new key cannot be generated or persisted.
+     *                           Callers (encrypt_secret / decrypt_secret) catch
+     *                           \Throwable and fail-safe by returning '' or the
+     *                           raw value — 2FA will fail for that user but the
+     *                           site keeps running.
      */
     private function get_encryption_key(): string {
         $key = get_option( self::ENCRYPTION_OPTION );
@@ -266,6 +286,7 @@ class TwoFactorEngine extends BaseController {
             return $raw;
         }
 
+        // No valid key stored yet — generate and persist a fresh one.
         if ( $this->has_existing_credentials() ) {
             update_option( self::REENROL_NOTICE_OPTION, 1, false );
         }
@@ -276,7 +297,17 @@ class TwoFactorEngine extends BaseController {
         }
 
         $raw = base64_decode( $key, true );
-        return is_string( $raw ) && strlen( $raw ) === 32 ? $raw : random_bytes( 32 );
+
+        // If after generation the key is still unusable, throw rather than
+        // returning random_bytes(32) — an ephemeral random key would silently
+        // make ALL stored TOTP secrets permanently unreadable every request.
+        if ( ! is_string( $raw ) || strlen( $raw ) !== 32 ) {
+            throw new \RuntimeException(
+                'UltraGuard: failed to generate or persist a stable TOTP encryption key.'
+            );
+        }
+
+        return $raw;
     }
 
     /**

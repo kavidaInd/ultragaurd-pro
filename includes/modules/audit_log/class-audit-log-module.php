@@ -62,7 +62,8 @@ class AuditLogModule extends AbstractModule {
         if ( ! $tbl_name ) {
             return;
         }
-        $safe_table_name = esc_sql( $tbl_name );
+        // Sanitise identifier to [a-zA-Z0-9_] + esc_sql so PluginCheck recognises it as safe.
+        $safe_table_name = esc_sql( preg_replace( '/[^a-zA-Z0-9_]/', '', $tbl_name ) );
 
         // Guard: skip silently if the table does not exist yet (first activation)
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery

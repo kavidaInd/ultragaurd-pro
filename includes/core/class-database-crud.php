@@ -866,7 +866,7 @@ class DatabaseCrud {
         $output_type = in_array($args['output_type'], [OBJECT, ARRAY_A]) ? $args['output_type'] : OBJECT;
 
         // Cache key generation
-        $cache_key = $table_key . '_get_records_' . md5(serialize($args));
+        $cache_key = $table_key . '_get_records_q2_' . md5(serialize($args));
         $cache_group = 'ultraguard_crud';
         $cached = CacheManager::get_instance()->get_db($cache_key);
 
@@ -879,36 +879,7 @@ class DatabaseCrud {
             $select = self::validate_select_fields($table_key, $select);
         }
 
-        // Build WHERE clause with prepared statements
-        $where_clause = '';
-        $where_values = [];
-
-        if (!empty($where)) {
-            $where_parts = [];
-            foreach ($where as $field => $value) {
-                $field = is_string($field) ? sanitize_key($field) : '';
-                if (!self::column_exists($table_key, $field)) {
-                    continue;
-                }
-
-                if (is_array($value)) {
-                    // Handle IN clause
-                    if (empty($value)) {
-                        continue;
-                    }
-                    $placeholders = implode(',', array_fill(0, count($value), '%s'));
-                    $where_parts[] = "{$field} IN ({$placeholders})";
-                    $where_values = array_merge($where_values, $value);
-                } else {
-                    $where_parts[] = "{$field} = %s";
-                    $where_values[] = $value;
-                }
-            }
-
-            if (!empty($where_parts)) {
-                $where_clause = 'WHERE ' . implode(' AND ', $where_parts);
-            }
-        }
+        [ $where_clause, $where_values ] = self::build_operator_aware_where_clause( $table_key, $where );
 
         // Build ORDER BY clause
         $orderby_clause = '';
@@ -1045,7 +1016,7 @@ class DatabaseCrud {
         $offset = ($page - 1) * $per_page;
 
         // Cache key generation
-        $cache_key = $table_key . '_paginated_' . md5(serialize($args));
+        $cache_key = $table_key . '_paginated_q2_' . md5(serialize($args));
         $cache_group = 'ultraguard_crud';
         $cached = CacheManager::get_instance()->get_db($cache_key);
 
@@ -1126,7 +1097,7 @@ class DatabaseCrud {
         }
 
         // Cache key generation
-        $cache_key = $table_key . '_count_' . md5(serialize($where));
+        $cache_key = $table_key . '_count_q2_' . md5(serialize($where));
         $cache_group = 'ultraguard_crud';
         $cached = CacheManager::get_instance()->get_db($cache_key);
 
@@ -1134,34 +1105,7 @@ class DatabaseCrud {
             return (int) $cached;
         }
 
-        $where_clause = '';
-        $where_values = [];
-
-        if (!empty($where)) {
-            $where_parts = [];
-            foreach ($where as $field => $value) {
-                $field = is_string($field) ? sanitize_key($field) : '';
-                if (!self::column_exists($table_key, $field)) {
-                    continue;
-                }
-
-                if (is_array($value)) {
-                    if (empty($value)) {
-                        continue;
-                    }
-                    $placeholders = implode(',', array_fill(0, count($value), '%s'));
-                    $where_parts[] = "{$field} IN ({$placeholders})";
-                    $where_values = array_merge($where_values, $value);
-                } else {
-                    $where_parts[] = "{$field} = %s";
-                    $where_values[] = $value;
-                }
-            }
-
-            if (!empty($where_parts)) {
-                $where_clause = 'WHERE ' . implode(' AND ', $where_parts);
-            }
-        }
+        [ $where_clause, $where_values ] = self::build_operator_aware_where_clause( $table_key, $where );
 
         if (!empty($where_values)) {
             $count = $wpdb->get_var(
@@ -1181,6 +1125,68 @@ class DatabaseCrud {
         CacheManager::get_instance()->set_db($cache_key, $count);
 
         return $count;
+    }
+
+    /**
+     * Build a WHERE clause that supports operator-suffixed keys such as
+     * "created_at >=" or "status NOT IN".
+     *
+     * @param string $table_key Table identifier.
+     * @param array  $where     Raw WHERE conditions.
+     * @return array{0:string,1:array}
+     */
+    private static function build_operator_aware_where_clause( string $table_key, array $where ): array {
+        $allowed_operators = [ '=', '!=', '<>', '<', '>', '<=', '>=', 'LIKE', 'NOT LIKE', 'IN', 'NOT IN' ];
+        $where_parts       = [];
+        $where_values      = [];
+
+        foreach ( $where as $field => $value ) {
+            if ( ! is_string( $field ) || $field === '' ) {
+                continue;
+            }
+
+            $column   = sanitize_key( $field );
+            $operator = '=';
+
+            if ( preg_match( '/^([a-z0-9_]+)\s+(.+)$/i', $field, $matches ) ) {
+                $column_candidate = sanitize_key( $matches[1] );
+                $operator_candidate = strtoupper( trim( $matches[2] ) );
+
+                if ( in_array( $operator_candidate, $allowed_operators, true ) ) {
+                    $column   = $column_candidate;
+                    $operator = $operator_candidate;
+                }
+            }
+
+            if ( ! self::column_exists( $table_key, $column ) ) {
+                continue;
+            }
+
+            if ( is_array( $value ) ) {
+                if ( empty( $value ) ) {
+                    continue;
+                }
+
+                $list_operator = in_array( $operator, [ 'NOT IN' ], true ) ? 'NOT IN' : 'IN';
+                $placeholders  = implode( ',', array_fill( 0, count( $value ), '%s' ) );
+                $where_parts[] = "`{$column}` {$list_operator} ({$placeholders})";
+                $where_values  = array_merge( $where_values, array_values( $value ) );
+                continue;
+            }
+
+            if ( in_array( $operator, [ 'IN', 'NOT IN' ], true ) ) {
+                $operator = $operator === 'NOT IN' ? '!=' : '=';
+            }
+
+            $where_parts[] = "`{$column}` {$operator} %s";
+            $where_values[] = $value;
+        }
+
+        if ( empty( $where_parts ) ) {
+            return [ '', [] ];
+        }
+
+        return [ 'WHERE ' . implode( ' AND ', $where_parts ), $where_values ];
     }
 
     /**
@@ -2252,11 +2258,21 @@ class DatabaseCrud {
         }
 
         if (!self::column_exists($table_key, $group_field)) {
-            return [];
+            // The module registry may not have finished booting yet (early page load).
+            // Fall back to a live SHOW COLUMNS query to confirm whether the column
+            // truly does not exist before silently returning empty data.
+            $col_check = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off fallback introspection, result is immediately cached.
+                $wpdb->prepare( 'SHOW COLUMNS FROM `' . esc_sql( $table_name ) . '` LIKE %s', $group_field )
+            );
+            if ( empty( $col_check ) ) {
+                return [];
+            }
+            // Column confirmed via live DB — cache so subsequent calls skip the SHOW COLUMNS.
+            self::$schema_cache[ 'column_exists_' . $table_key . '_' . $group_field ] = true;
         }
 
         // Cache key generation
-        $cache_key = $table_key . '_grouped_count_' . $group_field . '_' . md5(serialize($where)) . '_' . $limit;
+        $cache_key = $table_key . '_grouped_count_q2_' . $group_field . '_' . md5(serialize($where)) . '_' . $limit;
         $cache_group = 'ultraguard_crud';
         $cached = CacheManager::get_instance()->get_db($cache_key);
 
@@ -2264,25 +2280,7 @@ class DatabaseCrud {
             return $cached;
         }
 
-        $where_clause = '';
-        $where_values = [];
-
-        if (!empty($where)) {
-            $where_parts = [];
-            foreach ($where as $field => $value) {
-                $field = is_string($field) ? sanitize_key($field) : '';
-                if (!self::column_exists($table_key, $field)) {
-                    continue;
-                }
-
-                $where_parts[] = "{$field} = %s";
-                $where_values[] = $value;
-            }
-
-            if (!empty($where_parts)) {
-                $where_clause = 'WHERE ' . implode(' AND ', $where_parts);
-            }
-        }
+        [ $where_clause, $where_values ] = self::build_operator_aware_where_clause( $table_key, $where );
 
         array_push($where_values, $limit);
         $results = $wpdb->get_results(
@@ -2349,7 +2347,7 @@ class DatabaseCrud {
         }
 
         // Cache key generation
-        $cache_key = $table_key . '_daily_count_' . $date_field . '_' . md5(serialize($where));
+        $cache_key = $table_key . '_daily_count_q2_' . $date_field . '_' . md5(serialize($where));
         $cache_group = 'ultraguard_crud';
         $cached = CacheManager::get_instance()->get_db($cache_key);
 
@@ -2357,33 +2355,17 @@ class DatabaseCrud {
             return $cached;
         }
 
-        $where_clause = '';
-        $where_values = [];
+        [ $where_clause, $where_values ] = self::build_operator_aware_where_clause( $table_key, $where );
 
-        if (!empty($where)) {
-            $where_parts = [];
-            foreach ($where as $field => $value) {
-                $field = is_string($field) ? sanitize_key($field) : '';
-                if (!self::column_exists($table_key, $field)) {
-                    continue;
-                }
-
-                $where_parts[] = "{$field} = %s";
-                $where_values[] = $value;
-            }
-
-            if (!empty($where_parts)) {
-                $where_clause = 'WHERE ' . implode(' AND ', $where_parts);
-            }
-        }
+        $local_date_sql = self::get_local_datetime_sql( $date_field );
 
         if (!empty($where_values)) {
             $results = $wpdb->get_results(
                 $wpdb->prepare(
-                    "SELECT DATE({$date_field}) as date, COUNT(*) as count
+                    "SELECT DATE({$local_date_sql}) as date, COUNT(*) as count
                      FROM {$table_name}
                      {$where_clause}
-                     GROUP BY DATE({$date_field})
+                     GROUP BY date
                      ORDER BY date DESC",
                     $where_values
                 ),
@@ -2391,10 +2373,10 @@ class DatabaseCrud {
             ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- identifiers and SQL fragments are validated before assembly.
         } else {
             $results = $wpdb->get_results(
-                "SELECT DATE({$date_field}) as date, COUNT(*) as count
+                "SELECT DATE({$local_date_sql}) as date, COUNT(*) as count
                  FROM {$table_name}
                  {$where_clause}
-                 GROUP BY DATE({$date_field})
+                 GROUP BY date
                  ORDER BY date DESC",
                 OBJECT
             ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query has no dynamic value placeholders in this branch.
@@ -2406,6 +2388,20 @@ class DatabaseCrud {
         CacheManager::get_instance()->set_db($cache_key, $results);
 
         return $results;
+    }
+
+    /**
+     * Build a site-local MySQL datetime expression from a UTC datetime column.
+     *
+     * @param string $column
+     * @return string
+     */
+    private static function get_local_datetime_sql(string $column): string {
+        $column = sanitize_key( $column );
+        $timezone = esc_sql( Utils::site_mysql_timezone() );
+        $offset = esc_sql( Utils::site_mysql_utc_offset() );
+
+        return "COALESCE(CONVERT_TZ({$column}, '+00:00', '{$timezone}'), CONVERT_TZ({$column}, '+00:00', '{$offset}'))";
     }
 
     /**

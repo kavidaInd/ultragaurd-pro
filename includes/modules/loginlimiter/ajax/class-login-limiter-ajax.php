@@ -120,12 +120,12 @@ class LoginLimiterAjax {
         $sess = $this->t( 'user_sessions' );
         $bl   = $this->t( 'll_blocked_ips' );
 
-        $today = gmdate( 'Y-m-d 00:00:00' );
-        $h24   = gmdate( 'Y-m-d H:i:s', strtotime( '-24 hours' ) );
+        $today = \UltraguardPro\core\Utils::site_day_start_utc();
+        $h24   = \UltraguardPro\core\Utils::hours_ago_utc( 24 );
 
-        $failed_today    = $att  ? $att->count(  [ 'status' => 'failed',  'created_at >=' => $today ] ) : 0;
-        $success_today   = $att  ? $att->count(  [ 'status' => 'success', 'created_at >=' => $today ] ) : 0;
-        $active_lockouts = $lo   ? $lo->count(   [ 'is_active' => 1 ] )                                  : 0;
+        $failed_today    = $att  ? $att->count(  [ 'status' => 'failed',  'created_at >=' => $today ], 'id', false ) : 0;
+        $success_today   = $att  ? $att->count(  [ 'status' => 'success', 'created_at >=' => $today ], 'id', false ) : 0;
+        $active_lockouts = $lo   ? $lo->count(   [ 'is_active' => 1 ], 'id', false )                                  : 0;
         $active_sessions = $sess ? $sess->count()                                                         : 0;
         $blocked_ips     = $bl   ? $bl->count(   [ 'is_active' => 1 ] )                                  : 0;
 
@@ -885,7 +885,7 @@ class LoginLimiterAjax {
         $this->verify();
         $result = $this->engine()->run_protection_test();
         $att    = $this->t( 'login_attempts' );
-        $result['brute_force_24h'] = $att ? $att->count( [ 'status' => 'failed', 'created_at >=' => gmdate( 'Y-m-d H:i:s', strtotime( '-24 hours' ) ) ] ) : 0;
+        $result['brute_force_24h'] = $att ? $att->count( [ 'status' => 'failed', 'created_at >=' => \UltraguardPro\core\Utils::hours_ago_utc( 24 ) ], 'id', false ) : 0;
         /* translators: %d: integer */
         $audit_msg = sprintf( __( 'Security audit complete — score: %d/100', 'ultraguard-security-suite' ), $result['score'] );
         AjaxResponseBuilder::make()
@@ -1008,14 +1008,14 @@ class LoginLimiterAjax {
             return;
         }
 
-        $today   = gmdate( 'Y-m-d 00:00:00' );
+        $today   = \UltraguardPro\core\Utils::site_day_start_utc();
         $att_tbl = $this->t( 'login_attempts' );
         $lo_tbl  = $this->t( 'login_limiter_lockouts' );
         $bl_tbl  = $this->t( 'll_blocked_ips' );
 
-        $attempts_today = $att_tbl ? (int) $att_tbl->count( [ 'status' => 'failed', 'created_at >=' => $today ] ) : 0;
-        $locked_now     = $lo_tbl  ? (int) $lo_tbl->count( [ 'is_active' => 1 ] ) : 0;
-        $blocked_ips    = $bl_tbl  ? (int) $bl_tbl->count( [ 'is_active' => 1 ] ) : 0;
+        $attempts_today = $att_tbl ? (int) $att_tbl->count( [ 'status' => 'failed', 'created_at >=' => $today ], 'id', false ) : 0;
+        $locked_now     = $lo_tbl  ? (int) $lo_tbl->count( [ 'is_active' => 1 ], 'id', false ) : 0;
+        $blocked_ips    = $bl_tbl  ? (int) $bl_tbl->count( [ 'is_active' => 1 ], 'id', false ) : 0;
 
         $last_attempt_human = '';
         if ( $att_tbl && method_exists( $att_tbl, 'get_last_row' ) ) {

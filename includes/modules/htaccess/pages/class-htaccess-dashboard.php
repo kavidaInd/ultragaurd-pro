@@ -51,7 +51,7 @@ class HtaccessDashboard extends BasePage {
 
         // Breakdown by change type (security_rule / custom / backup / manual)
         $change_type_chart = $change_tbl
-            ? $change_tbl->get_pie_chart_data( 'type', 'id', 'COUNT', [], 6 )
+            ? $change_tbl->get_pie_chart_data( 'change_reason', 'id', 'COUNT', [], 6 )
             : [ 'labels' => [], 'data' => [], 'colors' => [] ];
 
         $features = [

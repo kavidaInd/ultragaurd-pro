@@ -18,6 +18,7 @@
 namespace UltraguardPro\view;
 
 use UltraguardPro\core\CacheManager;
+use UltraguardPro\core\DatabaseCrud;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -179,7 +180,7 @@ class SseStream {
                     continue;
                 }
 
-                $current_fp = md5( serialize( $data ) );
+                $current_fp = md5( wp_json_encode( $data ) ?: '' );
                 $last_fp    = $fingerprints[ $channel ] ?? '';
 
                 if ( $current_fp !== $last_fp ) {
@@ -351,15 +352,18 @@ class SseStream {
     }
 
     private function fetch_firewall_status(): array {
-        $today = gmdate( 'Y-m-d 00:00:00' );
+        $today = \UltraguardPro\core\Utils::site_day_start_utc();
 
-        $logs_tbl    = $this->tbl( 'firewall_logs' );
-        $rules_tbl   = $this->tbl( 'firewall_rules' );
-        $blocked_tbl = $this->tbl( 'ip_blacklist' );
+        $logs_tbl           = $this->tbl( 'firewall_logs' );
+        $rules_tbl          = $this->tbl( 'firewall_rules' );
+        $blocked_tbl        = $this->tbl( 'ip_blacklist' );
+        $blocked_reqs_tbl   = $this->tbl( 'blocked_requests' );
 
-        $blocked_today = $logs_tbl   ? (int) $logs_tbl->count( [ 'action' => 'block', 'created_at >=' => $today ] ) : 0;
-        $blocked_total = $blocked_tbl ? (int) $blocked_tbl->count( [ 'is_active' => 1 ] ) : 0;
-        $active_rules  = $rules_tbl  ? (int) $rules_tbl->count( [ 'is_active' => 1 ] ) : 0;
+        $blocked_today = $logs_tbl
+            ? DatabaseCrud::count_since( 'ultraguard_firewall_logs', [ 'action' => 'blocked' ], 'created_at', $today )
+            : ( $blocked_reqs_tbl ? DatabaseCrud::count_since( 'ultraguard_blocked_requests', [], 'created_at', $today ) : 0 );
+        $blocked_total = $blocked_tbl ? (int) $blocked_tbl->count( [ 'is_active' => 1 ], 'id', false ) : 0;
+        $active_rules  = $rules_tbl  ? (int) $rules_tbl->count( [ 'is_active' => 1 ], 'id', false ) : 0;
 
         $top_ip = '';
         if ( $logs_tbl && method_exists( $logs_tbl, 'get_top_ips' ) ) {
@@ -369,7 +373,7 @@ class SseStream {
 
         $recent_blocks = [];
         if ( $logs_tbl && method_exists( $logs_tbl, 'get_recent' ) ) {
-            $recent_blocks = array_slice( (array) $logs_tbl->get_recent( 5 ), 0, 5 );
+            $recent_blocks = array_slice( (array) $logs_tbl->get_recent( 5, 'created_at', [], false ), 0, 5 );
         }
 
         return [
@@ -384,15 +388,15 @@ class SseStream {
     }
 
     private function fetch_login_status(): array {
-        $today = gmdate( 'Y-m-d 00:00:00' );
+        $today = \UltraguardPro\core\Utils::site_day_start_utc();
 
         $att_tbl = $this->tbl( 'login_attempts' );
         $lo_tbl  = $this->tbl( 'login_limiter_lockouts' );
         $bl_tbl  = $this->tbl( 'll_blocked_ips' );
 
-        $attempts_today = $att_tbl ? (int) $att_tbl->count( [ 'status' => 'failed', 'created_at >=' => $today ] ) : 0;
-        $locked_now     = $lo_tbl  ? (int) $lo_tbl->count( [ 'is_active' => 1 ] ) : 0;
-        $blocked_ips    = $bl_tbl  ? (int) $bl_tbl->count( [ 'is_active' => 1 ] ) : 0;
+        $attempts_today = $att_tbl ? (int) $att_tbl->count( [ 'status' => 'failed', 'created_at >=' => $today ], 'id', false ) : 0;
+        $locked_now     = $lo_tbl  ? (int) $lo_tbl->count( [ 'is_active' => 1 ], 'id', false ) : 0;
+        $blocked_ips    = $bl_tbl  ? (int) $bl_tbl->count( [ 'is_active' => 1 ], 'id', false ) : 0;
 
         $last_attempt_human = '';
         if ( $att_tbl && method_exists( $att_tbl, 'get_last_row' ) ) {
@@ -423,8 +427,8 @@ class SseStream {
         $writable      = $exists && is_writable( $htaccess_path );
 
         $change_tbl  = $this->tbl( 'htaccess_change_log' );
-        $today       = gmdate( 'Y-m-d 00:00:00' );
-        $blocks_today = $change_tbl ? (int) $change_tbl->count( [ 'created_at >=' => $today ] ) : 0;
+        $today       = \UltraguardPro\core\Utils::site_day_start_utc();
+        $blocks_today = $change_tbl ? (int) $change_tbl->count( [ 'created_at >=' => $today ], 'id', false ) : 0;
 
         $last_modified_human = '';
         if ( $exists ) {
@@ -496,14 +500,14 @@ class SseStream {
 
     private function fetch_threat_feed(): array {
         $fw_tbl = $this->tbl( 'firewall_logs' );
-        $today  = gmdate( 'Y-m-d 00:00:00' );
+        $today  = \UltraguardPro\core\Utils::site_day_start_utc();
 
-        $threats_blocked  = $fw_tbl ? (int) $fw_tbl->count( [ 'action' => 'block', 'created_at >=' => $today ] ) : 0;
-        $threats_detected = $fw_tbl ? (int) $fw_tbl->count( [ 'created_at >=' => $today ] ) : 0;
+        $threats_blocked  = $fw_tbl ? (int) $fw_tbl->count( [ 'action' => 'blocked', 'created_at >=' => $today ], 'id', false ) : 0;
+        $threats_detected = $fw_tbl ? (int) $fw_tbl->count( [ 'created_at >=' => $today ], 'id', false ) : 0;
 
         $feed = [];
         if ( $fw_tbl && method_exists( $fw_tbl, 'get_recent' ) ) {
-            $rows = (array) $fw_tbl->get_recent( 10 );
+            $rows = (array) $fw_tbl->get_recent( 10, 'created_at', [], false );
             foreach ( $rows as $row ) {
                 $row = (array) $row;
                 $created = $row['created_at'] ?? '';

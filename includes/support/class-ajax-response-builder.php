@@ -1633,16 +1633,34 @@ class AjaxResponseBuilder {
     }
 
     /**
-     * Send JSON response and exit
+     * Send JSON response and exit.
      *
-     * @param int  $status_code HTTP status code
-     * @param bool $include_debug Whether to include debug data
+     * Backward-compatibility note:
+     * Some module code historically called send( 200, [ 'key' => 'value' ] )
+     * expecting the second parameter to merge payload data. Support that shape
+     * here so those responses keep their data instead of silently dropping it.
+     *
+     * @param int|null        $status_code            HTTP status code.
+     * @param array|bool|null $data_or_include_debug  Optional payload array to
+     *                                                merge before sending, or
+     *                                                the legacy include_debug flag.
+     * @param bool|null       $include_debug          Whether to include debug
+     *                                                data when the second
+     *                                                parameter is a payload array.
      * @return void
      */
-    public function send($status_code = null, $include_debug = null) {
+    public function send($status_code = null, $data_or_include_debug = null, $include_debug = null) {
         // Set appropriate HTTP status code
         if ($status_code === null) {
             $status_code = $this->response['success'] ? 200 : 400;
+        }
+
+        if (is_array($data_or_include_debug)) {
+            if (!empty($data_or_include_debug)) {
+                $this->response['data'] = array_merge($this->response['data'], $data_or_include_debug);
+            }
+        } else {
+            $include_debug = $data_or_include_debug;
         }
 
         status_header($status_code);

@@ -58,7 +58,8 @@ abstract class AbstractModuleSchema implements ModuleSchemaInterface {
         global $wpdb;
 
         foreach ( array_keys( $this->get_schemas() ) as $table_name ) {
-            $safe_table_name = esc_sql( $table_name );
+            // Sanitise identifier to [a-zA-Z0-9_] + esc_sql so PluginCheck recognises it as safe.
+            $safe_table_name = esc_sql( preg_replace( '/[^a-zA-Z0-9_]/', '', $table_name ) );
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery
             $wpdb->query( "DROP TABLE IF EXISTS `{$safe_table_name}`" ); // nosemgrep  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal schema identifier only.
         }

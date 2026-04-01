@@ -20,6 +20,9 @@ class ComplianceReportsDashboard extends BasePage {
     public function get_scheme( $context ): array {
         $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
         $preview_mode = $this->is_soft_gated_module_preview( 'compliance_reports' );
+        $site_now = new \DateTimeImmutable( 'now', wp_timezone() );
+        $current_month_start = $site_now->format( 'Y-m-01' );
+        $today = $site_now->format( 'Y-m-d' );
 
         $engine   = $this->engine();
         if ( $preview_mode ) {
@@ -51,8 +54,8 @@ class ComplianceReportsDashboard extends BasePage {
                     $this->create_ajax_button( __( 'Generate Security Audit', 'ultraguard-security-suite' ), 'ultraguard_compliance_generate', [
                         'report_type' => 'security_audit',
                         'report_title'=> __( 'Security Audit Report', 'ultraguard-security-suite' ),
-                        'date_from'   => gmdate( 'Y-m-01' ),
-                        'date_to'     => gmdate( 'Y-m-d' ),
+                        'date_from'   => $current_month_start,
+                        'date_to'     => $today,
                         'format'      => 'html',
                         'sections'    => $engine->get_default_sections_for_type( 'security_audit' ),
                     ], 'primary', 'dashicons-media-document' ),
@@ -88,7 +91,7 @@ class ComplianceReportsDashboard extends BasePage {
                     'data'  => [
                         [
                             'type'    => 'html',
-                            'content' => '<div class="ug-compliance-generator"><p>' . esc_html__( 'Use the buttons above for one-click reports, or build a custom report by selecting a format and sections below.', 'ultraguard-security-suite' ) . '</p><p><strong>' . esc_html__( 'Default range:', 'ultraguard-security-suite' ) . '</strong> ' . esc_html( gmdate( 'Y-m-01' ) . ' to ' . gmdate( 'Y-m-d' ) ) . '</p></div>',
+                            'content' => '<div class="ug-compliance-generator"><p>' . esc_html__( 'Use the buttons above for one-click reports, or build a custom report by selecting a format and sections below.', 'ultraguard-security-suite' ) . '</p><p><strong>' . esc_html__( 'Default range:', 'ultraguard-security-suite' ) . '</strong> ' . esc_html( $current_month_start . ' to ' . $today ) . '</p></div>',
                         ],
                         [
                             'type'    => 'data-table',
@@ -151,17 +154,17 @@ class ComplianceReportsDashboard extends BasePage {
                     'text'         => __( 'Generate', 'ultraguard-security-suite' ),
                     'button_style' => 'primary',
                     'icon'         => 'dashicons-media-document',
-                    'ajax'         => [
-                        'action' => 'ultraguard_compliance_generate',
-                        'nonce'  => $this->create_nonce( 'ultraguard_admin_nonce' ),
-                        'data'   => [
-                            'report_type'  => $type,
-                            'report_title' => $title,
-                            'date_from'    => gmdate( 'Y-m-01' ),
-                            'date_to'      => gmdate( 'Y-m-d' ),
-                            'format'       => 'html', // always HTML; browser print handles PDF
+                        'ajax'         => [
+                            'action' => 'ultraguard_compliance_generate',
+                            'nonce'  => $this->create_nonce( 'ultraguard_admin_nonce' ),
+                            'data'   => [
+                                'report_type'  => $type,
+                                'report_title' => $title,
+                                'date_from'    => $this->get_site_month_start(),
+                                'date_to'      => $this->get_site_today(),
+                                'format'       => 'html', // always HTML; browser print handles PDF
+                            ],
                         ],
-                    ],
                 ],
             ],
         ];
@@ -250,15 +253,22 @@ class ComplianceReportsDashboard extends BasePage {
     }
 
     private function preview_reports(): array {
+        $site_now = new \DateTimeImmutable( 'now', wp_timezone() );
+        $current_month_start = $site_now->format( 'Y-m-01' );
+        $today = $site_now->format( 'Y-m-d' );
+        $previous_month = $site_now->modify( 'first day of last month' );
+        $previous_month_start = $previous_month->format( 'Y-m-d' );
+        $previous_month_end = $previous_month->modify( 'last day of this month' )->format( 'Y-m-d' );
+
         return [
             [
                 'id'              => 31,
                 'report_title'    => 'Security Audit Report',
                 'report_type'     => 'security_audit',
-                'date_range_from' => gmdate( 'Y-m-01' ),
-                'date_range_to'   => gmdate( 'Y-m-d' ),
+                'date_range_from' => $current_month_start,
+                'date_range_to'   => $today,
                 'generated_by'    => 1,
-                'created_at'      => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 2 ),
+                'created_at'      => gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', true ) - DAY_IN_SECONDS * 2 ),
                 'file_size'       => 248300,
                 'status'          => 'complete',
                 'file_path'       => '',
@@ -267,14 +277,22 @@ class ComplianceReportsDashboard extends BasePage {
                 'id'              => 32,
                 'report_title'    => 'PCI-DSS Report',
                 'report_type'     => 'pci_dss',
-                'date_range_from' => gmdate( 'Y-m-01', strtotime( '-1 month' ) ),
-                'date_range_to'   => gmdate( 'Y-m-t', strtotime( '-1 month' ) ),
+                'date_range_from' => $previous_month_start,
+                'date_range_to'   => $previous_month_end,
                 'generated_by'    => 1,
-                'created_at'      => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 17 ),
+                'created_at'      => gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', true ) - DAY_IN_SECONDS * 17 ),
                 'file_size'       => 196420,
                 'status'          => 'complete',
                 'file_path'       => '',
             ],
         ];
+    }
+
+    private function get_site_today(): string {
+        return wp_date( 'Y-m-d' );
+    }
+
+    private function get_site_month_start(): string {
+        return wp_date( 'Y-m-01' );
     }
 }

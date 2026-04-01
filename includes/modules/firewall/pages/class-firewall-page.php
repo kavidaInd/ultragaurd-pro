@@ -9,6 +9,7 @@
 
 namespace UltraguardPro\modules\firewall\pages;
 
+use UltraguardPro\core\DatabaseCrud;
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
 
@@ -95,15 +96,21 @@ class FirewallPage extends BasePage {
         $db        = $this->plugin->modules->get_db_tables();
         $rules_t   = $db ? $db->get_table( 'firewall_rules' )   : null;
         $logs_t    = $db ? $db->get_table( 'firewall_logs' )    : null;
+        $traffic_t = $db ? $db->get_table( 'traffic_logs' )     : null;
         $blocked_t = $db ? $db->get_table( 'blocked_requests' ) : null;
         $black_t   = $db ? $db->get_table( 'ip_blacklist' )     : null;
         $white_t   = $db ? $db->get_table( 'ip_whitelist' )     : null;
 
-        $active_rules    = $rules_t   ? $rules_t->count( [ 'is_active' => 1 ] )   : 0;
-        $total_rules     = $rules_t   ? $rules_t->count()                          : 0;
-        $logs_today      = $logs_t    ? $logs_t->count( [ 'created_at >=' => gmdate( 'Y-m-d 00:00:00' ) ] ) : 0;
-        $blocked_today   = $blocked_t ? $blocked_t->count( [ 'created_at >=' => gmdate( 'Y-m-d 00:00:00' ) ] ) : 0;
-        $blacklisted_ips = $black_t   ? $black_t->count( [ 'is_active' => 1 ] )   : 0;
+        $today_cutoff    = \UltraguardPro\core\Utils::site_day_start_utc();
+        $active_rules    = $rules_t   ? $rules_t->count( [ 'is_active' => 1 ], 'id', false )   : 0;
+        $total_rules     = $rules_t   ? $rules_t->count()                                        : 0;
+        $logs_today      = $traffic_t
+            ? DatabaseCrud::count_since( 'ultraguard_traffic_logs', [], 'created_at', $today_cutoff )
+            : ( $logs_t ? DatabaseCrud::count_since( 'ultraguard_firewall_logs', [], 'created_at', $today_cutoff ) : 0 );
+        $blocked_today   = $logs_t
+            ? DatabaseCrud::count_since( 'ultraguard_firewall_logs', [ 'action' => 'blocked' ], 'created_at', $today_cutoff )
+            : ( $blocked_t ? DatabaseCrud::count_since( 'ultraguard_blocked_requests', [], 'created_at', $today_cutoff ) : 0 );
+        $blacklisted_ips = $black_t   ? $black_t->count( [ 'is_active' => 1 ], 'id', false )    : 0;
         $whitelisted_ips = $white_t   ? $white_t->count()                          : 0;
 
         return [

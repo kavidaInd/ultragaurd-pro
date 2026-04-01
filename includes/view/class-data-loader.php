@@ -193,7 +193,7 @@ class DataLoader {
         if (empty($key)) {
             return $default;
         }
-        $value = CacheManager::get_instance()->get_db($key);
+        $value = get_transient($key);
         return ($value === false) ? $default : $value;
     }
 
@@ -252,7 +252,28 @@ class DataLoader {
     // -------------------------------------------------------------------------
 
     private function make_cache_key($source, array $context): string {
-        return md5(serialize($source) . serialize($context));
+        return md5(
+            serialize( $this->normalize_for_cache( $source ) ) .
+            serialize( $this->normalize_for_cache( $context ) )
+        );
+    }
+
+    /**
+     * Recursively normalize a value for safe serialization.
+     * Closures and objects cannot be serialized; replace them with a stable
+     * identity string so make_cache_key() never throws a TypeError.
+     *
+     * @param  mixed $value
+     * @return mixed
+     */
+    private function normalize_for_cache( $value ) {
+        if ( is_array( $value ) ) {
+            return array_map( [ $this, 'normalize_for_cache' ], $value );
+        }
+        if ( $value instanceof \Closure || ( is_object( $value ) && ! ( $value instanceof \Serializable ) ) ) {
+            return 'obj:' . get_class( $value ) . ':' . spl_object_id( $value );
+        }
+        return $value;
     }
 
     private function get_db_tables() {
@@ -261,8 +282,8 @@ class DataLoader {
         }
         if (function_exists('\UltraguardPro\ultraguard_pro')) {
             $plugin = \UltraguardPro\ultraguard_pro();
-            if ($plugin && isset($plugin->db_tables)) {
-                $this->db_tables = $plugin->db_tables;
+            if ($plugin && isset($plugin->modules) && method_exists($plugin->modules, 'get_db_tables')) {
+                $this->db_tables = $plugin->modules->get_db_tables();
             }
         }
         return $this->db_tables;

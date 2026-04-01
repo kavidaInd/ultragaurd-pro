@@ -124,11 +124,11 @@ class AuditLogAjax {
     public function handle_stats(): void {
         $this->cap();
         $table = $this->t( 'audit_logs' );
-        $today = gmdate( 'Y-m-d 00:00:00' );
+        $today = \UltraguardPro\core\Utils::site_day_start_utc();
 
         $stats = [
             'total'         => $table ? $table->count() : 0,
-            'today'         => $table ? $table->count( [ 'created_at >=' => $today ] ) : 0,
+            'today'         => $table ? $table->count( [ 'created_at >=' => $today ], 'id', false ) : 0,
             'escalations'   => $table ? $table->count( [ 'action' => 'privilege_escalation' ] ) : 0,
             'login_failures'=> $table ? $table->count( [ 'action' => 'login_failed' ] ) : 0,
         ];

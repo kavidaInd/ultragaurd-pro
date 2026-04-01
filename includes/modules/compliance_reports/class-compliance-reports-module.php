@@ -268,9 +268,11 @@ class ComplianceReportsModule extends AbstractModule {
 
     public function run_monthly_report(): void {
         $engine = new ReportBuilderEngine( $this->plugin );
-        $from   = gmdate( 'Y-m-01', strtotime( 'first day of last month' ) );
-        $to     = gmdate( 'Y-m-t', strtotime( 'last day of last month' ) );
-        $title  = sprintf( 'Monthly Security Audit %s', gmdate( 'F Y', strtotime( $to ) ) );
+        $site_now = new \DateTimeImmutable( 'now', wp_timezone() );
+        $month    = $site_now->modify( 'first day of last month' );
+        $from     = $month->format( 'Y-m-01' );
+        $to       = $month->format( 'Y-m-t' );
+        $title    = sprintf( 'Monthly Security Audit %s', wp_date( 'F Y', $month->getTimestamp(), wp_timezone() ) );
 
         $result = $engine->build_report( 'security_audit', [
             'date_from' => $from,
@@ -296,7 +298,7 @@ class ComplianceReportsModule extends AbstractModule {
         MailManager::report( [
             'to'          => $email,
             /* translators: %s: string */
-            'subject'     => sprintf( __( 'UltraGuard Monthly Compliance Report: %s', 'ultraguard-security-suite' ), gmdate( 'F Y', strtotime( $to ) ) ),
+            'subject'     => sprintf( __( 'UltraGuard Monthly Compliance Report: %s', 'ultraguard-security-suite' ), wp_date( 'F Y', $month->getTimestamp(), wp_timezone() ) ),
             'title'       => __( 'Monthly Compliance Report Ready', 'ultraguard-security-suite' ),
             'message'     => __( 'UltraGuard generated your scheduled monthly security audit report and attached it to this email.', 'ultraguard-security-suite' ),
             'tone'        => 'info',

@@ -270,6 +270,7 @@ class FirewallModule extends AbstractModule {
         if ( $this->is_signed_internal_request() ) { return; }
         if ( $this->is_safe_admin_request() )  { return; }
         if ( $this->is_rest_api_request() )    { return; }
+        if ( $this->is_trusted_preview_crawler() ) { return; }
 
         $ip = \UltraguardPro\core\Utils::get_client_ip();
         if ( ! $ip ) { return; }
@@ -1082,6 +1083,42 @@ class FirewallModule extends AbstractModule {
             'firewall_cmdi_protection', 'firewall_lfi_protection' => 'high',
             default => 'medium',
         };
+    }
+
+    /**
+     * Allow known social/media preview crawlers to fetch public pages so link
+     * previews are not blocked by reputation or blacklist layers.
+     */
+    private function is_trusted_preview_crawler(): bool {
+        $method = strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) );
+        if ( ! in_array( $method, [ 'GET', 'HEAD' ], true ) ) {
+            return false;
+        }
+
+        $ua = strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ) );
+        if ( '' === $ua ) {
+            return false;
+        }
+
+        $patterns = [
+            'facebookexternalhit',
+            'facebot',
+            'twitterbot',
+            'linkedinbot',
+            'slackbot-linkexpanding',
+            'discordbot',
+            'skypeuripreview',
+            'whatsapp',
+            'telegrambot',
+        ];
+
+        foreach ( $patterns as $pattern ) {
+            if ( str_contains( $ua, $pattern ) ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -14,14 +14,15 @@ class ReportBuilderEngine extends BaseController {
     }
 
     public function build_report( string $type, array $options ): array {
+        $site_now  = new \DateTimeImmutable( 'now', wp_timezone() );
         $table     = $this->plugin->modules->get_db_tables()->get_table( 'generated_reports' );
         $user      = wp_get_current_user();
         $title     = sanitize_text_field( $options['title'] ?? ucfirst( str_replace( '_', ' ', $type ) ) . ' Report' );
         // Always generate as HTML — PDF conversion is handled by the browser's
         // built-in Print → Save as PDF functionality. TCPDF has been removed.
         $format    = 'html';
-        $date_from = sanitize_text_field( $options['date_from'] ?? gmdate( 'Y-m-01' ) );
-        $date_to   = sanitize_text_field( $options['date_to'] ?? gmdate( 'Y-m-d' ) );
+        $date_from = sanitize_text_field( $options['date_from'] ?? $site_now->format( 'Y-m-01' ) );
+        $date_to   = sanitize_text_field( $options['date_to'] ?? $site_now->format( 'Y-m-d' ) );
         $sections  = isset( $options['sections'] ) && is_array( $options['sections'] ) ? array_values( array_unique( array_map( 'sanitize_key', $options['sections'] ) ) ) : $this->get_default_sections_for_type( $type );
 
         $row = [

@@ -94,8 +94,8 @@ class LoginUrlEngine extends BaseController {
     }
 
     public function get_stats(): array {
-        $today = gmdate( 'Y-m-d 00:00:00' );
-        $week  = gmdate( 'Y-m-d H:i:s', strtotime( '-7 days' ) );
+        $today = \UltraguardPro\core\Utils::site_day_start_utc();
+        $week  = \UltraguardPro\core\Utils::days_ago_utc( 7 );
         $chart_rows = DatabaseCrud::get_daily_count( 'ultraguard_login_protect_stats', 'created_at' );
         $chart      = [];
 

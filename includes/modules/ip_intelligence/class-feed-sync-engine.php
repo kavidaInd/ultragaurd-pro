@@ -380,11 +380,14 @@ class FeedSyncEngine extends BaseController {
     }
 
     public function get_stats(): array {
-        $today = gmdate( 'Y-m-d 00:00:00' );
+        $today_key = wp_date( 'Y-m-d' );
+        $today     = Utils::site_day_start_utc();
+        $site_now  = new \DateTimeImmutable( 'now', wp_timezone() );
+        $daily_blocks = get_option( self::DAILY_BLOCK_OPTION, [] );
         $days  = [];
         for ( $i = 29; $i >= 0; $i-- ) {
-            $key = gmdate( 'Y-m-d', strtotime( '-' . $i . ' days' ) );
-            $days[ $key ] = (int) ( get_option( self::DAILY_BLOCK_OPTION, [] )[ $key ] ?? 0 );
+            $key = $site_now->modify( '-' . $i . ' days' )->format( 'Y-m-d' );
+            $days[ $key ] = (int) ( $daily_blocks[ $key ] ?? 0 );
         }
 
         $categories = DatabaseCrud::get_grouped_count( 'ultraguard_threat_feed', 'threat_category', [], 10 );
@@ -408,7 +411,7 @@ class FeedSyncEngine extends BaseController {
         return [
             'feed_total'   => (int) DatabaseCrud::get_count( 'ultraguard_threat_feed' ),
             'synced_today' => DatabaseCrud::count_since( 'ultraguard_threat_feed', [], 'created_at', $today ),
-            'blocked_24h'  => (int) ( get_option( self::DAILY_BLOCK_OPTION, [] )[ gmdate( 'Y-m-d' ) ] ?? 0 ),
+            'blocked_24h'  => (int) ( $daily_blocks[ $today_key ] ?? 0 ),
             'categories'   => $categories,
             'blocks_30d'   => $days,
         ];
@@ -421,7 +424,7 @@ class FeedSyncEngine extends BaseController {
 
     private function increment_block_count(): void {
         $data = get_option( self::DAILY_BLOCK_OPTION, [] );
-        $key  = gmdate( 'Y-m-d' );
+        $key  = wp_date( 'Y-m-d' );
         $data[ $key ] = (int) ( $data[ $key ] ?? 0 ) + 1;
         if ( count( $data ) > 40 ) {
             ksort( $data );

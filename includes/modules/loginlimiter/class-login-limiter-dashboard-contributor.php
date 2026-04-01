@@ -49,11 +49,11 @@ class LoginLimiterDashboardContributor {
         $bl_t    = $db ? $db->get_table( 'll_blocked_ips' )          : null;
         $enabled = (bool) $this->plugin->settings->get_option( 'loginlimiter_enabled', true );
 
-        $today         = gmdate( 'Y-m-d 00:00:00' );
+        $today         = \UltraguardPro\core\Utils::site_day_start_utc();
         $failed_logins = $att_t ? $att_t->count( [ 'status' => 'failed' ] )                               : 0;
-        $failed_today  = $att_t ? $att_t->count( [ 'status' => 'failed', 'created_at >=' => $today ] )   : 0;
-        $lockouts      = $lo_t  ? $lo_t->count( [ 'is_active' => 1 ] )                                    : 0;
-        $blocked       = $bl_t  ? $bl_t->count( [ 'is_active' => 1 ] )                                    : 0;
+        $failed_today  = $att_t ? $att_t->count( [ 'status' => 'failed', 'created_at >=' => $today ], 'id', false )   : 0;
+        $lockouts      = $lo_t  ? $lo_t->count( [ 'is_active' => 1 ], 'id', false )                                    : 0;
+        $blocked       = $bl_t  ? $bl_t->count( [ 'is_active' => 1 ], 'id', false )                                    : 0;
 
         $two_fa = (bool) $this->plugin->settings->get_option( 'loginlimiter_two_factor_enabled', false );
 

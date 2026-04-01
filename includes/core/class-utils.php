@@ -626,6 +626,132 @@ class Utils {
     }
 
     /**
+     * Return the current UTC datetime string in MySQL format.
+     *
+     * @return string
+     */
+    public static function utc_now_mysql(): string {
+        return gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', true ) );
+    }
+
+    /**
+     * Return a UTC MySQL datetime string for N hours ago.
+     *
+     * @param int $hours
+     * @return string
+     */
+    public static function hours_ago_utc(int $hours): string {
+        $hours = max( 0, $hours );
+        return gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', true ) - ( $hours * HOUR_IN_SECONDS ) );
+    }
+
+    /**
+     * Return a UTC MySQL datetime string for N days ago.
+     *
+     * @param int $days
+     * @return string
+     */
+    public static function days_ago_utc(int $days): string {
+        $days = max( 0, $days );
+        return gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', true ) - ( $days * DAY_IN_SECONDS ) );
+    }
+
+    /**
+     * Return the site-local start of today converted to UTC MySQL format.
+     *
+     * This is the correct DB cutoff for UTC-stored timestamps when the UI says
+     * "today" in the site's configured timezone.
+     *
+     * @return string
+     */
+    public static function site_day_start_utc(): string {
+        $site_now = new \DateTimeImmutable( 'now', wp_timezone() );
+        return $site_now->setTime( 0, 0, 0 )->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+    }
+
+    /**
+     * Return the site-local start of this month converted to UTC MySQL format.
+     *
+     * @return string
+     */
+    public static function site_month_start_utc(): string {
+        $site_now = new \DateTimeImmutable( 'now', wp_timezone() );
+        return $site_now
+            ->setDate( (int) $site_now->format( 'Y' ), (int) $site_now->format( 'm' ), 1 )
+            ->setTime( 0, 0, 0 )
+            ->setTimezone( new \DateTimeZone( 'UTC' ) )
+            ->format( 'Y-m-d H:i:s' );
+    }
+
+    /**
+     * Return the current site timezone offset in MySQL-compatible format.
+     *
+     * @return string
+     */
+    public static function site_mysql_utc_offset(): string {
+        return ( new \DateTimeImmutable( 'now', wp_timezone() ) )->format( 'P' );
+    }
+
+    /**
+     * Return the best available MySQL timezone target for local conversions.
+     *
+     * Uses the site timezone string when configured so MySQL can apply DST-aware
+     * historical conversions. Falls back to the current UTC offset when the site
+     * only has a fixed offset configured.
+     *
+     * @return string
+     */
+    public static function site_mysql_timezone(): string {
+        $timezone = wp_timezone_string();
+
+        return '' !== $timezone ? $timezone : self::site_mysql_utc_offset();
+    }
+
+    /**
+     * Convert a site-local Y-m-d date to a UTC MySQL datetime at day start.
+     *
+     * @param string $date
+     * @return string|null
+     */
+    public static function site_date_start_to_utc(string $date): ?string {
+        $date = trim( $date );
+
+        if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
+            return null;
+        }
+
+        $site_datetime = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $date . ' 00:00:00', wp_timezone() );
+
+        if ( false === $site_datetime ) {
+            return null;
+        }
+
+        return $site_datetime->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+    }
+
+    /**
+     * Convert a site-local Y-m-d date to a UTC MySQL datetime at day end.
+     *
+     * @param string $date
+     * @return string|null
+     */
+    public static function site_date_end_to_utc(string $date): ?string {
+        $date = trim( $date );
+
+        if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
+            return null;
+        }
+
+        $site_datetime = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $date . ' 23:59:59', wp_timezone() );
+
+        if ( false === $site_datetime ) {
+            return null;
+        }
+
+        return $site_datetime->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+    }
+
+    /**
      * Clear hot in-memory caches.
      *
      * @param string|null $cache_key

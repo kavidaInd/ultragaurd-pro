@@ -650,13 +650,16 @@ class RealtimeManager {
         $cache_key = 'broadcast_' . $channel . '_' . time();
         self::$broadcast_cache[ $cache_key ] = $broadcast_data;
 
-        // Store via CacheManager (realtime group — short TTL, cross-process)
-        $result = CacheManager::get_instance()->set_realtime( $message_id, $broadcast_data );
+        // Best-effort compatibility call. Realtime cache is deprecated, so
+        // in-memory and persistent storage determine delivery success.
+        CacheManager::get_instance()->set_realtime( $message_id, $broadcast_data );
 
         // Store persistent broadcasts if enabled
-        if ( $result && $parsed_options['persistent'] ) {
+        if ( $parsed_options['persistent'] ) {
             $this->store_persistent_broadcast( $channel, $broadcast_data );
         }
+
+        $result = true;
 
         // Fire broadcast event
         do_action( 'ultraguard_realtime_broadcast_sent', $channel, $data, $parsed_options, $result );
@@ -888,17 +891,12 @@ class RealtimeManager {
     private function store_persistent_broadcast( string $channel, array $broadcast_data ): void {
         $persistent_key = 'ultraguard_persistent_broadcasts';
         $persistent_broadcasts = get_option( $persistent_key, array() );
+        $channel_broadcasts = $this->normalize_broadcast_list( $persistent_broadcasts[ $channel ] ?? array() );
 
-        if ( ! isset( $persistent_broadcasts[ $channel ] ) ) {
-            $persistent_broadcasts[ $channel ] = array();
-        }
-
-        $persistent_broadcasts[ $channel ] = $broadcast_data;
+        $channel_broadcasts[] = $broadcast_data;
 
         // Keep only last 10 persistent broadcasts per channel
-        if ( count( $persistent_broadcasts[ $channel ] ) > 10 ) {
-            $persistent_broadcasts[ $channel ] = array_slice( $persistent_broadcasts[ $channel ], -10 );
-        }
+        $persistent_broadcasts[ $channel ] = array_slice( $channel_broadcasts, -10 );
 
         update_option( $persistent_key, $persistent_broadcasts, false );
     }
@@ -918,22 +916,93 @@ class RealtimeManager {
     private function get_broadcasts( string $channel, int $last_update ): array {
         $broadcasts = array();
         $now = time();
+        $seen = array();
 
         // Check memory cache first
         foreach ( self::$broadcast_cache as $cache_key => $broadcast ) {
             if ( strpos( $cache_key, 'broadcast_' . $channel . '_' ) === 0 ) {
-                if ( $broadcast['timestamp'] > $last_update ) {
-                    $broadcasts[] = $broadcast;
+                if ( $this->is_broadcast_expired( $broadcast, $now ) ) {
+                    unset( self::$broadcast_cache[ $cache_key ] );
+                    continue;
                 }
 
-                // Clean old cache entries (older than 5 minutes)
-                if ( $now - $broadcast['timestamp'] > 300 ) {
-                    unset( self::$broadcast_cache[ $cache_key ] );
+                if ( $broadcast['timestamp'] > $last_update ) {
+                    $broadcasts[] = $broadcast;
+                    $seen[ $broadcast['message_id'] ?? $cache_key ] = true;
                 }
             }
         }
 
+        $persistent_key = 'ultraguard_persistent_broadcasts';
+        $persistent_broadcasts = get_option( $persistent_key, array() );
+        $channel_broadcasts = $this->normalize_broadcast_list( $persistent_broadcasts[ $channel ] ?? array() );
+        $active_broadcasts = array();
+
+        foreach ( $channel_broadcasts as $broadcast ) {
+            if ( $this->is_broadcast_expired( $broadcast, $now ) ) {
+                continue;
+            }
+
+            $active_broadcasts[] = $broadcast;
+
+            $message_id = $broadcast['message_id'] ?? md5( wp_json_encode( $broadcast ) );
+            if ( $broadcast['timestamp'] > $last_update && ! isset( $seen[ $message_id ] ) ) {
+                $broadcasts[] = $broadcast;
+                $seen[ $message_id ] = true;
+            }
+        }
+
+        if ( $channel_broadcasts !== $active_broadcasts ) {
+            if ( empty( $active_broadcasts ) ) {
+                unset( $persistent_broadcasts[ $channel ] );
+            } else {
+                $persistent_broadcasts[ $channel ] = $active_broadcasts;
+            }
+            update_option( $persistent_key, $persistent_broadcasts, false );
+        }
+
         return $broadcasts;
+    }
+
+    /**
+     * Normalise stored broadcast lists so both legacy single-message payloads
+     * and the current per-channel list structure can be read safely.
+     *
+     * @param  mixed $channel_broadcasts Stored channel payload.
+     * @return array<int, array<string, mixed>>
+     */
+    private function normalize_broadcast_list( $channel_broadcasts ): array {
+        if ( ! is_array( $channel_broadcasts ) || empty( $channel_broadcasts ) ) {
+            return array();
+        }
+
+        if ( isset( $channel_broadcasts['timestamp'], $channel_broadcasts['message_id'] ) ) {
+            return array( $channel_broadcasts );
+        }
+
+        return array_values(
+            array_filter(
+                $channel_broadcasts,
+                static function ( $broadcast ): bool {
+                    return is_array( $broadcast ) && isset( $broadcast['timestamp'] );
+                }
+            )
+        );
+    }
+
+    /**
+     * Determine whether a broadcast is past its delivery lifetime.
+     *
+     * @param  array<string, mixed> $broadcast Broadcast payload.
+     * @param  int                  $now       Current Unix timestamp.
+     * @return bool
+     */
+    private function is_broadcast_expired( array $broadcast, int $now ): bool {
+        $timestamp = absint( $broadcast['timestamp'] ?? 0 );
+        $ttl = absint( $broadcast['options']['ttl'] ?? self::DEFAULT_BROADCAST_OPTIONS['ttl'] );
+        $ttl = max( 1, $ttl );
+
+        return $timestamp < 1 || ( $now - $timestamp ) > $ttl;
     }
 
     /**

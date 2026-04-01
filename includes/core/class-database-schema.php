@@ -245,8 +245,7 @@ class DatabaseSchema {
             if ( $safe_table !== $full_table_name ) { return; }
             $escaped_table = esc_sql( $safe_table );
 
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal identifier sanitized to safe SQL characters only.
-            $cols = $wpdb->get_results( "SHOW COLUMNS FROM `{$escaped_table}`", ARRAY_A );
+            $cols = $wpdb->get_results( "SHOW COLUMNS FROM `{$escaped_table}`", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal identifier sanitized to safe SQL characters only.
 
             if ( ! empty( $cols ) && is_array( $cols ) ) {
                 foreach ( $cols as $col ) {

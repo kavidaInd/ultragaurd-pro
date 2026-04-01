@@ -1,0 +1,72 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#0a0f1e"/>
+    <stop offset="100%" stop-color="#0d1a2e"/>
+  </linearGradient>
+  <linearGradient id="shieldGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#1e9eff"/>
+    <stop offset="100%" stop-color="#0a6bbf"/>
+  </linearGradient>
+  <linearGradient id="glowGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3db8ff" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="#0a6bbf" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="glow">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <clipPath id="roundedClip">
+    <rect width="128" height="128" rx="16"/>
+  </clipPath>
+</defs>
+
+<g clip-path="url(#roundedClip)">
+  <!-- Background -->
+  <rect width="128" height="128" fill="url(#bgGrad)"/>
+
+  <!-- Subtle grid -->
+  <line x1="0" y1="32" x2="128" y2="32" stroke="#1e9eff" stroke-width="0.3" stroke-opacity="0.12"/>
+  <line x1="0" y1="64" x2="128" y2="64" stroke="#1e9eff" stroke-width="0.3" stroke-opacity="0.12"/>
+  <line x1="0" y1="96" x2="128" y2="96" stroke="#1e9eff" stroke-width="0.3" stroke-opacity="0.12"/>
+  <line x1="32" y1="0" x2="32" y2="128" stroke="#1e9eff" stroke-width="0.3" stroke-opacity="0.12"/>
+  <line x1="64" y1="0" x2="64" y2="128" stroke="#1e9eff" stroke-width="0.3" stroke-opacity="0.12"/>
+  <line x1="96" y1="0" x2="96" y2="128" stroke="#1e9eff" stroke-width="0.3" stroke-opacity="0.12"/>
+
+  <!-- Glow halo -->
+  <ellipse cx="64" cy="60" rx="34" ry="36" fill="url(#glowGrad)"/>
+
+  <!-- Shield -->
+  <path d="M64,17 L91,29 L91,60 C91,79 64,93 64,93 C64,93 37,79 37,60 L37,29 Z"
+        fill="url(#shieldGrad)" filter="url(#glow)" opacity="0.18"/>
+  <path d="M64,17 L91,29 L91,60 C91,79 64,93 64,93 C64,93 37,79 37,60 L37,29 Z"
+        fill="url(#shieldGrad)"/>
+
+  <!-- Shield inner highlight -->
+  <path d="M64,21 L87,32 L87,60 C87,77 64,89 64,89 C64,89 41,77 41,60 L41,32 Z"
+        fill="none" stroke="#3db8ff" stroke-width="0.8" stroke-opacity="0.3"/>
+
+  <!-- Lock icon inside shield -->
+  <rect x="56" y="54" width="16" height="13" rx="2.5" fill="#0a0f1e" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.9"/>
+  <path d="M59.5,54 L59.5,49.5 C59.5,45.5 68.5,45.5 68.5,49.5 L68.5,54"
+        fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.9"/>
+  <circle cx="64" cy="60.5" r="2" fill="#1e9eff"/>
+  <rect x="63" y="60.5" width="2" height="3.5" rx="1" fill="#1e9eff"/>
+
+  <!-- UG text -->
+  <text x="64" y="107" text-anchor="middle"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-size="11" font-weight="700" letter-spacing="2"
+        fill="#ffffff" opacity="0.9">UG</text>
+
+  <!-- Bottom accent -->
+  <line x1="44" y1="111" x2="84" y2="111" stroke="#1e9eff" stroke-width="0.8" stroke-opacity="0.5"/>
+
+  <!-- PRO pill -->
+  <rect x="53.5" y="116" width="21" height="8" rx="4" fill="#1e9eff"/>
+  <text x="64" y="123" text-anchor="middle"
+        font-family="'Courier New', monospace"
+        font-size="4.5" font-weight="700" letter-spacing="0.8"
+        fill="#0d1a2e">PRO</text>
+</g>
+</svg>

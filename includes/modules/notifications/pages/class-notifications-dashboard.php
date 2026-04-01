@@ -27,16 +27,16 @@ class NotificationsDashboard extends BasePage {
         $log_t   = $db ? $db->get_table( 'notification_log' )   : null;
         $rules_t = $db ? $db->get_table( 'notification_rules' ) : null;
 
-        $today       = gmdate( 'Y-m-d 00:00:00' );
-        $month_start = gmdate( 'Y-m-01 00:00:00' );
+        $today       = \UltraguardPro\core\Utils::site_day_start_utc();
+        $month_start = \UltraguardPro\core\Utils::site_month_start_utc();
 
         $summary      = $log_t ? $log_t->get_stats_summary() : [];
-        $sent_today   = $log_t   ? $log_t->count( [ 'status' => 'sent', 'sent_at >=' => $today ] )       : 0;
-        $sent_month   = $log_t   ? $log_t->count( [ 'status' => 'sent', 'sent_at >=' => $month_start ] ) : 0;
+        $sent_today   = $log_t   ? $log_t->count( [ 'status' => 'sent', 'sent_at >=' => $today ], 'id', false )       : 0;
+        $sent_month   = $log_t   ? $log_t->count( [ 'status' => 'sent', 'sent_at >=' => $month_start ], 'id', false ) : 0;
         $failed       = (int)( $summary['total_failed'] ?? 0 );
         $total_sent   = (int)( $summary['total_sent']   ?? 0 );
         $delivery_rate= (float)( $summary['delivery_rate'] ?? 100.0 );
-        $active_rules = $rules_t ? $rules_t->count( [ 'is_active' => 1 ] ) : 0;
+        $active_rules = $rules_t ? $rules_t->count( [ 'is_active' => 1 ], 'id', false ) : 0;
         $total_rules  = $rules_t ? $rules_t->count()                        : 0;
 
         $chart_sent  = $log_t ? $log_t->get_chart_data( 'sent_at', 'id', 'day', [ 'status' => 'sent' ],    7 ) : [ 'labels' => [], 'data' => [] ];

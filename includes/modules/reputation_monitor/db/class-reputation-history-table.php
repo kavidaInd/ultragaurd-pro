@@ -67,7 +67,8 @@ class ReputationHistoryTable extends BaseTable {
         }
 
         $days   = max( 7, min( 365, $days ) );
-        $cutoff = gmdate( 'Y-m-d', strtotime( '-' . $days . ' days' ) );
+        $site_now = new \DateTimeImmutable( 'now', wp_timezone() );
+        $cutoff = $site_now->modify( '-' . $days . ' days' )->format( 'Y-m-d' );
         $clean_rows = DatabaseCrud::get_daily_count( 'ultraguard_reputation_history', 'created_at', [ 'new_status' => 'clean' ] );
         $black_rows = DatabaseCrud::get_daily_count( 'ultraguard_reputation_history', 'created_at', [ 'new_status' => 'blacklisted' ] );
         $clean_map  = [];
@@ -91,8 +92,9 @@ class ReputationHistoryTable extends BaseTable {
         }
 
         for ( $i = $days - 1; $i >= 0; $i-- ) {
-            $date          = gmdate( 'Y-m-d', strtotime( '-' . $i . ' days' ) );
-            $labels[]      = gmdate( 'M j', strtotime( $date . ' 00:00:00 UTC' ) );
+            $date_time     = $site_now->modify( '-' . $i . ' days' )->setTime( 0, 0, 0 );
+            $date          = $date_time->format( 'Y-m-d' );
+            $labels[]      = wp_date( 'M j', $date_time->getTimestamp(), wp_timezone() );
             $clean[]       = (int) ( $clean_map[ $date ] ?? 0 );
             $blacklisted[] = (int) ( $black_map[ $date ] ?? 0 );
         }

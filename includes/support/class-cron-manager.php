@@ -719,14 +719,12 @@ class CronManager {
     private function acquire_lock( string $key, int $expiration ): bool {
         $lock_key = 'cron_lock_' . md5( $key );
 
-        // Use CacheManager (single control point) for cron locks
-        $cm = CacheManager::get_instance();
-        if ( $cm->get( $lock_key, 'short' ) ) {
-            return false;
-        }
-        $cm->set( $lock_key, time(), 'short', $expiration );
-
-        return true;
+        // wp_cache_add() is atomic: it only writes if the key does not already
+        // exist and returns false if another process beat us to it.  The previous
+        // get()+set() pattern had a TOCTOU race — two cron workers could both
+        // pass the get() check before either set() ran, causing duplicate
+        // concurrent execution of long-running jobs.
+        return (bool) wp_cache_add( $lock_key, time(), 'ultraguard_cron_locks', $expiration );
     }
 
     /**
@@ -738,7 +736,7 @@ class CronManager {
     private function release_lock( string $key ): void {
         $lock_key = 'cron_lock_' . md5( $key );
 
-        CacheManager::get_instance()->delete( $lock_key, 'short' );
+        wp_cache_delete( $lock_key, 'ultraguard_cron_locks' );
     }
 
     /**

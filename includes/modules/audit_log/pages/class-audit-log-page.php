@@ -27,9 +27,9 @@ class AuditLogPage extends BasePage {
         $db    = $this->plugin->modules->get_db_tables();
         $table = $db ? $db->get_table( 'audit_logs' ) : null;
 
-        $today  = gmdate( 'Y-m-d 00:00:00' );
+        $today  = \UltraguardPro\core\Utils::site_day_start_utc();
         $total  = $table ? $table->count() : 0;
-        $today_count  = $table ? $table->count( [ 'created_at >=' => $today ] ) : 0;
+        $today_count  = $table ? $table->count( [ 'created_at >=' => $today ], 'id', false ) : 0;
         $escalations  = $table ? $table->count( [ 'action' => 'privilege_escalation' ] ) : 0;
         $login_fails  = $table ? $table->count( [ 'action' => 'login_failed' ] ) : 0;
 
@@ -52,7 +52,7 @@ class AuditLogPage extends BasePage {
 
         // Hourly distribution for today
         $hourly_today = $table
-            ? $table->get_chart_data( 'created_at', 'id', 'hour', [ 'created_at >=' => $today ], 24 )
+            ? $table->get_chart_data( 'created_at', 'id', 'hour', [ 'created_at >=' => $today ], 24, 'COUNT', false )
             : [ 'labels' => [], 'data' => [] ];
 
         // Recent entries for initial display

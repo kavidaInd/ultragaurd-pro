@@ -78,8 +78,6 @@ use UltraguardPro\support\AjaxResponseBuilder;
 use UltraguardPro\support\LicenseInfo;
 use UltraguardPro\support\UpgradeManager;
 
-if ( ! defined( 'ABSPATH' ) ) { exit; }
-
 abstract class AbstractAjaxHandler {
 
     use ModuleAjaxSettingsTrait;
@@ -262,7 +260,10 @@ abstract class AbstractAjaxHandler {
         }
 
         if ( ! empty( $data['download_url'] ) && is_string( $data['download_url'] ) ) {
-            $builder->download( $data['download_url'] );
+            $filename = ! empty( $data['download_filename'] ) && is_string( $data['download_filename'] )
+                ? $data['download_filename']
+                : null;
+            $builder->download( $data['download_url'], $filename );
         }
 
         if ( ! empty( $data['redirect'] ) && is_string( $data['redirect'] ) ) {
@@ -289,34 +290,71 @@ abstract class AbstractAjaxHandler {
     // ── Export helper ─────────────────────────────────────────────────────────
 
     /**
-     * Write $content to a file in the plugin's private exports directory and
-     * return the public URL.  Matches the save_export() pattern in LoginLimiterAjax.
+     * Write $content to a file in the shared exports directory and return a
+     * browser-downloadable URL.
+     *
+     * Older framework builds wrote deny-all .htaccess/web.config files into the
+     * shared exports directory, which broke direct-download URLs returned by the
+     * module export flows. Clean those legacy files up here before writing the
+     * export so current and future exports remain downloadable.
      *
      * @param string $filename  Filename only (no path separators).
      * @param string $content   File content.
-     * @return string  Public URL for the exported file.
+     * @return string  Public URL or data URL for the exported file.
      */
     protected function save_export( string $filename, string $content ): string {
         $upload  = wp_upload_dir();
         $dir     = trailingslashit( $upload['basedir'] ) . 'ultraguard-security-suite/exports/';
+        $file    = sanitize_file_name( $filename );
         wp_mkdir_p( $dir );
 
         if ( ! file_exists( $dir . 'index.php' ) ) {
             file_put_contents( $dir . 'index.php', '<?php // Silence is golden.' );
         }
 
-        $htaccess = $dir . '.htaccess';
-        if ( ! file_exists( $htaccess ) ) {
-            file_put_contents( $htaccess, "Deny from all\nOptions -Indexes\n" );
+        foreach ( [ '.htaccess', 'web.config' ] as $legacy_blocker ) {
+            $legacy_path = $dir . $legacy_blocker;
+            if ( file_exists( $legacy_path ) ) {
+                wp_delete_file( $legacy_path );
+            }
         }
 
-        $webconfig = $dir . 'web.config';
-        if ( ! file_exists( $webconfig ) ) {
-            file_put_contents( $webconfig, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration>\n  <system.webServer>\n    <authorization>\n      <remove users=\"*\" roles=\"\" verbs=\"\" />\n      <add accessType=\"Deny\" users=\"*\" />\n    </authorization>\n  </system.webServer>\n</configuration>\n" );
+        if ( false === file_put_contents( $dir . $file, $content ) ) {
+            return $this->build_export_data_url( $file, $content );
         }
 
-        file_put_contents( $dir . sanitize_file_name( $filename ), $content );
+        return trailingslashit( $upload['baseurl'] ) . 'ultraguard-security-suite/exports/' . $file;
+    }
 
-        return trailingslashit( $upload['baseurl'] ) . 'ultraguard-security-suite/exports/' . sanitize_file_name( $filename );
+    /**
+     * Build a data URL fallback for export downloads when filesystem writes fail.
+     *
+     * @param string $filename Safe export filename.
+     * @param string $content  Export content.
+     * @return string
+     */
+    private function build_export_data_url( string $filename, string $content ): string {
+        $ext = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
+
+        switch ( $ext ) {
+            case 'csv':
+                $mime = 'text/csv;charset=utf-8';
+                break;
+            case 'json':
+                $mime = 'application/json;charset=utf-8';
+                break;
+            case 'txt':
+            case 'log':
+                $mime = 'text/plain;charset=utf-8';
+                break;
+            case 'html':
+                $mime = 'text/html;charset=utf-8';
+                break;
+            default:
+                $mime = 'application/octet-stream';
+                break;
+        }
+
+        return 'data:' . $mime . ',' . rawurlencode( $content );
     }
 }

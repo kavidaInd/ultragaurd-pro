@@ -33,15 +33,15 @@ class FirewallDashboardContributor {
         if ( ! \UltraguardPro\core\Admin::is_ultraguard_dashboard() ) { return; }
 
 
-        $db    = $this->plugin->modules->get_db_tables();
-        $bl_t  = $db ? $db->get_table( 'blocked_requests' ) : null;
-        $r_t   = $db ? $db->get_table( 'firewall_rules' )   : null;
-        $today = gmdate( 'Y-m-d 00:00:00' );
-
-        $total_blocked  = $bl_t ? $bl_t->count() : 0;
-        $blocked_today  = $bl_t ? $bl_t->count( [ 'created_at >=' => $today ] ) : 0;
-        $active_rules   = $r_t  ? $r_t->count( [ 'is_active' => 1 ] ) : 0;
-        $enabled        = (bool) get_option( 'firewall_waf_enabled', true );
+        $db            = $this->plugin->modules->get_db_tables();
+        $logs_t        = $db ? $db->get_table( 'firewall_logs' )  : null;
+        $bl_t          = $db ? $db->get_table( 'blocked_requests' ) : null;
+        $r_t           = $db ? $db->get_table( 'firewall_rules' ) : null;
+        $total_blocked = $logs_t
+            ? $logs_t->count( [ 'action' => 'blocked' ], 'id', false )
+            : ( $bl_t ? $bl_t->count() : 0 );
+        $active_rules  = $r_t ? $r_t->count( [ 'is_active' => 1 ], 'id', false ) : 0;
+        $enabled       = (bool) get_option( 'firewall_waf_enabled', true );
 
         // Stat card
         do_action( 'ultraguard_dashboard_register_stat', [

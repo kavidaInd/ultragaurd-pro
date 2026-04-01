@@ -286,10 +286,12 @@ final class Plugin {
         if ( ! function_exists( __NAMESPACE__ . '\\ultraguard_current_user_can_manage' ) || ! ultraguard_current_user_can_manage() ) { return; }
         printf(
             '<div class="notice notice-error"><p>%s</p></div>',
-            /* translators: Placeholder values are inserted into this string. */
-            esc_html__( 'Ultraguard Pro requires PHP %1$s or higher. Current: %2$s.', 'ultraguard-security-suite' ),
-            esc_html( ULTRAGUARD_PRO_MIN_PHP ),
-            esc_html( PHP_VERSION )
+            esc_html( sprintf(
+                /* translators: 1: Required PHP version number, 2: Current PHP version number. */
+                __( 'Ultraguard Pro requires PHP %1$s or higher. Current: %2$s.', 'ultraguard-security-suite' ),
+                ULTRAGUARD_PRO_MIN_PHP,
+                PHP_VERSION
+            ) )
         );
     }
 
@@ -298,10 +300,12 @@ final class Plugin {
         global $wp_version;
         printf(
             '<div class="notice notice-error"><p>%s</p></div>',
-            /* translators: Placeholder values are inserted into this string. */
-            esc_html__( 'Ultraguard Pro requires WordPress %1$s or higher. Current: %2$s.', 'ultraguard-security-suite' ),
-            esc_html( ULTRAGUARD_PRO_MIN_WP ),
-            esc_html( $wp_version )
+            esc_html( sprintf(
+                /* translators: 1: Required WordPress version number, 2: Current WordPress version number. */
+                __( 'Ultraguard Pro requires WordPress %1$s or higher. Current: %2$s.', 'ultraguard-security-suite' ),
+                ULTRAGUARD_PRO_MIN_WP,
+                $wp_version
+            ) )
         );
     }
 
@@ -309,9 +313,11 @@ final class Plugin {
         if ( ! function_exists( __NAMESPACE__ . '\\ultraguard_current_user_can_manage' ) || ! ultraguard_current_user_can_manage() ) { return; }
         printf(
             '<div class="notice notice-error"><p>%s</p></div>',
-            /* translators: Placeholder values are inserted into this string. */
-            esc_html__( 'Ultraguard Pro requires PHP extensions: %s', 'ultraguard-security-suite' ),
-            esc_html( implode( ', ', $extensions ) )
+            esc_html( sprintf(
+                /* translators: %s: Comma-separated list of missing PHP extension names. */
+                __( 'Ultraguard Pro requires PHP extensions: %s', 'ultraguard-security-suite' ),
+                implode( ', ', $extensions )
+            ) )
         );
     }
 }

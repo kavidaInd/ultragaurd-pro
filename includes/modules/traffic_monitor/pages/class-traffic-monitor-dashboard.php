@@ -36,7 +36,8 @@ class TrafficMonitorDashboard extends BasePage {
 
         // ── Pre-build chart labels/data to avoid arrow fn nesting inside array_filter ──
         $timeline_labels = array_map( static function( $row ) {
-            return gmdate( 'H:i', strtotime( $row['bucket'] ) );
+            $date_time = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', (string) $row['bucket'], wp_timezone() );
+            return $date_time ? wp_date( 'H:i', $date_time->getTimestamp(), wp_timezone() ) : (string) $row['bucket'];
         }, $charts['timeline'] );
 
         $timeline_clean = array_map( static function( $row ) {

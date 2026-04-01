@@ -22,7 +22,7 @@ class HtaccessSecurityEvents extends BasePage {
         $db    = $this->plugin->modules->get_db_tables();
         $logs  = $db ? $db->get_table( 'security_logs' ) : null;
         $total = $logs ? $logs->count() : 0;
-        $today = gmdate( 'Y-m-d 00:00:00' );
+        $today = \UltraguardPro\core\Utils::site_day_start_utc();
 
         $rows = $logs ? $logs->get_by( [], 200, 'created_at', 'DESC' ) : [];
         $data = array_map( function( $r ) {
@@ -145,7 +145,7 @@ class HtaccessSecurityEvents extends BasePage {
                     'gap'     => '16px',
                     'items'   => [
                         [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Total Events',  'ultraguard-security-suite' ), 'value' => $total, 'format' => 'number', 'icon' => 'dashicons-flag',       'class' => $total > 0 ? 'warning' : 'success' ] ],
-                        [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Events Today',  'ultraguard-security-suite' ), 'value' => $logs ? $logs->count( [ 'created_at >=' => $today ] ) : 0, 'format' => 'number', 'icon' => 'dashicons-clock', 'class' => 'info' ] ],
+                [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Events Today',  'ultraguard-security-suite' ), 'value' => $logs ? $logs->count( [ 'created_at >=' => $today ], 'id', false ) : 0, 'format' => 'number', 'icon' => 'dashicons-clock', 'class' => 'info' ] ],
                         [ 'span' => 4, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Open Issues',   'ultraguard-security-suite' ), 'value' => $logs ? $logs->count( [ 'status' => 'open' ] ) : 0, 'format' => 'number', 'icon' => 'dashicons-warning', 'class' => 'danger' ] ],
                     ],
                 ],

@@ -688,8 +688,12 @@ class WidgetRenderer extends BaseRenderer {
                 // Get pagination parameters
                 $page_size = absint( $scheme['pagination']['page_size'] ?? 10 );
 
-                // Get current page from URL parameters (check multiple possible names)
-                $current_page = absint( isset( $_GET['paged'] ) ? $_GET['paged'] : ( isset( $_GET['page'] ) ? $_GET['page'] : ( $context['current_page'] ?? 1 ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only pagination state from current admin URL.
+                // Use the numeric paged query var only. The admin page slug lives
+                // in $_GET['page'] and should never be treated as a page number.
+                $current_page = isset( $_GET['paged'] ) ? absint( $_GET['paged'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only pagination state from current admin URL.
+                if ( $current_page < 1 ) {
+                    $current_page = absint( $context['current_page'] ?? 1 );
+                }
 
                 // Calculate total pages
                 $total_pages = $page_size > 0 ? max( 1, ceil( $total_items / $page_size ) ) : 1;

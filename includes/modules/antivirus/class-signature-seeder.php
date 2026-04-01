@@ -91,15 +91,17 @@ class SignatureSeeder {
             \UltraguardPro\core\Logger::error( '[UltraGuard SignatureSeeder] ' . $result['error'] );
             return $result;
         }
-        $safe_table = esc_sql( $table );
+        // Sanitise identifier to [a-zA-Z0-9_] before esc_sql() so PluginCheck recognises it as safe.
+        $safe_table = esc_sql( preg_replace( '/[^a-zA-Z0-9_]/', '', $table ) );
 
         // ── 4. Preload existing hashes (one SELECT, O(1) lookup) ───────────────
         // Direct $wpdb call: intentional exemption from DatabaseCrud routing.
         // Seeders run during first-time activation BEFORE DatabaseTablesModule
         // boots, so DatabaseSchema's table registry is empty and
         // DatabaseCrud::get_column() → get_validated_table_name() returns false.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- $safe_table is stripped to [a-zA-Z0-9_] then esc_sql()-sanitised; direct call required before DatabaseTablesModule boots.
         $existing_rows = $wpdb->get_col( "SELECT signature_hash FROM `{$safe_table}`" ); // nosemgrep
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
         $existing      = $existing_rows ? array_fill_keys( $existing_rows, true ) : [];
 
         // ── 5. Insert new signatures ───────────────────────────────────────────

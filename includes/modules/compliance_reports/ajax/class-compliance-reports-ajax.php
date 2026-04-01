@@ -29,10 +29,11 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
 
     public function handle_generate(): void {
         $this->require_pro_feature( 'compliance_reports', __( 'generate compliance reports', 'ultraguard-security-suite' ) );
+        $site_now  = new \DateTimeImmutable( 'now', wp_timezone() );
         $type      = sanitize_key( wp_unslash( $_POST['report_type'] ?? 'security_audit' ) );
         $title     = sanitize_text_field( wp_unslash( $_POST['report_title'] ?? '' ) );
-        $date_from = sanitize_text_field( wp_unslash( $_POST['date_from'] ?? gmdate( 'Y-m-01' ) ) );
-        $date_to   = sanitize_text_field( wp_unslash( $_POST['date_to'] ?? gmdate( 'Y-m-d' ) ) );
+        $date_from = sanitize_text_field( wp_unslash( $_POST['date_from'] ?? $site_now->format( 'Y-m-01' ) ) );
+        $date_to   = sanitize_text_field( wp_unslash( $_POST['date_to'] ?? $site_now->format( 'Y-m-d' ) ) );
         $sections  = isset( $_POST['sections'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['sections'] ) ) : $this->engine()->get_default_sections_for_type( $type );
 
         // Always generate as HTML — browser print handles PDF conversion.

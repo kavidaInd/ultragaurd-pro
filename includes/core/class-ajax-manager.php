@@ -22,6 +22,7 @@ use UltraguardPro\core\CacheManager;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- AJAX analytics and maintenance endpoints intentionally query live security tables for real-time responses.
+// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- AJAX query helpers use trusted wpdb property table names and validated internal identifiers only.
 
 /**
  * AJAX Manager
@@ -192,6 +193,8 @@ class AjaxManager {
      * @access public
      */
     public function init_hooks() {
+        $this->cleanup_legacy_export_blockers();
+
         // Register all built-in AJAX handlers
         $admin_actions = [
             'ultraguard_save_options'   => 'handle_save_options',
@@ -209,6 +212,30 @@ class AjaxManager {
 
         foreach ( $admin_actions as $action => $method ) {
             add_action( 'wp_ajax_' . $action, [ $this, $method ] );
+        }
+    }
+
+    /**
+     * Remove legacy deny-all files from the shared exports directory.
+     *
+     * Older framework builds created .htaccess and web.config rules that
+     * blocked direct downloads from the common exports folder. Many modules
+     * write to that same folder, so a stale blocker there can break unrelated
+     * exports until it is removed.
+     */
+    private function cleanup_legacy_export_blockers(): void {
+        $upload_dir = wp_upload_dir();
+        $export_dir = trailingslashit( $upload_dir['basedir'] ) . 'ultraguard-security-suite/exports/';
+
+        if ( ! is_dir( $export_dir ) ) {
+            return;
+        }
+
+        foreach ( [ '.htaccess', 'web.config' ] as $legacy_blocker ) {
+            $legacy_path = $export_dir . $legacy_blocker;
+            if ( file_exists( $legacy_path ) ) {
+                wp_delete_file( $legacy_path );
+            }
         }
     }
 
@@ -348,6 +375,7 @@ class AjaxManager {
         $current_action = current_action();
         if ( empty( $current_action ) || ! wp_doing_ajax() ) {
             $this->send_error( esc_html__( 'Invalid request', 'ultraguard-security-suite' ) );
+            return; // send_error() calls wp_die() but explicit return defends against filtered wp_die()
         }
 
         // Strip hook prefix to get bare action name.
@@ -355,6 +383,7 @@ class AjaxManager {
 
         if ( ! isset( $this->actions[ $action ] ) || ! is_callable( $this->actions[ $action ] ) ) {
             $this->send_error( esc_html__( 'Action not found', 'ultraguard-security-suite' ) );
+            return; // send_error() calls wp_die() but explicit return defends against filtered wp_die()
         }
 
         // Resolve per-action config (fall back to sensible defaults for legacy
@@ -1244,11 +1273,13 @@ class AjaxManager {
         $data = apply_filters( 'ultraguard_export_data', [], $export_type );
 
         if ( empty( $data ) ) {
-            // Default: export all ultraguard_ options
+            // Default: export all ultraguard_ options.
             global $wpdb;
-            $rows = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query built via prepare()
-                "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s",
-                $wpdb->esc_like( 'ultraguard_' ) . '%',
+            $rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s",
+                    $wpdb->esc_like( 'ultraguard_' ) . '%'
+                ),
                 ARRAY_A
             );
             foreach ( (array) $rows as $row ) {
@@ -1259,28 +1290,7 @@ class AjaxManager {
         $filename = 'ultraguard-export-' . $export_type . '-' . gmdate( 'Y-m-d' ) . '.json';
         $json     = wp_json_encode( $data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
 
-        // Write to a temp file in the private uploads directory.
-        $upload_dir = wp_upload_dir();
-        $export_dir = trailingslashit( $upload_dir['basedir'] ) . 'ultraguard-security-suite/exports/';
-        wp_mkdir_p( $export_dir );
-
-        // Protect the exports directory so direct web access is denied.
-        $htaccess = $export_dir . '.htaccess';
-        if ( ! file_exists( $htaccess ) ) {
-            file_put_contents( $htaccess, "Deny from all\nOptions -Indexes\n" );
-        }
-        $index = $export_dir . 'index.php';
-        if ( ! file_exists( $index ) ) {
-            file_put_contents( $index, "<?php
-// Silence is golden
-" );
-        }
-
-        $tmp_file = $export_dir . $filename;
-        file_put_contents( $tmp_file, $json );
-
         // Serve the file as a direct download and delete the temp copy immediately.
-        // This avoids leaving sensitive settings accessible on disk after the request.
         if ( ! headers_sent() ) {
             header( 'Content-Type: application/json; charset=utf-8' );
             header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
@@ -1290,18 +1300,20 @@ class AjaxManager {
             // $json is the output of wp_json_encode() — inherently safe.
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded AJAX response  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded or nonce value, safe to output
-            wp_delete_file( $tmp_file );
             wp_die();
         }
 
-        // Fallback: return a URL if headers were already sent (should not happen in AJAX).
-        $download_url = trailingslashit( $upload_dir['baseurl'] ) . 'ultraguard-security-suite/exports/' . $filename;
-        $this->send_success( [
-            'filename'     => $filename,
-            'download_url' => $download_url,
-            'record_count' => count( $data ),
-            'note'         => 'File will be auto-deleted after first download',
-        ] );
+        // Fallback when headers were already sent: let the JS action trigger a
+        // client-side download without relying on a stale public export URL.
+        $download_url = 'data:application/json;charset=utf-8,' . rawurlencode( $json );
+
+        \UltraguardPro\support\AjaxResponseBuilder::make()
+            ->success( __( 'Export ready.', 'ultraguard-security-suite' ) )
+            ->addData( 'filename', $filename )
+            ->addData( 'download_url', $download_url )
+            ->addData( 'record_count', count( $data ) )
+            ->download( $download_url, $filename )
+            ->send( 200 );
     }
 
     /**
@@ -1469,14 +1481,14 @@ class AjaxManager {
         $plugin  = function_exists( '\\UltraguardPro\\ultraguard_pro' ) ? \UltraguardPro\ultraguard_pro() : null;
         $db      = $plugin ? $plugin->modules->get_db_tables() : null;
         $fw_tbl  = $db ? $db->get_table( 'firewall_logs' ) : null;
-        $today   = gmdate( 'Y-m-d 00:00:00' );
+        $today   = \UltraguardPro\core\Utils::site_day_start_utc();
 
-        $threats_blocked  = $fw_tbl ? (int) $fw_tbl->count( [ 'action' => 'block', 'created_at >=' => $today ] ) : 0;
-        $threats_detected = $fw_tbl ? (int) $fw_tbl->count( [ 'created_at >=' => $today ] ) : 0;
+        $threats_blocked  = $fw_tbl ? (int) $fw_tbl->count( [ 'action' => 'blocked', 'created_at >=' => $today ], 'id', false ) : 0;
+        $threats_detected = $fw_tbl ? (int) $fw_tbl->count( [ 'created_at >=' => $today ], 'id', false ) : 0;
 
         $feed = [];
         if ( $fw_tbl && method_exists( $fw_tbl, 'get_recent' ) ) {
-            $rows = (array) $fw_tbl->get_recent( 10 );
+            $rows = (array) $fw_tbl->get_recent( 10, 'created_at', [], false );
             foreach ( $rows as $row ) {
                 $row     = (array) $row;
                 $created = $row['created_at'] ?? '';
@@ -1486,7 +1498,7 @@ class AjaxManager {
                         : '',
                     'ip'       => $row['ip_address'] ?? $row['ip'] ?? '',
                     'rule'     => $row['rule_name']  ?? $row['rule'] ?? '',
-                    'action'   => $row['action']     ?? 'block',
+                    'action'   => $row['action']     ?? 'blocked',
                     'severity' => $row['severity']   ?? 'medium',
                 ];
             }

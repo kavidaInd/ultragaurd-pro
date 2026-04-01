@@ -128,15 +128,15 @@ class LoginAttemptsTable extends BaseTable {
      * @return array{total:int, failed:int, success:int, failed_today:int, failed_24h:int}
      */
     public function get_attempt_summary(): array {
-        $today = gmdate( 'Y-m-d 00:00:00' );
-        $h24   = gmdate( 'Y-m-d H:i:s', strtotime( '-24 hours' ) );
+        $today = \UltraguardPro\core\Utils::site_day_start_utc();
+        $h24   = \UltraguardPro\core\Utils::hours_ago_utc( 24 );
 
         return [
             'total'       => $this->count(),
             'failed'      => $this->count( [ 'status' => 'failed' ] ),
             'success'     => $this->count( [ 'status' => 'success' ] ),
-            'failed_today'=> $this->count( [ 'status' => 'failed', 'created_at >=' => $today ] ),
-            'failed_24h'  => $this->count( [ 'status' => 'failed', 'created_at >=' => $h24   ] ),
+            'failed_today'=> $this->count( [ 'status' => 'failed', 'created_at >=' => $today ], 'id', false ),
+            'failed_24h'  => $this->count( [ 'status' => 'failed', 'created_at >=' => $h24   ], 'id', false ),
         ];
     }
 }

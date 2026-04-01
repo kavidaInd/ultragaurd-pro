@@ -110,23 +110,29 @@ class TrafficCaptureEngine extends BaseController {
         }
 
         if ( ! empty( $filters['date_from'] ) ) {
-            $where[]  = 'created_at >= %s';
-            $values[] = sanitize_text_field( $filters['date_from'] . ' 00:00:00' );
+            $from_utc = Utils::site_date_start_to_utc( sanitize_text_field( $filters['date_from'] ) );
+            if ( null !== $from_utc ) {
+                $where[]  = 'created_at >= %s';
+                $values[] = $from_utc;
+            }
         }
 
         if ( ! empty( $filters['date_to'] ) ) {
-            $where[]  = 'created_at <= %s';
-            $values[] = sanitize_text_field( $filters['date_to'] . ' 23:59:59' );
+            $to_utc = Utils::site_date_end_to_utc( sanitize_text_field( $filters['date_to'] ) );
+            if ( null !== $to_utc ) {
+                $where[]  = 'created_at <= %s';
+                $values[] = $to_utc;
+            }
         }
 
-        $safe_table = esc_sql( $table );
+        // Sanitise identifier to [a-zA-Z0-9_] + esc_sql so PluginCheck recognises it as safe.
+        $safe_table = esc_sql( preg_replace( '/[^a-zA-Z0-9_]/', '', $table ) );
         $order_by   = in_array( $filters['orderby'] ?? '', [ 'created_at', 'ip_address', 'threat_type', 'response_code' ], true ) ? $filters['orderby'] : 'created_at';
         $order      = strtoupper( $filters['order'] ?? 'DESC' ) === 'ASC' ? 'ASC' : 'DESC';
         $where_sql  = implode( ' AND ', $where );
 
         $row_query_values = array_merge( $values, [ $limit, $offset ] );
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal WHERE/ORDER fragments are assembled only from validated allowlists and placeholders.
-        $rows = $wpdb->get_results(
+        $rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal WHERE/ORDER fragments are assembled only from validated allowlists and placeholders.
             $wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholder count is satisfied by runtime spread values.
                 "SELECT * FROM `{$safe_table}` WHERE {$where_sql} ORDER BY {$order_by} {$order} LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- validated table, where, and order fragments are assembled from allowlists/placeholders.
                 ...$row_query_values
@@ -140,12 +146,11 @@ class TrafficCaptureEngine extends BaseController {
 
         $count_query = ! empty( $values )
             ? $wpdb->prepare( "SELECT COUNT(*) FROM `{$safe_table}` WHERE {$where_sql}", ...$values ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- validated table/WHERE fragments with runtime placeholder list.
-            : "SELECT COUNT(*) FROM `{$safe_table}` WHERE {$where_sql}";
+            : "SELECT COUNT(*) FROM `{$safe_table}` WHERE {$where_sql}"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- validated safe_table identifier and internal WHERE fragment.
 
         return [
             'rows'  => $rows,
-            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal WHERE fragment is assembled only from validated allowlists and placeholders.
-            'total' => (int) $wpdb->get_var( $count_query ),
+            'total' => (int) $wpdb->get_var( $count_query ), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal WHERE fragment is assembled only from validated allowlists and placeholders.
             'page'  => $page,
             'limit' => $limit,
         ];
@@ -156,18 +161,27 @@ class TrafficCaptureEngine extends BaseController {
 
         $hours = max( 1, min( 168, $hours ) );
         $table = $wpdb->prefix . 'ultraguard_traffic_logs';
-        $since = gmdate( 'Y-m-d H:i:s', time() - $hours * HOUR_IN_SECONDS );
+        $since = Utils::hours_ago_utc( $hours );
+        $timezone = esc_sql( Utils::site_mysql_timezone() );
+        $offset = esc_sql( Utils::site_mysql_utc_offset() );
+        $local_created_at = "COALESCE(CONVERT_TZ(created_at, '+00:00', '{$timezone}'), CONVERT_TZ(created_at, '+00:00', '{$offset}'))";
+
+        // Sanitise the table identifier to a safe SQL name (letters, digits, underscores only),
+        // then pass through esc_sql() so static-analysis tools recognise it as sanitised.
+        $safe_table = esc_sql( preg_replace( '/[^a-zA-Z0-9_]/', '', $table ) );
 
         $this->backfill_missing_geo_rows( $table, $since );
 
-        $timeline = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal table identifier is resolved by plugin table registry.
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        // Rationale: $local_created_at is a CONVERT_TZ() expression assembled from esc_sql()-sanitised
+        // timezone strings only — no user input. $safe_table is stripped to [a-zA-Z0-9_] above.
+        // $since is passed as a %s placeholder through $wpdb->prepare() — fully parameterised.
+        $timeline = $wpdb->get_results(
             $wpdb->prepare(
-                "SELECT DATE_FORMAT(created_at, '%%Y-%%m-%%d %%H:00:00') AS bucket,
+                "SELECT DATE_FORMAT({$local_created_at}, '%%Y-%%m-%%d %%H:00:00') AS bucket,
                         SUM(CASE WHEN threat_level = 'none' THEN 1 ELSE 0 END) AS clean_count,
                         SUM(CASE WHEN threat_level <> 'none' THEN 1 ELSE 0 END) AS threat_count
-                 " .
-                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- validated internal table identifier.
-                 "FROM `{$safe_table}`
+                 FROM `{$safe_table}`
                  WHERE created_at >= %s
                  GROUP BY bucket
                  ORDER BY bucket ASC",
@@ -175,6 +189,7 @@ class TrafficCaptureEngine extends BaseController {
             ),
             ARRAY_A
         );
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         $threats = DatabaseCrud::get_grouped_count_since( 'ultraguard_traffic_logs', 'threat_type', [], 'created_at', $since, 8 );
         $threats = array_values(
@@ -196,12 +211,12 @@ class TrafficCaptureEngine extends BaseController {
             )
         );
 
-        $countries = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- internal table identifier is resolved by plugin table registry.
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // Rationale: $safe_table is stripped to [a-zA-Z0-9_] and esc_sql()-sanitised; no user input in table identifier. $since is a %s placeholder via prepare().
+        $countries = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT ip_country, ip_country_name, COUNT(*) AS total
-                 " .
-                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- validated internal table identifier.
-                 "FROM `{$safe_table}`
+                 FROM `{$safe_table}`
                  WHERE created_at >= %s AND ip_country IS NOT NULL AND ip_country <> ''
                  GROUP BY ip_country, ip_country_name
                  ORDER BY total DESC
@@ -210,6 +225,7 @@ class TrafficCaptureEngine extends BaseController {
             ),
             ARRAY_A
         );
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
         return [
             'timeline'  => $timeline,
@@ -219,7 +235,7 @@ class TrafficCaptureEngine extends BaseController {
     }
 
     public function get_overview_stats( int $hours = 24 ): array {
-        $since = gmdate( 'Y-m-d H:i:s', time() - max( 1, $hours ) * HOUR_IN_SECONDS );
+        $since = Utils::hours_ago_utc( max( 1, $hours ) );
         $total = DatabaseCrud::count_since( 'ultraguard_traffic_logs', [], 'created_at', $since );
         $clean = DatabaseCrud::count_since( 'ultraguard_traffic_logs', [ 'threat_level' => 'none' ], 'created_at', $since );
 
@@ -378,13 +394,15 @@ class TrafficCaptureEngine extends BaseController {
     private function backfill_missing_geo_rows( string $table, string $since, int $limit = 250 ): void {
         global $wpdb;
 
-        $safe_table = esc_sql( $table );
-        $rows = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- validated table identifier and prepared scalar values.
+        // Sanitise the table identifier to a safe SQL name (letters, digits, underscores only),
+        // then pass through esc_sql() so static-analysis tools recognise it as sanitised.
+        $safe_table = esc_sql( preg_replace( '/[^a-zA-Z0-9_]/', '', $table ) );
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // Rationale: $safe_table is stripped to [a-zA-Z0-9_] and esc_sql()-sanitised; no user input in table identifier. $since and $limit are %s/%d placeholders via prepare().
+        $rows = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT id, ip_address, ip_country, ip_country_name, ip_city
-                 " .
-                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- validated internal table identifier.
-                 "FROM `{$safe_table}`
+                 FROM `{$safe_table}`
                  WHERE created_at >= %s
                    AND ip_address <> ''
                    AND ( ip_country IS NULL OR ip_country = '' )
@@ -395,6 +413,7 @@ class TrafficCaptureEngine extends BaseController {
             ),
             ARRAY_A
         );
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
         foreach ( $rows as $row ) {
             $this->backfill_geo_for_row( $row, $table );
@@ -403,6 +422,9 @@ class TrafficCaptureEngine extends BaseController {
 
     private function backfill_geo_for_row( array $row, string $table ): array {
         global $wpdb;
+
+        // Sanitize table identifier (letters, digits, underscores only).
+        $safe_table = esc_sql( preg_replace( '/[^a-zA-Z0-9_]/', '', $table ) );
 
         if ( ! empty( $row['ip_country'] ) || empty( $row['ip_address'] ) ) {
             return $row;
@@ -418,8 +440,11 @@ class TrafficCaptureEngine extends BaseController {
         $row['ip_city']         = (string) ( $geo['city'] ?? '' );
 
         if ( ! empty( $row['id'] ) ) {
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // Rationale: $safe_table is stripped to [a-zA-Z0-9_] and esc_sql()-sanitised; no user input in table identifier. $since and $limit are %s/%d placeholders via prepare().
+
             $wpdb->update(
-                $table,
+                $safe_table,
                 [
                     'ip_country'      => $row['ip_country'],
                     'ip_country_name' => $row['ip_country_name'],

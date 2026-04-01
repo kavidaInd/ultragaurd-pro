@@ -15,6 +15,7 @@
 
 namespace UltraguardPro\modules\firewall\ajax;
 
+use UltraguardPro\core\DatabaseCrud;
 use UltraguardPro\Plugin;
 use UltraguardPro\support\AjaxResponseBuilder;
 
@@ -531,17 +532,26 @@ class FirewallAjax {
 
     public function handle_get_stats(): void {
         $this->cap();
-        $blocked = $this->t( 'blocked_requests' );
         $logs    = $this->t( 'firewall_logs' );
+        $traffic = $this->t( 'traffic_logs' );
         $bl      = $this->t( 'ip_blacklist' );
+        $today   = \UltraguardPro\core\Utils::site_day_start_utc();
+        $h24     = \UltraguardPro\core\Utils::hours_ago_utc( 24 );
+        $requests_chart = $traffic
+            ? $traffic->get_chart_data( 'created_at', 'id', 'hour', [ 'created_at >=' => $h24 ], 24, 'COUNT', false )
+            : ( $logs ? $logs->get_chart_data( 'created_at', 'id', 'hour', [ 'created_at >=' => $h24 ], 24, 'COUNT', false ) : [ 'labels' => [], 'data' => [] ] );
+        $action_breakdown = $logs
+            ? $logs->get_pie_chart_data( 'action', 'id', 'COUNT', [], 5, false )
+            : [ 'labels' => [], 'data' => [], 'colors' => [], 'raw' => [] ];
         AjaxResponseBuilder::make()
 			->success()
-			->addData( 'total_blocked_today', $blocked->count( [ 'created_at >=' => gmdate( 'Y-m-d 00:00:00' ) ] ) )
-			->addData( 'total_blocked_24h', $blocked->count( [ 'created_at >=' => gmdate( 'Y-m-d H:i:s', strtotime( '-24 hours' ) ) ] ) )
-			->addData( 'active_blacklist', $bl->count( [ 'is_active' => 1 ] ) )
-			->addData( 'top_blocked_ips', $blocked->get_top_blocked_ips( 5 ) )
-			->addData( 'requests_chart', $logs->get_chart_data( 'created_at', 'id', 'hour', [], 24 ) )
-			->addData( 'action_breakdown', $logs->get_pie_chart_data( 'action', 'id', 'COUNT', [], 5 ) )
+			->addData( 'total_blocked_today', $this->get_blocked_event_count_since( $today ) )
+			->addData( 'total_blocked_24h', $this->get_blocked_event_count_since( $h24 ) )
+			->addData( 'active_blacklist', $bl ? $bl->count( [ 'is_active' => 1 ], 'id', false ) : 0 )
+			->addData( 'top_blocked_ips', $this->get_top_blocked_ips( 5, 24 ) )
+			->addData( 'requests_chart', $requests_chart )
+			->addData( 'blocked_chart', $this->get_blocked_chart_data( $h24 ) )
+			->addData( 'action_breakdown', $action_breakdown )
 			->send();
     }
 
@@ -551,13 +561,17 @@ class FirewallAjax {
 
     public function handle_refresh_stats(): void {
         $this->cap();
-        $today = gmdate( 'Y-m-d 00:00:00' );
+        $today = \UltraguardPro\core\Utils::site_day_start_utc();
+        $h24   = \UltraguardPro\core\Utils::hours_ago_utc( 24 );
+        $h1    = \UltraguardPro\core\Utils::hours_ago_utc( 1 );
         AjaxResponseBuilder::make()
 			->success( __( 'Stats refreshed', 'ultraguard-security-suite' ) )
-			->addData( 'blocked_today', ( $t = $this->t( 'blocked_requests' ) ) ? $t->count( [ 'created_at >=' => $today ] ) : 0 )
-			->addData( 'requests_today', ( $t = $this->t( 'firewall_logs' ) )    ? $t->count( [ 'created_at >=' => $today ] )  : 0 )
-			->addData( 'active_rules', ( $t = $this->t( 'firewall_rules' ) )   ? $t->count( [ 'is_active' => 1 ] )           : 0 )
-			->addData( 'blacklisted_ips', ( $t = $this->t( 'ip_blacklist' ) )     ? $t->count( [ 'is_active' => 1 ] )           : 0 )
+			->addData( 'blocked_today', $this->get_blocked_event_count_since( $today ) )
+			->addData( 'blocked_24h', $this->get_blocked_event_count_since( $h24 ) )
+			->addData( 'blocked_1h', $this->get_blocked_event_count_since( $h1 ) )
+			->addData( 'requests_today', $this->get_request_count_since( $today ) )
+			->addData( 'active_rules', ( $t = $this->t( 'firewall_rules' ) ) ? $t->count( [ 'is_active' => 1 ], 'id', false ) : 0 )
+			->addData( 'blacklisted_ips', ( $t = $this->t( 'ip_blacklist' ) ) ? $t->count( [ 'is_active' => 1 ], 'id', false ) : 0 )
 			->addNotification( __( 'Stats refreshed', 'ultraguard-security-suite' ), 'success' )
 			->send();
     }
@@ -1915,15 +1929,16 @@ class FirewallAjax {
             return;
         }
 
-        $today = gmdate( 'Y-m-d 00:00:00' );
+        $today = \UltraguardPro\core\Utils::site_day_start_utc();
 
-        $logs_tbl    = $this->t( 'firewall_logs' );
-        $rules_tbl   = $this->t( 'firewall_rules' );
-        $blocked_tbl = $this->t( 'ip_blacklist' );
+        $logs_tbl         = $this->t( 'firewall_logs' );
+        $rules_tbl        = $this->t( 'firewall_rules' );
+        $blocked_tbl      = $this->t( 'ip_blacklist' );
+        $blocked_reqs_tbl = $this->t( 'blocked_requests' );
 
-        $blocked_today = $logs_tbl   ? (int) $logs_tbl->count( [ 'action' => 'blocked', 'created_at >=' => $today ] ) : 0;
-        $blocked_total = $blocked_tbl ? (int) $blocked_tbl->count( [ 'is_active' => 1 ] ) : 0;
-        $active_rules  = $rules_tbl  ? (int) $rules_tbl->count( [ 'is_active' => 1 ] ) : 0;
+        $blocked_today = $this->get_blocked_event_count_since( $today );
+        $blocked_total = $blocked_tbl ? (int) $blocked_tbl->count( [ 'is_active' => 1 ], 'id', false ) : 0;
+        $active_rules  = $rules_tbl  ? (int) $rules_tbl->count( [ 'is_active' => 1 ], 'id', false ) : 0;
 
         $top_ip = '';
         if ( $logs_tbl && method_exists( $logs_tbl, 'get_top_ips' ) ) {
@@ -1933,7 +1948,7 @@ class FirewallAjax {
 
         $recent_blocks = [];
         if ( $logs_tbl && method_exists( $logs_tbl, 'get_recent' ) ) {
-            $recent_blocks = array_slice( (array) $logs_tbl->get_recent( 5 ), 0, 5 );
+            $recent_blocks = array_slice( (array) $logs_tbl->get_recent( 5, 'created_at', [], false ), 0, 5 );
         }
 
         $fw_status = $active_rules > 0 ? 'active' : 'inactive';
@@ -1951,6 +1966,77 @@ class FirewallAjax {
             ->updateText( '#ultraguard-fw-rt-blocked-total', (string) $blocked_total )
             ->updateText( '#ultraguard-fw-rt-active-rules',  (string) $active_rules )
             ->send();
+    }
+
+    private function get_blocked_event_count_since( string $since ): int {
+        if ( $this->t( 'firewall_logs' ) ) {
+            return DatabaseCrud::count_since(
+                'ultraguard_firewall_logs',
+                [ 'action' => 'blocked' ],
+                'created_at',
+                $since
+            );
+        }
+
+        return $this->t( 'blocked_requests' )
+            ? DatabaseCrud::count_since( 'ultraguard_blocked_requests', [], 'created_at', $since )
+            : 0;
+    }
+
+    private function get_request_count_since( string $since ): int {
+        if ( $this->t( 'traffic_logs' ) ) {
+            return DatabaseCrud::count_since( 'ultraguard_traffic_logs', [], 'created_at', $since );
+        }
+
+        return $this->t( 'firewall_logs' )
+            ? DatabaseCrud::count_since( 'ultraguard_firewall_logs', [], 'created_at', $since )
+            : 0;
+    }
+
+    private function get_top_blocked_ips( int $limit = 5, int $since_hours = 24 ): array {
+        $since  = \UltraguardPro\core\Utils::hours_ago_utc( $since_hours );
+        $logs_t = $this->t( 'firewall_logs' );
+
+        if ( $logs_t ) {
+            $results = $logs_t->get_top_records(
+                'ip_address',
+                'id',
+                'COUNT',
+                $limit,
+                [ 'action' => 'blocked', 'created_at >=' => $since ],
+                false
+            );
+
+            if ( ! empty( $results['raw'] ) && is_array( $results['raw'] ) ) {
+                return $results['raw'];
+            }
+        }
+
+        $blocked_t = $this->t( 'blocked_requests' );
+
+        return $blocked_t ? $blocked_t->get_top_blocked_ips( $limit, $since_hours ) : [];
+    }
+
+    private function get_blocked_chart_data( string $since ): array {
+        $logs_t = $this->t( 'firewall_logs' );
+
+        if ( $logs_t ) {
+            return $logs_t->get_chart_data(
+                'created_at',
+                'id',
+                'hour',
+                [ 'action' => 'blocked', 'created_at >=' => $since ],
+                24,
+                'COUNT',
+                false
+            );
+        }
+
+        $blocked_t = $this->t( 'blocked_requests' );
+
+        return $blocked_t
+            ? $blocked_t->get_chart_data( 'created_at', 'id', 'hour', [ 'created_at >=' => $since ], 24, 'COUNT', false )
+            : [ 'labels' => [], 'data' => [] ];
     }
 
 }

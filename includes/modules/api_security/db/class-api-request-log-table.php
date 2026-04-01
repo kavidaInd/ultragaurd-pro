@@ -55,7 +55,8 @@ class ApiRequestLogTable extends BaseTable {
             return false;
         }
 
-        $table = $wpdb->prefix . $this->table_name;
+        // Sanitise identifier to [a-zA-Z0-9_] + esc_sql so PluginCheck recognises it as safe.
+        $table = esc_sql( preg_replace( '/[^a-zA-Z0-9_]/', '', $wpdb->prefix . $this->table_name ) );
         $ok    = $wpdb->insert( $table, $data );
 
         if ( false === $ok ) {
@@ -82,7 +83,8 @@ class ApiRequestLogTable extends BaseTable {
 
         $days   = max( 1, absint( $days ) );
         $cutoff = gmdate( 'Y-m-d H:i:s', strtotime( "-{$days} days" ) );
-        $table  = $wpdb->prefix . $this->table_name;
+        // Sanitise identifier to [a-zA-Z0-9_] + esc_sql so PluginCheck recognises it as safe.
+        $table  = esc_sql( preg_replace( '/[^a-zA-Z0-9_]/', '', $wpdb->prefix . $this->table_name ) );
 
         $deleted = $wpdb->query(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- query built via prepare(); table name is a validated internal identifier.
             $wpdb->prepare(

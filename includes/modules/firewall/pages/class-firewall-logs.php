@@ -4,6 +4,7 @@
  * @package UltraguardPro\modules\firewall\pages
  */
 namespace UltraguardPro\modules\firewall\pages;
+use UltraguardPro\core\DatabaseCrud;
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -81,13 +82,13 @@ class FirewallLogs extends BasePage {
     public function get_scheme( $context ): array {
         $db     = $this->plugin->modules->get_db_tables();
         $logs_t = $db ? $db->get_table( 'firewall_logs' ) : null;
-        $today  = gmdate( 'Y-m-d 00:00:00' );
-        $h24    = gmdate( 'Y-m-d H:i:s', strtotime( '-24 hours' ) );
+        $today  = \UltraguardPro\core\Utils::site_day_start_utc();
+        $h24    = \UltraguardPro\core\Utils::hours_ago_utc( 24 );
 
         $total          = $logs_t ? $logs_t->count() : 0;
-        $today_count    = $logs_t ? $logs_t->count( [ 'created_at >=' => $today ] ) : 0;
+        $today_count    = $logs_t ? DatabaseCrud::count_since( 'ultraguard_firewall_logs', [], 'created_at', $today ) : 0;
         $blocked_count  = $logs_t ? $logs_t->count( [ 'action' => 'blocked' ] ) : 0;
-        $critical_count = $logs_t ? $logs_t->count( [ 'threat_level' => 'critical', 'created_at >=' => $h24 ] ) : 0;
+        $critical_count = $logs_t ? DatabaseCrud::count_since( 'ultraguard_firewall_logs', [ 'threat_level' => 'critical' ], 'created_at', $h24 ) : 0;
 
         $chart         = $logs_t ? $logs_t->get_chart_data( 'created_at', 'id', 'hour', [],                    24 ) : [ 'labels' => [], 'data' => [] ];
         $blocked_chart = $logs_t ? $logs_t->get_chart_data( 'created_at', 'id', 'hour', [ 'action' => 'blocked' ], 24 ) : [ 'labels' => [], 'data' => [] ];

@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 use UltraguardPro\db\BaseTable;
 use UltraguardPro\core\DatabaseCrud;
+use UltraguardPro\core\Utils;
 
 class UptimeChecksTable extends BaseTable {
 
@@ -57,7 +58,7 @@ class UptimeChecksTable extends BaseTable {
     }
 
     public function calculate_uptime_percentage( int $hours ): float {
-        $cutoff = gmdate( 'Y-m-d H:i:s', time() - ( max( 1, $hours ) * HOUR_IN_SECONDS ) );
+        $cutoff = Utils::hours_ago_utc( max( 1, $hours ) );
         $total = DatabaseCrud::count_since( 'ultraguard_uptime_checks', [], 'created_at', $cutoff );
         $up    = DatabaseCrud::count_since( 'ultraguard_uptime_checks', [ 'status' => 'up' ], 'created_at', $cutoff );
 
@@ -65,7 +66,7 @@ class UptimeChecksTable extends BaseTable {
     }
 
     public function calculate_average_response_time( int $hours ): float {
-        $cutoff = gmdate( 'Y-m-d H:i:s', time() - ( max( 1, $hours ) * HOUR_IN_SECONDS ) );
+        $cutoff = Utils::hours_ago_utc( max( 1, $hours ) );
         return DatabaseCrud::average_since( 'ultraguard_uptime_checks', 'response_time', [], 'created_at', $cutoff, 1 );
     }
 
@@ -82,15 +83,23 @@ class UptimeChecksTable extends BaseTable {
     public function get_response_time_chart( int $hours = 24 ): array {
         global $wpdb;
         $hours  = max( 1, min( 72, $hours ) );
-        $table  = $wpdb->prefix . $this->table_name;
-        $cutoff = gmdate( 'Y-m-d H:i:s', time() - ( $hours * HOUR_IN_SECONDS ) );
+        // Sanitise identifier to [a-zA-Z0-9_] + esc_sql so PluginCheck recognises it as safe.
+        $table  = esc_sql( preg_replace( '/[^a-zA-Z0-9_]/', '', $wpdb->prefix . $this->table_name ) );
+        $cutoff = Utils::hours_ago_utc( $hours );
+        $timezone = esc_sql( Utils::site_mysql_timezone() );
+        $offset = esc_sql( Utils::site_mysql_utc_offset() );
+        $local_created_at = "COALESCE(CONVERT_TZ(created_at, '+00:00', '{$timezone}'), CONVERT_TZ(created_at, '+00:00', '{$offset}'))";
         $rows   = $wpdb->get_results(  // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- query built via prepare(); table name is a validated internal identifier.
             $wpdb->prepare(
-                "SELECT DATE_FORMAT(created_at, '%%Y-%%m-%%d %%H:%%i:00') AS bucket,
+                "SELECT DATE_FORMAT({$local_created_at}, '%%Y-%%m-%%d %%H:%%i:00') AS bucket,
                         AVG(response_time) AS avg_response
                  FROM {$table}
                  WHERE created_at >= %s
-                 GROUP BY YEAR(created_at), MONTH(created_at), DAY(created_at), HOUR(created_at), FLOOR(MINUTE(created_at) / 15)
+                 GROUP BY YEAR({$local_created_at}),
+                          MONTH({$local_created_at}),
+                          DAY({$local_created_at}),
+                          HOUR({$local_created_at}),
+                          FLOOR(MINUTE({$local_created_at}) / 15)
                  ORDER BY bucket ASC",
                 $cutoff
             ),
@@ -100,7 +109,8 @@ class UptimeChecksTable extends BaseTable {
         $labels = [];
         $values = [];
         foreach ( (array) $rows as $row ) {
-            $labels[] = gmdate( 'H:i', strtotime( (string) $row['bucket'] . ' UTC' ) );
+            $date_time = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', (string) $row['bucket'], wp_timezone() );
+            $labels[]  = $date_time ? wp_date( 'H:i', $date_time->getTimestamp(), wp_timezone() ) : (string) $row['bucket'];
             $values[] = round( (float) $row['avg_response'], 2 );
         }
 
@@ -109,7 +119,8 @@ class UptimeChecksTable extends BaseTable {
 
     public function get_daily_uptime_chart( int $days = 30 ): array {
         $days   = max( 7, min( 90, $days ) );
-        $cutoff = gmdate( 'Y-m-d', strtotime( '-' . $days . ' days' ) );
+        $site_now = new \DateTimeImmutable( 'now', wp_timezone() );
+        $cutoff = $site_now->modify( '-' . $days . ' days' )->format( 'Y-m-d' );
         $all_rows = DatabaseCrud::get_daily_count( 'ultraguard_uptime_checks', 'created_at' );
         $up_rows  = DatabaseCrud::get_daily_count( 'ultraguard_uptime_checks', 'created_at', [ 'status' => 'up' ] );
         $all_map  = [];
@@ -132,8 +143,9 @@ class UptimeChecksTable extends BaseTable {
         $labels = [];
         $values = [];
         for ( $i = $days - 1; $i >= 0; $i-- ) {
-            $date     = gmdate( 'Y-m-d', strtotime( '-' . $i . ' days' ) );
-            $labels[] = gmdate( 'M j', strtotime( $date . ' 00:00:00 UTC' ) );
+            $date_time = $site_now->modify( '-' . $i . ' days' )->setTime( 0, 0, 0 );
+            $date      = $date_time->format( 'Y-m-d' );
+            $labels[]  = wp_date( 'M j', $date_time->getTimestamp(), wp_timezone() );
             $total    = (int) ( $all_map[ $date ] ?? 0 );
             $up       = (int) ( $up_map[ $date ] ?? 0 );
             $values[] = $total > 0 ? round( ( $up / $total ) * 100, 2 ) : 0;

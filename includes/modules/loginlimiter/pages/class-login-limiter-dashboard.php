@@ -33,11 +33,11 @@ class LoginLimiterDashboard extends BasePage {
         $sess = $db ? $db->get_table( 'user_sessions' )          : null;
         $bl   = $db ? $db->get_table( 'll_blocked_ips' )         : null;
 
-        $today = gmdate( 'Y-m-d 00:00:00' );
+        $today = \UltraguardPro\core\Utils::site_day_start_utc();
 
-        $failed_today   = $att  ? $att->count( [ 'status' => 'failed',  'created_at >=' => $today ] ) : 0;
-        $success_today  = $att  ? $att->count( [ 'status' => 'success', 'created_at >=' => $today ] ) : 0;
-        $active_lockouts= $lo   ? $lo->count( [ 'is_active' => 1 ] )                                   : 0;
+        $failed_today   = $att  ? $att->count( [ 'status' => 'failed',  'created_at >=' => $today ], 'id', false ) : 0;
+        $success_today  = $att  ? $att->count( [ 'status' => 'success', 'created_at >=' => $today ], 'id', false ) : 0;
+        $active_lockouts= $lo   ? $lo->count( [ 'is_active' => 1 ], 'id', false )                                   : 0;
         $active_sessions= $sess ? $sess->count()                                                        : 0;
         $blocked_ips    = $bl   ? $bl->count(  [ 'is_active' => 1 ] )                                  : 0;
 
