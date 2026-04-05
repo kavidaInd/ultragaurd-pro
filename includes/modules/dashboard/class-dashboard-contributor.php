@@ -211,10 +211,10 @@ class DashboardContributor {
             do_action( 'ultraguard_dashboard_register_recommendation', [
                 'id'       => 'rec-upgrade-pro',
                 'icon'     => 'dashicons-awards',
-                'title'    => __( 'Upgrade to Pro for zero-day protection', 'ultraguard-security-suite' ),
-                'detail'   => __( 'Pro users get malware signatures, IP blacklists, and firewall rules the moment they\'re published — zero delay. Free users receive updates within 24 hours.', 'ultraguard-security-suite' ),
+                'title'    => __( 'Enable UltraGuard Cloud for zero-day protection', 'ultraguard-security-suite' ),
+                'detail'   => __( 'UltraGuard Cloud delivers malware signatures, IP blacklists, and firewall rules the moment they\'re published. Free sites receive delayed packages on the standard service tier.', 'ultraguard-security-suite' ),
                 'action'   => [
-                    'label' => __( 'Compare Free vs Pro →', 'ultraguard-security-suite' ),
+                    'label' => __( 'Compare Free vs Cloud →', 'ultraguard-security-suite' ),
                     'url'   => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=upgrade' ),
                 ],
                 'priority' => 1,

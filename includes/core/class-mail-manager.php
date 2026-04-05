@@ -897,7 +897,7 @@ class MailManager {
         }
 
         $site = get_bloginfo('name');
-        $subject = sprintf('[%s] 🚀 Upgrade to UltraGuard Pro — Real-Time Protection', $site);
+        $subject = sprintf('[%s] Enable UltraGuard Cloud — Faster Protection Updates', $site);
         $html = self::make()->build_promotion_html($promo_data);
 
         return self::make()
@@ -1838,7 +1838,7 @@ class MailManager {
             "You're on the Free plan — malware, antivirus & firewall definitions arrive within 24 hours."
         );
 
-        $cta_label = esc_html($data['cta_label'] ?? '🚀 Upgrade to Pro — See Plans');
+        $cta_label = esc_html($data['cta_label'] ?? '☁ Explore UltraGuard Cloud Plans');
 
         // Features
         $features = $data['features'] ?? [
@@ -1954,7 +1954,7 @@ class MailManager {
                 <a href="%s"
                    style="display:inline-block;background:#4f46e5;color:#fff;font-weight:700;
                           font-size:15px;padding:13px 40px;border-radius:6px;
-                          text-decoration:none;letter-spacing:.3px;">Upgrade to Pro Now</a>
+                           text-decoration:none;letter-spacing:.3px;">Explore Cloud Plans</a>
                 <p style="margin:12px 0 0;font-size:12px;color:#94a3b8;">
                     Questions? Reply to this email or visit
                     <a href="https://ultraguard.net" style="color:#4f46e5;text-decoration:none;">ultraguard.net</a>

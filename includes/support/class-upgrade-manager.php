@@ -399,7 +399,7 @@ final class UpgradeManager {
      * Build a small contextual inline hint — shown inside a card or settings section.
      *
      * Returns an `alert-box` scheme component (works inside card 'data' arrays).
-     * Returns an empty array if the user is Pro (nothing to show).
+     * Returns an empty array if the user already has a paid cloud plan.
      *
      * @param  string $feature_key  Key from self::features()
      * @param  mixed  $context      Optional extra sentence or structured context for this specific location
@@ -427,14 +427,14 @@ final class UpgradeManager {
             'alert_type' => 'info',
             'title'      => sprintf(
                 /* translators: %s: feature label */
-                __( '✨ %s — Pro Feature', 'ultraguard-security-suite' ),
+                __( '✨ %s — Cloud Feature', 'ultraguard-security-suite' ),
                 $feature['label']
             ),
             'message'    => $message,
             'actions'    => [
                 [
                     'type'         => 'button',
-                    'text'         => __( 'See What\'s Included in Pro →', 'ultraguard-security-suite' ),
+                    'text'         => __( 'See Cloud Plan Options →', 'ultraguard-security-suite' ),
                     'button_style' => 'secondary',
                     'url'          => $upgrade_url,
                 ],
@@ -460,7 +460,7 @@ final class UpgradeManager {
         if ( ! $feature ) {
             return [
                 'type'  => 'card',
-                'title' => __( 'Pro Feature', 'ultraguard-security-suite' ),
+                'title' => __( 'Cloud Feature', 'ultraguard-security-suite' ),
                 'data'  => [
                     [
                         'type'       => 'alert-box',

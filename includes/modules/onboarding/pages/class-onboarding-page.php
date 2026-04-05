@@ -227,12 +227,12 @@ class OnboardingPage {
         <div class="ug-wpane<?php echo esc_attr( $cur_step === 5 ? ' active' : '' ); ?>" id="ug-pane-5">
             <div class="ug-wizard-card-header">
                 <div class="ug-step-title"><span class="ug-card-title-icon"><span class="dashicons dashicons-admin-network"></span></span><?php esc_html_e( 'Activate Your Licence', 'ultraguard-security-suite' ); ?></div>
-                <p class="ug-step-subtitle"><?php esc_html_e( 'Enter your licence key to unlock Pro features and receive real-time security updates.', 'ultraguard-security-suite' ); ?></p>
+                <p class="ug-step-subtitle"><?php esc_html_e( 'Enter your plan key to connect hosted services and receive the freshest security updates.', 'ultraguard-security-suite' ); ?></p>
             </div>
             <div class="ug-wizard-card-body">
                 <div class="ug-upgrade-hero">
-                    <span class="ug-pill ug-pill-primary" style="margin-bottom:10px;"><?php esc_html_e( 'PRO', 'ultraguard-security-suite' ); ?></span>
-                    <h3><?php esc_html_e( 'Upgrade to UltraGuard Pro', 'ultraguard-security-suite' ); ?></h3>
+                    <span class="ug-pill ug-pill-primary" style="margin-bottom:10px;"><?php esc_html_e( 'CLOUD', 'ultraguard-security-suite' ); ?></span>
+                    <h3><?php esc_html_e( 'Explore UltraGuard Cloud', 'ultraguard-security-suite' ); ?></h3>
                     <p><?php esc_html_e( 'Get real-time threat intelligence, priority support, and instant security updates the moment new threats are discovered.', 'ultraguard-security-suite' ); ?></p>
                     <div class="ug-upgrade-feats">
                         <div class="ug-upgrade-feat"><?php esc_html_e( 'Real-time update feed', 'ultraguard-security-suite' ); ?></div>

@@ -32,7 +32,7 @@ class FeedSyncEngine extends BaseController {
         ];
 
         $api_key = trim( (string) $this->plugin->settings->get_option( 'ip_intelligence_abuseipdb_api_key', '' ) );
-        if ( $api_key ) {
+        if ( $api_key || $this->plugin->license_tier->can_access_ip_proxy() ) {
             $summary['abuseipdb'] = $this->sync_abuseipdb( $api_key );
         }
 
@@ -55,7 +55,17 @@ class FeedSyncEngine extends BaseController {
         return $summary;
     }
 
-    public function sync_abuseipdb( string $api_key ): int {
+    public function sync_abuseipdb( string $api_key = '' ): int {
+        $api_key = trim( $api_key );
+
+        if ( '' === $api_key && $this->plugin->license_tier->can_access_ip_proxy() ) {
+            return $this->sync_abuseipdb_proxy_feed();
+        }
+
+        if ( '' === $api_key ) {
+            return 0;
+        }
+
         $response = SecureRemoteTransport::request_json( 'GET', 'https://api.abuseipdb.com/api/v2/blacklist?confidenceMinimum=75&limit=10000', [
             'timeout' => 20,
             'headers' => [
@@ -84,6 +94,43 @@ class FeedSyncEngine extends BaseController {
                 'expires_at'      => null,
                 'last_seen_at'    => current_time( 'mysql', true ),
                 'reports_count'   => absint( $row['totalReports'] ?? 0 ),
+            ] ) ) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    private function sync_abuseipdb_proxy_feed(): int {
+        $sync = LicenseInfo::instance()->syncBlacklist();
+        if ( $sync->failed() ) {
+            return 0;
+        }
+
+        $blacklist = (array) LicenseInfo::instance()->getBlacklist();
+        if ( empty( $blacklist ) ) {
+            return 0;
+        }
+
+        $count = 0;
+        foreach ( $blacklist as $ip_address ) {
+            $ip_address = sanitize_text_field( (string) $ip_address );
+            if ( '' === $ip_address ) {
+                continue;
+            }
+
+            if ( $this->upsert_feed_record( [
+                'ip_address'      => $ip_address,
+                'ip_type'         => str_contains( $ip_address, ':' ) ? 'ipv6' : 'ipv4',
+                'threat_category' => 'abuse',
+                'confidence'      => 85,
+                'source'          => 'abuseipdb',
+                'country_code'    => '',
+                'is_active'       => 1,
+                'expires_at'      => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ),
+                'last_seen_at'    => current_time( 'mysql', true ),
+                'reports_count'   => 1,
             ] ) ) {
                 $count++;
             }
@@ -266,8 +313,9 @@ class FeedSyncEngine extends BaseController {
         ];
     }
 
-    public function lookup_ip_abuse_score( string $ip, string $api_key, bool $allow_remote = true ): array {
+    public function lookup_ip_abuse_score( string $ip, string $api_key = '', bool $allow_remote = true ): array {
         $ip = sanitize_text_field( $ip );
+        $api_key = trim( $api_key );
         $cache_table = $this->getTable( 'ip_reputation_cache' );
         $cached      = $this->get_cached_lookup_result( $ip );
 
@@ -279,7 +327,11 @@ class FeedSyncEngine extends BaseController {
             return $this->empty_lookup_result( $ip );
         }
 
-        if ( '' === trim( $api_key ) && $this->plugin->license_tier->can_access_ip_proxy() ) {
+        if ( '' === $api_key && ! $this->plugin->license_tier->can_access_ip_proxy() ) {
+            return $this->empty_lookup_result( $ip );
+        }
+
+        if ( '' === $api_key && $this->plugin->license_tier->can_access_ip_proxy() ) {
             $remote = LicenseInfo::instance()->checkIp( $ip )->getResult();
             if ( is_array( $remote ) && ! empty( $remote ) ) {
                 $result = [
@@ -386,7 +438,7 @@ class FeedSyncEngine extends BaseController {
 
         if ( $this->plugin->settings->get_option( 'ip_intelligence_block_tor', false ) || $this->plugin->settings->get_option( 'ip_intelligence_block_vpn', false ) ) {
             $api_key = trim( (string) $this->plugin->settings->get_option( 'ip_intelligence_abuseipdb_api_key', '' ) );
-            if ( $api_key ) {
+            if ( $api_key || $this->plugin->license_tier->can_access_ip_proxy() ) {
                 $live = $this->lookup_ip_abuse_score( $ip, $api_key, false );
                 if ( ! empty( $live['cached'] ) ) {
                     if ( $this->plugin->settings->get_option( 'ip_intelligence_block_tor', false ) && ! empty( $live['is_tor'] ) ) {

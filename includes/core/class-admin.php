@@ -1220,13 +1220,13 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
         <div class="ultraguard-sidebar-upgrade-cta">
             <div class="ultraguard-sidebar-upgrade-content">
                 <span class="dashicons dashicons-awards ug-cta-icon" aria-hidden="true"></span>
-                <h4><?php esc_html_e( 'UltraGuard Pro', 'ultraguard-security-suite' ); ?></h4>
+                <h4><?php esc_html_e( 'UltraGuard Cloud', 'ultraguard-security-suite' ); ?></h4>
                 <p>
                     <?php
                     echo esc_html(
                         sprintf(
                             /* translators: %d: number of days intelligence updates are delayed on the free plan. */
-                            esc_html__( 'Threat updates delayed %d days on Free. Pro gets them instantly.', 'ultraguard-security-suite' ),
+                            esc_html__( 'Threat updates are delayed by %d days on free sites. UltraGuard Cloud delivers the freshest protection packages first.', 'ultraguard-security-suite' ),
                             $delay_days
                         )
                     );
@@ -1234,7 +1234,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                 </p>
                 <div class="ug-cta-buttons">
                     <a href="<?php echo esc_url( $compare_url ); ?>" class="ug-cta-btn ug-cta-btn-primary">
-                        <?php esc_html_e( 'See What\'s in Pro', 'ultraguard-security-suite' ); ?>
+                        <?php esc_html_e( 'View Cloud Features', 'ultraguard-security-suite' ); ?>
                     </a>
                     <a href="<?php echo esc_url( $external_url ); ?>" target="_blank" rel="noopener noreferrer" class="ug-cta-btn ug-cta-btn-link">
                         <?php esc_html_e( 'View pricing ↗', 'ultraguard-security-suite' ); ?>
@@ -1284,7 +1284,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                             );
                             ?>
                             <a href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" class="ultraguard-upgrade-link">
-                                <?php esc_html_e( 'Upgrade to UltraGuard Pro', 'ultraguard-security-suite' ); ?>
+                                <?php esc_html_e( 'Enable UltraGuard Cloud', 'ultraguard-security-suite' ); ?>
                             </a>
                             <?php esc_html_e( 'for real-time updates and priority threat response.', 'ultraguard-security-suite' ); ?>
                         </p>
@@ -1294,7 +1294,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                 <div class="ultraguard-footer-actions">
                     <a href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" class="button button-primary">
                         <span class="dashicons dashicons-arrow-up-alt"></span>
-                        <?php esc_html_e( 'Upgrade Now', 'ultraguard-security-suite' ); ?>
+                        <?php esc_html_e( 'Explore Cloud Plans', 'ultraguard-security-suite' ); ?>
                     </a>
                     <button type="button" class="button button-link ultraguard-dismiss-footer" id="ultraguard-dismiss-footer">
                         <span class="dashicons dashicons-no-alt"></span>
@@ -1814,7 +1814,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
                 'loading'  => __( 'Loading...', 'ultraguard-security-suite' ),
                 'error'    => __( 'An error occurred', 'ultraguard-security-suite' ),
                 'success'  => __( 'Success!', 'ultraguard-security-suite' ),
-                'upgrade'  => __( 'Upgrade to Pro', 'ultraguard-security-suite' ),
+            'upgrade'  => __( 'Explore Cloud Plans', 'ultraguard-security-suite' ),
                 'dismiss'  => __( 'Dismiss for 7 days', 'ultraguard-security-suite' ),
                 'scanning' => __( 'Scanning…', 'ultraguard-security-suite' ),
                 'run_scan' => __( 'Run Scan', 'ultraguard-security-suite' ),

@@ -1,20 +1,20 @@
 <?php
 /**
- * UpgradePage — The dedicated Pro upgrade comparison page.
+ * UpgradePage — The dedicated cloud-plan comparison page.
  *
  * Shown via `?ug_page=upgrade`. Visible to ALL users (free and pro alike).
  * For pro users it becomes a "Your Plan" summary page instead.
  *
  * Layout (free users):
  *   1. Header  — "You're on the Free plan" + security score with gap
- *   2. Comparison table — feature-by-feature Free vs Pro
- *   3. Why Pro cards — 3 benefit cards (speed, intelligence, peace of mind)
+ *   2. Comparison table — feature-by-feature Free vs cloud plans
+ *   3. Why upgrade cards — 3 benefit cards (speed, intelligence, peace of mind)
  *   4. Testimonials panel — social proof (generic, no real names needed)
  *   5. FAQ accordion
  *   6. Upgrade CTA card — prominent button linking to the website
  *
  * Layout (pro users):
- *   1. Header — "You're on Pro" celebration
+ *   1. Header — "You're on a cloud plan" celebration
  *   2. What you have — current plan feature list
  *   3. What's coming — roadmap teaser
  *
@@ -54,8 +54,8 @@ class UpgradePage extends BasePage {
             'page_slug' => 'upgrade',
 
             'header' => [
-                'title'    => __( 'Upgrade to UltraGuard Pro', 'ultraguard-security-suite' ),
-                'subtitle' => __( 'You\'re on the Free plan. Everything below shows you exactly what you\'ll unlock — no surprises, no pressure. Prices are set on our website when you\'re ready.', 'ultraguard-security-suite' ),
+                'title'    => __( 'Explore UltraGuard Cloud Plans', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'You\'re on the Free plan. Everything below shows you exactly what hosted intelligence, automation, and saved history add on top of the local protections already running on your site.', 'ultraguard-security-suite' ),
                 'badge'    => [
                     'text'       => __( 'Free Plan', 'ultraguard-security-suite' ),
                     'badge_type' => 'warning',
@@ -82,7 +82,7 @@ class UpgradePage extends BasePage {
                     'message'    => __( 'Your malware signatures, threat IP blacklist, firewall rules, and vulnerability database are delivered within 24 hours of publication. Pro users get updates the instant they\'re released — zero delay.', 'ultraguard-security-suite' ),
                     'actions'    => [ [
                         'type'         => 'button',
-                        'text'         => __( 'Fix This — Upgrade to Pro', 'ultraguard-security-suite' ),
+                        'text'         => __( 'Explore Cloud Plans', 'ultraguard-security-suite' ),
                         'button_style' => 'primary',
                         'url'          => UpgradeManager::EXTERNAL_UPGRADE_URL,
                         'target'       => '_blank',
@@ -92,7 +92,7 @@ class UpgradePage extends BasePage {
                 // ── Feature comparison table ──────────────────────────────────
                 [
                     'type'  => 'card',
-                    'title' => __( 'Free vs Pro — Full Comparison', 'ultraguard-security-suite' ),
+                    'title' => __( 'Free vs Cloud — Full Comparison', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-list-view',
                     'data'  => [ $this->comparison_table() ],
                 ],
@@ -317,8 +317,8 @@ class UpgradePage extends BasePage {
                 'a' => __( 'Your local protection continues running in WordPress. If you were using a paid UltraGuard Cloud plan, any cloud-backed services fall back to the default service level or stop refreshing until the subscription is restored.', 'ultraguard-security-suite' ),
             ],
             [
-                'q' => __( 'Do I need technical knowledge to use Pro features?', 'ultraguard-security-suite' ),
-                'a' => __( 'No. Every Pro feature has a guided setup inside the UltraGuard dashboard. The file scanner, notification rules, and intelligence sync all work out of the box with sensible defaults.', 'ultraguard-security-suite' ),
+                'q' => __( 'Do I need technical knowledge to use cloud features?', 'ultraguard-security-suite' ),
+                'a' => __( 'No. Every hosted feature has a guided setup inside the UltraGuard dashboard. The file scanner, notification rules, and intelligence sync all work out of the box with sensible defaults.', 'ultraguard-security-suite' ),
             ],
         ];
 

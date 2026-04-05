@@ -40,7 +40,7 @@ class IpIntelligenceDashboardContributor {
             'id'      => 'status-ip-intelligence',
             'icon'    => 'dashicons-shield-alt',
             'text'    => __( 'IP Intelligence', 'ultraguard-security-suite' ),
-            'badge'   => [ 'text' => __( 'Pro', 'ultraguard-security-suite' ), 'badge_type' => 'info' ],
+            'badge'   => [ 'text' => __( 'Cloud Aware', 'ultraguard-security-suite' ), 'badge_type' => 'info' ],
             'actions' => [ [ 'type' => 'button', 'text' => __( 'Manage', 'ultraguard-security-suite' ),'size'  => 'small', 'button_style' => 'secondary','url' => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=ip-intelligence' ) ] ],
         ] );
     }

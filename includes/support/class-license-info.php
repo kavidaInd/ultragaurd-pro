@@ -1558,7 +1558,13 @@ final class LicenseInfo {
                 'ip' => $ip,
                 'is_blacklisted' => $result['is_blacklisted'] ?? false,
                 'reputation' => $result['reputation'] ?? 0,
+                'abuse_score' => $result['abuse_score'] ?? $result['reputation'] ?? 0,
                 'categories' => $result['categories'] ?? [],
+                'country_code' => $result['country_code'] ?? $result['country'] ?? '',
+                'country' => $result['country'] ?? $result['country_code'] ?? '',
+                'isp' => $result['isp'] ?? '',
+                'is_tor' => ! empty( $result['is_tor'] ),
+                'is_vpn' => ! empty( $result['is_vpn'] ),
                 'source' => 'api',
             ];
 

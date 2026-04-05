@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
 use UltraguardPro\modules\ip_intelligence\FeedSyncEngine;
+use UltraguardPro\support\UpgradeManager;
 
 class IpIntelligenceDashboard extends BasePage {
 
@@ -18,7 +19,7 @@ class IpIntelligenceDashboard extends BasePage {
     }
 
     public function get_scheme( $context ): array {
-        $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
+        $has_paid_plan = $this->plugin->license_tier->has_paid_plan();
         $preview_mode = $this->is_soft_gated_module_preview( 'ip_intelligence' );
 
         if ( $preview_mode ) {
@@ -55,10 +56,13 @@ class IpIntelligenceDashboard extends BasePage {
         }
 
         $data = [
-            ! $is_pro ? $this->pro_upsell_card( 'ip_intelligence' ) : [],
+            ! $has_paid_plan ? UpgradeManager::inline_hint(
+                'ip_intelligence',
+                __( 'Local IP intelligence, Spamhaus sync, and UltraGuard network checks run for every site. UltraGuard Cloud adds AbuseIPDB-backed lookups and hosted enrichment without any API-key setup.', 'ultraguard-security-suite' )
+            ) : [],
             $preview_mode ? $this->soft_gated_preview_data_notice(
                 __( 'IP Reputation & Threat Intelligence', 'ultraguard-security-suite' ),
-                __( 'The feed counts, reputation categories, and IP rows below are curated sample intelligence records. Upgrade to sync your own live threat feed and investigate real visitors.', 'ultraguard-security-suite' )
+                __( 'The feed counts, reputation categories, and IP rows below are curated sample intelligence records. Connect this site to UltraGuard Cloud for live hosted lookups, cloud-fed threat data, and saved history.', 'ultraguard-security-suite' )
             ) : [],
 
             [ 'type' => 'grid', 'columns' => 12, 'gap' => '16px', 'items' => [
@@ -68,7 +72,7 @@ class IpIntelligenceDashboard extends BasePage {
                 [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Last Sync', 'ultraguard-security-suite' ), 'value' => $last_sync ? $this->format_time_ago( $last_sync ) : __( 'Never', 'ultraguard-security-suite' ), 'format' => 'text', 'icon' => 'dashicons-clock', 'class' => 'secondary' ] ],
             ] ],
             [ 'type' => 'grid', 'columns' => 12, 'gap' => '16px', 'items' => [
-                [ 'span' => 4, 'component' => $this->source_card( __( 'AbuseIPDB', 'ultraguard-security-suite' ), ! empty( $this->settings->get_option( 'ip_intelligence_abuseipdb_api_key', '' ) ) || $preview_mode, (string) ( $summary['abuseipdb'] ?? 0 ) ) ],
+                [ 'span' => 4, 'component' => $this->source_card( __( 'AbuseIPDB', 'ultraguard-security-suite' ), ! empty( $this->settings->get_option( 'ip_intelligence_abuseipdb_api_key', '' ) ) || $has_paid_plan || $preview_mode, (string) ( $summary['abuseipdb'] ?? 0 ), $has_paid_plan ? __( 'Included with UltraGuard Cloud', 'ultraguard-security-suite' ) : __( 'Optional BYO API key on free sites', 'ultraguard-security-suite' ) ) ],
                 [ 'span' => 4, 'component' => $this->source_card( __( 'Spamhaus', 'ultraguard-security-suite' ), (bool) $this->settings->get_option( 'ip_intelligence_enable_spamhaus', true ) || $preview_mode, (string) ( $summary['spamhaus'] ?? 0 ) ) ],
                 [ 'span' => 4, 'component' => $this->source_card( __( 'UltraGuard Network', 'ultraguard-security-suite' ), true, (string) ( $summary['ultraguard_network'] ?? 0 ) ) ],
             ] ],
@@ -115,7 +119,7 @@ class IpIntelligenceDashboard extends BasePage {
         ];
     }
 
-    private function source_card( string $title, bool $enabled, string $count ): array {
+    private function source_card( string $title, bool $enabled, string $count, string $note = '' ): array {
         return [
             'type'  => 'card',
             'title' => $title,
@@ -123,6 +127,7 @@ class IpIntelligenceDashboard extends BasePage {
                 [ 'type' => 'paragraph', 'content' => $enabled ? __( 'Enabled', 'ultraguard-security-suite' ) : __( 'Disabled', 'ultraguard-security-suite' ) ],
                 /* translators: %s: string */
                 [ 'type' => 'paragraph', 'content' => sprintf( __( 'Last sync additions: %s', 'ultraguard-security-suite' ), $count ) ],
+                $note ? [ 'type' => 'paragraph', 'content' => esc_html( $note ) ] : [],
             ],
         ];
     }

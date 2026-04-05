@@ -119,7 +119,7 @@ class AuditLogPage extends BasePage {
                 ! $tier->can_export_logs() ? $this->pro_retention_hint(
                     sprintf(
                         /* translators: %1$d = days, %2$s = cutoff date */
-                        __( 'Your audit log shows the last %1$d days only. Events older than %2$s are automatically removed on the free plan. Upgrade to Pro to keep 1 year of complete history and CSV export.', 'ultraguard-security-suite' ),
+                        __( 'Your audit log shows the last %1$d days only. Events older than %2$s are automatically removed on the free plan. Enable UltraGuard Cloud to keep 1 year of complete history and CSV export.', 'ultraguard-security-suite' ),
                         $retention_days,
                         gmdate( 'M j, Y', strtotime( '-' . $retention_days . ' days' ) )
                     ),

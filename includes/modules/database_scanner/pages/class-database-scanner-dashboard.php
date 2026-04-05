@@ -388,7 +388,7 @@ class DatabaseScannerDashboard extends BasePage {
                             'title'       => __( 'No threats found', 'ultraguard-security-suite' ),
                             'description' => $is_pro
                                 ? __( 'No database injections detected. Run a scan to check your database.', 'ultraguard-security-suite' )
-                                : __( 'Upgrade to Pro and run your first scan to see results here.', 'ultraguard-security-suite' ),
+                                : __( 'Run a manual scan to see results here. UltraGuard Cloud adds scheduled scans and fresher hosted intelligence.', 'ultraguard-security-suite' ),
                         ],
                     ] ],
                 ],

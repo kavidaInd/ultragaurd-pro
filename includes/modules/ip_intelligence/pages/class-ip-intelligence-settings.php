@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
+use UltraguardPro\support\UpgradeManager;
 
 class IpIntelligenceSettings extends BasePage {
 
@@ -16,6 +17,7 @@ class IpIntelligenceSettings extends BasePage {
 
     public function get_scheme( $context ): array {
         $s = $this->settings->get_module_settings( 'ip_intelligence' );
+        $has_paid_plan = $this->plugin->license_tier->has_paid_plan();
 
         return [
             'type'      => 'page',
@@ -31,7 +33,18 @@ class IpIntelligenceSettings extends BasePage {
             'data'      => [
                 [ 'type' => 'card', 'title' => __( 'Sources', 'ultraguard-security-suite' ), 'icon' => 'dashicons-cloud', 'data' => [
                     [ 'type' => 'toggle', 'name' => 'ip_intelligence_enabled', 'label' => __( 'Enable IP Intelligence module', 'ultraguard-security-suite' ), 'value' => ! empty( $s['ip_intelligence_enabled'] ) ],
-                    [ 'type' => 'text', 'name' => 'ip_intelligence_abuseipdb_api_key', 'label' => __( 'AbuseIPDB API Key', 'ultraguard-security-suite' ), 'value' => (string) ( $s['ip_intelligence_abuseipdb_api_key'] ?? '' ) ],
+                    $has_paid_plan
+                        ? [
+                            'type'       => 'alert-box',
+                            'alert_type' => 'info',
+                            'title'      => __( 'AbuseIPDB access is included with UltraGuard Cloud.', 'ultraguard-security-suite' ),
+                            'message'    => __( 'This site can use hosted AbuseIPDB-backed lookups without any API key setup. The field below is optional if you still want to use your own direct vendor key.', 'ultraguard-security-suite' ),
+                        ]
+                        : UpgradeManager::inline_hint(
+                            'ip_intelligence',
+                            __( 'Free sites can bring their own AbuseIPDB key. UltraGuard Cloud includes hosted AbuseIPDB-backed lookups and feed enrichment without extra setup.', 'ultraguard-security-suite' )
+                        ),
+                    [ 'type' => 'text', 'name' => 'ip_intelligence_abuseipdb_api_key', 'label' => __( 'AbuseIPDB API Key (Optional)', 'ultraguard-security-suite' ), 'value' => (string) ( $s['ip_intelligence_abuseipdb_api_key'] ?? '' ) ],
                     [ 'type' => 'toggle', 'name' => 'ip_intelligence_enable_spamhaus', 'label' => __( 'Enable Spamhaus ZEN feed', 'ultraguard-security-suite' ), 'value' => ! empty( $s['ip_intelligence_enable_spamhaus'] ) ],
                     [ 'type' => 'toggle', 'name' => 'ip_intelligence_enable_ultraguard_network', 'label' => __( 'Enable UltraGuard Network feed', 'ultraguard-security-suite' ), 'value' => ! empty( $s['ip_intelligence_enable_ultraguard_network'] ) ],
                 ] ],

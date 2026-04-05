@@ -95,8 +95,8 @@ class UpgradeManagerModule extends AbstractModule {
 
         $admin->register_page( [
             'id'               => 'upgrade',
-            'page_title'       => __( 'Upgrade to Pro', 'ultraguard-security-suite' ),
-            'menu_title'       => __( 'Upgrade to Pro', 'ultraguard-security-suite' ),
+            'page_title'       => __( 'Explore Cloud Plans', 'ultraguard-security-suite' ),
+            'menu_title'       => __( 'Explore Cloud Plans', 'ultraguard-security-suite' ),
             'capability'       => 'manage_options',
             'scheme_callback'  => [ new pages\UpgradeManagerDashboard( $this->plugin ), 'get_scheme' ],
             'parent_id'        => 'upgrade-manager',
