@@ -92,15 +92,20 @@ class LicenseTierService {
     }
 
     public function can_generate_compliance_reports(): bool {
-        return $this->has_paid_plan();
+        return $this->has_paid_plan() && $this->can_access_cloud_compliance_reports();
     }
 
     public function can_customize_compliance_reports(): bool {
-        return $this->has_paid_plan();
+        return $this->has_paid_plan() && $this->can_access_cloud_compliance_reports();
     }
 
     public function can_schedule_compliance_reports(): bool {
-        return $this->has_paid_plan();
+        return $this->has_paid_plan() && $this->can_access_cloud_compliance_reports();
+    }
+
+    public function can_access_cloud_compliance_reports(): bool {
+        return class_exists( ServerCommunication::class )
+            && ServerCommunication::is_endpoint_available( ServerCommunication::EP_COMPLIANCE_GENERATE );
     }
 
     public function get_feed_delay_hours( string $feed_name ): int {

@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
 use UltraguardPro\modules\uptime_monitor\UptimeCheckEngine;
+use UltraguardPro\support\UpgradeManager;
 
 class UptimeMonitorDashboard extends BasePage {
 
@@ -37,6 +38,12 @@ class UptimeMonitorDashboard extends BasePage {
             $response    = [ 'labels' => [ '00:00', '06:00', '12:00', '18:00', '23:00' ], 'values' => [ 540, 580, 690, 610, 600 ] ];
             $dailyUptime = [ 'labels' => [ 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun' ], 'values' => [ 100, 99.4, 99.9, 98.7, 100, 99.8, 99.6 ] ];
             $incidents   = $this->preview_incidents();
+            $notice      = [
+                'alert_type'      => 'info',
+                'title'           => __( 'Local Monitoring Active', 'ultraguard-security-suite' ),
+                'message'         => __( 'This demo is showing local-only monitoring output. External checks from UltraGuard Cloud keep running even when the WordPress site is unreachable.', 'ultraguard-security-suite' ),
+                'trigger_upgrade' => true,
+            ];
         } else {
             $engine       = $this->engine();
             $status       = $engine->get_current_status();
@@ -48,15 +55,19 @@ class UptimeMonitorDashboard extends BasePage {
             $response     = $engine->get_response_chart();
             $dailyUptime  = $engine->get_daily_uptime_chart();
             $incidents    = $engine->get_recent_incidents( 20 );
+            $notice       = $engine->get_monitoring_notice();
         }
 
         $data = [
             ! $is_pro ? [
                 'type'       => 'alert-box',
-                'alert_type' => 'info',
-                'title'      => __( 'Local Monitoring Active', 'ultraguard-security-suite' ),
-                'message'    => __( 'This site is currently using local uptime and SSL checks. If the site goes down completely, local checks cannot run. External monitoring from UltraGuard Cloud is available on paid plans.', 'ultraguard-security-suite' ),
+                'alert_type' => (string) ( $notice['alert_type'] ?? 'info' ),
+                'title'      => (string) ( $notice['title'] ?? __( 'Local Monitoring Active', 'ultraguard-security-suite' ) ),
+                'message'    => (string) ( $notice['message'] ?? '' ),
             ] : [],
+            ( ! $is_pro && ! empty( $notice['trigger_upgrade'] ) )
+                ? UpgradeManager::inline_hint( 'uptime_monitor', __( 'We detected a local connectivity issue. External monitoring would have already alerted you from outside the site.', 'ultraguard-security-suite' ) )
+                : [],
             ! $is_pro ? $this->pro_upsell_card( 'uptime_monitor' ) : [],
             $preview_mode ? $this->soft_gated_preview_data_notice(
                 __( 'Uptime & SSL Monitor', 'ultraguard-security-suite' ),

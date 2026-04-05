@@ -64,6 +64,11 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     public function handle_get_status(): void {
+        if ( ! $this->plugin->license_tier->can_generate_compliance_reports() ) {
+            $preview = $this->get_preview_report( absint( $_POST['report_id'] ?? 0 ) );
+            $this->send_success( [ 'report' => $preview ] );
+        }
+
         $report = $this->get_report( absint( $_POST['report_id'] ?? 0 ) );
         if ( empty( $report ) ) {
             $this->send_error( __( 'Report not found.', 'ultraguard-security-suite' ), 404, 'not_found' );
@@ -73,6 +78,10 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     public function handle_list_reports(): void {
+        if ( ! $this->plugin->license_tier->can_generate_compliance_reports() ) {
+            $this->send_success( [ 'reports' => $this->preview_reports() ] );
+        }
+
         $table   = $this->t( 'generated_reports' );
         $reports = $table ? $table->get_recent( max( 1, min( 100, absint( $_POST['limit'] ?? 30 ) ) ) ) : [];
         $this->send_success( [ 'reports' => $reports ] );
@@ -181,6 +190,56 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
         }
 
         return $this->engine;
+    }
+
+    /**
+     * @return array<int,array<string,mixed>>
+     */
+    private function preview_reports(): array {
+        $site_now            = new \DateTimeImmutable( 'now', wp_timezone() );
+        $current_month_start = $site_now->format( 'Y-m-01' );
+        $today               = $site_now->format( 'Y-m-d' );
+        $previous_month      = $site_now->modify( 'first day of last month' );
+
+        return [
+            [
+                'id'              => 31,
+                'report_title'    => 'Security Audit Report',
+                'report_type'     => 'security_audit',
+                'date_range_from' => $current_month_start,
+                'date_range_to'   => $today,
+                'generated_by'    => 1,
+                'created_at'      => gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', true ) - DAY_IN_SECONDS * 2 ),
+                'file_size'       => 248300,
+                'status'          => 'complete',
+                'file_path'       => '',
+            ],
+            [
+                'id'              => 32,
+                'report_title'    => 'PCI-DSS Report',
+                'report_type'     => 'pci_dss',
+                'date_range_from' => $previous_month->format( 'Y-m-01' ),
+                'date_range_to'   => $previous_month->format( 'Y-m-t' ),
+                'generated_by'    => 1,
+                'created_at'      => gmdate( 'Y-m-d H:i:s', current_time( 'timestamp', true ) - DAY_IN_SECONDS * 17 ),
+                'file_size'       => 196420,
+                'status'          => 'complete',
+                'file_path'       => '',
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string,mixed>
+     */
+    private function get_preview_report( int $report_id ): array {
+        foreach ( $this->preview_reports() as $report ) {
+            if ( $report_id === (int) ( $report['id'] ?? 0 ) ) {
+                return $report;
+            }
+        }
+
+        return [];
     }
 }
 

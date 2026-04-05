@@ -150,14 +150,6 @@ class DatabaseScannerAjax {
     public function handle_clean_injection(): void {
         $this->cap();
 
-        if ( ! $this->plugin->license_tier->has_paid_plan() ) {
-            UpgradeManager::soft_gate_response(
-                'database_scan',
-                __( 'clean a database injection', 'ultraguard-security-suite' )
-            );
-            return;
-        }
-
         $result_id = absint( $_POST['result_id'] ?? 0 );
         $clean_val = sanitize_textarea_field( wp_unslash( $_POST['clean_value'] ?? '' ) );
 
@@ -210,14 +202,6 @@ class DatabaseScannerAjax {
     public function handle_ignore_result(): void {
         $this->cap();
 
-        if ( ! $this->plugin->license_tier->has_paid_plan() ) {
-            UpgradeManager::soft_gate_response(
-                'database_scan',
-                __( 'mark database findings as false positives', 'ultraguard-security-suite' )
-            );
-            return;
-        }
-
         $result_id = absint( $_POST['result_id'] ?? 0 );
 
         if ( ! $result_id ) {
@@ -249,14 +233,6 @@ class DatabaseScannerAjax {
      */
     public function handle_export_results(): void {
         $this->cap();
-
-        if ( ! $this->plugin->license_tier->has_paid_plan() ) {
-            UpgradeManager::soft_gate_response(
-                'database_scan',
-                __( 'export database scan results', 'ultraguard-security-suite' )
-            );
-            return;
-        }
 
         $upload_dir = wp_upload_dir();
         $export_dir = trailingslashit( $upload_dir['basedir'] ) . 'ultraguard-security-suite/exports/';

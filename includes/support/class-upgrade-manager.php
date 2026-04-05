@@ -1,12 +1,12 @@
 <?php
 /**
- * UpgradeManager — Central registry for Pro feature hints and contextual upgrade nudges.
+ * UpgradeManager — Central registry for cloud-plan hints and contextual upgrade nudges.
  *
  * PHILOSOPHY
  * ─────────────────────────────────────────────────────────────────────────────
  * UltraGuard never hard-blocks a free user from seeing or learning about a
  * feature. Instead it:
- *   1. Shows the feature fully to pro users.
+ *   1. Shows the feature fully to connected cloud-plan users.
  *   2. Shows free users a live preview of the feature UI (with a gentle nudge).
  *   3. Places contextual hint banners only where they add genuine value.
  *   4. Provides one beautiful dedicated upgrade page they can reach at any time.
@@ -16,7 +16,7 @@
  *   • Provides static feature registry — what's free vs what's pro and why.
  *   • Provides render helpers for:
  *       - Contextual inline hints (small, non-blocking notice inside a card)
- *       - Feature teaser cards (shown instead of locked UI)
+ *       - Feature teaser cards (shown instead of unavailable cloud actions)
  *       - Pro badge overlays on settings fields
  *       - AJAX error responses that redirect to the upgrade page
  *   • Provides helper for the "soft gate" pattern in AJAX handlers:
@@ -149,7 +149,7 @@ final class UpgradeManager {
             'intelligence_sync' => [
                 'label'       => __( 'Real-Time Intelligence', 'ultraguard-security-suite' ),
                 'headline'    => __( 'Get threat updates the moment they\'re published.', 'ultraguard-security-suite' ),
-                'description' => __( 'Pro users receive new malware signatures, threat IP lists, firewall rules, and vulnerability DB entries immediately. Free users receive the same updates within 24 hours.', 'ultraguard-security-suite' ),
+                'description' => __( 'Connected cloud plans receive new malware signatures, threat IP lists, firewall rules, and vulnerability DB entries immediately. Local-plan sites receive the same updates within 24 hours.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-cloud',
                 'module'      => 'server_intelligence',
                 'benefits'    => [
@@ -198,13 +198,13 @@ final class UpgradeManager {
             'compliance_reports' => [
                 'label'       => __( 'Compliance Reports', 'ultraguard-security-suite' ),
                 'headline'    => __( 'Generate audit-ready security evidence in shareable reports.', 'ultraguard-security-suite' ),
-                'description' => __( 'Pro builds HTML and PDF compliance reports using data from across UltraGuard so you can show what protections are active and what incidents were handled.', 'ultraguard-security-suite' ),
+                'description' => __( 'UltraGuard Cloud assembles compliance-ready reports from synchronized security data so you can show what protections are active and what incidents were handled.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-media-document',
                 'module'      => 'compliance_reports',
                 'benefits'    => [
                     __( 'Generate GDPR, PCI-DSS, and security audit reports', 'ultraguard-security-suite' ),
                     __( 'Collect evidence from multiple UltraGuard modules', 'ultraguard-security-suite' ),
-                    __( 'Email and archive reports for compliance workflows', 'ultraguard-security-suite' ),
+                    __( 'Cloud-assisted delivery and archive workflows', 'ultraguard-security-suite' ),
                 ],
             ],
             'woo_security' => [
@@ -314,7 +314,7 @@ final class UpgradeManager {
                 'icon'        => 'dashicons-backup',
                 'module'      => 'audit_log',
                 'benefits'    => [
-                    __( '1-year audit log retention vs 7-day on free plan', 'ultraguard-security-suite' ),
+                    __( '1-year audit log retention vs 7 days on the local plan', 'ultraguard-security-suite' ),
                     __( 'Full history export to CSV for compliance audits', 'ultraguard-security-suite' ),
                     __( 'Never lose evidence when you need it most', 'ultraguard-security-suite' ),
                 ],
@@ -353,7 +353,7 @@ final class UpgradeManager {
             'all_users_2fa' => [
                 'label'       => __( '2FA for All Users + Enforcement', 'ultraguard-security-suite' ),
                 'headline'    => __( 'One compromised editor account can take down your site — protect every role, not just the admin.', 'ultraguard-security-suite' ),
-                'description' => __( 'Pro enables Two-Factor Authentication for every user account with role-based enforcement, grace periods, and passkeys. Free plan covers the admin account only.', 'ultraguard-security-suite' ),
+                'description' => __( 'UltraGuard Cloud adds broader two-factor policy management, role-based enforcement windows, and hosted enrollment visibility. The local plan still protects the site with built-in authentication tools.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-admin-users',
                 'module'      => 'authenticator',
                 'benefits'    => [
@@ -444,7 +444,7 @@ final class UpgradeManager {
 
     /**
      * Build a "teaser card" — a full card component showing what the feature does
-     * and a friendly CTA. Used where free users see a locked module section.
+     * and a friendly CTA. Used where users see a cloud-only capability notice.
      *
      * @param  string $feature_key
      * @return array  card component
@@ -494,7 +494,7 @@ final class UpgradeManager {
                 ],
                 [
                     'type'         => 'button',
-                    'text'         => __( 'Compare Free vs Pro →', 'ultraguard-security-suite' ),
+                    'text'         => __( 'Compare Free vs Cloud →', 'ultraguard-security-suite' ),
                     'button_style' => 'primary',
                     'url'          => $upgrade_url,
                 ],

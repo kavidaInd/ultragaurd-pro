@@ -85,15 +85,6 @@ class PasskeysAjax extends AbstractAjaxHandler {
      * Do NOT call $this->verify() here — it would cause a double nonce check.
      */
     public function handle_registration_options(): void {
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            AjaxResponseBuilder::make()
-                ->success( __( 'Preview mode: registration options are not issued on the free plan.', 'ultraguard-security-suite' ) )
-                ->addData( 'preview', true )
-                ->addData( 'options', [] )
-                ->send();
-            return;
-        }
-
         $user_id = get_current_user_id();
         $options = $this->manager()->generate_registration_options( $user_id );
         AjaxResponseBuilder::make()->success()->addData( 'options', $options )->send();
@@ -105,10 +96,6 @@ class PasskeysAjax extends AbstractAjaxHandler {
      * Security: nonce + capability already verified by AjaxManager pipeline.
      */
     public function handle_complete_registration(): void {
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            \UltraguardPro\support\UpgradeManager::soft_gate_response( 'all_users_2fa', __( 'register passkeys', 'ultraguard-security-suite' ) );
-        }
-
         $user_id     = get_current_user_id();
         $response    = $this->decode_json_post( 'response' );
         $device_name = sanitize_text_field( wp_unslash( $_POST['device_name'] ?? '' ) );
@@ -145,11 +132,6 @@ class PasskeysAjax extends AbstractAjaxHandler {
     public function handle_authentication_options(): void {
         $this->verify_nonce_only();
 
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            AjaxResponseBuilder::make()->error( __( 'Passkey authentication is available in preview mode only after upgrading.', 'ultraguard-security-suite' ) )->send( 403 );
-            return;
-        }
-
         $user_id = absint( $_POST['user_id'] ?? 0 );
         if ( $user_id && ! get_userdata( $user_id ) ) {
             AjaxResponseBuilder::make()->error( __( 'Invalid user.', 'ultraguard-security-suite' ) )->addNotification( __( 'Invalid user.', 'ultraguard-security-suite' ), 'error' )->send( 400 );
@@ -169,11 +151,6 @@ class PasskeysAjax extends AbstractAjaxHandler {
      */
     public function handle_complete_authentication(): void {
         $this->verify_nonce_only();
-
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            AjaxResponseBuilder::make()->error( __( 'Passkey authentication is available in preview mode only after upgrading.', 'ultraguard-security-suite' ) )->send( 403 );
-            return;
-        }
 
         $response = $this->decode_json_post( 'response' );
         if ( ! $response ) {
@@ -209,10 +186,6 @@ class PasskeysAjax extends AbstractAjaxHandler {
      * Security: nonce + capability already verified by AjaxManager pipeline.
      */
     public function handle_delete_credential(): void {
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            \UltraguardPro\support\UpgradeManager::soft_gate_response( 'all_users_2fa', __( 'remove registered passkeys', 'ultraguard-security-suite' ) );
-        }
-
         $user_id = get_current_user_id();
         $db_id   = absint( $_POST['credential_id'] ?? 0 );
 
@@ -242,16 +215,6 @@ class PasskeysAjax extends AbstractAjaxHandler {
      * Security: nonce + capability already verified by AjaxManager pipeline.
      */
     public function handle_list_credentials(): void {
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            AjaxResponseBuilder::make()
-                ->success()
-                ->addData( 'credentials', $this->preview_credentials() )
-                ->addData( 'total', count( $this->preview_credentials() ) )
-                ->addData( 'preview', true )
-                ->send();
-            return;
-        }
-
         $user_id     = get_current_user_id();
         $credentials = $this->manager()->list_credentials( $user_id );
 
@@ -284,10 +247,6 @@ class PasskeysAjax extends AbstractAjaxHandler {
      * Security: nonce + capability already verified by AjaxManager pipeline.
      */
     public function handle_generate_recovery_codes(): void {
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            \UltraguardPro\support\UpgradeManager::soft_gate_response( 'all_users_2fa', __( 'generate recovery codes', 'ultraguard-security-suite' ) );
-        }
-
         $user_id = get_current_user_id();
 
         if ( ! (bool) $this->plugin->settings->get_option( 'passkey_allow_recovery_codes', true ) ) {
@@ -335,11 +294,6 @@ class PasskeysAjax extends AbstractAjaxHandler {
     public function handle_verify_recovery_code(): void {
         $this->verify_nonce_only();
 
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            AjaxResponseBuilder::make()->error( __( 'Recovery code login is unavailable until Passkeys is activated on a paid plan.', 'ultraguard-security-suite' ) )->send( 403 );
-            return;
-        }
-
         $user_id = absint( $_POST['user_id'] ?? 0 );
         $code    = sanitize_text_field( wp_unslash( $_POST['code'] ?? '' ) );
 
@@ -370,10 +324,6 @@ class PasskeysAjax extends AbstractAjaxHandler {
      * Security: nonce + capability already verified by AjaxManager pipeline.
      */
     public function handle_save_settings(): void {
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            \UltraguardPro\support\UpgradeManager::soft_gate_response( 'all_users_2fa', __( 'save passkey settings', 'ultraguard-security-suite' ) );
-        }
-
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), $this->field_schema() );
 
         $ok = $this->plugin->settings->save_module_settings( 'passkeys', $data );
@@ -443,24 +393,6 @@ class PasskeysAjax extends AbstractAjaxHandler {
         return get_date_from_gmt( $utc_date, get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) );
     }
 
-    private function preview_credentials(): array {
-        return [
-            [
-                'id'          => 21,
-                'device_name' => 'MacBook Pro Touch ID',
-                'aaguid'      => 'adce0002-35bc-c60a-648b-0b25f1f05503',
-                'last_used'   => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ),
-                'created_at'  => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 8 ),
-            ],
-            [
-                'id'          => 22,
-                'device_name' => 'YubiKey 5 NFC',
-                'aaguid'      => 'fa2b99dc-9e39-4257-8f92-4a30d23c4118',
-                'last_used'   => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 4 ),
-                'created_at'  => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 19 ),
-            ],
-        ];
-    }
 }
 
 // phpcs:enable

@@ -32,7 +32,7 @@ class UpgradeManagerSettings extends UpgradeManagerPage {
                             'name'      => 'upgrade_manager_show_inline_nudges',
                             'label'     => __( 'Show inline upgrade nudges on free-only actions', 'ultraguard-security-suite' ),
                             'value'     => (bool) $this->get_setting( 'upgrade_manager_show_inline_nudges', true ),
-                            'help_text' => __( 'When enabled, free users still see contextual upgrade hints inside locked actions instead of a silent block.', 'ultraguard-security-suite' ),
+                            'help_text' => __( 'When enabled, local-plan users still see contextual cloud-plan hints inside unavailable service actions instead of a silent block.', 'ultraguard-security-suite' ),
                         ],
                     ],
                 ],

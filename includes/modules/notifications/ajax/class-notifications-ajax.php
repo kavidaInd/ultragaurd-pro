@@ -90,7 +90,19 @@ class NotificationsAjax {
         $this->verify();
         $t    = $this->t( 'notification_rules' );
         $page = max( 1, absint( $_POST['page'] ?? 1 ) );
-        AjaxResponseBuilder::make()->success()->mergeData( (array) ( $t ? $t->paginate( $page, 50, [], 'name', 'ASC' ) : [ 'records' => [], 'total' => 0 ] ) )->send();
+        $result = (array) ( $t ? $t->paginate( $page, 50, [], 'name', 'ASC' ) : [ 'records' => [], 'total' => 0 ] );
+
+        if ( ! $this->plugin->license_tier->can_manage_notification_rules() ) {
+            $result['records'] = array_values( array_filter( (array) ( $result['records'] ?? [] ), static function ( array $rule ): bool {
+                $channel = sanitize_key( (string) ( $rule['channel'] ?? 'email' ) );
+
+                return 0 === (int) ( $rule['created_by'] ?? -1 )
+                    && in_array( $channel, [ 'email', 'admin_notice' ], true );
+            } ) );
+            $result['total'] = count( $result['records'] );
+        }
+
+        AjaxResponseBuilder::make()->success()->mergeData( $result )->send();
     }
 
     public function handle_save_rule(): void {
@@ -280,6 +292,11 @@ class NotificationsAjax {
 
     public function handle_get_channels(): void {
         $this->verify();
+        if ( ! $this->plugin->license_tier->can_manage_notification_channels() ) {
+            AjaxResponseBuilder::make()->success()->mergeData( [ 'records' => [], 'total' => 0 ] )->send();
+            return;
+        }
+
         $t    = $this->t( 'notification_channels' );
         $page = max( 1, absint( $_POST['page'] ?? 1 ) );
         AjaxResponseBuilder::make()->success()->mergeData( (array) ( $t ? $t->paginate( $page, 50, [], 'name', 'ASC' ) : [ 'records' => [], 'total' => 0 ] ) )->send();

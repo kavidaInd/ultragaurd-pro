@@ -63,7 +63,14 @@ class NotificationsSettings extends BasePage {
                 ],
             ],
 
-            'data' => [ [
+            'data' => array_values( array_filter( [
+                ! $can_use_integrations
+                    ? UpgradeManager::inline_hint( 'notification_channels', __( 'Free sites keep the default admin email alert path. UltraGuard Cloud plans add reusable Slack, webhook, and shared team destinations.', 'ultraguard-security-suite' ) )
+                    : [],
+                ! $can_use_digest
+                    ? UpgradeManager::inline_hint( 'notification_rules', __( 'Digest mode, alert cooldowns, and inbox-friendly throttling are part of the hosted notifications plan. Default email alerts still work locally.', 'ultraguard-security-suite' ) )
+                    : [],
+                [
                 'type' => 'tabs',
                 'id'   => 'notifications-settings-tabs',
                 'tabs' => [
@@ -223,7 +230,7 @@ class NotificationsSettings extends BasePage {
                     ],
 
                 ],
-            ] ],
+            ] ] ) ),
 
             'form' => [
                 'enable'     => true,

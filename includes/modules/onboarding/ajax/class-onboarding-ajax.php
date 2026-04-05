@@ -391,7 +391,7 @@ class OnboardingAjax {
             }
 
             $this->send_success( [
-                'message' => __( 'Licence activated successfully. You now have access to all Pro features and real-time updates.', 'ultraguard-security-suite' ),
+                'message' => __( 'Licence activated successfully. Your site is now connected to UltraGuard Cloud and can receive hosted updates and service-backed features.', 'ultraguard-security-suite' ),
                 'is_pro'  => $license->isPro(),
                 'skipped' => false,
             ] );

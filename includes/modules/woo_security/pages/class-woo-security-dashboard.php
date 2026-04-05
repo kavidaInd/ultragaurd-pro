@@ -15,34 +15,11 @@ class WooSecurityDashboard extends BasePage {
     }
 
     public function get_scheme( $context ): array {
-        $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
-        $preview_mode = $this->is_soft_gated_module_preview( 'woo_security' );
-
-        if ( $preview_mode ) {
-            $settings = [
-                'woo_security_skimmer_detection' => true,
-                'woo_security_strict_csp'        => true,
-                'woo_security_checkout_honeypot' => true,
-                'woo_security_secure_headers'    => true,
-                'woo_security_alert_on_skimmer'  => true,
-            ];
-            $results = $this->preview_results();
-            $blocked = 27;
-        } else {
-            $settings = $this->settings->get_module_settings( 'woo_security' );
-            $table    = $this->plugin->modules->get_db_tables()->get_table( 'skimmer_scan_results' );
-            $results  = $table && method_exists( $table, 'get_recent' ) ? $table->get_recent( 50 ) : [];
-            $blocked  = \UltraguardPro\modules\woo_security\WooSecurityModule::get_bot_orders_blocked_count();
-        }
+        $settings = $this->settings->get_module_settings( 'woo_security' );
+        $table    = $this->plugin->modules->get_db_tables()->get_table( 'skimmer_scan_results' );
+        $results  = $table && method_exists( $table, 'get_recent' ) ? $table->get_recent( 50 ) : [];
+        $blocked  = \UltraguardPro\modules\woo_security\WooSecurityModule::get_bot_orders_blocked_count();
         $score    = $this->security_score( $settings );
-
-        $data = [
-            ! $is_pro ? $this->pro_upsell_card( 'woo_security' ) : [],
-            $preview_mode ? $this->soft_gated_preview_data_notice(
-                __( 'WooCommerce Security Mode', 'ultraguard-security-suite' ),
-                __( 'The skimmer findings, bot-order counts, and checkout hardening status shown here are sample storefront records. Upgrade to scan your own WooCommerce checkout and protect live customer traffic.', 'ultraguard-security-suite' )
-            ) : [],
-        ];
 
         return [
             'type'      => 'page',
@@ -56,7 +33,7 @@ class WooSecurityDashboard extends BasePage {
                     $this->create_ajax_button( __( 'Scan Now', 'ultraguard-security-suite' ), 'ultraguard_woo_run_skimmer_scan', [], 'primary', 'dashicons-search' ),
                 ],
             ],
-            'data'      => $this->prepend_soft_gated_module_notice( 'woo_security', __( 'WooCommerce Security Mode', 'ultraguard-security-suite' ), array_merge( array_values( array_filter( $data ) ), [
+            'data'      => array_merge( [], [
                 [
                     'type'    => 'grid',
                     'columns' => 12,
@@ -115,7 +92,7 @@ class WooSecurityDashboard extends BasePage {
                         ],
                     ],
                 ],
-            ] ) ),
+            ] ),
             'form'      => [ 'enable' => false ],
         ];
     }
@@ -160,20 +137,4 @@ class WooSecurityDashboard extends BasePage {
         return min( 100, $score );
     }
 
-    private function preview_results(): array {
-        return [
-            [
-                'file_path'    => WP_CONTENT_DIR . '/plugins/checkout-helper/assets/js/cart-widget.js',
-                'finding_type' => 'Injected Card Skimmer Signature',
-                'severity'     => 'critical',
-                'created_at'   => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 2 ),
-            ],
-            [
-                'file_path'    => WP_CONTENT_DIR . '/themes/storefront-child/checkout/tracking.js',
-                'finding_type' => 'Unexpected Remote Script',
-                'severity'     => 'high',
-                'created_at'   => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 5 ),
-            ],
-        ];
-    }
 }

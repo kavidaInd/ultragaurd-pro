@@ -74,6 +74,11 @@ class UptimeMonitorAjax extends AbstractAjaxHandler {
             'uptime_monitor_weekly_report'     => [ 'type' => 'bool', 'default' => false ],
         ] );
         if ( ! $this->plugin->license_tier->can_access_external_monitoring() ) {
+            $data['uptime_monitor_interval']       = '5_minutes';
+            $data['uptime_monitor_ssl_alert_30']   = false;
+            $data['uptime_monitor_ssl_alert_7']    = false;
+            $data['uptime_monitor_downtime_email'] = false;
+            $data['uptime_monitor_recovery_email'] = false;
             $data['uptime_monitor_weekly_report'] = false;
         }
 

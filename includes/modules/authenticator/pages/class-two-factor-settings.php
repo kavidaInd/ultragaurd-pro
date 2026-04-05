@@ -15,7 +15,6 @@ class TwoFactorSettings extends BasePage {
     }
 
     public function get_scheme( $context ): array {
-        $is_pro         = \UltraguardPro\support\LicenseInfo::instance()->isPro();
         $settings       = $this->settings->get_module_settings( 'two_factor' );
         $required_roles = (array) ( $settings['two_factor_required_roles'] ?? [] );
         $role_options   = [];
@@ -40,8 +39,6 @@ class TwoFactorSettings extends BasePage {
                 ],
             ],
             'data'      => array_values( array_filter( [
-                // Free users: explain the single-admin limitation and what Pro unlocks
-                $is_pro ? [] : $this->pro_upsell_card( 'all_users_2fa' ),
                 [
                     'type'  => 'card',
                     'title' => __( 'Module Controls', 'ultraguard-security-suite' ),

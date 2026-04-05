@@ -20,11 +20,11 @@ class ApiSecurityModule extends AbstractModule {
     }
 
     protected function requires_pro(): bool {
-        return true;
+        return false;
     }
 
     protected function allow_preview_mode(): bool {
-        return true;
+        return false;
     }
 
     public function boot(): void {
@@ -55,14 +55,12 @@ class ApiSecurityModule extends AbstractModule {
         ( new ApiSecurityDashboardContributor( $this->plugin ) )->register();
         add_action( 'ultraguard_after_enqueue_assets', [ $this, 'enqueue_assets' ] );
 
-        if ( ! $this->is_preview_mode() ) {
-            add_filter( 'rest_authentication_errors', [ $this, 'filter_rest_authentication_errors' ], 10, 1 );
-            add_filter( 'rest_pre_dispatch', [ $this, 'filter_rest_pre_dispatch' ], 5, 3 );
-            add_filter( 'xmlrpc_enabled', [ $this, 'filter_xmlrpc_enabled' ] );
-            add_filter( 'xmlrpc_methods', [ $this, 'filter_xmlrpc_methods' ] );
-            add_action( 'xmlrpc_call', [ $this, 'log_xmlrpc_call' ], 10, 1 );
-            add_filter( 'rest_request_after_callbacks', [ $this, 'log_rest_request' ], 10, 3 );
-        }
+        add_filter( 'rest_authentication_errors', [ $this, 'filter_rest_authentication_errors' ], 10, 1 );
+        add_filter( 'rest_pre_dispatch', [ $this, 'filter_rest_pre_dispatch' ], 5, 3 );
+        add_filter( 'xmlrpc_enabled', [ $this, 'filter_xmlrpc_enabled' ] );
+        add_filter( 'xmlrpc_methods', [ $this, 'filter_xmlrpc_methods' ] );
+        add_action( 'xmlrpc_call', [ $this, 'log_xmlrpc_call' ], 10, 1 );
+        add_filter( 'rest_request_after_callbacks', [ $this, 'log_rest_request' ], 10, 3 );
 
         do_action( 'ultraguard_pro/api_security/booted', $this );
     }

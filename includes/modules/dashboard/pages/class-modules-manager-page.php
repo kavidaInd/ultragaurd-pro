@@ -9,7 +9,7 @@
  *   • Module card states:
  *       active     → Deactivate button  (green left stripe)
  *       inactive   → Activate button    (grey left stripe)
- *       locked     → Upgrade CTA        (gold left stripe)
+ *       cloud      → Plan CTA           (gold left stripe)
  *       core       → Core badge only    (no toggle)
  *       error      → Not Loaded badge   (amber left stripe)
  *
@@ -282,12 +282,12 @@ class ModulesManagerPage extends BasePage {
             if ( $is_pro ) {
                 printf(
                     '<span class="ug-module-tag ug-module-tag--pro-active"><span class="dashicons dashicons-star-filled"></span>%s</span>',
-                    esc_html__( 'Pro', 'ultraguard-security-suite' )
+                    esc_html__( 'Cloud', 'ultraguard-security-suite' )
                 );
             } else {
                 printf(
                     '<span class="ug-module-tag ug-module-tag--pro-locked"><span class="dashicons dashicons-lock"></span>%s</span>',
-                    esc_html__( 'Pro', 'ultraguard-security-suite' )
+                    esc_html__( 'Cloud', 'ultraguard-security-suite' )
                 );
             }
         }
@@ -323,13 +323,13 @@ class ModulesManagerPage extends BasePage {
             );
 
         } elseif ( ! $license_ok ) {
-            // Pro-locked — link to in-plugin comparison page first, then external
+            // Cloud-plan module — link to in-plugin comparison page first, then external
             $in_plugin_url = admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN );
             printf(
                 '<a href="%s" class="button ultraguard-button ug-module-btn ug-module-btn--upgrade">'
                 . '<span class="dashicons dashicons-star-filled"></span>%s</a>',
                 esc_url( $in_plugin_url ),
-                esc_html__( 'See Pro Features', 'ultraguard-security-suite' )
+                esc_html__( 'See Cloud Coverage', 'ultraguard-security-suite' )
             );
 
         } elseif ( $is_active ) {

@@ -306,8 +306,8 @@ abstract class BasePage {
     // ── Freemium upsell helpers ───────────────────────────────────────────────
 
     /**
-     * Build a "Pro Upsell Card" shown at the top of every Pro-locked module
-     * page when the current user is on the free plan.
+ * Build a cloud-plan notice card shown at the top of module pages that
+ * depend on hosted services while the site is still on the local plan.
      *
      * Free users still see the full page structure beneath this card so they
      * understand what they are missing. The card is never shown to Pro users.
@@ -395,7 +395,7 @@ abstract class BasePage {
 
     /**
      * Build a warning-style retention-limit hint for modules with capped data
-     * history on the free plan (audit log, traffic monitor).
+ * history on the local plan (audit log, traffic monitor).
      *
      * @param  string $message      Human-readable retention explanation.
      * @param  string $feature_key  Key from UpgradeManager::features()
@@ -425,7 +425,7 @@ abstract class BasePage {
     }
 
     /**
-     * Prepend a premium-module notice to a module page when the current
+ * Prepend a cloud-module notice to a module page when the current
      * license tier does not include that module.
      *
      * Soft-gated modules still render normally for free users, but the page
@@ -510,7 +510,7 @@ abstract class BasePage {
     }
 
     /**
-     * Standard preview-data notice used by soft-gated premium module pages.
+ * Standard preview-data notice used by cloud-backed sample module pages.
      */
     protected function soft_gated_preview_data_notice( string $module_name, string $message = '' ): array {
         return [

@@ -83,6 +83,11 @@ class ServerCommunication {
     public const EP_DASHBOARD_SNAPSHOT = '/dashboard/snapshot';
     public const EP_DASHBOARD_CONFIG    = '/dashboard/config';
 
+    // Compliance reporting
+    public const EP_COMPLIANCE_GENERATE = '/reports/generate';
+    public const EP_COMPLIANCE_STATUS   = '/reports/status';
+    public const EP_COMPLIANCE_DOWNLOAD = '/reports/download';
+
     // Agency dashboard endpoints (server-side stubs — implement later)
     public const EP_AGENCY_SITES_REGISTER = '/agency/sites/register';
     public const EP_AGENCY_SITES_LIST     = '/agency/sites/list';
@@ -1877,6 +1882,74 @@ class ServerCommunication {
 
         $this->log( 'check_reputation_via_proxy: all endpoints failed, returning empty for local fallback.' );
         return [];
+    }
+
+    /**
+     * Request compliance report generation from UltraGuard Cloud.
+     *
+     * @param  string $report_type
+     * @param  array<string,mixed> $payload
+     * @return array<string,mixed>
+     */
+    public function request_compliance_report( string $report_type, array $payload ): array {
+        if ( ! $this->plugin->license_tier->can_access_cloud_compliance_reports() ) {
+            return [
+                'success' => false,
+                'message' => __( 'Compliance report generation is not available in this plugin build yet.', 'ultraguard-security-suite' ),
+            ];
+        }
+
+        if ( ! self::is_endpoint_available( self::EP_COMPLIANCE_GENERATE ) ) {
+            $this->log( 'request_compliance_report skipped: endpoint unavailable.' );
+            return [
+                'success' => false,
+                'message' => __( 'The UltraGuard reporting service is not reachable right now.', 'ultraguard-security-suite' ),
+            ];
+        }
+
+        $body = array_merge(
+            [
+                'report_type' => sanitize_key( $report_type ),
+                'site_url'    => home_url(),
+                'site_name'   => sanitize_text_field( get_bloginfo( 'name' ) ),
+            ],
+            $payload
+        );
+
+        $transport_key = $this->get_transport_license_key();
+
+        foreach ( self::endpointUrlCandidates( self::EP_COMPLIANCE_GENERATE ) as $url ) {
+            $result = SecureRemoteTransport::signed_request_json(
+                'POST',
+                $url,
+                self::EP_COMPLIANCE_GENERATE,
+                $body,
+                $transport_key,
+                home_url(),
+                'UltraGuardPro/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0' ),
+                [
+                    'blocking'  => true,
+                    'timeout'   => 20,
+                    'sslverify' => self::shouldVerifySslForUrl( $url ),
+                ],
+                $this->require_signed_responses(),
+                $this->get_transport_identity_key()
+            );
+
+            if ( empty( $result['success'] ) ) {
+                continue;
+            }
+
+            $response_body = is_array( $result['body'] ?? null ) ? $result['body'] : [];
+            if ( ! empty( $response_body ) ) {
+                return array_merge( [ 'success' => true ], $response_body );
+            }
+        }
+
+        return [
+            'success' => false,
+            'message' => __( 'The UltraGuard reporting service did not return a valid response.', 'ultraguard-security-suite' ),
+        ];
     }
 
     // =========================================================================

@@ -19,32 +19,14 @@ class TwoFactorDashboard extends BasePage {
 
     public function get_scheme( $context ): array {
         $nonce      = $this->create_nonce( 'ultraguard_admin_nonce' );
-        $preview_mode = $this->is_soft_gated_module_preview( 'authenticator' );
-
-        if ( $preview_mode ) {
-            $enabled      = 18;
-            $enforced     = 9;
-            $blocked      = 6;
-            $users_rows   = $this->preview_users_rows( $nonce );
-            $chart        = $this->preview_chart();
-            $has_passkeys = true;
-        } else {
-            $table         = $this->plugin->modules->get_db_tables()->get_table( 'totp_credentials' );
-            $enabled       = $table && method_exists( $table, 'count_enabled_users' ) ? (int) $table->count_enabled_users() : 0;
-            $enforced      = $table && method_exists( $table, 'count_enforced_users' ) ? (int) $table->count_enforced_users() : 0;
-            $blocked       = $this->engine()->count_blocked_today();
-            $users_rows    = $this->build_users_rows( $table ? $table->get_by( [], 250, 'updated_at', 'DESC' ) : [], $nonce );
-            $chart         = $this->engine()->get_metrics( 30 );
-            $authenticator = $this->plugin->modules->get( 'authenticator' );
-            $has_passkeys  = $authenticator && method_exists( $authenticator, 'is_passkeys_available' ) ? (bool) $authenticator->is_passkeys_available() : false;
-        }
-
-        $data = [
-            $preview_mode ? $this->soft_gated_preview_data_notice(
-                __( 'Authenticator', 'ultraguard-security-suite' ),
-                __( 'The enrollment counts, verification trend, and user readiness list below are sample records that show how a protected team rollout looks. Upgrade to activate live 2FA and Passkeys for your users.', 'ultraguard-security-suite' )
-            ) : [],
-        ];
+        $table         = $this->plugin->modules->get_db_tables()->get_table( 'totp_credentials' );
+        $enabled       = $table && method_exists( $table, 'count_enabled_users' ) ? (int) $table->count_enabled_users() : 0;
+        $enforced      = $table && method_exists( $table, 'count_enforced_users' ) ? (int) $table->count_enforced_users() : 0;
+        $blocked       = $this->engine()->count_blocked_today();
+        $users_rows    = $this->build_users_rows( $table ? $table->get_by( [], 250, 'updated_at', 'DESC' ) : [], $nonce );
+        $chart         = $this->engine()->get_metrics( 30 );
+        $authenticator = $this->plugin->modules->get( 'authenticator' );
+        $has_passkeys  = $authenticator && method_exists( $authenticator, 'is_passkeys_available' ) ? (bool) $authenticator->is_passkeys_available() : false;
 
         return [
             'type'      => 'page',
@@ -65,7 +47,7 @@ class TwoFactorDashboard extends BasePage {
                     $this->create_url_button( __( 'Settings', 'ultraguard-security-suite' ), $this->get_page_url( 'two-factor-settings' ), 'secondary', 'dashicons-admin-settings' ),
                 ],
             ],
-            'data'      => $this->prepend_soft_gated_module_notice( 'authenticator', __( 'Authenticator', 'ultraguard-security-suite' ), array_merge( array_values( array_filter( $data ) ), [
+            'data'      => array_merge( [], [
                 [
                     'type'    => 'grid',
                     'columns' => 12,
@@ -87,9 +69,7 @@ class TwoFactorDashboard extends BasePage {
                         ],
                         [
                             'type'    => 'paragraph',
-                            'content' => $has_passkeys
-                                ? __( 'Passkeys are available on this site. You can register a passkey to sign in with Face ID, Touch ID, Windows Hello, or a hardware security key.', 'ultraguard-security-suite' )
-                                : __( 'Passkeys are available in UltraGuard Pro and let users sign in with Face ID, Touch ID, Windows Hello, or a hardware security key.', 'ultraguard-security-suite' ),
+                            'content' => __( 'Passkeys are available on this site. You can register a passkey to sign in with Face ID, Touch ID, Windows Hello, or a hardware security key.', 'ultraguard-security-suite' ),
                         ],
                         [
                             'type'      => 'button-group',
@@ -97,12 +77,10 @@ class TwoFactorDashboard extends BasePage {
                             'buttons'   => [
                                 [
                                     'type'         => 'button',
-                                    'text'         => $has_passkeys ? __( 'Open Passkeys', 'ultraguard-security-suite' ) : __( 'Upgrade For Passkeys', 'ultraguard-security-suite' ),
+                                    'text'         => __( 'Open Passkeys', 'ultraguard-security-suite' ),
                                     'button_style' => 'primary',
                                     'icon'         => 'dashicons-fingerprint',
-                                    'url'          => $has_passkeys
-                                        ? admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=passkeys' )
-                                        : admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=upgrade' ),
+                                    'url'          => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=passkeys' ),
                                 ],
                                 [
                                     'type'         => 'button',
@@ -192,7 +170,7 @@ class TwoFactorDashboard extends BasePage {
                         ],
                     ],
                 ],
-            ] ) ),
+            ] ),
             'form'      => [ 'enable' => false ],
             'nonce'     => $nonce,
         ];
@@ -235,54 +213,6 @@ class TwoFactorDashboard extends BasePage {
         return $this->engine;
     }
 
-    private function preview_users_rows( string $nonce ): array {
-        return [
-            [
-                'id'       => 'ug-2fa-user-21',
-                'user'     => 'Store Admin',
-                'role'     => 'Administrator',
-                'status'   => [ 'content' => __( 'Enabled', 'ultraguard-security-suite' ), 'class' => 'success' ],
-                'last_used'=> __( 'Today 10:18 am', 'ultraguard-security-suite' ),
-                'actions'  => $this->row_actions( [
-                    [ 'type' => 'button', 'text' => __( 'Prompt Setup', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'url' => self_admin_url( 'user-edit.php?user_id=21#ultraguard_two_factor_enabled' ) ],
-                    [ 'type' => 'button', 'text' => __( 'Disable', 'ultraguard-security-suite' ), 'button_style' => 'danger', 'ajax' => [ 'action' => 'ultraguard_2fa_disable', 'nonce' => $nonce, 'data' => [ 'user_id' => 21 ] ] ],
-                    [ 'type' => 'button', 'text' => __( 'Reset Backup Codes', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'ajax' => [ 'action' => 'ultraguard_2fa_regenerate_backup', 'nonce' => $nonce, 'data' => [ 'user_id' => 21 ] ] ],
-                ] ),
-            ],
-            [
-                'id'       => 'ug-2fa-user-22',
-                'user'     => 'Support Manager',
-                'role'     => 'Shop Manager',
-                'status'   => [ 'content' => __( 'Enabled', 'ultraguard-security-suite' ), 'class' => 'success' ],
-                'last_used'=> __( 'Yesterday 6:42 pm', 'ultraguard-security-suite' ),
-                'actions'  => $this->row_actions( [
-                    [ 'type' => 'button', 'text' => __( 'Prompt Setup', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'url' => self_admin_url( 'user-edit.php?user_id=22#ultraguard_two_factor_enabled' ) ],
-                    [ 'type' => 'button', 'text' => __( 'Disable', 'ultraguard-security-suite' ), 'button_style' => 'danger', 'ajax' => [ 'action' => 'ultraguard_2fa_disable', 'nonce' => $nonce, 'data' => [ 'user_id' => 22 ] ] ],
-                    [ 'type' => 'button', 'text' => __( 'Reset Backup Codes', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'ajax' => [ 'action' => 'ultraguard_2fa_regenerate_backup', 'nonce' => $nonce, 'data' => [ 'user_id' => 22 ] ] ],
-                ] ),
-            ],
-            [
-                'id'       => 'ug-2fa-user-23',
-                'user'     => 'Content Editor',
-                'role'     => 'Editor',
-                'status'   => [ 'content' => __( 'Disabled', 'ultraguard-security-suite' ), 'class' => 'secondary' ],
-                'last_used'=> __( 'Never', 'ultraguard-security-suite' ),
-                'actions'  => $this->row_actions( [
-                    [ 'type' => 'button', 'text' => __( 'Prompt Setup', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'url' => self_admin_url( 'user-edit.php?user_id=23#ultraguard_two_factor_enabled' ) ],
-                    [ 'type' => 'button', 'text' => __( 'Disable', 'ultraguard-security-suite' ), 'button_style' => 'danger', 'ajax' => [ 'action' => 'ultraguard_2fa_disable', 'nonce' => $nonce, 'data' => [ 'user_id' => 23 ] ] ],
-                    [ 'type' => 'button', 'text' => __( 'Reset Backup Codes', 'ultraguard-security-suite' ), 'button_style' => 'secondary', 'ajax' => [ 'action' => 'ultraguard_2fa_regenerate_backup', 'nonce' => $nonce, 'data' => [ 'user_id' => 23 ] ] ],
-                ] ),
-            ],
-        ];
-    }
-
-    private function preview_chart(): array {
-        return [
-            'labels'  => [ 'Week 1', 'Week 2', 'Week 3', 'Week 4' ],
-            'success' => [ 12, 17, 19, 23 ],
-            'failure' => [ 4, 3, 5, 2 ],
-        ];
-    }
 }
 
 

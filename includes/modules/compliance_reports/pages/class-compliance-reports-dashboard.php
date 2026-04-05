@@ -19,8 +19,9 @@ class ComplianceReportsDashboard extends BasePage {
     }
 
     public function get_scheme( $context ): array {
+        $has_paid_plan        = $this->plugin->license_tier->has_paid_plan();
         $can_generate_reports = $this->plugin->license_tier->can_generate_compliance_reports();
-        $preview_mode = ! $can_generate_reports || $this->is_soft_gated_module_preview( 'compliance_reports' );
+        $preview_mode = ! $can_generate_reports;
         $site_now = new \DateTimeImmutable( 'now', wp_timezone() );
         $current_month_start = $site_now->format( 'Y-m-01' );
         $today = $site_now->format( 'Y-m-d' );
@@ -39,7 +40,9 @@ class ComplianceReportsDashboard extends BasePage {
             $preview_mode ? UpgradeManager::teaser_card( 'compliance_reports' ) : [],
             $preview_mode ? $this->soft_gated_preview_data_notice(
                 __( 'Compliance Reports', 'ultraguard-security-suite' ),
-                __( 'These sample reports show the final audit output style. Enable an UltraGuard Cloud plan to build reports from your site\'s real security activity and retain generated evidence.', 'ultraguard-security-suite' )
+                $has_paid_plan
+                    ? __( 'These sample reports are still showing because the UltraGuard reporting service is not published for this site yet. When the cloud endpoint is available, this page will switch from sample output to real report generation.', 'ultraguard-security-suite' )
+                    : __( 'These sample reports show the final audit output style. Enable an UltraGuard Cloud plan to build reports from your site\'s real security activity and retain generated evidence.', 'ultraguard-security-suite' )
             ) : [],
         ];
 
@@ -52,7 +55,9 @@ class ComplianceReportsDashboard extends BasePage {
                 'subtitle' => __( 'Generate audit-ready compliance reports from UltraGuard security activity. Open in browser and use Print → Save as PDF to download.', 'ultraguard-security-suite' ),
                 'actions'  => $preview_mode
                     ? [
-                        $this->create_url_button( __( 'See Cloud Plans', 'ultraguard-security-suite' ), UpgradeManager::upgrade_page_url(), 'primary', 'dashicons-cloud' ),
+                        $has_paid_plan
+                            ? $this->create_url_button( __( 'Settings', 'ultraguard-security-suite' ), $this->get_page_url( 'compliance-reports-settings' ), 'secondary', 'dashicons-admin-settings' )
+                            : $this->create_url_button( __( 'See Cloud Plans', 'ultraguard-security-suite' ), UpgradeManager::upgrade_page_url(), 'primary', 'dashicons-cloud' ),
                     ]
                     : [
                         $this->create_url_button( __( 'Settings', 'ultraguard-security-suite' ), $this->get_page_url( 'compliance-reports-settings' ), 'secondary', 'dashicons-admin-settings' ),
@@ -66,7 +71,7 @@ class ComplianceReportsDashboard extends BasePage {
                         ], 'primary', 'dashicons-media-document' ),
                     ],
             ],
-            'data'      => $this->prepend_soft_gated_module_notice( 'compliance_reports', __( 'Compliance Reports', 'ultraguard-security-suite' ), array_merge( array_values( array_filter( $data ) ), [
+            'data'      => array_merge( array_values( array_filter( $data ) ), [
                 [
                     'type'    => 'grid',
                     'columns' => 12,
@@ -133,13 +138,13 @@ class ComplianceReportsDashboard extends BasePage {
                                 'size'        => [ 'title' => __( 'Size', 'ultraguard-security-suite' ) ],
                                 'actions'     => [ 'title' => __( 'Actions', 'ultraguard-security-suite' ) ],
                             ],
-                            'data'       => $this->build_report_rows( $reports ),
+                            'data'       => $this->build_report_rows( $reports, $preview_mode ),
                             'searchable' => true,
                             'pagination' => [ 'enabled' => true, 'page_size' => 15 ],
                         ],
                     ],
                 ],
-            ] ) ),
+            ] ),
             'form'      => [ 'enable' => false ],
         ];
     }
@@ -151,12 +156,14 @@ class ComplianceReportsDashboard extends BasePage {
             'icon'  => $icon,
             'data'  => [
                 [ 'type' => 'paragraph', 'content' => $description ],
-                [ 'type' => 'paragraph', 'content' => __( 'Opens in a new tab. Use Print → Save as PDF to download.', 'ultraguard-security-suite' ) ],
+                [ 'type' => 'paragraph', 'content' => $can_generate_reports
+                    ? __( 'Opens in a new tab. Use Print → Save as PDF to download.', 'ultraguard-security-suite' )
+                    : __( 'Preview the report structure here, then enable an UltraGuard Cloud plan to generate audit-ready output from your site.', 'ultraguard-security-suite' ) ],
                 /* translators: %s: string */
                 [ 'type' => 'paragraph', 'content' => sprintf( __( 'Includes: %s', 'ultraguard-security-suite' ), implode( ', ', $this->engine()->get_default_sections_for_type( $type ) ) ) ],
                 [
                     'type'         => 'button',
-                    'text'         => $can_generate_reports ? __( 'Generate', 'ultraguard-security-suite' ) : __( 'Upgrade to Generate', 'ultraguard-security-suite' ),
+                    'text'         => $can_generate_reports ? __( 'Generate', 'ultraguard-security-suite' ) : __( 'See Cloud Plans', 'ultraguard-security-suite' ),
                     'button_style' => 'primary',
                     'icon'         => $can_generate_reports ? 'dashicons-media-document' : 'dashicons-cloud',
                     ...( $can_generate_reports ? [
@@ -179,7 +186,7 @@ class ComplianceReportsDashboard extends BasePage {
         ];
     }
 
-    private function build_report_rows( array $reports ): array {
+    private function build_report_rows( array $reports, bool $preview_mode = false ): array {
         $rows = [];
         foreach ( $reports as $index => $report ) {
             $report_id = (int) ( $report['id'] ?? 0 );
@@ -195,33 +202,41 @@ class ComplianceReportsDashboard extends BasePage {
                 'created_at'   => esc_html( $this->format_date_time( (string) $report['created_at'] ) ),
                 'format'       => [ 'content' => __( 'HTML (Print)', 'ultraguard-security-suite' ), 'class' => 'info' ],
                 'size'         => esc_html( size_format( (int) ( $report['file_size'] ?? 0 ) ) ),
-                'actions'      => $this->row_actions( array_filter( [
-                    // Print / Download PDF button — opens the report in a new tab
-                    // with a print toolbar and auto-opens the browser print dialog
-                    $has_file ? [
-                        'type'         => 'button',
-                        'text'         => __( 'Print / Download PDF', 'ultraguard-security-suite' ),
-                        'button_style' => 'primary',
-                        'icon'         => 'dashicons-media-document',
-                        'url'          => $this->get_print_url( $report_id ),
-                        'target'       => '_blank',
-                    ] : [
-                        'type'         => 'button',
-                        'text'         => __( 'File Missing', 'ultraguard-security-suite' ),
-                        'button_style' => 'secondary',
-                        'disabled'     => true,
-                    ],
-                    [
-                        'type'         => 'button',
-                        'text'         => __( 'Delete', 'ultraguard-security-suite' ),
-                        'button_style' => 'secondary',
-                        'ajax'         => [
-                            'action' => 'ultraguard_compliance_delete_report',
-                            'nonce'  => $this->create_nonce( 'ultraguard_admin_nonce' ),
-                            'data'   => [ 'report_id' => $report_id ],
+                'actions'      => $preview_mode
+                    ? $this->row_actions( [
+                        [
+                            'type'         => 'button',
+                            'text'         => __( 'See Cloud Plans', 'ultraguard-security-suite' ),
+                            'button_style' => 'secondary',
+                            'icon'         => 'dashicons-cloud',
+                            'url'          => UpgradeManager::upgrade_page_url(),
                         ],
-                    ],
-                ] ) ),
+                    ] )
+                    : $this->row_actions( array_filter( [
+                        $has_file ? [
+                            'type'         => 'button',
+                            'text'         => __( 'Print / Download PDF', 'ultraguard-security-suite' ),
+                            'button_style' => 'primary',
+                            'icon'         => 'dashicons-media-document',
+                            'url'          => $this->get_print_url( $report_id ),
+                            'target'       => '_blank',
+                        ] : [
+                            'type'         => 'button',
+                            'text'         => __( 'File Missing', 'ultraguard-security-suite' ),
+                            'button_style' => 'secondary',
+                            'disabled'     => true,
+                        ],
+                        [
+                            'type'         => 'button',
+                            'text'         => __( 'Delete', 'ultraguard-security-suite' ),
+                            'button_style' => 'secondary',
+                            'ajax'         => [
+                                'action' => 'ultraguard_compliance_delete_report',
+                                'nonce'  => $this->create_nonce( 'ultraguard_admin_nonce' ),
+                                'data'   => [ 'report_id' => $report_id ],
+                            ],
+                        ],
+                    ] ) ),
             ];
         }
 

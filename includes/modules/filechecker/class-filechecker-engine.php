@@ -186,7 +186,7 @@ class FilecheckerEngine {
         $this->baseline = [];
         $this->cloud_patterns = [];
 
-        // WordPress.org checksum verification (core only, pro feature)
+        // WordPress.org checksum verification (core only, cloud-plan service option)
         $core_mismatches = 0;
         if ( $type === 'full' && $this->settings['compare_remote'] ) {
             $core_mismatches = $this->verify_wp_checksums( $integrity_table );

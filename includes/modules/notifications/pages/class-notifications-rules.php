@@ -28,11 +28,12 @@ class NotificationsRules extends BasePage {
         $rules_t = $db ? $db->get_table( 'notification_rules' ) : null;
         $can_manage_rules = $this->plugin->license_tier->can_manage_notification_rules();
 
-        $total  = $rules_t ? $rules_t->count()                       : 0;
-        $active = $rules_t ? $rules_t->count( [ 'is_active' => 1 ] ) : 0;
         $nonce  = $this->create_nonce( 'ultraguard_admin_nonce' );
 
         $rows = $rules_t ? $rules_t->get_by( [], 200, 'name', 'ASC' ) : [];
+        $rows = $this->filter_rules_for_display( $rows, $can_manage_rules );
+        $total  = count( $rows );
+        $active = count( array_filter( $rows, static fn( array $row ): bool => ! empty( $row['is_active'] ) ) );
         $data = $this->build_rules_table_data( $rows, $can_manage_rules );
 
         return apply_filters( 'ultraguard_notifications_rules_scheme', [
@@ -312,5 +313,24 @@ class NotificationsRules extends BasePage {
             'vulnerability_found' => __( 'Vulnerability Found',          'ultraguard-security-suite' ),
             'scan_completed'      => __( 'Scan Completed',               'ultraguard-security-suite' ),
         ] );
+    }
+
+    /**
+     * Free sites only expose the built-in local email/admin rules.
+     *
+     * @param  array<int,array<string,mixed>> $rows
+     * @return array<int,array<string,mixed>>
+     */
+    private function filter_rules_for_display( array $rows, bool $can_manage_rules ): array {
+        if ( $can_manage_rules ) {
+            return $rows;
+        }
+
+        return array_values( array_filter( $rows, static function ( array $row ): bool {
+            $channel = sanitize_key( (string) ( $row['channel'] ?? 'email' ) );
+
+            return 0 === (int) ( $row['created_by'] ?? -1 )
+                && in_array( $channel, [ 'email', 'admin_notice' ], true );
+        } ) );
     }
 }

@@ -22,11 +22,11 @@ class WooSecurityModule extends AbstractModule {
     }
 
     protected function requires_pro(): bool {
-        return true;
+        return false;
     }
 
     protected function allow_preview_mode(): bool {
-        return true;
+        return false;
     }
 
     public function is_enabled(): bool {
@@ -66,16 +66,14 @@ class WooSecurityModule extends AbstractModule {
         ( new WooSecurityDashboardContributor( $this->plugin ) )->register();
         add_action( 'ultraguard_after_enqueue_assets', [ $this, 'enqueue_assets' ] );
 
-        if ( ! $this->is_preview_mode() ) {
-            add_action( 'wp_head', [ $this, 'output_store_headers' ], 1 );
-            add_filter( 'woocommerce_checkout_fields', [ $this, 'inject_honeypot_field' ] );
-            add_action( 'woocommerce_process_checkout', [ $this, 'validate_honeypot' ] );
-            add_action( 'woocommerce_before_checkout_form', [ $this, 'render_checkout_verification' ], 1 );
-            add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_checkout_script' ] );
-            add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
-            add_action( 'ultraguard_woo_security_skimmer_scan', [ $this, 'run_daily_skimmer_scan' ] );
-            ( new WooSecurityNotifications( $this->plugin ) )->register();
-        }
+        add_action( 'wp_head', [ $this, 'output_store_headers' ], 1 );
+        add_filter( 'woocommerce_checkout_fields', [ $this, 'inject_honeypot_field' ] );
+        add_action( 'woocommerce_process_checkout', [ $this, 'validate_honeypot' ] );
+        add_action( 'woocommerce_before_checkout_form', [ $this, 'render_checkout_verification' ], 1 );
+        add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_checkout_script' ] );
+        add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
+        add_action( 'ultraguard_woo_security_skimmer_scan', [ $this, 'run_daily_skimmer_scan' ] );
+        ( new WooSecurityNotifications( $this->plugin ) )->register();
 
         do_action( 'ultraguard_pro/woo_security/booted', $this );
     }
@@ -107,7 +105,7 @@ class WooSecurityModule extends AbstractModule {
     }
 
     public function maybe_setup_schedule(): void {
-        if ( ! $this->option_enabled( 'woo_security_enabled' ) || ! $this->option_enabled( 'woo_security_skimmer_detection' ) ) {
+        if ( ! $this->tier()->can_schedule_scans() || ! $this->option_enabled( 'woo_security_enabled' ) || ! $this->option_enabled( 'woo_security_skimmer_detection' ) ) {
             wp_clear_scheduled_hook( 'ultraguard_woo_security_skimmer_scan' );
             return;
         }

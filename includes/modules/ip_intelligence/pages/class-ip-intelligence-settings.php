@@ -37,14 +37,13 @@ class IpIntelligenceSettings extends BasePage {
                         ? [
                             'type'       => 'alert-box',
                             'alert_type' => 'info',
-                            'title'      => __( 'AbuseIPDB access is included with UltraGuard Cloud.', 'ultraguard-security-suite' ),
-                            'message'    => __( 'This site can use hosted AbuseIPDB-backed lookups without any API key setup. The field below is optional if you still want to use your own direct vendor key.', 'ultraguard-security-suite' ),
+                            'title'      => __( 'Cloud reputation data is fetched through UltraGuard Cloud.', 'ultraguard-security-suite' ),
+                            'message'    => __( 'This site uses ultraguard.net for hosted reputation lookups and feed enrichment. No third-party API key setup is required in WordPress.', 'ultraguard-security-suite' ),
                         ]
                         : UpgradeManager::inline_hint(
                             'ip_intelligence',
-                            __( 'Free sites can bring their own AbuseIPDB key. UltraGuard Cloud includes hosted AbuseIPDB-backed lookups and feed enrichment without extra setup.', 'ultraguard-security-suite' )
+                            __( 'Free sites use local intelligence, Spamhaus sync, and the UltraGuard network feed. UltraGuard Cloud adds hosted reputation lookups and enriched threat data from ultraguard.net.', 'ultraguard-security-suite' )
                         ),
-                    [ 'type' => 'text', 'name' => 'ip_intelligence_abuseipdb_api_key', 'label' => __( 'AbuseIPDB API Key (Optional)', 'ultraguard-security-suite' ), 'value' => (string) ( $s['ip_intelligence_abuseipdb_api_key'] ?? '' ) ],
                     [ 'type' => 'toggle', 'name' => 'ip_intelligence_enable_spamhaus', 'label' => __( 'Enable Spamhaus ZEN feed', 'ultraguard-security-suite' ), 'value' => ! empty( $s['ip_intelligence_enable_spamhaus'] ) ],
                     [ 'type' => 'toggle', 'name' => 'ip_intelligence_enable_ultraguard_network', 'label' => __( 'Enable UltraGuard Network feed', 'ultraguard-security-suite' ), 'value' => ! empty( $s['ip_intelligence_enable_ultraguard_network'] ) ],
                 ] ],

@@ -29,11 +29,11 @@ class NotificationsChannels extends BasePage {
         $ch_t  = $db ? $db->get_table( 'notification_channels' ) : null;
         $can_manage_channels = $this->plugin->license_tier->can_manage_notification_channels();
 
-        $total  = $ch_t ? $ch_t->count()                       : 0;
-        $active = $ch_t ? $ch_t->count( [ 'is_active' => 1 ] ) : 0;
         $nonce  = $this->create_nonce( 'ultraguard_admin_nonce' );
 
-        $rows = $ch_t ? $ch_t->get_by( [], 200, 'name', 'ASC' ) : [];
+        $rows = $can_manage_channels && $ch_t ? $ch_t->get_by( [], 200, 'name', 'ASC' ) : [];
+        $total  = count( $rows );
+        $active = count( array_filter( $rows, static fn( array $row ): bool => ! empty( $row['is_active'] ) ) );
         $data = $this->build_channels_table_data( $rows, $can_manage_channels );
 
         return apply_filters( 'ultraguard_notifications_channels_scheme', [
@@ -92,7 +92,9 @@ class NotificationsChannels extends BasePage {
                     'pagination'         => [ 'enabled' => true, 'page_size' => 20 ],
                     'empty_state'        => [
                         'title'       => __( 'No delivery channels configured', 'ultraguard-security-suite' ),
-                        'description' => __( 'Add channels below to create reusable delivery destinations.', 'ultraguard-security-suite' ),
+                        'description' => $can_manage_channels
+                            ? __( 'Add channels below to create reusable delivery destinations.', 'ultraguard-security-suite' )
+                            : __( 'Free sites deliver alerts to the admin email directly. Reusable Slack, webhook, and team inbox destinations are part of the hosted notifications plan.', 'ultraguard-security-suite' ),
                     ],
                 ],
 

@@ -31,7 +31,6 @@ class TwoFactorAjax extends AbstractAjaxHandler {
 
     public function handle_setup_begin(): void {
         $this->verify();
-        $this->require_pro_feature( 'all_users_2fa', __( 'start the two-factor setup wizard', 'ultraguard-security-suite' ) );
 
         $user         = wp_get_current_user();
         $secret       = $this->engine()->generate_secret();
@@ -55,7 +54,6 @@ class TwoFactorAjax extends AbstractAjaxHandler {
 
     public function handle_setup_verify(): void {
         $this->verify();
-        $this->require_pro_feature( 'all_users_2fa', __( 'verify a two-factor setup code', 'ultraguard-security-suite' ) );
 
         $code  = sanitize_text_field( wp_unslash( $_POST['code'] ?? '' ) );
         $setup = get_transient( 'ultraguard_2fa_setup_' . get_current_user_id() );
@@ -73,7 +71,6 @@ class TwoFactorAjax extends AbstractAjaxHandler {
 
     public function handle_setup_complete(): void {
         $this->verify();
-        $this->require_pro_feature( 'all_users_2fa', __( 'enable two-factor authentication', 'ultraguard-security-suite' ) );
 
         $table = $this->t( 'totp_credentials' );
         $setup = get_transient( 'ultraguard_2fa_setup_' . get_current_user_id() );
@@ -101,7 +98,6 @@ class TwoFactorAjax extends AbstractAjaxHandler {
 
     public function handle_disable(): void {
         $this->verify();
-        $this->require_pro_feature( 'all_users_2fa', __( 'disable two-factor authentication', 'ultraguard-security-suite' ) );
 
         $password = sanitize_text_field( wp_unslash( $_POST['password'] ?? '' ) );
         $user     = wp_get_current_user();
@@ -121,7 +117,6 @@ class TwoFactorAjax extends AbstractAjaxHandler {
 
     public function handle_regenerate_backup(): void {
         $this->verify();
-        $this->require_pro_feature( 'all_users_2fa', __( 'regenerate backup codes', 'ultraguard-security-suite' ) );
 
         $count = (int) $this->plugin->settings->get_option( 'two_factor_backup_code_count', 8 );
         $codes = $this->engine()->generate_backup_codes( $count );
@@ -207,8 +202,6 @@ class TwoFactorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
-        $this->require_pro_feature( 'all_users_2fa', __( 'save authenticator settings', 'ultraguard-security-suite' ) );
-
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), $this->field_schema() );
         $ok   = $this->plugin->settings->save_module_settings( 'two_factor', $data );
 
@@ -244,4 +237,3 @@ class TwoFactorAjax extends AbstractAjaxHandler {
 }
 
 // phpcs:enable
-

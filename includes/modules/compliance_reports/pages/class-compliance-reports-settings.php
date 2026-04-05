@@ -17,33 +17,38 @@ class ComplianceReportsSettings extends BasePage {
 
     public function get_scheme( $context ): array {
         if ( ! $this->plugin->license_tier->can_generate_compliance_reports() ) {
+            $has_paid_plan = $this->plugin->license_tier->has_paid_plan();
             return [
                 'type'      => 'page',
                 'id'        => 'compliance-reports-settings',
                 'page_slug' => 'compliance-reports-settings',
                 'header'    => [
                     'title'    => __( 'Compliance Reports Settings', 'ultraguard-security-suite' ),
-                    'subtitle' => __( 'Branding, scheduled delivery, and raw-evidence controls are available with an UltraGuard Cloud plan.', 'ultraguard-security-suite' ),
-                    'actions'  => [
+                    'subtitle' => $has_paid_plan
+                        ? __( 'The reporting service is not active for this site yet, so branding and delivery controls are waiting for the cloud endpoint.', 'ultraguard-security-suite' )
+                        : __( 'Branding, scheduled delivery, and raw-evidence controls are available with an UltraGuard Cloud plan.', 'ultraguard-security-suite' ),
+                    'actions'  => array_values( array_filter( [
                         $this->create_url_button( __( 'Back to Reports', 'ultraguard-security-suite' ), $this->get_page_url( 'compliance-reports' ), 'secondary', 'dashicons-arrow-left-alt' ),
-                        $this->create_url_button( __( 'See Cloud Plans', 'ultraguard-security-suite' ), UpgradeManager::upgrade_page_url(), 'primary', 'dashicons-cloud' ),
-                    ],
+                        ! $has_paid_plan ? $this->create_url_button( __( 'See Cloud Plans', 'ultraguard-security-suite' ), UpgradeManager::upgrade_page_url(), 'primary', 'dashicons-cloud' ) : [],
+                    ] ) ),
                 ],
-                'data'      => [
-                    UpgradeManager::teaser_card( 'compliance_reports' ),
+                'data'      => array_values( array_filter( [
+                    ! $has_paid_plan ? UpgradeManager::teaser_card( 'compliance_reports' ) : [],
                     [
                         'type'  => 'card',
-                        'title' => __( 'Preview Only In Free Mode', 'ultraguard-security-suite' ),
+                        'title' => $has_paid_plan ? __( 'Service Pending', 'ultraguard-security-suite' ) : __( 'Sample Output On Local Plan', 'ultraguard-security-suite' ),
                         'icon'  => 'dashicons-visibility',
                         'data'  => [
                             [
                                 'type'       => 'alert-box',
                                 'alert_type' => 'info',
-                                'message'    => __( 'Free sites can explore the compliance workflow using sample output. Generated reports, monthly automation, branding, and raw evidence options are enabled through the hosted compliance plan.', 'ultraguard-security-suite' ),
+                                'message'    => $has_paid_plan
+                                    ? __( 'This site has a cloud plan, but the UltraGuard reporting endpoint is not published yet. The plugin is staying on sample output so the wp.org build does not expose a locally gated report generator.', 'ultraguard-security-suite' )
+                                    : __( 'Free sites can explore the compliance workflow using sample output. Generated reports, monthly automation, branding, and raw evidence options are enabled through the hosted compliance plan.', 'ultraguard-security-suite' ),
                             ],
                         ],
                     ],
-                ],
+                ] ) ),
                 'form'      => [ 'enable' => false ],
             ];
         }

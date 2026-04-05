@@ -20,11 +20,11 @@ class ComplianceReportsModule extends AbstractModule {
     }
 
     protected function requires_pro(): bool {
-        return true;
+        return false;
     }
 
     protected function allow_preview_mode(): bool {
-        return true;
+        return false;
     }
 
     public function boot(): void {
@@ -58,7 +58,7 @@ class ComplianceReportsModule extends AbstractModule {
         // Fires on admin_init so WordPress auth is already available.
         add_action( 'admin_init', [ $this, 'maybe_serve_print_view' ] );
 
-        if ( ! $this->is_preview_mode() ) {
+        if ( $this->plugin->license_tier->can_schedule_compliance_reports() ) {
             add_filter( 'cron_schedules', [ $this, 'register_cron_schedules' ] );
             add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
             add_action( 'ultraguard_compliance_monthly_report', [ $this, 'run_monthly_report' ] );
@@ -106,6 +106,13 @@ class ComplianceReportsModule extends AbstractModule {
         $report_id = absint( $_GET['ug_print_report'] ?? 0 );
         if ( ! $report_id ) {
             return;
+        }
+
+        if ( ! $this->plugin->license_tier->can_generate_compliance_reports() ) {
+            wp_die(
+                esc_html__( 'Compliance reports are unavailable until the UltraGuard Cloud reporting service is active for this site.', 'ultraguard-security-suite' ),
+                403
+            );
         }
 
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {

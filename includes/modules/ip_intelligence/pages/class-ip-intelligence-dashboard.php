@@ -41,7 +41,7 @@ class IpIntelligenceDashboard extends BasePage {
                 ],
             ];
             $summary = [
-                'abuseipdb'          => 97,
+                'cloud_reputation'   => 97,
                 'spamhaus'           => 84,
                 'ultraguard_network' => 83,
             ];
@@ -50,6 +50,9 @@ class IpIntelligenceDashboard extends BasePage {
         } else {
             $stats     = $this->engine()->get_stats();
             $summary   = (array) get_option( 'ip_intelligence_last_sync_summary', [] );
+            if ( ! isset( $summary['cloud_reputation'] ) && isset( $summary['abuseipdb'] ) ) {
+                $summary['cloud_reputation'] = (int) $summary['abuseipdb'];
+            }
             $feed      = $this->plugin->modules->get_db_tables()->get_table( 'threat_feed' );
             $rows      = $feed ? $feed->get_by( [], 100, 'updated_at', 'DESC' ) : [];
             $last_sync = (string) get_option( 'ip_intelligence_last_sync', '' );
@@ -58,7 +61,7 @@ class IpIntelligenceDashboard extends BasePage {
         $data = [
             ! $has_paid_plan ? UpgradeManager::inline_hint(
                 'ip_intelligence',
-                __( 'Local IP intelligence, Spamhaus sync, and UltraGuard network checks run for every site. UltraGuard Cloud adds AbuseIPDB-backed lookups and hosted enrichment without any API-key setup.', 'ultraguard-security-suite' )
+                __( 'Local IP intelligence, Spamhaus sync, and UltraGuard network checks run for every site. UltraGuard Cloud adds hosted reputation lookups and feed enrichment from ultraguard.net without any extra API-key setup.', 'ultraguard-security-suite' )
             ) : [],
             $preview_mode ? $this->soft_gated_preview_data_notice(
                 __( 'IP Reputation & Threat Intelligence', 'ultraguard-security-suite' ),
@@ -72,7 +75,7 @@ class IpIntelligenceDashboard extends BasePage {
                 [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Last Sync', 'ultraguard-security-suite' ), 'value' => $last_sync ? $this->format_time_ago( $last_sync ) : __( 'Never', 'ultraguard-security-suite' ), 'format' => 'text', 'icon' => 'dashicons-clock', 'class' => 'secondary' ] ],
             ] ],
             [ 'type' => 'grid', 'columns' => 12, 'gap' => '16px', 'items' => [
-                [ 'span' => 4, 'component' => $this->source_card( __( 'AbuseIPDB', 'ultraguard-security-suite' ), ! empty( $this->settings->get_option( 'ip_intelligence_abuseipdb_api_key', '' ) ) || $has_paid_plan || $preview_mode, (string) ( $summary['abuseipdb'] ?? 0 ), $has_paid_plan ? __( 'Included with UltraGuard Cloud', 'ultraguard-security-suite' ) : __( 'Optional BYO API key on free sites', 'ultraguard-security-suite' ) ) ],
+                [ 'span' => 4, 'component' => $this->source_card( __( 'UltraGuard Cloud Reputation', 'ultraguard-security-suite' ), $has_paid_plan || $preview_mode, (string) ( $summary['cloud_reputation'] ?? 0 ), $has_paid_plan || $preview_mode ? __( 'Fetched through ultraguard.net', 'ultraguard-security-suite' ) : __( 'Available when this site is connected to UltraGuard Cloud', 'ultraguard-security-suite' ) ) ],
                 [ 'span' => 4, 'component' => $this->source_card( __( 'Spamhaus', 'ultraguard-security-suite' ), (bool) $this->settings->get_option( 'ip_intelligence_enable_spamhaus', true ) || $preview_mode, (string) ( $summary['spamhaus'] ?? 0 ) ) ],
                 [ 'span' => 4, 'component' => $this->source_card( __( 'UltraGuard Network', 'ultraguard-security-suite' ), true, (string) ( $summary['ultraguard_network'] ?? 0 ) ) ],
             ] ],
@@ -108,7 +111,7 @@ class IpIntelligenceDashboard extends BasePage {
             'page_slug' => 'ip-intelligence',
             'header'    => [
                 'title'    => __( 'IP Reputation & Threat Intelligence', 'ultraguard-security-suite' ),
-                'subtitle' => __( 'Track hostile IPs from AbuseIPDB, Spamhaus, and the UltraGuard network, and auto-block malicious visitors.', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Track hostile IPs from UltraGuard Cloud, Spamhaus, and the UltraGuard network, and auto-block malicious visitors.', 'ultraguard-security-suite' ),
                 'actions'  => [
                     $this->create_ajax_button( __( 'Sync Now', 'ultraguard-security-suite' ), 'ultraguard_ip_intel_sync_now', [], 'primary', 'dashicons-update' ),
                     $this->create_url_button( __( 'Settings', 'ultraguard-security-suite' ), $this->get_page_url( 'ip-intelligence-settings' ), 'secondary', 'dashicons-admin-settings' ),
@@ -140,7 +143,7 @@ class IpIntelligenceDashboard extends BasePage {
                 'ip'         => esc_html( (string) ( $row['ip_address'] ?? '' ) ),
                 'category'   => [ 'content' => esc_html( (string) ( $row['threat_category'] ?? '' ) ), 'class' => 'warning' ],
                 'confidence' => [ 'content' => (int) ( $row['confidence'] ?? 0 ) . '%', 'class' => ( (int) ( $row['confidence'] ?? 0 ) ) >= 80 ? 'danger' : 'info' ],
-                'source'     => esc_html( (string) ( $row['source'] ?? '' ) ),
+                'source'     => esc_html( $this->format_source_label( (string) ( $row['source'] ?? '' ) ) ),
                 'country'    => esc_html( (string) ( $row['country_code'] ?? '' ) ),
                 'last_seen'  => esc_html( ! empty( $row['last_seen_at'] ) ? $this->format_date_time( $row['last_seen_at'] ) : __( 'Unknown', 'ultraguard-security-suite' ) ),
                 'actions'    => $this->row_actions( [
@@ -166,7 +169,7 @@ class IpIntelligenceDashboard extends BasePage {
                 'ip_address'      => '185.143.223.41',
                 'threat_category' => 'credential_stuffing',
                 'confidence'      => 96,
-                'source'          => 'AbuseIPDB',
+                'source'          => 'UltraGuard Cloud Reputation',
                 'country_code'    => 'RU',
                 'last_seen_at'    => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS * 2 ),
             ],
@@ -189,5 +192,17 @@ class IpIntelligenceDashboard extends BasePage {
                 'last_seen_at'    => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS * 9 ),
             ],
         ];
+    }
+
+    private function format_source_label( string $source ): string {
+        $source = sanitize_key( $source );
+
+        return match ( $source ) {
+            'abuseipdb', 'cloud_reputation' => __( 'UltraGuard Cloud Reputation', 'ultraguard-security-suite' ),
+            'ultraguard_network' => __( 'UltraGuard Network', 'ultraguard-security-suite' ),
+            'spamhaus' => __( 'Spamhaus', 'ultraguard-security-suite' ),
+            'manual' => __( 'Manual', 'ultraguard-security-suite' ),
+            default => ucwords( str_replace( '_', ' ', $source ) ),
+        };
     }
 }

@@ -32,9 +32,8 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
     }
 
     public function handle_lookup_ip(): void {
-        $ip      = sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) );
-        $api_key = trim( (string) $this->plugin->settings->get_option( 'ip_intelligence_abuseipdb_api_key', '' ) );
-        $data    = $this->engine()->lookup_ip_abuse_score( $ip, $api_key );
+        $ip   = sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) );
+        $data = $this->engine()->lookup_ip_abuse_score( $ip );
         $this->send_success( [ 'lookup' => $data ] );
     }
 
@@ -88,7 +87,6 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
     public function handle_save_settings(): void {
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'ip_intelligence_enabled'                  => [ 'type' => 'bool', 'default' => true ],
-            'ip_intelligence_abuseipdb_api_key'        => [ 'type' => 'text', 'default' => '' ],
             'ip_intelligence_enable_spamhaus'          => [ 'type' => 'bool', 'default' => true ],
             'ip_intelligence_enable_ultraguard_network'=> [ 'type' => 'bool', 'default' => true ],
             'ip_intelligence_abuse_score_threshold'    => [ 'type' => 'int', 'default' => 75, 'min' => 0, 'max' => 100 ],
@@ -105,6 +103,8 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
         if ( ! $ok ) {
             $this->send_error( __( 'Failed to save IP Intelligence settings.', 'ultraguard-security-suite' ), 500, 'save_failed' );
         }
+
+        delete_option( 'ip_intelligence_abuseipdb_api_key' );
 
         $this->send_success( [ 'message' => __( 'IP Intelligence settings saved.', 'ultraguard-security-suite' ) ] );
     }

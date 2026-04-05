@@ -35,7 +35,6 @@ class IpIntelligenceModule extends AbstractModule {
         if ( method_exists( $this->plugin->settings, 'register_settings_schema' ) ) {
             $this->plugin->settings->register_settings_schema( 'ip_intelligence', 'ip_intelligence_', [
                 'ip_intelligence_enabled'                 => [ 'type' => 'bool', 'default' => true ],
-                'ip_intelligence_abuseipdb_api_key'       => [ 'type' => 'text', 'default' => '' ],
                 'ip_intelligence_enable_spamhaus'         => [ 'type' => 'bool', 'default' => true ],
                 'ip_intelligence_enable_ultraguard_network'=> [ 'type' => 'bool', 'default' => true ],
                 'ip_intelligence_abuse_score_threshold'   => [ 'type' => 'int', 'default' => 75 ],
@@ -60,6 +59,7 @@ class IpIntelligenceModule extends AbstractModule {
         add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
         add_action( 'ultraguard_pro/firewall/ip_blocked', [ $this, 'learn_from_block' ], 10, 3 );
         ( new IpIntelligenceNotifications( $this->plugin ) )->register();
+        delete_option( 'ip_intelligence_abuseipdb_api_key' );
 
         do_action( 'ultraguard_pro/ip_intelligence/booted', $this );
     }
@@ -123,8 +123,7 @@ class IpIntelligenceModule extends AbstractModule {
             return;
         }
 
-        $api_key = trim( (string) $this->option( 'ip_intelligence_abuseipdb_api_key', '' ) );
-        ( new FeedSyncEngine( $this->plugin ) )->lookup_ip_abuse_score( $ip, $api_key );
+        ( new FeedSyncEngine( $this->plugin ) )->lookup_ip_abuse_score( $ip );
     }
 
     public function learn_from_block( string $ip, string $source = '', string $reason = '' ): void {

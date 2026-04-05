@@ -301,6 +301,13 @@ class AntivirusModule extends AbstractModule {
 
         if ( $done ) {
             $this->flush_all_antivirus_caches();
+            if ( (int) ( $state['found'] ?? 0 ) > 0 && ! $this->tier()->has_paid_plan() ) {
+                do_action( 'ultraguard_upsell_trigger', 'scan_threats_found', [
+                    'feature_key' => 'scheduled_av_scan',
+                    'message'     => __( 'Threats were found during this scan. UltraGuard Cloud can add scheduled scans and cloud verification so you catch the next infection sooner.', 'ultraguard-security-suite' ),
+                    'threats'     => (int) ( $state['found'] ?? 0 ),
+                ] );
+            }
             do_action( 'ultraguard_antivirus_scan_completed', $scan_id, [
                 'files_scanned' => (int) ( $state['scanned'] ?? 0 ),
                 'threats_found' => (int) ( $state['found'] ?? 0 ),

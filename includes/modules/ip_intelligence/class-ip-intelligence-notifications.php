@@ -37,7 +37,7 @@ class IpIntelligenceNotifications {
             'message'   => __( 'UltraGuard synchronized new high-confidence threat intelligence records.', 'ultraguard-security-suite' ),
             'tone'      => 'danger',
             'details'   => [
-                __( 'AbuseIPDB', 'ultraguard-security-suite' )          => (int) ( $summary['abuseipdb'] ?? 0 ),
+                __( 'UltraGuard Cloud Reputation', 'ultraguard-security-suite' ) => (int) ( $summary['cloud_reputation'] ?? 0 ),
                 __( 'Spamhaus', 'ultraguard-security-suite' )           => (int) ( $summary['spamhaus'] ?? 0 ),
                 __( 'UltraGuard Network', 'ultraguard-security-suite' ) => (int) ( $summary['ultraguard_network'] ?? 0 ),
                 __( 'Total', 'ultraguard-security-suite' )              => (int) ( $summary['total'] ?? 0 ),

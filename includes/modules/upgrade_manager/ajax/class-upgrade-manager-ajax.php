@@ -141,7 +141,7 @@ class UpgradeManagerAjax extends AbstractAjaxHandler {
         }
 
         $this->send_success( [
-            'message'  => __( 'License deactivated. UltraGuard is now on the Free plan.', 'ultraguard-security-suite' ),
+            'message'  => __( 'License disconnected. UltraGuard is now running on the local plan.', 'ultraguard-security-suite' ),
             'redirect' => self_admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=upgrade-manager-free' ),
         ] );
     }

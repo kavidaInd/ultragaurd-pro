@@ -71,7 +71,7 @@ defined( 'ABSPATH' ) || exit;
  *         'operator' => '=',
  *         'value' => 'yes'
  *     ],
- *     'disabled_message' => 'This feature is available for Pro users only.'
+ *     'disabled_message' => 'This feature is available when the site is connected to UltraGuard Cloud.'
  * ];
  * $field_attrs = $renderer->get_field_attributes($field_config, $context);
  */
@@ -1026,7 +1026,7 @@ class ConditionalRenderer {
      *         'operator' => '=',
      *         'value' => 'yes'
      *     ],
-     *     'disabled_message' => 'This feature is available for Pro users only.'
+     *     'disabled_message' => 'This feature is available when the site is connected to UltraGuard Cloud.'
      * ];
      * $state = $renderer->get_field_state($field_config, $context);
      * // Returns: ['enabled' => false, 'message' => 'This feature...', 'reason' => 'not_pro']
@@ -1090,7 +1090,7 @@ class ConditionalRenderer {
      *
      * @example
      * $attrs = $renderer->get_field_attributes($field_config, $context);
-     * // Returns: 'disabled="disabled" class="ultraguard-disabled-field" data-message="Upgrade required"'
+     * // Returns: 'disabled="disabled" class="ultraguard-disabled-field" data-message="Cloud connection required"'
      */
     public function get_field_attributes( $field_config, $context ) {
         $state = $this->get_field_state( $field_config, $context );
@@ -1147,7 +1147,7 @@ class ConditionalRenderer {
      *     'id' => 'pro_feature',
      *     'depends_on' => ['field' => 'basic_setting', 'operator' => '=', 'value' => 'enabled'],
      *     'permission_condition' => ['field' => 'user_meta:is_pro', 'operator' => '=', 'value' => 'yes'],
-     *     'disabled_message' => 'Pro feature'
+     *     'disabled_message' => 'Cloud feature'
      * ], $context, '<input type="text" name="pro_feature" />');
      */
     public function render_field( $field_config, $context, $field_html ) {

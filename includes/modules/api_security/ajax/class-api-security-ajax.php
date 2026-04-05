@@ -32,7 +32,6 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
     public function handle_create_key(): void {
         $this->verify();
         $this->verify_cap( 'manage_options' );
-        $this->require_pro_feature( 'api_security', __( 'generate managed API keys', 'ultraguard-security-suite' ) );
 
         $table = $this->t( 'api_keys' );
         if ( ! $table ) {
@@ -70,7 +69,6 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
     public function handle_revoke_key(): void {
         $this->verify();
         $this->verify_cap( 'manage_options' );
-        $this->require_pro_feature( 'api_security', __( 'revoke managed API keys', 'ultraguard-security-suite' ) );
 
         $table = $this->t( 'api_keys' );
         if ( ! $table ) {
@@ -89,10 +87,6 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
         $this->verify();
         $this->verify_cap( 'manage_options' );
 
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            $this->send_success( [ 'rows' => $this->preview_key_rows() ] );
-        }
-
         $table = $this->t( 'api_keys' );
         $rows  = $table && method_exists( $table, 'get_recent_keys' ) ? $table->get_recent_keys( 100 ) : [];
         $this->send_success( [ 'rows' => $rows ] );
@@ -101,14 +95,6 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
     public function handle_get_request_log(): void {
         $this->verify();
         $this->verify_cap( 'manage_options' );
-
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            $page = max( 1, absint( $_POST['page'] ?? 1 ) );
-            $this->send_success( [
-                'rows' => $this->preview_request_log_rows(),
-                'page' => $page,
-            ] );
-        }
 
         $table = $this->t( 'api_request_log' );
         $page  = max( 1, absint( $_POST['page'] ?? 1 ) );
@@ -125,23 +111,12 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
         $this->verify();
         $this->verify_cap( 'manage_options' );
 
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            $this->send_success( $this->preview_stats() );
-        }
-
         $this->send_success( $this->engine()->get_stats() );
     }
 
     public function handle_test_key(): void {
         $this->verify();
         $this->verify_cap( 'manage_options' );
-
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            $this->send_success( [
-                'message' => __( 'Preview mode: this sample API key passes a read-only validation check. Upgrade to test live API routes and managed credentials.', 'ultraguard-security-suite' ),
-                'preview' => true,
-            ] );
-        }
 
         $key     = sanitize_text_field( wp_unslash( $_POST['api_key'] ?? '' ) );
         $request = new \WP_REST_Request( 'GET', sanitize_text_field( wp_unslash( $_POST['route'] ?? '/wp/v2' ) ) );
@@ -159,7 +134,6 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
     public function handle_clear_log(): void {
         $this->verify();
         $this->verify_cap( 'manage_options' );
-        $this->require_pro_feature( 'api_security', __( 'clear the API request log', 'ultraguard-security-suite' ) );
 
         DatabaseCrud::delete_all( 'ultraguard_api_request_log' );
 
@@ -169,7 +143,6 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
     public function handle_save_settings(): void {
         $this->verify();
         $this->verify_cap( 'manage_options' );
-        $this->require_pro_feature( 'api_security', __( 'save API security settings', 'ultraguard-security-suite' ) );
 
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'api_security_enabled'            => [ 'type' => 'bool', 'default' => true ],
@@ -201,71 +174,6 @@ class ApiSecurityAjax extends AbstractAjaxHandler {
         return $this->engine;
     }
 
-    private function preview_stats(): array {
-        return [
-            'total_api_keys'    => 4,
-            'rest_requests_24h' => 1268,
-            'blocked_24h'       => 37,
-            'xmlrpc_calls_24h'  => 19,
-        ];
-    }
-
-    private function preview_key_rows(): array {
-        return [
-            [
-                'id'             => 101,
-                'key_name'       => 'Headless Storefront',
-                'key_prefix'     => 'ug_live_ab12',
-                'user_id'        => 1,
-                'allowed_routes' => wp_json_encode( [ '/wc/v3/orders', '/wc/v3/products' ] ),
-                'rate_limit'     => 120,
-                'is_active'      => 1,
-                'last_used_at'   => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS * 2 ),
-            ],
-            [
-                'id'             => 102,
-                'key_name'       => 'CRM Sync Worker',
-                'key_prefix'     => 'ug_live_cd34',
-                'user_id'        => 1,
-                'allowed_routes' => wp_json_encode( [ '/wp/v2/users/me', '/wp/v2/posts' ] ),
-                'rate_limit'     => 60,
-                'is_active'      => 1,
-                'last_used_at'   => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS * 9 ),
-            ],
-        ];
-    }
-
-    private function preview_request_log_rows(): array {
-        return [
-            [
-                'endpoint'      => '/wc/v3/orders',
-                'method'        => 'GET',
-                'auth_type'     => 'bearer',
-                'ip_address'    => '34.210.18.72',
-                'response_code' => 200,
-                'was_blocked'   => 0,
-                'created_at'    => gmdate( 'Y-m-d H:i:s', time() - 300 ),
-            ],
-            [
-                'endpoint'      => '/wp/v2/users',
-                'method'        => 'POST',
-                'auth_type'     => 'none',
-                'ip_address'    => '185.143.223.41',
-                'response_code' => 403,
-                'was_blocked'   => 1,
-                'created_at'    => gmdate( 'Y-m-d H:i:s', time() - 1200 ),
-            ],
-            [
-                'endpoint'      => 'wp.getUsersBlogs',
-                'method'        => 'POST',
-                'auth_type'     => 'xmlrpc',
-                'ip_address'    => '103.87.212.9',
-                'response_code' => 403,
-                'was_blocked'   => 1,
-                'created_at'    => gmdate( 'Y-m-d H:i:s', time() - 3900 ),
-            ],
-        ];
-    }
 }
 
 // phpcs:enable

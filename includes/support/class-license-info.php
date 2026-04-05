@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * // 2. CHECK IF PRO IS ACTIVE
  * // -------------------------------------------------------------------------
  * if (LicenseInfo::instance()->isPro()) {
- *     // Pro features available
+*     // Cloud plan available
  * }
  *
  *

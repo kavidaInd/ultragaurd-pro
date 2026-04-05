@@ -63,6 +63,17 @@ class UptimeCheckEngine extends BaseController {
             do_action( 'ultraguard_pro/uptime_monitor/status_changed', $previous, $result );
         }
 
+        if (
+            ! $this->plugin->license_tier->can_access_external_monitoring()
+            && in_array( $result['status'], [ 'down', 'timeout', 'error' ], true )
+        ) {
+            do_action( 'ultraguard_upsell_trigger', 'local_uptime_failure', [
+                'feature_key' => 'uptime_monitor',
+                'message'     => __( 'We detected a local connectivity problem. External monitoring would have alerted you from outside the site already.', 'ultraguard-security-suite' ),
+                'status'      => $result['status'],
+            ] );
+        }
+
         return $result;
     }
 
@@ -186,5 +197,35 @@ class UptimeCheckEngine extends BaseController {
     public function get_daily_uptime_chart(): array {
         $table = $this->getTable( 'uptime_checks' );
         return $table && method_exists( $table, 'get_daily_uptime_chart' ) ? (array) $table->get_daily_uptime_chart( 30 ) : [ 'labels' => [], 'values' => [] ];
+    }
+
+    /**
+     * Build a UI-friendly notice describing whether monitoring is local or external.
+     *
+     * @return array<string,mixed>
+     */
+    public function get_monitoring_notice(): array {
+        $is_external = $this->plugin->license_tier->can_access_external_monitoring();
+        $latest      = $this->getTable( 'uptime_checks' );
+        $latest      = $latest && method_exists( $latest, 'get_latest' ) ? (array) $latest->get_latest() : [];
+        $has_failure = in_array( (string) ( $latest['status'] ?? '' ), [ 'down', 'timeout', 'error' ], true );
+
+        if ( $is_external ) {
+            return [
+                'alert_type'      => 'success',
+                'title'           => __( 'External Monitoring Active', 'ultraguard-security-suite' ),
+                'message'         => __( 'UltraGuard Cloud can check this site from outside your WordPress install and report downtime, latency, and certificate issues even when the site is unreachable.', 'ultraguard-security-suite' ),
+                'trigger_upgrade' => false,
+            ];
+        }
+
+        return [
+            'alert_type'      => $has_failure ? 'warning' : 'info',
+            'title'           => __( 'Local Monitoring Active', 'ultraguard-security-suite' ),
+            'message'         => $has_failure
+                ? __( 'A recent local check failed. Because this site is checking itself, a full outage would stop future checks from running. External monitoring from UltraGuard Cloud can detect that condition from outside your server.', 'ultraguard-security-suite' )
+                : __( 'This site is currently using local uptime and SSL checks. If the site goes down completely, local checks cannot run. External monitoring from UltraGuard Cloud is available on paid plans.', 'ultraguard-security-suite' ),
+            'trigger_upgrade' => $has_failure,
+        ];
     }
 }

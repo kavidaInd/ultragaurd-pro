@@ -24,16 +24,15 @@ class FeedSyncEngine extends BaseController {
 
     public function sync_all_feeds(): array {
         $summary = [
-            'abuseipdb'          => 0,
+            'cloud_reputation'   => 0,
             'spamhaus'           => 0,
             'ultraguard_network' => 0,
             'total'              => 0,
             'synced_at'          => current_time( 'mysql', true ),
         ];
 
-        $api_key = trim( (string) $this->plugin->settings->get_option( 'ip_intelligence_abuseipdb_api_key', '' ) );
-        if ( $api_key || $this->plugin->license_tier->can_access_ip_proxy() ) {
-            $summary['abuseipdb'] = $this->sync_abuseipdb( $api_key );
+        if ( $this->plugin->license_tier->can_access_ip_proxy() ) {
+            $summary['cloud_reputation'] = $this->sync_cloud_reputation_feed();
         }
 
         if ( $this->plugin->settings->get_option( 'ip_intelligence_enable_spamhaus', true ) ) {
@@ -44,7 +43,7 @@ class FeedSyncEngine extends BaseController {
             $summary['ultraguard_network'] = $this->sync_ultraguard_network();
         }
 
-        $summary['total'] = $summary['abuseipdb'] + $summary['spamhaus'] + $summary['ultraguard_network'];
+        $summary['total'] = $summary['cloud_reputation'] + $summary['spamhaus'] + $summary['ultraguard_network'];
         update_option( 'ip_intelligence_last_sync', $summary['synced_at'], false );
         update_option( 'ip_intelligence_last_sync_summary', $summary, false );
 
@@ -55,54 +54,10 @@ class FeedSyncEngine extends BaseController {
         return $summary;
     }
 
-    public function sync_abuseipdb( string $api_key = '' ): int {
-        $api_key = trim( $api_key );
-
-        if ( '' === $api_key && $this->plugin->license_tier->can_access_ip_proxy() ) {
-            return $this->sync_abuseipdb_proxy_feed();
-        }
-
-        if ( '' === $api_key ) {
+    public function sync_cloud_reputation_feed(): int {
+        if ( ! $this->plugin->license_tier->can_access_ip_proxy() ) {
             return 0;
         }
-
-        $response = SecureRemoteTransport::request_json( 'GET', 'https://api.abuseipdb.com/api/v2/blacklist?confidenceMinimum=75&limit=10000', [
-            'timeout' => 20,
-            'headers' => [
-                'Accept' => 'application/json',
-                'Key'    => $api_key,
-            ],
-        ] );
-
-        if ( ! $response['success'] ) {
-            return 0;
-        }
-
-        $payload = is_array( $response['body'] ?? null ) ? $response['body'] : [];
-        $rows    = $payload['data'] ?? [];
-        $count   = 0;
-
-        foreach ( $rows as $row ) {
-            if ( $this->upsert_feed_record( [
-                'ip_address'      => $row['ipAddress'] ?? '',
-                'ip_type'         => filter_var( $row['ipAddress'] ?? '', FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ? 'ipv6' : 'ipv4',
-                'threat_category' => 'exploit',
-                'confidence'      => absint( $row['abuseConfidenceScore'] ?? 75 ),
-                'source'          => 'abuseipdb',
-                'country_code'    => sanitize_text_field( $row['countryCode'] ?? '' ),
-                'is_active'       => 1,
-                'expires_at'      => null,
-                'last_seen_at'    => current_time( 'mysql', true ),
-                'reports_count'   => absint( $row['totalReports'] ?? 0 ),
-            ] ) ) {
-                $count++;
-            }
-        }
-
-        return $count;
-    }
-
-    private function sync_abuseipdb_proxy_feed(): int {
         $sync = LicenseInfo::instance()->syncBlacklist();
         if ( $sync->failed() ) {
             return 0;
@@ -125,7 +80,7 @@ class FeedSyncEngine extends BaseController {
                 'ip_type'         => str_contains( $ip_address, ':' ) ? 'ipv6' : 'ipv4',
                 'threat_category' => 'abuse',
                 'confidence'      => 85,
-                'source'          => 'abuseipdb',
+                'source'          => 'cloud_reputation',
                 'country_code'    => '',
                 'is_active'       => 1,
                 'expires_at'      => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ),
@@ -315,7 +270,6 @@ class FeedSyncEngine extends BaseController {
 
     public function lookup_ip_abuse_score( string $ip, string $api_key = '', bool $allow_remote = true ): array {
         $ip = sanitize_text_field( $ip );
-        $api_key = trim( $api_key );
         $cache_table = $this->getTable( 'ip_reputation_cache' );
         $cached      = $this->get_cached_lookup_result( $ip );
 
@@ -327,79 +281,25 @@ class FeedSyncEngine extends BaseController {
             return $this->empty_lookup_result( $ip );
         }
 
-        if ( '' === $api_key && ! $this->plugin->license_tier->can_access_ip_proxy() ) {
+        if ( ! $this->plugin->license_tier->can_access_ip_proxy() ) {
             return $this->empty_lookup_result( $ip );
         }
 
-        if ( '' === $api_key && $this->plugin->license_tier->can_access_ip_proxy() ) {
-            $remote = LicenseInfo::instance()->checkIp( $ip )->getResult();
-            if ( is_array( $remote ) && ! empty( $remote ) ) {
-                $result = [
-                    'ip'           => $ip,
-                    'abuse_score'  => max( 0, min( 100, (int) ( $remote['abuse_score'] ?? $remote['score'] ?? 0 ) ) ),
-                    'is_threat'    => ! empty( $remote['is_blacklisted'] ) || ! empty( $remote['is_threat'] ) || (int) ( $remote['abuse_score'] ?? $remote['score'] ?? 0 ) > 0,
-                    'threat_types' => array_values( array_filter( (array) ( $remote['categories'] ?? $remote['threat_types'] ?? [] ) ) ),
-                    'country'      => sanitize_text_field( (string) ( $remote['country_code'] ?? $remote['country'] ?? '' ) ),
-                    'isp'          => sanitize_text_field( (string) ( $remote['isp'] ?? '' ) ),
-                    'is_tor'       => ! empty( $remote['is_tor'] ),
-                    'is_vpn'       => ! empty( $remote['is_vpn'] ),
-                    'cached'       => false,
-                ];
-
-                if ( $cache_table && $this->plugin->settings->get_option( 'ip_intelligence_cache_lookups', true ) ) {
-                    $hours = max( 1, (int) $this->plugin->settings->get_option( 'ip_intelligence_cache_duration_hours', 24 ) );
-                    $cache_table->upsert_cache( [
-                        'ip_address'   => $ip,
-                        'abuse_score'  => $result['abuse_score'],
-                        'is_threat'    => $result['is_threat'] ? 1 : 0,
-                        'threat_types' => wp_json_encode( $result['threat_types'] ),
-                        'country_code' => $result['country'],
-                        'isp'          => $result['isp'],
-                        'is_tor'       => $result['is_tor'] ? 1 : 0,
-                        'is_vpn'       => $result['is_vpn'] ? 1 : 0,
-                        'checked_at'   => current_time( 'mysql', true ),
-                        'expires_at'   => gmdate( 'Y-m-d H:i:s', time() + $hours * HOUR_IN_SECONDS ),
-                    ] );
-                }
-
-                return $result;
-            }
-        }
-
-        $response = SecureRemoteTransport::request_json( 'GET', 'https://api.abuseipdb.com/api/v2/check?ipAddress=' . rawurlencode( $ip ) . '&maxAgeInDays=90&verbose', [
-            'timeout' => 15,
-            'headers' => [
-                'Accept' => 'application/json',
-                'Key'    => $api_key,
-            ],
-        ] );
-
-        if ( ! $response['success'] ) {
-            return [ 'ip' => $ip, 'abuse_score' => 0, 'is_threat' => false, 'threat_types' => [], 'country' => '', 'isp' => '', 'is_tor' => false, 'is_vpn' => false, 'cached' => false ];
-        }
-
-        $body  = is_array( $response['body'] ?? null ) ? $response['body'] : [];
-        $data  = $body['data'] ?? [];
-        $types = [];
-
-        if ( ! empty( $data['reports'] ) && is_array( $data['reports'] ) ) {
-            foreach ( $data['reports'] as $report ) {
-                if ( ! empty( $report['categories'] ) ) {
-                    $types[] = implode( ',', array_map( 'strval', (array) $report['categories'] ) );
-                }
-            }
+        $remote = LicenseInfo::instance()->checkIp( $ip )->getResult();
+        if ( ! is_array( $remote ) || empty( $remote ) ) {
+            return $this->empty_lookup_result( $ip );
         }
 
         $result = [
-            'ip'          => $ip,
-            'abuse_score' => absint( $data['abuseConfidenceScore'] ?? 0 ),
-            'is_threat'   => absint( $data['abuseConfidenceScore'] ?? 0 ) > 0,
-            'threat_types'=> array_values( array_unique( array_filter( $types ) ) ),
-            'country'     => sanitize_text_field( $data['countryCode'] ?? '' ),
-            'isp'         => sanitize_text_field( $data['isp'] ?? '' ),
-            'is_tor'      => ! empty( $data['isTor'] ),
-            'is_vpn'      => ! empty( $data['isVpn'] ),
-            'cached'      => false,
+            'ip'           => $ip,
+            'abuse_score'  => max( 0, min( 100, (int) ( $remote['abuse_score'] ?? $remote['score'] ?? 0 ) ) ),
+            'is_threat'    => ! empty( $remote['is_blacklisted'] ) || ! empty( $remote['is_threat'] ) || (int) ( $remote['abuse_score'] ?? $remote['score'] ?? 0 ) > 0,
+            'threat_types' => array_values( array_filter( (array) ( $remote['categories'] ?? $remote['threat_types'] ?? [] ) ) ),
+            'country'      => sanitize_text_field( (string) ( $remote['country_code'] ?? $remote['country'] ?? '' ) ),
+            'isp'          => sanitize_text_field( (string) ( $remote['isp'] ?? '' ) ),
+            'is_tor'       => ! empty( $remote['is_tor'] ),
+            'is_vpn'       => ! empty( $remote['is_vpn'] ),
+            'cached'       => false,
         ];
 
         if ( $cache_table && $this->plugin->settings->get_option( 'ip_intelligence_cache_lookups', true ) ) {
@@ -437,9 +337,8 @@ class FeedSyncEngine extends BaseController {
         $threshold  = max( 0, min( 100, (int) $this->plugin->settings->get_option( 'ip_intelligence_abuse_score_threshold', 75 ) ) );
 
         if ( $this->plugin->settings->get_option( 'ip_intelligence_block_tor', false ) || $this->plugin->settings->get_option( 'ip_intelligence_block_vpn', false ) ) {
-            $api_key = trim( (string) $this->plugin->settings->get_option( 'ip_intelligence_abuseipdb_api_key', '' ) );
-            if ( $api_key || $this->plugin->license_tier->can_access_ip_proxy() ) {
-                $live = $this->lookup_ip_abuse_score( $ip, $api_key, false );
+            if ( $this->plugin->license_tier->can_access_ip_proxy() ) {
+                $live = $this->lookup_ip_abuse_score( $ip, '', false );
                 if ( ! empty( $live['cached'] ) ) {
                     if ( $this->plugin->settings->get_option( 'ip_intelligence_block_tor', false ) && ! empty( $live['is_tor'] ) ) {
                         do_action( 'ultraguard_pro/firewall/block_ip', $ip, 'ip_intelligence', 'Tor exit node blocked' );

@@ -15,8 +15,6 @@
 namespace UltraguardPro\modules\authenticator;
 
 use UltraguardPro\modules\core\AbstractModule;
-use UltraguardPro\support\LicenseInfo;
-
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class PasskeysModule extends AbstractModule {
@@ -105,7 +103,6 @@ class PasskeysModule extends AbstractModule {
      * standard WordPress login form.
      */
     public function inject_passkey_button(): void {
-        if ( ! LicenseInfo::instance()->isPro() ) { return; }
         $nonce = wp_create_nonce( 'ultraguard_admin_nonce' );
         ?>
         <div id="ug-passkey-login-wrap" style="margin:16px 0;text-align:center;">
@@ -135,7 +132,6 @@ class PasskeysModule extends AbstractModule {
     }
 
     public function enqueue_login_assets(): void {
-        if ( ! LicenseInfo::instance()->isPro() ) { return; }
         wp_enqueue_script(
             'ultraguard-passkeys',
             defined( 'ULTRAGUARD_PRO_URL' ) ? ULTRAGUARD_PRO_URL . 'includes/modules/authenticator/assets/js/ultraguard-passkeys.js' : '',
@@ -160,8 +156,6 @@ class PasskeysModule extends AbstractModule {
      * We load on any UltraGuard admin page to keep it scoped.
      */
     public function enqueue_admin_passkey_assets( string $hook ): void {
-        if ( ! LicenseInfo::instance()->isPro() ) { return; }
-
         // Only load on UltraGuard admin pages (hook contains the top-level menu slug).
         if ( strpos( $hook, 'ultraguard' ) === false ) { return; }
 
@@ -198,8 +192,6 @@ class PasskeysModule extends AbstractModule {
      * Fires on admin_init priority 5.
      */
     public function enforce_required_roles(): void {
-        if ( ! LicenseInfo::instance()->isPro() ) { return; }
-
         $required = (array) $this->option( 'passkey_required_roles', [] );
         if ( empty( $required ) ) { return; }
 

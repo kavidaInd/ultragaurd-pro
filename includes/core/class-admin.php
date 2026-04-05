@@ -1269,7 +1269,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                 <div class="ultraguard-footer-warning">
                     <span class="dashicons dashicons-warning"></span>
                     <div class="ultraguard-footer-message">
-                        <strong><?php esc_html_e( 'Free Plan — Definition updates delivered within 24 hours.', 'ultraguard-security-suite' ); ?></strong>
+                        <strong><?php esc_html_e( 'UltraGuard local plan — definition updates delivered within 24 hours.', 'ultraguard-security-suite' ); ?></strong>
                         <p>
                             <?php
                             echo esc_html(
@@ -1552,7 +1552,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         ?>
         <div class="notice notice-warning is-dismissible ultraguard-admin-notice">
             <p>
-                <strong><?php esc_html_e( 'UltraGuard Free Plan:', 'ultraguard-security-suite' ); ?></strong>
+                <strong><?php esc_html_e( 'UltraGuard local plan:', 'ultraguard-security-suite' ); ?></strong>
                 <?php
                 echo esc_html(
                     sprintf(

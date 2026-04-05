@@ -1,12 +1,11 @@
 <?php
 /**
- * AbstractModule — Base class for every UltraGuard Pro feature module.
+ * AbstractModule — Base class for every UltraGuard module.
  *
  * Provides:
  *   • Constructor injection of Plugin (and therefore every core service).
  *   • Convenience shortcuts: $this->settings, $this->cache, $this->utils.
- *   • License-aware is_enabled() — gates pro-only modules before checking settings.
- *   • requires_pro() — override in pro-only child classes to return true.
+ *   • requires_pro() — retained for legacy compatibility with cloud-service modules.
  *   • get_table() helper — lazy DB table resolution via DatabaseTablesModule.
  *   • option() / option_enabled() — setting read shortcuts.
  *   • license() — returns the LicenseInfo singleton for inline checks.
@@ -60,11 +59,8 @@ abstract class AbstractModule implements ModuleInterface {
     // ── License contract ──────────────────────────────────────────────────────
 
     /**
-     * Override in pro-only child modules to return true.
-     *
-     * When this returns true, is_enabled() will silently return false for any
-     * user who does not hold a Pro license — the module never boots, no error
-     * is logged, and the UI shows an upgrade CTA instead of activate/deactivate.
+     * Legacy hook for modules that defer their primary behavior to an external
+     * service tier.
      *
      * @return bool
      */
@@ -73,18 +69,14 @@ abstract class AbstractModule implements ModuleInterface {
     }
 
     /**
-     * Allow a Pro-only module to boot in preview mode for free users.
-     *
-     * Preview mode is intended for admin visibility only: pages, cards, and
-     * read-only dashboards remain visible, while runtime hooks and paid actions
-     * should be gated by the module itself.
+     * Legacy preview toggle for cloud-backed admin surfaces.
      */
     protected function allow_preview_mode(): bool {
         return false;
     }
 
     /**
-     * Whether the module is currently booting in free-user preview mode.
+     * Whether the module is currently running in legacy preview mode.
      */
     protected function is_preview_mode(): bool {
         return $this->requires_pro() && ! $this->license()->isPro();
@@ -106,7 +98,7 @@ abstract class AbstractModule implements ModuleInterface {
     // ── Convenience helpers ───────────────────────────────────────────────────
 
     /**
-     * LicenseInfo singleton — use for inline pro-feature gates inside boot().
+     * LicenseInfo singleton retained for compatibility with shared services.
      *
      * @return LicenseInfo
      */

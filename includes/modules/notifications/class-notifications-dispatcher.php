@@ -43,6 +43,7 @@ class NotificationsDispatcher {
      * @return bool             true on success.
      */
     public function dispatch( array $rule, array $context, string $prefix = '' ): bool {
+        $rule     = $this->normalize_rule_for_current_plan( $rule );
         $channel  = $rule['channel'] ?? 'email';
         $subject  = $prefix . $this->render( $rule['subject_template'] ?? '', $context );
         $message  = $this->render( $rule['message_template'] ?? '', $context );
@@ -76,6 +77,10 @@ class NotificationsDispatcher {
      * @return bool
      */
     public function send_test( string $channel, string $recipient ): bool {
+        if ( ! $this->plugin->license_tier->can_use_notification_integrations() && ! in_array( $channel, [ 'email', 'admin_notice' ], true ) ) {
+            return false;
+        }
+
         $context = [
             'event_type' => 'test',
             'severity'   => 'info',
@@ -86,8 +91,8 @@ class NotificationsDispatcher {
         ];
 
         /* translators: %s: string */
-        $subject = sprintf( __( '[TEST] UltraGuard Pro — Notification Test from %s', 'ultraguard-security-suite' ), get_bloginfo( 'name' ) );
-        $message = __( "This is a test notification from UltraGuard Pro.\n\nIf you received this, your notification channel is working correctly.\n\nSite: {site_url}\nTime: {time}", 'ultraguard-security-suite' );
+        $subject = sprintf( __( '[TEST] UltraGuard — Notification Test from %s', 'ultraguard-security-suite' ), get_bloginfo( 'name' ) );
+        $message = __( "This is a test notification from UltraGuard.\n\nIf you received this, your notification channel is working correctly.\n\nSite: {site_url}\nTime: {time}", 'ultraguard-security-suite' );
         $message = $this->render( $message, $context );
 
         return match ( $channel ) {
@@ -105,7 +110,7 @@ class NotificationsDispatcher {
      * @param  array $queue  Array of [ 'rule' => ..., 'context' => ..., 'queued_at' => ... ]
      */
     public function send_digest( array $queue ): void {
-        if ( empty( $queue ) ) { return; }
+        if ( empty( $queue ) || ! $this->plugin->license_tier->can_use_notification_digest_controls() ) { return; }
 
         $admin_email = $this->plugin->settings->get_option( 'notifications_admin_email', get_option( 'admin_email' ) );
         $site_name   = get_bloginfo( 'name' );
@@ -119,7 +124,7 @@ class NotificationsDispatcher {
         );
 
         /* translators: %1$s: string, %2$d: integer */
-        $lines = [ sprintf( __( 'UltraGuard Pro digest for %1$s — %2$d events since last digest:', 'ultraguard-security-suite' ), $site_name, $count ), '' ];
+        $lines = [ sprintf( __( 'UltraGuard digest for %1$s — %2$d events since last digest:', 'ultraguard-security-suite' ), $site_name, $count ), '' ];
 
         foreach ( $queue as $i => $item ) {
             $ctx  = $item['context'] ?? [];
@@ -264,6 +269,7 @@ class NotificationsDispatcher {
      * @return bool
      */
     private function send_webhook( string $url, string $subject, string $message, array $context, array $rule ): bool {
+        if ( ! $this->plugin->license_tier->can_use_notification_integrations() ) { return false; }
         if ( ! filter_var( $url, FILTER_VALIDATE_URL ) ) { return false; }
 
         $format = $this->plugin->settings->get_option( 'notifications_webhook_format', 'json' );
@@ -311,6 +317,7 @@ class NotificationsDispatcher {
      * @return bool
      */
     private function send_slack( string $webhook_url, string $subject, string $message, array $context ): bool {
+        if ( ! $this->plugin->license_tier->can_use_notification_integrations() ) { return false; }
         if ( ! filter_var( $webhook_url, FILTER_VALIDATE_URL ) ) { return false; }
 
         $payload = $this->build_slack_blocks( $subject, $message, $context );
@@ -432,6 +439,29 @@ class NotificationsDispatcher {
         $data  = [ 'rule' => $rule, 'context' => $context, 'prefix' => $prefix ];
         set_transient( $key, $data, 30 * MINUTE_IN_SECONDS );
         wp_schedule_single_event( time() + ( 10 * MINUTE_IN_SECONDS ), 'ultraguard_notification_retry', [ $key ] );
+    }
+
+    /**
+     * Expired or free sites should never keep delivering to old paid-only routes.
+     *
+     * @param  array<string,mixed> $rule
+     * @return array<string,mixed>
+     */
+    private function normalize_rule_for_current_plan( array $rule ): array {
+        if ( $this->plugin->license_tier->can_manage_notification_rules() ) {
+            return $rule;
+        }
+
+        $channel = sanitize_key( (string) ( $rule['channel'] ?? 'email' ) );
+        if ( in_array( $channel, [ 'email', 'admin_notice' ], true ) ) {
+            return $rule;
+        }
+
+        $rule['channel']    = 'email';
+        $rule['recipient']  = (string) $this->plugin->settings->get_option( 'notifications_admin_email', get_option( 'admin_email', '' ) );
+        $rule['webhook_secret'] = null;
+
+        return $rule;
     }
 
     // ── Logging ───────────────────────────────────────────────────────────────

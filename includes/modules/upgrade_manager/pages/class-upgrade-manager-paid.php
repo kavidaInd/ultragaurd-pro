@@ -28,12 +28,12 @@ class UpgradeManagerPaid extends UpgradeManagerPage {
                 ! $status['is_pro'] ? [
                     'type'       => 'alert-box',
                     'alert_type' => 'warning',
-                    'title'      => __( 'No active paid subscription detected', 'ultraguard-security-suite' ),
-                    'message'    => __( 'This page becomes your subscription dashboard once a paid license is activated. For now, use the Free Plan page to activate an existing key or compare plans.', 'ultraguard-security-suite' ),
+                    'title'      => __( 'No active cloud subscription detected', 'ultraguard-security-suite' ),
+                    'message'    => __( 'This page becomes your subscription dashboard once a cloud subscription is connected. For now, use the Local Plan page to activate an existing key or compare plans.', 'ultraguard-security-suite' ),
                     'actions'    => [
                         [
                             'type'         => 'button',
-                            'text'         => __( 'Open Free Plan Page', 'ultraguard-security-suite' ),
+                            'text'         => __( 'Open Local Plan Page', 'ultraguard-security-suite' ),
                             'button_style' => 'primary',
                             'url'          => $this->get_page_url( 'upgrade-manager-free' ),
                         ],
@@ -42,7 +42,7 @@ class UpgradeManagerPaid extends UpgradeManagerPage {
                     'type'       => 'alert-box',
                     'alert_type' => 'success',
                     'title'      => __( 'Your subscription is active', 'ultraguard-security-suite' ),
-                    'message'    => __( 'UltraGuard is currently operating with paid entitlements. The details below reflect the last confirmed local license state.', 'ultraguard-security-suite' ),
+                    'message'    => __( 'UltraGuard is currently operating with an active cloud subscription. The details below reflect the last confirmed local subscription state.', 'ultraguard-security-suite' ),
                 ],
                 [
                     'type'    => 'grid',
@@ -81,7 +81,7 @@ class UpgradeManagerPaid extends UpgradeManagerPage {
                                     ],
                                 ],
                                 'footer_actions' => [
-                                    $this->create_ajax_button( __( 'Deactivate License', 'ultraguard-security-suite' ), 'ultraguard_upgrade_manager_deactivate', [], 'danger', 'dashicons-dismiss', __( 'Deactivate this license on the current site and return to free mode?', 'ultraguard-security-suite' ) ),
+                                    $this->create_ajax_button( __( 'Disconnect License', 'ultraguard-security-suite' ), 'ultraguard_upgrade_manager_deactivate', [], 'danger', 'dashicons-dismiss', __( 'Disconnect this subscription from the current site and return to the local plan?', 'ultraguard-security-suite' ) ),
                                 ],
                             ],
                         ],
@@ -90,7 +90,7 @@ class UpgradeManagerPaid extends UpgradeManagerPage {
                             'responsive' => [ 'lg' => 12 ],
                             'component'  => [
                                 'type'  => 'card',
-                                'title' => __( 'What Your Current Plan Unlocks', 'ultraguard-security-suite' ),
+                                'title' => __( 'What Your Current Plan Adds', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-shield-alt',
                                 'data'  => [
                                     [

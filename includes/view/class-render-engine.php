@@ -69,10 +69,10 @@ use UltraguardPro\core\CacheManager;
  *         [
  *             'type' => 'text',
  *             'name' => 'pro_feature',
- *             'label' => 'Pro Feature',
+ *             'label' => 'Cloud Feature',
  *             'depends_on' => ['field' => 'basic_mode', 'operator' => '=', 'value' => 'enabled'],
  *             'permission_condition' => ['field' => 'user_meta:is_pro', 'operator' => '=', 'value' => 'yes'],
- *             'disabled_message' => 'Upgrade to Pro to use this feature'
+ *             'disabled_message' => 'Connect an UltraGuard Cloud plan to use this feature'
  *         ]
  *     ]
  * ]);

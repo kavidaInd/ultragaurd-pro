@@ -6,8 +6,6 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\AbstractModule;
-use UltraguardPro\support\LicenseInfo;
-
 class AuthenticatorModule extends AbstractModule {
 
     private TwoFactorModule $two_factor;
@@ -29,11 +27,11 @@ class AuthenticatorModule extends AbstractModule {
     }
 
     protected function requires_pro(): bool {
-        return true;
+        return false;
     }
 
     protected function allow_preview_mode(): bool {
-        return true;
+        return false;
     }
 
     public function boot(): void {
@@ -76,23 +74,21 @@ class AuthenticatorModule extends AbstractModule {
         add_filter( 'ultraguard_pro/compliance/available_sections', [ $this, 'add_compliance_sections' ] );
         add_filter( 'ultraguard_pro/compliance/collect_data', [ $this, 'add_compliance_data' ], 10, 4 );
 
-        if ( ! $this->is_preview_mode() ) {
-            add_action( 'ultraguard_two_factor_cron_task', [ $this->two_factor, 'run_cron_task' ] );
-            add_action( 'wp_login', [ $this->two_factor, 'intercept_login_flow' ], 10, 2 );
-            add_action( 'login_form', [ $this->two_factor, 'inject_login_form_notice' ] );
-            add_action( 'login_form', [ $this->passkeys, 'inject_passkey_button' ], 20 );
-            add_action( 'login_form_ultraguard_2fa_verify', [ $this->two_factor, 'render_verification_ui' ] );
-            add_filter( 'authenticate', [ $this->two_factor, 'validate_pending_two_factor' ], 95, 3 );
-            add_action( 'show_user_profile', [ $this->two_factor, 'render_profile_controls' ] );
-            add_action( 'edit_user_profile', [ $this->two_factor, 'render_profile_controls' ] );
-            add_action( 'personal_options_update', [ $this->two_factor, 'save_profile_preferences' ] );
-            add_action( 'edit_user_profile_update', [ $this->two_factor, 'save_profile_preferences' ] );
-            add_action( 'login_enqueue_scripts', [ $this->passkeys, 'enqueue_login_assets' ] );
-            add_action( 'admin_init', [ $this->passkeys, 'enforce_required_roles' ], 5 );
-            add_action( 'ultraguard_pro_daily_scan', [ $this->passkeys, 'cleanup_expired_challenges' ] );
-            add_action( 'wp_loaded', [ $this->two_factor, 'maybe_setup_schedule' ] );
-            add_action( 'update_option_two_factor_task_frequency', [ $this->two_factor, 'reschedule_cron' ], 10, 2 );
-        }
+        add_action( 'ultraguard_two_factor_cron_task', [ $this->two_factor, 'run_cron_task' ] );
+        add_action( 'wp_login', [ $this->two_factor, 'intercept_login_flow' ], 10, 2 );
+        add_action( 'login_form', [ $this->two_factor, 'inject_login_form_notice' ] );
+        add_action( 'login_form', [ $this->passkeys, 'inject_passkey_button' ], 20 );
+        add_action( 'login_form_ultraguard_2fa_verify', [ $this->two_factor, 'render_verification_ui' ] );
+        add_filter( 'authenticate', [ $this->two_factor, 'validate_pending_two_factor' ], 95, 3 );
+        add_action( 'show_user_profile', [ $this->two_factor, 'render_profile_controls' ] );
+        add_action( 'edit_user_profile', [ $this->two_factor, 'render_profile_controls' ] );
+        add_action( 'personal_options_update', [ $this->two_factor, 'save_profile_preferences' ] );
+        add_action( 'edit_user_profile_update', [ $this->two_factor, 'save_profile_preferences' ] );
+        add_action( 'login_enqueue_scripts', [ $this->passkeys, 'enqueue_login_assets' ] );
+        add_action( 'admin_init', [ $this->passkeys, 'enforce_required_roles' ], 5 );
+        add_action( 'ultraguard_pro_daily_scan', [ $this->passkeys, 'cleanup_expired_challenges' ] );
+        add_action( 'wp_loaded', [ $this->two_factor, 'maybe_setup_schedule' ] );
+        add_action( 'update_option_two_factor_task_frequency', [ $this->two_factor, 'reschedule_cron' ], 10, 2 );
 
         do_action( 'ultraguard_pro/authenticator/booted', $this );
     }
@@ -201,7 +197,7 @@ class AuthenticatorModule extends AbstractModule {
     }
 
     public function is_passkeys_available(): bool {
-        return LicenseInfo::instance()->isPro();
+        return true;
     }
 
     /**

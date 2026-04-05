@@ -9,7 +9,7 @@ class UpgradeManagerFree extends UpgradeManagerPage {
     public function get_scheme( $context ): array {
         $status         = $this->license_status();
         $plan_key       = $this->current_plan_key( $status );
-        $locked_modules = $this->free_locked_modules();
+        $cloud_modules  = $this->free_locked_modules();
         $nonce          = $this->create_nonce( 'ultraguard_admin_nonce' );
         $is_pro_upsell  = 'pro' === $plan_key && $status['is_valid'];
 
@@ -24,14 +24,14 @@ class UpgradeManagerFree extends UpgradeManagerPage {
                 'type'    => 'grid',
                 'columns' => 12,
                 'gap'     => '20px',
-                'items'   => $this->benefit_cards( $locked_modules, __( 'Unlock With Paid Plan', 'ultraguard-security-suite' ) ),
+                'items'   => $this->benefit_cards( $cloud_modules, __( 'Available With Cloud Plan', 'ultraguard-security-suite' ) ),
             ];
 
         $promo_detail_card = $is_pro_upsell
             ? $this->agency_upsell_summary_card()
             : [
                 'type'  => 'card',
-                'title' => __( 'Locked Premium Modules', 'ultraguard-security-suite' ),
+                'title' => __( 'Cloud-Connected Modules', 'ultraguard-security-suite' ),
                 'icon'  => 'dashicons-lock',
                 'data'  => [
                     [
@@ -40,7 +40,7 @@ class UpgradeManagerFree extends UpgradeManagerPage {
                         'columns'    => [
                             'module'      => [ 'title' => __( 'Module', 'ultraguard-security-suite' ) ],
                             'group'       => [ 'title' => __( 'Group', 'ultraguard-security-suite' ), 'width' => '130px' ],
-                            'description' => [ 'title' => __( 'Benefit You Unlock', 'ultraguard-security-suite' ) ],
+                            'description' => [ 'title' => __( 'Cloud Benefit', 'ultraguard-security-suite' ) ],
                         ],
                         'data'       => array_map( static function ( array $row ): array {
                             unset( $row['license'], $row['status'] );
@@ -58,7 +58,7 @@ class UpgradeManagerFree extends UpgradeManagerPage {
             'page_slug' => 'upgrade-manager-free',
             'header'    => [
                 'title'    => __( 'Plan & License Activation', 'ultraguard-security-suite' ),
-                'subtitle' => __( 'Understand the Free plan, see what paid tiers unlock, and activate an existing license from one place.', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Review your current plan, compare hosted service tiers, and connect an existing UltraGuard Cloud subscription from one place.', 'ultraguard-security-suite' ),
                 'badge'    => $this->status_badge( $status ),
                 'actions'  => [
                     $this->create_url_button( __( 'License Dashboard', 'ultraguard-security-suite' ), $this->get_page_url( 'upgrade-manager' ), 'secondary', 'dashicons-awards' ),
@@ -75,7 +75,7 @@ class UpgradeManagerFree extends UpgradeManagerPage {
                             ? __( 'Your Agency license is already active on this site', 'ultraguard-security-suite' )
                             : __( 'Your Pro license is active. Scale it with Agency when you are ready.', 'ultraguard-security-suite' ) )
                         /* translators: %d: integer */
-                        : sprintf( __( 'Free plan: %d advanced modules are still locked', 'ultraguard-security-suite' ), count( $locked_modules ) ),
+                        : sprintf( __( 'Free plan: %d modules add hosted services or extended coverage', 'ultraguard-security-suite' ), count( $cloud_modules ) ),
                     'message'    => $status['is_pro']
                         ? ( 'agency' === $plan_key
                             ? sprintf(
@@ -83,8 +83,8 @@ class UpgradeManagerFree extends UpgradeManagerPage {
                                 __( 'This page still lets you validate or replace a key later, but the current site is already covered by the %s plan and has the broadest rollout entitlement available today.', 'ultraguard-security-suite' ),
                                 $status['plan_label']
                             )
-                            : __( 'Your current Pro plan already unlocks the premium stack on this site. The content below now focuses on why Agency is the natural next step when you want the same protection across more installs.', 'ultraguard-security-suite' ) )
-                        : __( 'Free protection remains active, but advanced monitoring, reporting, reputation, uptime, WooCommerce security, and premium intelligence modules require a paid plan. Activating a license here validates it and unlocks the paid tier immediately.', 'ultraguard-security-suite' ),
+                            : __( 'Your current cloud plan is already active on this site. The content below focuses on when Agency becomes the right fit for broader multi-site coverage.', 'ultraguard-security-suite' ) )
+                        : __( 'Free protection remains active on this site. Additional hosted monitoring, reporting, reputation lookups, uptime checks, and broader management coverage become available after the site is linked to an UltraGuard Cloud subscription.', 'ultraguard-security-suite' ),
                 ],
                 [
                     'type'   => 'card',

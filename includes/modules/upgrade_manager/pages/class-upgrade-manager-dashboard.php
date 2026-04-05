@@ -17,8 +17,8 @@ class UpgradeManagerDashboard extends UpgradeManagerPage {
             'id'        => 'ultraguard-upgrade-manager-dashboard',
             'page_slug' => 'upgrade-manager',
             'header'    => [
-                'title'    => __( 'Unlock the full UltraGuard security stack', 'ultraguard-security-suite' ),
-                'subtitle' => __( 'Compare Free vs Pro vs Agency and see exactly which premium scanning, monitoring, intelligence, reporting, and response capabilities unlock at each tier.', 'ultraguard-security-suite' ),
+                'title'    => __( 'Explore UltraGuard plan coverage', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Compare Free, Cloud, and Agency service levels and see which hosted scanning, monitoring, intelligence, reporting, and response capabilities are available at each tier.', 'ultraguard-security-suite' ),
                 'badge'    => $this->status_badge( $status ),
                 'actions'  => [
                     $this->create_url_button( __( 'License Activation', 'ultraguard-security-suite' ), $this->get_page_url( 'upgrade-manager-free' ), 'secondary', 'dashicons-unlock' ),
@@ -32,11 +32,11 @@ class UpgradeManagerDashboard extends UpgradeManagerPage {
                         'type'       => 'alert-box',
                         'alert_type' => $status['is_pro'] ? 'success' : 'info',
                         'title'      => $status['is_pro']
-                            ? __( 'Your premium entitlement is live on this site', 'ultraguard-security-suite' )
-                            : __( 'Everything below is what a paid UltraGuard rollout adds', 'ultraguard-security-suite' ),
+                            ? __( 'Your cloud entitlement is live on this site', 'ultraguard-security-suite' )
+                            : __( 'Everything below is what an UltraGuard Cloud plan adds', 'ultraguard-security-suite' ),
                         'message'    => $status['is_pro']
-                            ? __( 'Use this page as a complete entitlement map for what your paid plan unlocks today and what Agency adds when you need broader coverage across managed sites.', 'ultraguard-security-suite' )
-                            : __( 'This dashboard is intentionally detailed so you can understand the operational value behind each premium protection module before you upgrade.', 'ultraguard-security-suite' ),
+                            ? __( 'Use this page as a complete entitlement map for what your cloud plan enables today and what Agency adds when you need broader coverage across managed sites.', 'ultraguard-security-suite' )
+                            : __( 'This dashboard is intentionally detailed so you can understand the operational value behind each hosted or extended protection service before you connect a cloud plan.', 'ultraguard-security-suite' ),
                     ],
                     [
                         'type'    => 'grid',
@@ -70,7 +70,7 @@ class UpgradeManagerDashboard extends UpgradeManagerPage {
                                 'type'       => 'alert-box',
                                 'alert_type' => 'info',
                                 'title'      => __( 'See how each module maps to Free, Pro, and Agency', 'ultraguard-security-suite' ),
-                                'message'    => __( 'Free users can explore the framework, while Pro and Agency unlock the advanced modules for live usage. Agency keeps the same premium toolkit but expands licensing across up to 20 sites.', 'ultraguard-security-suite' ),
+                                'message'    => __( 'Free sites keep the local protection toolkit, while Cloud and Agency add hosted services, broader history, and multi-site coverage. Agency keeps the same service toolkit but expands it across managed sites.', 'ultraguard-security-suite' ),
                             ],
                             [
                                 'type'       => 'data-table',

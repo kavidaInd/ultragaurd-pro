@@ -14,6 +14,22 @@ class ReportBuilderEngine extends BaseController {
     }
 
     public function build_report( string $type, array $options ): array {
+        if ( ! $this->plugin->license_tier->can_generate_compliance_reports() ) {
+            return [
+                'success' => false,
+                'message' => __( 'Compliance report generation is provided by UltraGuard Cloud and is not available in this plugin build yet.', 'ultraguard-security-suite' ),
+            ];
+        }
+
+        if ( property_exists( $this->plugin, 'server_communication' ) && method_exists( $this->plugin->server_communication, 'request_compliance_report' ) ) {
+            return $this->plugin->server_communication->request_compliance_report( $type, $options );
+        }
+
+        return [
+            'success' => false,
+            'message' => __( 'The UltraGuard reporting service is not connected.', 'ultraguard-security-suite' ),
+        ];
+
         $site_now  = new \DateTimeImmutable( 'now', wp_timezone() );
         $table     = $this->plugin->modules->get_db_tables()->get_table( 'generated_reports' );
         $user      = wp_get_current_user();
@@ -250,7 +266,7 @@ tr:nth-child(even) td { background: #f9fafb; }
 
         // Footer
         $html .= '<div class="report-footer">';
-        $html .= '<span>UltraGuard Pro &mdash; ' . esc_html( home_url() ) . '</span>';
+        $html .= '<span>UltraGuard &mdash; ' . esc_html( home_url() ) . '</span>';
         $html .= '<span>Generated ' . $gen_at . '</span>';
         $html .= '</div>';
 
@@ -268,8 +284,8 @@ tr:nth-child(even) td { background: #f9fafb; }
 
             if ( class_exists( '\TCPDF', false ) ) {
                 $pdf = new \TCPDF( PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false );
-                $pdf->SetCreator( 'UltraGuard Pro' );
-                $pdf->SetAuthor( 'UltraGuard Pro' );
+                $pdf->SetCreator( 'UltraGuard' );
+                $pdf->SetAuthor( 'UltraGuard' );
                 $pdf->SetTitle( (string) ( $meta['title'] ?? 'Compliance Report' ) );
                 $pdf->SetSubject( 'Security Compliance Report' );
                 $pdf->SetPrintHeader( false );

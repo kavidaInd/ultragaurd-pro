@@ -1573,7 +1573,7 @@ class MailManager {
                         <tr>
                             <td width="28" valign="top" style="font-size:20px;line-height:1;">!</td>
                             <td style="padding-left:10px;font-size:12px;color:#9a3412;line-height:1.8;">
-                                <strong style="font-size:13px;color:#7c2d12;">Free plan definition updates are delayed by %d days.</strong><br>
+                                <strong style="font-size:13px;color:#7c2d12;">Local-plan definition updates are delayed by %d days.</strong><br>
                                 Malware signatures, antivirus data and firewall rules reach your site <strong>%d days after release</strong>. Enable UltraGuard Cloud for faster threat response and fresher rule coverage.
                             </td>
                         </tr>
@@ -1637,7 +1637,7 @@ class MailManager {
                                 <tr>
                                     <td align="left">
                                         <div style="display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);color:#bae6fd;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;">Security Communication</div>
-                                        <div style="margin-top:14px;color:#ffffff;font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.1;">UltraGuard Pro</div>
+                                        <div style="margin-top:14px;color:#ffffff;font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.1;">UltraGuard</div>
                                         <div style="margin-top:8px;color:#cbd5e1;font-size:13px;line-height:1.7;">Protection update for <?php echo esc_html( $site_name ); ?></div>
                                     </td>
                                     <td align="right" valign="top">
@@ -1835,7 +1835,7 @@ class MailManager {
 
         $subheadline = esc_html(
             $data['subheadline'] ??
-            "You're on the Free plan — malware, antivirus & firewall definitions arrive within 24 hours."
+            "You're on the local plan — malware, antivirus, and firewall definitions arrive within 24 hours."
         );
 
         $cta_label = esc_html($data['cta_label'] ?? '☁ Explore UltraGuard Cloud Plans');
@@ -1929,13 +1929,13 @@ class MailManager {
             </table>
 
             <h3 style="margin:0 0 16px;font-size:13px;font-weight:700;color:#1e293b;
-                       text-transform:uppercase;letter-spacing:.6px;">Everything you get with Pro</h3>
+                       text-transform:uppercase;letter-spacing:.6px;">Everything you get with UltraGuard Cloud</h3>
             <table width="100%%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:28px;">
                 %s
             </table>
 
             <h3 style="margin:0 0 12px;font-size:13px;font-weight:700;color:#1e293b;
-                       text-transform:uppercase;letter-spacing:.6px;">Free vs Pro</h3>
+                       text-transform:uppercase;letter-spacing:.6px;">Free vs Cloud</h3>
             <table width="100%%" cellpadding="0" cellspacing="0" border="0"
                    style="border:1px solid #e8ecf0;border-radius:6px;overflow:hidden;margin-bottom:28px;">
                 <tr style="background:#f8fafc;">
@@ -1945,7 +1945,7 @@ class MailManager {
                                text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid #e2e8f0;">Free</td>
                     <td style="padding:9px 14px;font-weight:700;font-size:12px;color:#4f46e5;text-align:center;
                                text-transform:uppercase;letter-spacing:.5px;
-                               background:#ede9fe;border-bottom:2px solid #ddd6fe;">Pro</td>
+                               background:#ede9fe;border-bottom:2px solid #ddd6fe;">Cloud</td>
                 </tr>
                 %s
             </table>

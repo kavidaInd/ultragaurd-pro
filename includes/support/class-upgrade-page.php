@@ -3,17 +3,17 @@
  * UpgradePage — The dedicated cloud-plan comparison page.
  *
  * Shown via `?ug_page=upgrade`. Visible to ALL users (free and pro alike).
- * For pro users it becomes a "Your Plan" summary page instead.
+ * For connected sites it becomes a "Your Plan" summary page instead.
  *
  * Layout (free users):
- *   1. Header  — "You're on the Free plan" + security score with gap
- *   2. Comparison table — feature-by-feature Free vs cloud plans
+ *   1. Header  — local plan summary + security score with gap
+ *   2. Comparison table — feature-by-feature local vs cloud plans
  *   3. Why upgrade cards — 3 benefit cards (speed, intelligence, peace of mind)
  *   4. Testimonials panel — social proof (generic, no real names needed)
  *   5. FAQ accordion
  *   6. Upgrade CTA card — prominent button linking to the website
  *
- * Layout (pro users):
+ * Layout (connected sites):
  *   1. Header — "You're on a cloud plan" celebration
  *   2. What you have — current plan feature list
  *   3. What's coming — roadmap teaser
@@ -55,9 +55,9 @@ class UpgradePage extends BasePage {
 
             'header' => [
                 'title'    => __( 'Explore UltraGuard Cloud Plans', 'ultraguard-security-suite' ),
-                'subtitle' => __( 'You\'re on the Free plan. Everything below shows you exactly what hosted intelligence, automation, and saved history add on top of the local protections already running on your site.', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'You\'re on the local plan. Everything below shows you exactly what hosted intelligence, automation, and saved history add on top of the protections already running on your site.', 'ultraguard-security-suite' ),
                 'badge'    => [
-                    'text'       => __( 'Free Plan', 'ultraguard-security-suite' ),
+                    'text'       => __( 'Local Plan', 'ultraguard-security-suite' ),
                     'badge_type' => 'warning',
                 ],
                 'actions' => [
@@ -78,8 +78,8 @@ class UpgradePage extends BasePage {
                 [
                     'type'       => 'alert-box',
                     'alert_type' => 'warning',
-                    'title'      => __( '24-hour intelligence update window on the Free plan', 'ultraguard-security-suite' ),
-                    'message'    => __( 'Your malware signatures, threat IP blacklist, firewall rules, and vulnerability database are delivered within 24 hours of publication. Pro users get updates the instant they\'re released — zero delay.', 'ultraguard-security-suite' ),
+                    'title'      => __( '24-hour intelligence update window on the local plan', 'ultraguard-security-suite' ),
+                    'message'    => __( 'Your malware signatures, threat IP blacklist, firewall rules, and vulnerability database are delivered within 24 hours of publication. Connected cloud plans receive the same feeds as soon as they are published.', 'ultraguard-security-suite' ),
                     'actions'    => [ [
                         'type'         => 'button',
                         'text'         => __( 'Explore Cloud Plans', 'ultraguard-security-suite' ),
@@ -92,7 +92,7 @@ class UpgradePage extends BasePage {
                 // ── Feature comparison table ──────────────────────────────────
                 [
                     'type'  => 'card',
-                    'title' => __( 'Free vs Cloud — Full Comparison', 'ultraguard-security-suite' ),
+                    'title' => __( 'Local vs Cloud — Full Comparison', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-list-view',
                     'data'  => [ $this->comparison_table() ],
                 ],
@@ -108,7 +108,7 @@ class UpgradePage extends BasePage {
                             'component' => $this->benefit_card(
                                 __( '⚡ Zero-Day Protection', 'ultraguard-security-suite' ),
                                 'dashicons-shield',
-                                __( 'Threat signatures and firewall rules pushed to your site instantly for Pro users — free users receive updates within 24 hours.', 'ultraguard-security-suite' ),
+                                __( 'Threat signatures and firewall rules are pushed to connected cloud sites as soon as they are published. Local-plan sites receive the same updates within 24 hours.', 'ultraguard-security-suite' ),
                                 [ __( 'Hourly threat IP blacklist', 'ultraguard-security-suite' ), __( 'Instant signature updates', 'ultraguard-security-suite' ), __( 'Cloud WAF rules on day 0', 'ultraguard-security-suite' ) ]
                             ),
                         ],
@@ -117,8 +117,8 @@ class UpgradePage extends BasePage {
                             'component' => $this->benefit_card(
                                 __( '🔍 File Integrity Monitoring', 'ultraguard-security-suite' ),
                                 'dashicons-search',
-                                __( 'Know the moment any file on your server changes — WordPress core, plugins, themes, or your own code.', 'ultraguard-security-suite' ),
-                                [ __( 'Scheduled automatic scans', 'ultraguard-security-suite' ), __( 'Core file checksum verification', 'ultraguard-security-suite' ), __( 'Safe file quarantine', 'ultraguard-security-suite' ) ]
+                                __( 'Add scheduled verification, hosted intelligence, and deeper validation on top of the local file checker that already runs in the plugin.', 'ultraguard-security-suite' ),
+                                [ __( 'Scheduled automatic scans', 'ultraguard-security-suite' ), __( 'Core file checksum verification', 'ultraguard-security-suite' ), __( 'Faster cloud pattern freshness', 'ultraguard-security-suite' ) ]
                             ),
                         ],
                         [
@@ -160,10 +160,10 @@ class UpgradePage extends BasePage {
             'page_slug' => 'upgrade',
 
             'header' => [
-                'title'    => __( 'You\'re on UltraGuard Pro 🎉', 'ultraguard-security-suite' ),
-                'subtitle' => __( 'You have access to every feature UltraGuard offers. Here\'s a summary of what\'s protecting your site right now.', 'ultraguard-security-suite' ),
+                'title'    => __( 'Your UltraGuard Cloud Plan Is Active', 'ultraguard-security-suite' ),
+                'subtitle' => __( 'Your site is connected to UltraGuard Cloud services. Here\'s a summary of what is active right now.', 'ultraguard-security-suite' ),
                 'badge'    => [
-                    'text'       => __( 'Pro Plan', 'ultraguard-security-suite' ),
+                    'text'       => __( 'Cloud Plan', 'ultraguard-security-suite' ),
                     'badge_type' => 'success',
                 ],
             ],
@@ -172,12 +172,12 @@ class UpgradePage extends BasePage {
                 [
                     'type'       => 'alert-box',
                     'alert_type' => 'success',
-                    'title'      => __( 'All Pro features active', 'ultraguard-security-suite' ),
+                    'title'      => __( 'Cloud Services Active', 'ultraguard-security-suite' ),
                     'message'    => __( 'Threat intelligence syncs in real-time. File integrity monitoring is active. Notifications deliver to your configured channels. You\'re fully protected.', 'ultraguard-security-suite' ),
                 ],
                 [
                     'type'  => 'card',
-                    'title' => __( 'Your Pro Features', 'ultraguard-security-suite' ),
+                    'title' => __( 'Your Active Cloud Features', 'ultraguard-security-suite' ),
                     'icon'  => 'dashicons-awards',
                     'data'  => [ [
                         'type'  => 'list',
@@ -197,7 +197,7 @@ class UpgradePage extends BasePage {
                     'type'       => 'alert-box',
                     'alert_type' => 'info',
                     'title'      => __( 'Coming next', 'ultraguard-security-suite' ),
-                    'message'    => __( 'We\'re building: geo-fencing rules, two-factor authentication management, WP-CLI integration, and a REST API for programmatic security events. Pro users get every new feature the day it ships.', 'ultraguard-security-suite' ),
+                    'message'    => __( 'We\'re building: geo-fencing rules, two-factor authentication management, WP-CLI integration, and a REST API for programmatic security events. Cloud subscribers get every new hosted feature the day it ships.', 'ultraguard-security-suite' ),
                 ],
             ],
         ];
@@ -208,60 +208,60 @@ class UpgradePage extends BasePage {
     // =========================================================================
 
     /**
-     * Build the Free vs Pro comparison data-table.
+     * Build the Local vs Cloud comparison data-table.
      */
     private function comparison_table(): array {
-        $check   = '<span style="color:#10b981;font-weight:600">✓</span>';
-        $cross   = '<span style="color:#94a3b8">—</span>';
-        $delayed = '<span style="color:#f59e0b">✓ (within 24h)</span>';
+        $check         = '<span style="color:#10b981;font-weight:600">✓</span>';
+        $cross         = '<span style="color:#94a3b8">—</span>';
+        $daily_delay   = '<span style="color:#f59e0b">✓ (daily delayed)</span>';
+        $day_24_delay  = '<span style="color:#f59e0b">✓ (within 24h)</span>';
+        $day_72_delay  = '<span style="color:#f59e0b">✓ (within 72h)</span>';
+        $manual_only   = '<span style="color:#0f172a;font-weight:600">Manual only</span>';
+        $local_only    = '<span style="color:#0f172a;font-weight:600">Local only</span>';
+        $user_keys     = '<span style="color:#0f172a;font-weight:600">User API keys</span>';
+        $sample_output = '<span style="color:#0f172a;font-weight:600">Sample output</span>';
 
         return [
             'type'        => 'data-table',
             'id'          => 'ug-comparison-table',
             'columns'     => [
                 'feature'  => [ 'title' => __( 'Feature', 'ultraguard-security-suite' ), 'width' => '55%' ],
-                'free'     => [ 'title' => __( '🆓 Free', 'ultraguard-security-suite' ),  'width' => '22%' ],
-                'pro'      => [ 'title' => __( '⭐ Pro',   'ultraguard-security-suite' ),  'width' => '23%' ],
+                'free'     => [ 'title' => __( 'Local', 'ultraguard-security-suite' ), 'width' => '22%' ],
+                'pro'      => [ 'title' => __( 'Cloud', 'ultraguard-security-suite' ), 'width' => '23%' ],
             ],
             'data'        => [
-                // Core protection
-                [ 'feature' => '<strong>' . __( 'Core Protection', 'ultraguard-security-suite' ) . '</strong>',                        'free' => '',         'pro' => ''       ],
-                [ 'feature' => __( 'WordPress Firewall (WAF)',             'ultraguard-security-suite' ),                               'free' => $check,     'pro' => $check   ],
-                [ 'feature' => __( 'Brute Force / Login Protection',       'ultraguard-security-suite' ),                               'free' => $check,     'pro' => $check   ],
-                [ 'feature' => __( 'Real-time Security Event Push',        'ultraguard-security-suite' ),                               'free' => $check,     'pro' => $check   ],
-                [ 'feature' => __( 'Security Dashboard & Activity Log',    'ultraguard-security-suite' ),                               'free' => $check,     'pro' => $check   ],
-                [ 'feature' => __( 'Basic Email Notifications',            'ultraguard-security-suite' ),                               'free' => $check,     'pro' => $check   ],
+                [ 'feature' => '<strong>' . __( 'Local Protection For Every Site', 'ultraguard-security-suite' ) . '</strong>',          'free' => '', 'pro' => '' ],
+                [ 'feature' => __( 'Firewall / WAF blocking and custom rules', 'ultraguard-security-suite' ),                            'free' => $check, 'pro' => $check ],
+                [ 'feature' => __( 'Login protection, TOTP, backup codes, and passkeys', 'ultraguard-security-suite' ),                'free' => $check, 'pro' => $check ],
+                [ 'feature' => __( 'Local malware scanning and quarantine', 'ultraguard-security-suite' ),                              'free' => $check, 'pro' => $check ],
+                [ 'feature' => __( 'File change detection and baseline reset', 'ultraguard-security-suite' ),                           'free' => $check, 'pro' => $check ],
+                [ 'feature' => __( 'Database malware scanning', 'ultraguard-security-suite' ),                                         'free' => $check, 'pro' => $check ],
+                [ 'feature' => __( 'Local vulnerability matching and virtual patches', 'ultraguard-security-suite' ),                  'free' => $check, 'pro' => $check ],
+                [ 'feature' => __( 'Audit log capture and local admin dashboard', 'ultraguard-security-suite' ),                        'free' => $check, 'pro' => $check ],
 
-                // Threat Intelligence
-                [ 'feature' => '<strong>' . __( 'Threat Intelligence Updates', 'ultraguard-security-suite' ) . '</strong>',            'free' => '',         'pro' => ''       ],
-                [ 'feature' => __( 'Cloud Threat IP Blacklist',            'ultraguard-security-suite' ),                               'free' => $delayed,   'pro' => $check . ' (Hourly)' ],
-                [ 'feature' => __( 'Malware Signature Database',           'ultraguard-security-suite' ),                               'free' => $delayed,   'pro' => $check . ' (Instant)'  ],
-                [ 'feature' => __( 'Vulnerability Database (CVE)',         'ultraguard-security-suite' ),                               'free' => $delayed,   'pro' => $check . ' (Instant)'  ],
-                [ 'feature' => __( 'Cloud Firewall Rules',                 'ultraguard-security-suite' ),                               'free' => $delayed,   'pro' => $check . ' (Instant)'  ],
-                [ 'feature' => __( '.htaccess Rule Templates',             'ultraguard-security-suite' ),                               'free' => $delayed,   'pro' => $check . ' (Instant)'  ],
+                [ 'feature' => '<strong>' . __( 'Threat Intelligence And Cloud Services', 'ultraguard-security-suite' ) . '</strong>',  'free' => '', 'pro' => '' ],
+                [ 'feature' => __( 'Threat IP blacklist feed', 'ultraguard-security-suite' ),                                          'free' => $daily_delay,  'pro' => $check . ' (hourly)' ],
+                [ 'feature' => __( 'Malware signature feed', 'ultraguard-security-suite' ),                                            'free' => $day_24_delay, 'pro' => $check . ' (hourly)' ],
+                [ 'feature' => __( 'Vulnerability feed (bundled/proxied)', 'ultraguard-security-suite' ),                              'free' => $day_72_delay, 'pro' => $check . ' (real-time)' ],
+                [ 'feature' => __( 'Cloud firewall and attack-pattern feeds', 'ultraguard-security-suite' ),                           'free' => $day_24_delay, 'pro' => $check . ' (hourly)' ],
+                [ 'feature' => __( 'Shared brute-force and reputation feeds', 'ultraguard-security-suite' ),                           'free' => $daily_delay,  'pro' => $check . ' (hourly)' ],
+                [ 'feature' => __( 'Cloud hash verification for suspicious files', 'ultraguard-security-suite' ),                      'free' => $cross,        'pro' => $check ],
+                [ 'feature' => __( 'Reputation provider proxy checks', 'ultraguard-security-suite' ),                                  'free' => $user_keys,    'pro' => $check . ' (no extra keys)' ],
+                [ 'feature' => __( 'Hosted dashboard and cloud event history', 'ultraguard-security-suite' ),                          'free' => $cross,        'pro' => $check ],
+                [ 'feature' => __( 'External uptime and SSL monitoring', 'ultraguard-security-suite' ),                                'free' => $local_only,   'pro' => $check . ' (5 min checks)' ],
 
-                // File Integrity
-                [ 'feature' => '<strong>' . __( 'File Integrity Monitoring', 'ultraguard-security-suite' ) . '</strong>',             'free' => '',         'pro' => ''       ],
-                [ 'feature' => __( 'File Integrity Scanning',             'ultraguard-security-suite' ),                               'free' => $cross,     'pro' => $check   ],
-                [ 'feature' => __( 'WordPress Core Checksum Verification', 'ultraguard-security-suite' ),                              'free' => $cross,     'pro' => $check   ],
-                [ 'feature' => __( 'Scheduled Automatic Scans',           'ultraguard-security-suite' ),                               'free' => $cross,     'pro' => $check   ],
-                [ 'feature' => __( 'File Quarantine & Restore',           'ultraguard-security-suite' ),                               'free' => $cross,     'pro' => $check   ],
-                [ 'feature' => __( 'Baseline Reset After Updates',        'ultraguard-security-suite' ),                               'free' => $cross,     'pro' => $check   ],
-                [ 'feature' => __( 'Malware Pattern Scanning',            'ultraguard-security-suite' ),                               'free' => $cross,     'pro' => $check   ],
+                [ 'feature' => '<strong>' . __( 'Automation, History, And Delivery', 'ultraguard-security-suite' ) . '</strong>',     'free' => '', 'pro' => '' ],
+                [ 'feature' => __( 'Scheduled scans and scheduled monitoring', 'ultraguard-security-suite' ),                          'free' => $manual_only,  'pro' => $check ],
+                [ 'feature' => __( 'WordPress core checksum verification', 'ultraguard-security-suite' ),                              'free' => $cross,        'pro' => $check ],
+                [ 'feature' => __( 'Audit log retention', 'ultraguard-security-suite' ),                                               'free' => __( '7 days', 'ultraguard-security-suite' ), 'pro' => __( '1 year', 'ultraguard-security-suite' ) ],
+                [ 'feature' => __( 'CSV audit export', 'ultraguard-security-suite' ),                                                  'free' => $cross,        'pro' => $check ],
+                [ 'feature' => __( 'Custom notification rules and Slack/webhooks', 'ultraguard-security-suite' ),                     'free' => __( 'Default email only', 'ultraguard-security-suite' ), 'pro' => $check ],
+                [ 'feature' => __( 'Compliance reports', 'ultraguard-security-suite' ),                                                'free' => $sample_output, 'pro' => __( 'Hosted generation', 'ultraguard-security-suite' ) ],
 
-                // Advanced Notifications
-                [ 'feature' => '<strong>' . __( 'Advanced Notifications', 'ultraguard-security-suite' ) . '</strong>',                'free' => '',         'pro' => ''       ],
-                [ 'feature' => __( 'Custom Notification Rules',           'ultraguard-security-suite' ),                               'free' => $cross,     'pro' => $check   ],
-                [ 'feature' => __( 'Slack & Webhook Delivery',            'ultraguard-security-suite' ),                               'free' => $cross,     'pro' => $check   ],
-                [ 'feature' => __( 'Per-Event Severity Thresholds',       'ultraguard-security-suite' ),                               'free' => $cross,     'pro' => $check   ],
-                [ 'feature' => __( 'Alert Cooldown Periods',              'ultraguard-security-suite' ),                               'free' => $cross,     'pro' => $check   ],
-                [ 'feature' => __( 'Notification Delivery Log',           'ultraguard-security-suite' ),                               'free' => $cross,     'pro' => $check   ],
-
-                // Extensibility
-                [ 'feature' => '<strong>' . __( 'Extensibility', 'ultraguard-security-suite' ) . '</strong>',                         'free' => '',         'pro' => ''       ],
-                [ 'feature' => __( 'Third-Party Module Upload (ZIP)',     'ultraguard-security-suite' ),                               'free' => $cross,     'pro' => $check   ],
-                [ 'feature' => __( '.htaccess Manager',                   'ultraguard-security-suite' ),                               'free' => $cross,     'pro' => $check   ],
-                [ 'feature' => __( 'Priority Support',                    'ultraguard-security-suite' ),                               'free' => $cross,     'pro' => $check   ],
+                [ 'feature' => '<strong>' . __( 'Local Utilities And Support', 'ultraguard-security-suite' ) . '</strong>',           'free' => '', 'pro' => '' ],
+                [ 'feature' => __( 'Third-party module upload (ZIP)', 'ultraguard-security-suite' ),                                   'free' => $check, 'pro' => $check ],
+                [ 'feature' => __( '.htaccess manager', 'ultraguard-security-suite' ),                                                 'free' => $check, 'pro' => $check ],
+                [ 'feature' => __( 'Priority support', 'ultraguard-security-suite' ),                                                  'free' => $cross, 'pro' => $check ],
             ],
             'searchable'  => false,
             'pagination'  => [ 'enabled' => false ],
@@ -270,7 +270,7 @@ class UpgradePage extends BasePage {
     }
 
     /**
-     * Build a single "Why Pro" benefit card.
+     * Build a single cloud-plan benefit card.
      */
     private function benefit_card( string $title, string $icon, string $desc, array $bullets ): array {
         $items = array_map( fn( $b ) => [ 'icon' => 'dashicons-yes', 'text' => $b ], $bullets );
@@ -297,24 +297,24 @@ class UpgradePage extends BasePage {
     private function faq_list(): array {
         $faqs = [
             [
-                'q' => __( 'Do I lose any security protection on the Free plan?', 'ultraguard-security-suite' ),
-                'a' => __( 'Your core firewall, brute-force protection, and security monitoring all work on the Free plan. The gap is in threat intelligence freshness: signatures, IP blacklists, and firewall rule updates arrive within 24 hours (vs. instantly for Pro users). For most sites this is acceptable. For production ecommerce or sites handling sensitive data, Pro is recommended.', 'ultraguard-security-suite' ),
+                'q' => __( 'Do I lose any security protection on the local plan?', 'ultraguard-security-suite' ),
+                'a' => __( 'Your core firewall, brute-force protection, and security monitoring all work on the local plan. The main difference is threat intelligence freshness: signatures, IP blacklists, and firewall rule updates arrive within 24 hours instead of immediately from the cloud service. For most sites this is acceptable. For production ecommerce or sites handling sensitive data, a connected cloud plan is recommended.', 'ultraguard-security-suite' ),
             ],
             [
                 'q' => __( 'What\'s the pricing?', 'ultraguard-security-suite' ),
-                'a' => __( 'UltraGuard Pro is $149 per year for one site. The Agency plan is $399 per year for up to 20 sites. Use the pricing button to subscribe and activate your license.', 'ultraguard-security-suite' ),
+                'a' => __( 'UltraGuard Cloud pricing is managed on ultraguard.net. Use the pricing button to choose a single-site or agency subscription and connect your site to the hosted services you need.', 'ultraguard-security-suite' ),
             ],
             [
                 'q' => __( 'Can I upgrade later without losing my settings?', 'ultraguard-security-suite' ),
-                'a' => __( 'Yes. Moving to an UltraGuard Cloud plan keeps your current rules, logs, and settings in place. If your paid plan later expires, your local protection settings remain on the site and cloud-backed extras simply stop refreshing until service is restored.', 'ultraguard-security-suite' ),
+                'a' => __( 'Yes. Moving to an UltraGuard Cloud plan keeps your current rules, logs, and settings in place. If your cloud subscription later expires, your local protection settings remain on the site and cloud-backed extras simply stop refreshing until service is restored.', 'ultraguard-security-suite' ),
             ],
             [
-                'q' => __( 'Is the File Integrity scanner available on Free?', 'ultraguard-security-suite' ),
-                'a' => __( 'Yes. The plugin\'s file integrity and malware scanning tools run locally in the plugin. Some cloud-backed intelligence feeds and faster service tiers may improve freshness or add external processing, but the scanner itself is not locked behind a license check in the WordPress.org package.', 'ultraguard-security-suite' ),
+                'q' => __( 'Is the File Integrity scanner available on the local plan?', 'ultraguard-security-suite' ),
+                'a' => __( 'Yes. The plugin\'s file integrity and malware scanning tools run locally in the plugin. Some cloud-backed intelligence feeds and faster service tiers may improve freshness or add external processing, but the scanner itself is not controlled by a local license gate in the WordPress.org package.', 'ultraguard-security-suite' ),
             ],
             [
-                'q' => __( 'What happens if my Pro license expires?', 'ultraguard-security-suite' ),
-                'a' => __( 'Your local protection continues running in WordPress. If you were using a paid UltraGuard Cloud plan, any cloud-backed services fall back to the default service level or stop refreshing until the subscription is restored.', 'ultraguard-security-suite' ),
+                'q' => __( 'What happens if my cloud subscription expires?', 'ultraguard-security-suite' ),
+                'a' => __( 'Your local protection continues running in WordPress. If you were using an UltraGuard Cloud plan, any cloud-backed services fall back to the default service level or stop refreshing until the subscription is restored.', 'ultraguard-security-suite' ),
             ],
             [
                 'q' => __( 'Do I need technical knowledge to use cloud features?', 'ultraguard-security-suite' ),
@@ -342,8 +342,8 @@ class UpgradePage extends BasePage {
                 [
                     'type'       => 'alert-box',
                     'alert_type' => 'success',
-                    'title'      => __( 'Pro: $149 / year. Agency: $399 / year.', 'ultraguard-security-suite' ),
-                    'message'    => __( 'Choose the plan that fits your rollout. Activation is instant — enter your license key in the Settings → License page and premium features unlock immediately.', 'ultraguard-security-suite' ),
+                    'title'      => __( 'Single-site and agency cloud plans are available.', 'ultraguard-security-suite' ),
+                    'message'    => __( 'Choose the plan that fits your rollout. When your site is connected, UltraGuard Cloud services begin syncing to this dashboard without changing the local protections already running in WordPress.', 'ultraguard-security-suite' ),
                     'actions'    => [
                         [
                             'type'         => 'button',
