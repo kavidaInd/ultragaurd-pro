@@ -24,6 +24,7 @@ namespace UltraguardPro\modules\audit_log;
 
 use UltraguardPro\modules\core\AbstractModule;
 use UltraguardPro\core\Utils;
+use UltraguardPro\support\UpgradeManager;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -37,16 +38,50 @@ class AuditLogModule extends AbstractModule {
     protected function requires_pro(): bool { return false; }
 
     /**
-     * Return log retention days based on license tier.
-     * Free plan: 7 days. Pro: 90 days.
+     * Return the audit log retention window.
      */
     public function get_retention_days(): int {
-        return \UltraguardPro\support\LicenseInfo::instance()->isPro() ? 90 : 7;
+        return $this->tier()->get_log_retention_days();
+    }
+
+    /**
+     * Build the audit-log expiry warning shown as entries approach deletion.
+     *
+     * @return array<string,mixed>|null
+     */
+    public function get_expiry_warning(): ?array {
+        if ( $this->tier()->can_export_logs() ) {
+            return null;
+        }
+
+        $oldest = $this->get_oldest_entry_timestamp();
+        if ( '' === $oldest ) {
+            return null;
+        }
+
+        $oldest_ts = strtotime( $oldest );
+        if ( false === $oldest_ts || $oldest_ts <= 0 ) {
+            return null;
+        }
+
+        $hours_until_deletion = ( $this->get_retention_days() * 24 ) - ( ( time() - $oldest_ts ) / HOUR_IN_SECONDS );
+        if ( $hours_until_deletion > 48 ) {
+            return null;
+        }
+
+        return UpgradeManager::inline_hint( 'audit_log_retention', [
+            'message' => sprintf(
+                /* translators: 1: hours until deletion, 2: oldest entry datetime */
+                __( 'Your oldest audit log entry will be deleted in about %1$d hour(s). The oldest retained event is from %2$s. Upgrade to keep a full year of security history.', 'ultraguard-security-suite' ),
+                max( 0, (int) floor( $hours_until_deletion ) ),
+                $oldest
+            ),
+        ] );
     }
 
     /**
      * Delete audit log entries older than the retention window.
-     * Hooked into the daily cleanup cron and called on each boot for free users.
+     * Hooked into the daily cleanup cron.
      */
     public function enforce_retention(): void {
         global $wpdb;
@@ -98,12 +133,8 @@ class AuditLogModule extends AbstractModule {
         // 4. Register all module-specific event hooks
         add_action( 'init', [ $this, 'register_hooks' ], 20 );
 
-        // 5. Retention enforcement — runs daily via cron, and on every free-user boot.
-        // Uses wp_loaded (not init) so DB tables are fully registered before the query runs.
+        // 5. Retention enforcement — runs daily via cron.
         add_action( 'ultraguard_daily_cleanup', [ $this, 'enforce_retention' ] );
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            add_action( 'wp_loaded', [ $this, 'enforce_retention' ], 99 );
-        }
 
         do_action( 'ultraguard_pro/audit_log/booted', $this );
     }
@@ -122,6 +153,27 @@ class AuditLogModule extends AbstractModule {
             'group'           => 'Monitoring',
             'icon'            => 'dashicons-list-view',
         ] );
+    }
+
+    public function get_oldest_entry_timestamp(): string {
+        global $wpdb;
+
+        $table = $this->get_table( 'audit_logs' );
+        if ( ! $table || ! method_exists( $table, 'get_table_name_raw' ) ) {
+            return '';
+        }
+
+        $table_name = (string) $table->get_table_name_raw();
+        if ( '' === $table_name ) {
+            return '';
+        }
+
+        $safe_table_name = esc_sql( preg_replace( '/[^a-zA-Z0-9_]/', '', $table_name ) );
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is validated internal identifier.
+        $oldest = $wpdb->get_var( "SELECT MIN(created_at) FROM `{$safe_table_name}`" );
+
+        return is_string( $oldest ) ? $oldest : '';
     }
 
     // ── Hook registration ──────────────────────────────────────────────────────

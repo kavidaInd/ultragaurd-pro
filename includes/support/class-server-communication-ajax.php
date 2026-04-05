@@ -73,23 +73,31 @@ class ServerCommunicationAjax {
     public function handle_status(): void {
         $this->authorize();
 
+        $available_resources = array_keys( ServerCommunication::get_available_sync_resources() );
         $queue      = (array) get_option( 'ultraguard_push_queue', [] );
         $last_pull  = (int)   get_option( 'ultraguard_si_last_pull', 0 );
-        $is_pro     = LicenseInfo::instance()->isPro();
-        $free_delay = LicenseInfo::instance()->getUpdateDelay();
+        $status     = LicenseInfo::instance()->getStatus();
+        $is_pro     = ! empty( $status['is_pro'] );
+        $is_valid   = ! empty( $status['is_valid'] );
+        $free_delay = (int) ( $status['update_delay'] ?? LicenseInfo::instance()->getUpdateDelay() );
 
         AjaxResponseBuilder::make()
             ->success( __( 'Status retrieved.', 'ultraguard-security-suite' ) )
             ->addData( 'is_pro',              $is_pro )
+            ->addData( 'is_valid',            $is_valid )
+            ->addData( 'plan',                sanitize_key( (string) ( $status['plan'] ?? 'cloud' ) ) )
             ->addData( 'free_delay_days',     $free_delay )
             ->addData( 'push_queue_size',     count( $queue ) )
             ->addData( 'last_pull_ts',        $last_pull )
             ->addData( 'last_pull_human',     $last_pull ? human_time_diff( $last_pull ) . ' ago' : __( 'Never', 'ultraguard-security-suite' ) )
             ->addData( 'sig_version',         get_option( 'ultraguard_si_sig_version',  '—' ) )
             ->addData( 'vuln_version',        get_option( 'ultraguard_si_vuln_version', '—' ) )
+            ->addData( 'db_patterns_version', get_option( 'ultraguard_si_db_patterns_version', '—' ) )
+            ->addData( 'cloud_scan_hashes_version', get_option( 'ultraguard_si_scan_hashes_version', '—' ) )
             ->addData( 'bl_hash',             substr( (string) get_option( 'ultraguard_si_blacklist_hash', '' ), 0, 8 ) ?: '—' )
             ->addData( 'fw_hash',             substr( (string) get_option( 'ultraguard_si_fw_hash', '' ), 0, 8 ) ?: '—' )
             ->addData( 'hta_hash',            substr( (string) get_option( 'ultraguard_si_hta_hash', '' ), 0, 8 ) ?: '—' )
+            ->addData( 'available_resources', $available_resources )
             ->addData( 'settings',            $this->si->get_schedule_snapshot() )
             ->addData( 'scheduled', [
                 'blacklist'  => $this->next_run( 'ultraguard_si_pull_blacklist' ),
@@ -97,6 +105,8 @@ class ServerCommunicationAjax {
                 'vulndb'     => $this->next_run( 'ultraguard_si_pull_vulndb' ),
                 'fw_rules'   => $this->next_run( 'ultraguard_si_pull_fw_rules' ),
                 'htaccess'   => $this->next_run( 'ultraguard_si_pull_htaccess' ),
+                'db_patterns' => $this->next_run( 'ultraguard_si_pull_db_patterns' ),
+                'cloud_scan_hashes' => $this->next_run( 'ultraguard_si_pull_cloud_scan_hashes' ),
             ] )
             ->send();
     }
@@ -132,11 +142,11 @@ class ServerCommunicationAjax {
         $this->authorize();
 
         $resource = sanitize_key( wp_unslash( $_POST['resource'] ?? ''  ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- authorize() verifies nonce and capability before reading request data.
-        $allowed  = [ 'blacklist', 'signatures', 'vulndb', 'fw_rules', 'htaccess' ];
+        $allowed  = array_keys( ServerCommunication::get_available_sync_resources() );
 
         if ( ! in_array( $resource, $allowed, true ) ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Unknown resource.', 'ultraguard-security-suite' ), 'invalid_resource' )
+                ->error( __( 'This sync resource is not currently published by the UltraGuard server.', 'ultraguard-security-suite' ), 'invalid_resource' )
                 ->send();
             return;
         }
@@ -147,6 +157,8 @@ class ServerCommunicationAjax {
             'vulndb'     => 'pull_vulndb',
             'fw_rules'   => 'pull_fw_rules',
             'htaccess'   => 'pull_htaccess',
+            'db_patterns' => 'pull_db_patterns',
+            'cloud_scan_hashes' => 'pull_cloud_scan_hashes',
         ];
 
         set_time_limit( 60 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- bounded execution window for an intentional long-running admin sync action.
@@ -184,8 +196,24 @@ class ServerCommunicationAjax {
 
         set_time_limit( 120 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- bounded execution window for an intentional long-running admin sync action.
 
+        $available_resources = array_keys( ServerCommunication::get_available_sync_resources() );
         $results = [];
-        foreach ( [ 'pull_blacklist', 'pull_signatures', 'pull_vulndb', 'pull_fw_rules', 'pull_htaccess' ] as $method ) {
+        $method_map = [
+            'blacklist'         => 'pull_blacklist',
+            'signatures'        => 'pull_signatures',
+            'vulndb'            => 'pull_vulndb',
+            'fw_rules'          => 'pull_fw_rules',
+            'htaccess'          => 'pull_htaccess',
+            'db_patterns'       => 'pull_db_patterns',
+            'cloud_scan_hashes' => 'pull_cloud_scan_hashes',
+        ];
+
+        foreach ( $available_resources as $resource ) {
+            $method = $method_map[ $resource ] ?? '';
+            if ( '' === $method ) {
+                continue;
+            }
+
             try {
                 $this->si->$method();
                 $results[ $method ] = 'ok';
@@ -197,6 +225,7 @@ class ServerCommunicationAjax {
         AjaxResponseBuilder::make()
             ->success( __( 'All intelligence sources synced.', 'ultraguard-security-suite' ) )
             ->addData( 'results', $results )
+            ->addData( 'available_resources', $available_resources )
             ->addNotification( __( 'All data synced from UltraGuard server.', 'ultraguard-security-suite' ), 'success', 5000 )
             ->send();
     }

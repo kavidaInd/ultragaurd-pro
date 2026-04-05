@@ -1,6 +1,6 @@
 <?php
 /**
- * ModuleManager — Complete module lifecycle management with license awareness.
+ * ModuleManager — Complete module lifecycle management for built-in and uploaded modules.
  *
  * Built-in module discovery:
  *   Every subdirectory of includes/modules/ that contains a module.json with
@@ -23,7 +23,6 @@
 namespace UltraguardPro\modules;
 
 use UltraguardPro\Plugin;
-use UltraguardPro\support\LicenseInfo;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -58,22 +57,17 @@ class ModuleManager {
     public function get_all_modules(): array {
         $built_in  = $this->get_builtin_manifests();
         $installed = $this->get_installed_manifests();
-        $is_pro    = LicenseInfo::instance()->isPro();
-
         $all = array_merge( $built_in, $installed );
 
         foreach ( $all as $id => &$m ) {
-            $license_required = $m['license_required'] ?? 'free';
-            $license_ok       = ( $license_required === 'free' ) || $is_pro;
-
             $m['is_builtin']       = isset( $built_in[ $id ] );
             $m['is_active']        = $this->is_active( $id );
             $m['is_loaded']        = $this->plugin->modules->has( $id );
             $m['is_installed']     = true;
-            $m['license_required'] = $license_required;
-            $m['license_ok']       = $license_ok;
-            $m['can_activate']     = $license_ok && ! $m['is_active'];
-            $m['upgrade_url']      = ! $license_ok ? self::UPGRADE_URL : '';
+            $m['license_required'] = 'included';
+            $m['license_ok']       = true;
+            $m['can_activate']     = ! $m['is_active'];
+            $m['upgrade_url']      = '';
         }
         unset( $m );
 
@@ -84,17 +78,6 @@ class ModuleManager {
         if ( ! $this->module_exists( $id ) ) {
             /* translators: %s: string */
             return [ 'success' => false, 'message' => sprintf( __( 'Module "%s" not found.', 'ultraguard-security-suite' ), $id ) ];
-        }
-
-        $required = $this->get_license_required( $id );
-        if ( $required === 'pro' && ! LicenseInfo::instance()->isPro() ) {
-            return [
-                'success'      => false,
-                'message'      => __( 'This module requires UltraGuard Pro.', 'ultraguard-security-suite' ),
-                'code'         => 'upgrade_required',
-                'upgrade_url'  => self_admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN ),
-                'external_url' => \UltraguardPro\support\UpgradeManager::external_upgrade_url(),
-            ];
         }
 
         $is_core = ( $this->get_builtin_manifests()[ $id ]['type'] ?? '' ) === 'core';
@@ -153,17 +136,6 @@ class ModuleManager {
             return [ 'success' => false, 'message' => __( 'ZIP file not found.', 'ultraguard-security-suite' ) ];
         }
 
-        if ( ! LicenseInfo::instance()->isPro() ) {
-            wp_delete_file( $zip_path );
-            return [
-                'success'      => false,
-                'message'      => __( 'Uploading third-party modules requires UltraGuard Pro.', 'ultraguard-security-suite' ),
-                'code'         => 'upgrade_required',
-                'upgrade_url'  => self_admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN ),
-                'external_url' => \UltraguardPro\support\UpgradeManager::external_upgrade_url(),
-            ];
-        }
-
         $tmp = $this->modules_dir . 'tmp_' . time() . '/';
         wp_mkdir_p( $tmp );
         $unzipped = unzip_file( $zip_path, $tmp );
@@ -205,7 +177,7 @@ class ModuleManager {
         if ( ! empty( $manifest['requires'] ) && version_compare( ULTRAGUARD_PRO_VERSION, $manifest['requires'], '<' ) ) {
             $this->rmdir_recursive( $tmp );
             /* translators: %s: string */
-            return [ 'success' => false, 'message' => sprintf( __( 'Module requires UltraGuard Pro %s or newer.', 'ultraguard-security-suite' ), $manifest['requires'] ) ];
+            return [ 'success' => false, 'message' => sprintf( __( 'Module requires UltraGuard %s or newer.', 'ultraguard-security-suite' ), $manifest['requires'] ) ];
         }
 
         $dest = $this->modules_dir . $id . '/';

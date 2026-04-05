@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 use UltraguardPro\core\BaseController;
 use UltraguardPro\Plugin;
 use UltraguardPro\support\SecureRemoteTransport;
+use UltraguardPro\support\ServerCommunication;
 
 class ReputationCheckEngine extends BaseController {
 
@@ -82,6 +83,13 @@ class ReputationCheckEngine extends BaseController {
     }
 
     public function check_google_safe_browsing( string $api_key, string $url ): array {
+        if ( $this->should_use_cloud_proxy() ) {
+            $proxy = $this->plugin->server_communication->check_reputation_via_proxy( $url, 'domain' );
+            if ( ! empty( $proxy ) ) {
+                return $proxy;
+            }
+        }
+
         if ( empty( $api_key ) ) {
             return $this->make_result( 'google_safebrowsing', 'domain', $url, 'error', 'config', __( 'Google Safe Browsing API key not configured.', 'ultraguard-security-suite' ) );
         }
@@ -150,6 +158,13 @@ class ReputationCheckEngine extends BaseController {
     }
 
     public function check_mxtoolbox( string $domain ): array {
+        if ( $this->should_use_cloud_proxy() ) {
+            $proxy = $this->plugin->server_communication->check_reputation_via_proxy( $domain, 'domain' );
+            if ( ! empty( $proxy ) ) {
+                return $proxy;
+            }
+        }
+
         $api_key = trim( (string) $this->plugin->settings->get_option( 'reputation_monitor_mxtoolbox_api_key', '' ) );
         if ( empty( $api_key ) ) {
             return $this->make_result( 'mxtoolbox', 'domain', $domain, 'error', 'config', __( 'MXToolBox API key not configured.', 'ultraguard-security-suite' ) );
@@ -298,11 +313,16 @@ class ReputationCheckEngine extends BaseController {
     private function is_source_enabled( string $source_id ): bool {
         switch ( $source_id ) {
             case 'google_safebrowsing':
-                return ! empty( $this->plugin->settings->get_option( 'reputation_monitor_google_api_key', '' ) );
+                return $this->should_use_cloud_proxy()
+                    || ! empty( $this->plugin->settings->get_option( 'reputation_monitor_google_api_key', '' ) );
             case 'spamhaus':
                 return (bool) $this->plugin->settings->get_option( 'reputation_monitor_enable_spamhaus', true );
             case 'mxtoolbox':
-                return (bool) $this->plugin->settings->get_option( 'reputation_monitor_enable_mxtoolbox', false );
+                return $this->should_use_cloud_proxy()
+                    || (
+                        (bool) $this->plugin->settings->get_option( 'reputation_monitor_enable_mxtoolbox', false )
+                        && ! empty( $this->plugin->settings->get_option( 'reputation_monitor_mxtoolbox_api_key', '' ) )
+                    );
             case 'mcafee':
                 return (bool) $this->plugin->settings->get_option( 'reputation_monitor_enable_mcafee', true );
             case 'norton':
@@ -476,5 +496,10 @@ class ReputationCheckEngine extends BaseController {
             default:
                 return HOUR_IN_SECONDS;
         }
+    }
+
+    private function should_use_cloud_proxy(): bool {
+        return $this->plugin->license_tier->can_access_reputation_proxy()
+            && ServerCommunication::is_endpoint_available( ServerCommunication::EP_REPUTATION_CHECK );
     }
 }

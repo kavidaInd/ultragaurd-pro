@@ -10,13 +10,16 @@ use UltraguardPro\support\ServerCommunication;
 class ServerIntelligenceDashboard extends ServerIntelligencePage {
 
     public function get_scheme( $context ): array {
-        $is_pro      = LicenseInfo::instance()->isPro();
-        $free_delay  = LicenseInfo::instance()->getUpdateDelay();
+        $status      = LicenseInfo::instance()->getStatus();
+        $is_pro      = ! empty( $status['is_pro'] );
+        $service_plan = sanitize_key( (string) ( $status['plan'] ?? 'cloud' ) );
         $queue       = (array) get_option( 'ultraguard_push_queue', [] );
         $queue_size  = count( $queue );
         $last_pull   = (int) get_option( 'ultraguard_si_last_pull', 0 );
         $sig_ver     = (string) get_option( 'ultraguard_si_sig_version', '' );
         $vuln_ver    = (string) get_option( 'ultraguard_si_vuln_version', '' );
+        $dbp_ver     = (string) get_option( 'ultraguard_si_db_patterns_version', '' );
+        $hash_ver    = (string) get_option( 'ultraguard_si_scan_hashes_version', '' );
         $nonce       = $this->create_nonce( 'ultraguard_admin_nonce' );
         $sync_config = $this->server_communication()->get_schedule_snapshot();
 
@@ -31,12 +34,12 @@ class ServerIntelligenceDashboard extends ServerIntelligencePage {
             'header'    => [
                 'title'    => __( 'Server Intelligence', 'ultraguard-security-suite' ),
                 'subtitle' => $is_pro
-                    ? __( 'Pro: All threat data synced immediately. Push events delivered in real-time.', 'ultraguard-security-suite' )
-                    : __( 'Free: Updates delivered within 24 hours. Push events always real-time.', 'ultraguard-security-suite' ),
+                    ? __( 'This site is connected to the immediate-sync cloud profile. Push events and intelligence fetches are active.', 'ultraguard-security-suite' )
+                    : __( 'This site is connected to the delayed-sync cloud profile. Push events remain real-time while pull feeds follow the assigned service cadence.', 'ultraguard-security-suite' ),
                 'badge' => [
                     'text'       => $is_pro
-                        ? __( 'Pro - Immediate Sync', 'ultraguard-security-suite' )
-                        : __( 'Free — Within 24 Hours', 'ultraguard-security-suite' ),
+                        ? __( 'Immediate Sync', 'ultraguard-security-suite' )
+                        : __( 'Delayed Sync', 'ultraguard-security-suite' ),
                     'badge_type' => $is_pro ? 'success' : 'warning',
                 ],
                 'actions' => [
@@ -47,25 +50,15 @@ class ServerIntelligenceDashboard extends ServerIntelligencePage {
                 ],
             ],
             'data'      => array_values( array_filter( [
-                ! $is_pro ? [
-                    'type'       => 'alert-box',
-                    'alert_type' => 'info',
-                    'title'      => __( '⏱ Free Tier: Intelligence updates delivered within 24 hours', 'ultraguard-security-suite' ),
-                    'message'    => __( 'Your site is protected — all threat signatures, IP blocklists, and firewall rules are updated within 24 hours of publication. Pro users receive updates in real time (within minutes). Push events and emergency alerts are always instant on all tiers.', 'ultraguard-security-suite' ),
-                    'actions'    => [
-                        [
-                            'type'         => 'button',
-                            'text'         => __( 'Upgrade to Pro for Real-Time Updates →', 'ultraguard-security-suite' ),
-                            'button_style' => 'secondary',
-                            'url'          => \UltraguardPro\support\UpgradeManager::upgrade_page_url(),
-                        ],
-                    ],
-                ] : null,
                 [
                     'type'       => 'alert-box',
                     'alert_type' => 'info',
-                    'title'      => __( 'Sync controls moved to Settings', 'ultraguard-security-suite' ),
-                    'message'    => __( 'Automatic fetch intervals now live on the dedicated Server Intelligence settings page, while this dashboard focuses on live status, queues, and cloud data health.', 'ultraguard-security-suite' ),
+                    'title'      => __( 'Cloud-backed intelligence pipeline', 'ultraguard-security-suite' ),
+                    'message'    => sprintf(
+                        /* translators: %s: string */
+                        __( 'This dashboard shows the current push queue, feed health, and sync schedule for the ultraguard.net service profile: %s.', 'ultraguard-security-suite' ),
+                        $service_plan ? strtoupper( $service_plan ) : 'CLOUD'
+                    ),
                     'actions'    => [
                         [
                             'type'         => 'button',
@@ -79,9 +72,9 @@ class ServerIntelligenceDashboard extends ServerIntelligencePage {
                     'type'    => 'grid',
                     'columns' => 12,
                     'gap'     => '16px',
-                    'items'   => [
-                        [ 'span' => 3, 'responsive' => [ 'md' => 6, 'sm' => 12 ], 'component' => [ 'type' => 'stat-card', 'title' => __( 'Push Queue', 'ultraguard-security-suite' ), 'value' => $queue_size, 'format' => 'number', 'icon' => 'dashicons-upload', 'class' => $queue_size > 20 ? 'warning' : ( $queue_size > 0 ? 'info' : 'success' ) ] ],
-                        [ 'span' => 3, 'responsive' => [ 'md' => 6, 'sm' => 12 ], 'component' => [ 'type' => 'stat-card', 'title' => __( 'Cloud Threat IPs', 'ultraguard-security-suite' ), 'value' => (int) ( $threat_s['active'] ?? 0 ), 'format' => 'number', 'icon' => 'dashicons-shield-alt', 'class' => ( (int) ( $threat_s['active'] ?? 0 ) > 0 ? 'info' : 'warning' ) ] ],
+                        'items'   => [
+                            [ 'span' => 3, 'responsive' => [ 'md' => 6, 'sm' => 12 ], 'component' => [ 'type' => 'stat-card', 'title' => __( 'Push Queue', 'ultraguard-security-suite' ), 'value' => $queue_size, 'format' => 'number', 'icon' => 'dashicons-upload', 'class' => $queue_size > 20 ? 'warning' : ( $queue_size > 0 ? 'info' : 'success' ) ] ],
+                            [ 'span' => 3, 'responsive' => [ 'md' => 6, 'sm' => 12 ], 'component' => [ 'type' => 'stat-card', 'title' => __( 'Cloud Threat IPs', 'ultraguard-security-suite' ), 'value' => (int) ( $threat_s['active'] ?? 0 ), 'format' => 'number', 'icon' => 'dashicons-shield-alt', 'class' => ( (int) ( $threat_s['active'] ?? 0 ) > 0 ? 'info' : 'warning' ) ] ],
                         [ 'span' => 3, 'responsive' => [ 'md' => 6, 'sm' => 12 ], 'component' => [ 'type' => 'stat-card', 'title' => __( 'Signature Version', 'ultraguard-security-suite' ), 'value' => $sig_ver ?: __( 'Not synced', 'ultraguard-security-suite' ), 'format' => 'string', 'icon' => 'dashicons-search', 'class' => $sig_ver ? 'success' : 'warning' ] ],
                         [ 'span' => 3, 'responsive' => [ 'md' => 6, 'sm' => 12 ], 'component' => [ 'type' => 'stat-card', 'title' => __( 'Vuln DB Version', 'ultraguard-security-suite' ), 'value' => $vuln_ver ?: __( 'Not synced', 'ultraguard-security-suite' ), 'format' => 'string', 'icon' => 'dashicons-warning', 'class' => $vuln_ver ? 'success' : 'warning' ] ],
                     ],
@@ -158,6 +151,15 @@ class ServerIntelligenceDashboard extends ServerIntelligencePage {
                             'responsive' => [ 'lg' => 12 ],
                             'component'  => $this->build_tier_card( $is_pro, $last_pull ),
                         ],
+                    ],
+                ],
+                [
+                    'type'    => 'grid',
+                    'columns' => 12,
+                    'gap'     => '20px',
+                    'items'   => [
+                        [ 'span' => 6, 'responsive' => [ 'md' => 12 ], 'component' => [ 'type' => 'stat-card', 'title' => __( 'DB Pattern Version', 'ultraguard-security-suite' ), 'value' => $dbp_ver ?: __( 'Not synced', 'ultraguard-security-suite' ), 'format' => 'string', 'icon' => 'dashicons-database', 'class' => $dbp_ver ? 'success' : 'warning' ] ],
+                        [ 'span' => 6, 'responsive' => [ 'md' => 12 ], 'component' => [ 'type' => 'stat-card', 'title' => __( 'Cloud Scan Hashes', 'ultraguard-security-suite' ), 'value' => $hash_ver ?: __( 'Not synced', 'ultraguard-security-suite' ), 'format' => 'string', 'icon' => 'dashicons-cloud', 'class' => $hash_ver ? 'success' : 'warning' ] ],
                     ],
                 ],
             ] ) ),

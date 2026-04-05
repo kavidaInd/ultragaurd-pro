@@ -28,15 +28,13 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
     }
 
     public function handle_sync_now(): void {
-        $this->require_pro_feature( 'ip_intelligence', __( 'sync the IP intelligence feed', 'ultraguard-security-suite' ) );
         $this->send_success( $this->engine()->sync_all_feeds() );
     }
 
     public function handle_lookup_ip(): void {
-        $this->require_pro_feature( 'ip_intelligence', __( 'look up live IP reputation', 'ultraguard-security-suite' ) );
         $ip      = sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) );
         $api_key = trim( (string) $this->plugin->settings->get_option( 'ip_intelligence_abuseipdb_api_key', '' ) );
-        $data    = $api_key ? $this->engine()->lookup_ip_abuse_score( $ip, $api_key ) : $this->engine()->check_ip_reputation( $ip );
+        $data    = $this->engine()->lookup_ip_abuse_score( $ip, $api_key );
         $this->send_success( [ 'lookup' => $data ] );
     }
 
@@ -48,7 +46,6 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
     }
 
     public function handle_remove_entry(): void {
-        $this->require_pro_feature( 'ip_intelligence', __( 'remove threat feed entries', 'ultraguard-security-suite' ) );
         $id    = absint( $_POST['id'] ?? 0 );
         $table = $this->t( 'threat_feed' );
         if ( ! $table || ! $table->delete( $id ) ) {
@@ -58,7 +55,6 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
     }
 
     public function handle_add_manual(): void {
-        $this->require_pro_feature( 'ip_intelligence', __( 'add manual IP intelligence entries', 'ultraguard-security-suite' ) );
         $table = $this->t( 'threat_feed' );
         $ip    = sanitize_text_field( wp_unslash( $_POST['ip_address'] ?? '' ) );
         if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
@@ -90,8 +86,6 @@ class IpIntelligenceAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
-        $this->require_pro_feature( 'ip_intelligence', __( 'save IP Intelligence settings', 'ultraguard-security-suite' ) );
-
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'ip_intelligence_enabled'                  => [ 'type' => 'bool', 'default' => true ],
             'ip_intelligence_abuseipdb_api_key'        => [ 'type' => 'text', 'default' => '' ],

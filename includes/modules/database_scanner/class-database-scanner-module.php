@@ -141,6 +141,10 @@ class DatabaseScannerModule extends AbstractModule {
      * Only fires if the admin has enabled scheduled DB scanning.
      */
     public function maybe_scheduled_scan(): void {
+        if ( ! $this->tier()->can_schedule_scans() ) {
+            return;
+        }
+
         if ( ! (bool) $this->option( 'database_scanner_scheduled', false ) ) {
             return;
         }

@@ -109,6 +109,8 @@ class ServerCommunication {
     private const OPT_LAST_PULL      = 'ultraguard_si_last_pull';
     private const OPT_FILECHECKER_PATTERNS = 'ultraguard_cloud_filechecker_patterns';
     private const OPT_SYNC_PREFIX    = 'ultraguard_si_';
+    private const ROUTE_CACHE_TRANSIENT = 'ultraguard_si_api_routes';
+    private const ROUTE_CACHE_TTL       = 600;
 
     /**
      * Syncable intelligence resources and their cron metadata.
@@ -132,7 +134,7 @@ class ServerCommunication {
         'signatures' => [
             'hook'         => 'ultraguard_si_pull_signatures',
             'default_pro'  => 'hourly',
-            'default_free' => 'twicedaily',
+            'default_free' => 'daily',
             'offset'       => 120,
         ],
         'vulndb'     => [
@@ -164,12 +166,6 @@ class ServerCommunication {
             'default_pro'  => 'hourly',
             'default_free' => 'never',   // Pro-only cloud resource
             'offset'       => 420,
-        ],
-        'reputation_cache' => [
-            'hook'         => 'ultraguard_si_pull_reputation_cache',
-            'default_pro'  => 'daily',
-            'default_free' => 'never',   // Pro-only cloud resource
-            'offset'       => 480,
         ],
     ];
 
@@ -227,6 +223,40 @@ class ServerCommunication {
         return self::SYNC_RESOURCES;
     }
 
+    /**
+     * Return sync resources that are currently published on the server.
+     *
+     * Falls back to the full local resource list when the route index cannot be
+     * fetched, so temporary network issues do not hide resources in wp-admin.
+     *
+     * @return array<string,array<string,mixed>>
+     */
+    public static function get_available_sync_resources(): array {
+        $available = [];
+
+        foreach ( self::SYNC_RESOURCES as $resource => $config ) {
+            if ( self::is_sync_resource_available( $resource ) ) {
+                $available[ $resource ] = $config;
+            }
+        }
+
+        return empty( $available ) ? self::SYNC_RESOURCES : $available;
+    }
+
+    public static function is_sync_resource_available( string $resource ): bool {
+        $endpoint = self::get_sync_resource_endpoint( $resource );
+
+        if ( '' === $endpoint ) {
+            return true;
+        }
+
+        return self::endpoint_exists( $endpoint );
+    }
+
+    public static function is_endpoint_available( string $endpoint ): bool {
+        return self::endpoint_exists( $endpoint );
+    }
+
     public static function apiBaseUrl(): string {
         if ( class_exists( LicenseInfo::class ) && method_exists( LicenseInfo::class, 'serverApiBaseUrl' ) ) {
             return LicenseInfo::serverApiBaseUrl();
@@ -264,6 +294,76 @@ class ServerCommunication {
         }
 
         return true;
+    }
+
+    /**
+     * @return array<string,mixed>
+     */
+    private static function get_route_index(): array {
+        $cached = get_transient( self::ROUTE_CACHE_TRANSIENT );
+        if ( is_array( $cached ) ) {
+            return $cached;
+        }
+
+        foreach ( self::endpointUrlCandidates( '/' ) as $candidate ) {
+            $url    = add_query_arg( [ '_fields' => 'routes' ], $candidate );
+            $result = SecureRemoteTransport::request_json( 'GET', $url, [
+                'timeout'   => 10,
+                'sslverify' => self::shouldVerifySslForUrl( $candidate ),
+            ] );
+
+            if ( empty( $result['success'] ) ) {
+                continue;
+            }
+
+            $routes = (array) ( $result['body']['routes'] ?? [] );
+            if ( empty( $routes ) ) {
+                continue;
+            }
+
+            set_transient( self::ROUTE_CACHE_TRANSIENT, $routes, self::ROUTE_CACHE_TTL );
+
+            return $routes;
+        }
+
+        return [];
+    }
+
+    private static function endpoint_exists( string $endpoint ): bool {
+        $routes = self::get_route_index();
+        if ( empty( $routes ) ) {
+            return true;
+        }
+
+        return array_key_exists( self::get_namespace_route( $endpoint ), $routes );
+    }
+
+    private static function get_namespace_route( string $endpoint ): string {
+        $api_path  = trim( (string) wp_parse_url( self::apiBaseUrl(), PHP_URL_PATH ), '/' );
+        $namespace = preg_replace( '#^wp-json/#', '', $api_path );
+
+        return '/' . trim( $namespace . '/' . ltrim( $endpoint, '/' ), '/' );
+    }
+
+    private static function get_sync_resource_endpoint( string $resource ): string {
+        switch ( $resource ) {
+            case 'blacklist':
+                return self::EP_PULL_BLACKLIST;
+            case 'signatures':
+                return self::EP_PULL_SIGNATURES;
+            case 'vulndb':
+                return self::EP_PULL_VULNDB;
+            case 'fw_rules':
+                return self::EP_PULL_FW_RULES;
+            case 'htaccess':
+                return self::EP_PULL_HTACCESS;
+            case 'db_patterns':
+                return self::EP_PULL_DB_PATTERNS;
+            case 'cloud_scan_hashes':
+                return self::EP_PULL_CLOUD_SCAN_HASHES;
+            default:
+                return '';
+        }
     }
 
     /**
@@ -620,6 +720,11 @@ class ServerCommunication {
      * @param array  $body      Request body.
      */
     private function dispatch_nonblocking( string $endpoint, array $body ): void {
+        if ( ! self::is_endpoint_available( $endpoint ) ) {
+            $this->log( sprintf( 'dispatch_nonblocking skipped: endpoint unavailable (%s).', $endpoint ) );
+            return;
+        }
+
         $transport_key = $this->get_transport_license_key();
         $request = SecureRemoteTransport::build_request_context(
             'POST',
@@ -632,10 +737,24 @@ class ServerCommunication {
             $this->get_transport_identity_key()
         );
 
-        SecureRemoteTransport::request( 'POST', self::apiBaseUrl() . $endpoint, [
+        $candidates = self::endpointUrlCandidates( $endpoint );
+        $url        = '';
+
+        foreach ( $candidates as $candidate ) {
+            if ( false !== strpos( $candidate, 'rest_route=' ) ) {
+                $url = $candidate;
+                break;
+            }
+        }
+
+        if ( '' === $url ) {
+            $url = (string) reset( $candidates );
+        }
+
+        SecureRemoteTransport::request( 'POST', $url, [
             'blocking'  => false,       // ← does NOT wait for response
             'timeout'   => 0.01,
-            'sslverify' => self::shouldVerifySslForUrl( self::apiBaseUrl() . $endpoint ),
+            'sslverify' => self::shouldVerifySslForUrl( $url ),
             'headers'   => $request['headers'],
             'body'      => $request['body_json'],
         ] );
@@ -780,6 +899,7 @@ class ServerCommunication {
 
         update_option( self::OPT_LAST_PULL, time() );
         do_action( 'ultraguard_si/blacklist_updated', count( $entries ) );
+        do_action( 'ultraguard_si/pull_complete', 'blacklist', sanitize_text_field( (string) ( $response['released_at'] ?? current_time( 'mysql', true ) ) ), LicenseTierService::instance()->is_pro() );
         $this->log( sprintf( 'pull_blacklist: applied %d entries.', count( $entries ) ) );
     }
 
@@ -856,6 +976,7 @@ class ServerCommunication {
 
         update_option( self::OPT_SIG_VERSION, sanitize_text_field( $response['version'] ?? $current_version ), false );
         do_action( 'ultraguard_si/signatures_updated', $inserted, $updated );
+        do_action( 'ultraguard_si/pull_complete', 'signatures', sanitize_text_field( (string) ( $response['released_at'] ?? current_time( 'mysql', true ) ) ), LicenseTierService::instance()->is_pro() );
         $this->log( sprintf( 'pull_signatures: +%d new, ~%d updated (v%s).', $inserted, $updated, $response['version'] ?? '?' ) );
     }
 
@@ -919,6 +1040,7 @@ class ServerCommunication {
 
         update_option( self::OPT_VULN_VERSION, sanitize_text_field( $response['version'] ?? $current_version ), false );
         do_action( 'ultraguard_si/vulndb_updated', $inserted );
+        do_action( 'ultraguard_si/pull_complete', 'vulndb', sanitize_text_field( (string) ( $response['released_at'] ?? current_time( 'mysql', true ) ) ), LicenseTierService::instance()->is_pro() );
         $this->log( sprintf( 'pull_vulndb: +%d new vuln entries (v%s).', $inserted, $response['version'] ?? '?' ) );
     }
 
@@ -980,6 +1102,7 @@ class ServerCommunication {
 
         update_option( self::OPT_FW_HASH, sanitize_text_field( $response['hash'] ?? '' ), false );
         do_action( 'ultraguard_si/fw_rules_updated', $inserted );
+        do_action( 'ultraguard_si/pull_complete', 'fw_rules', sanitize_text_field( (string) ( $response['released_at'] ?? current_time( 'mysql', true ) ) ), LicenseTierService::instance()->is_pro() );
         $this->log( sprintf( 'pull_fw_rules: applied %d cloud rules.', $inserted ) );
     }
 
@@ -1029,6 +1152,7 @@ class ServerCommunication {
         update_option( self::OPT_HTA_HASH, sanitize_text_field( $response['hash'] ?? '' ), false );
 
         do_action( 'ultraguard_si/htaccess_updated', count( $sanitized ) );
+        do_action( 'ultraguard_si/pull_complete', 'htaccess', sanitize_text_field( (string) ( $response['released_at'] ?? current_time( 'mysql', true ) ) ), LicenseTierService::instance()->is_pro() );
         $this->log( sprintf( 'pull_htaccess: stored %d rule templates.', count( $sanitized ) ) );
     }
 
@@ -1474,6 +1598,7 @@ class ServerCommunication {
         update_option( self::OPT_SYNC_PREFIX . 'db_patterns_version', sanitize_text_field( $response['version'] ?? $current_version ), false );
 
         do_action( 'ultraguard_si/db_patterns_updated', count( $patterns ) );
+        do_action( 'ultraguard_si/pull_complete', 'db_patterns', sanitize_text_field( (string) ( $response['released_at'] ?? current_time( 'mysql', true ) ) ), LicenseTierService::instance()->is_pro() );
         $this->log( sprintf( 'pull_db_patterns: %d patterns updated (v%s).', count( $patterns ), $response['version'] ?? '?' ) );
     }
 
@@ -1486,7 +1611,7 @@ class ServerCommunication {
      * Pro only — the cron hook is never scheduled for free sites.
      */
     public function pull_cloud_scan_hashes(): void {
-        if ( ! LicenseInfo::instance()->isPro() ) { return; }
+        if ( ! $this->plugin->license_tier->can_access_cloud_scan() ) { return; }
 
         $current_version = get_option( self::OPT_SYNC_PREFIX . 'scan_hashes_version', '0' );
 
@@ -1507,6 +1632,7 @@ class ServerCommunication {
         update_option( self::OPT_SYNC_PREFIX . 'scan_hashes_version', sanitize_text_field( $response['version'] ?? $current_version ), false );
 
         do_action( 'ultraguard_si/cloud_scan_hashes_updated', count( $hashes ) );
+        do_action( 'ultraguard_si/pull_complete', 'cloud_scan_hashes', sanitize_text_field( (string) ( $response['released_at'] ?? current_time( 'mysql', true ) ) ), LicenseTierService::instance()->is_pro() );
         $this->log( sprintf( 'pull_cloud_scan_hashes: %d hashes updated (v%s).', count( $hashes ), $response['version'] ?? '?' ) );
     }
 
@@ -1540,7 +1666,7 @@ class ServerCommunication {
             'signature_id'     => null,
         ];
 
-        if ( ! LicenseInfo::instance()->isPro() || ! LicenseInfo::instance()->isValid() ) {
+        if ( ! $this->plugin->license_tier->can_access_cloud_scan() || ! LicenseInfo::instance()->isValid() ) {
             return $unknown;
         }
 
@@ -1550,6 +1676,11 @@ class ServerCommunication {
 
         $file_contents = file_get_contents( $file_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
         if ( false === $file_contents ) {
+            return $unknown;
+        }
+
+        if ( ! self::is_endpoint_available( self::EP_CLOUD_SCAN ) ) {
+            $this->log( 'submit_cloud_scan skipped: endpoint unavailable.' );
             return $unknown;
         }
 
@@ -1638,7 +1769,11 @@ class ServerCommunication {
      * Non-blocking — failure is silent and re-attempted on next activation.
      */
     public function register_site_for_monitoring(): void {
-        if ( ! LicenseInfo::instance()->isPro() ) { return; }
+        if ( ! $this->plugin->license_tier->can_access_external_monitoring() ) { return; }
+        if ( ! self::is_endpoint_available( self::EP_MONITORING_REGISTER ) ) {
+            $this->log( 'register_site_for_monitoring skipped: endpoint unavailable.' );
+            return;
+        }
 
         $payload = [
             'site_url'    => home_url(),
@@ -1662,7 +1797,11 @@ class ServerCommunication {
      * @param array $result { status, response_ms, checked_at, check_source, ... }
      */
     public function on_uptime_result_push( array $result ): void {
-        if ( ! LicenseInfo::instance()->isPro() ) { return; }
+        if ( ! $this->plugin->license_tier->can_access_external_monitoring() ) { return; }
+        if ( ! self::is_endpoint_available( self::EP_MONITORING_RESULT ) ) {
+            $this->log( 'on_uptime_result_push skipped: endpoint unavailable.' );
+            return;
+        }
 
         $payload = array_merge(
             [
@@ -1695,8 +1834,13 @@ class ServerCommunication {
      * @return array  Normalised reputation result, or [] to signal fallthrough.
      */
     public function check_reputation_via_proxy( string $domain_or_ip, string $check_type ): array {
-        if ( ! LicenseInfo::instance()->isPro() ) {
+        if ( ! $this->plugin->license_tier->can_access_reputation_proxy() ) {
             return []; // Caller falls through to local ReputationCheckEngine
+        }
+
+        if ( ! self::is_endpoint_available( self::EP_REPUTATION_CHECK ) ) {
+            $this->log( 'check_reputation_via_proxy skipped: endpoint unavailable.' );
+            return [];
         }
 
         $payload = [
@@ -1747,9 +1891,13 @@ class ServerCommunication {
      * @param array $snapshot  Full snapshot payload from DashboardSyncManager::collect_snapshot().
      */
     public function push_dashboard_snapshot( array $snapshot = [] ): void {
-        if ( ! LicenseInfo::instance()->isPro() ) { return; }
+        if ( ! $this->plugin->license_tier->has_paid_plan() ) { return; }
 
         if ( empty( $snapshot ) ) { return; }
+        if ( ! self::is_endpoint_available( self::EP_DASHBOARD_SNAPSHOT ) ) {
+            $this->log( 'push_dashboard_snapshot skipped: endpoint unavailable.' );
+            return;
+        }
 
         $snapshot['site_url']    = home_url();
         $snapshot['license_key'] = $this->get_license_key();

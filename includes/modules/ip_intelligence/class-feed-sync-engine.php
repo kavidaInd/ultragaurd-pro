@@ -167,7 +167,7 @@ class FeedSyncEngine extends BaseController {
 
         $url = add_query_arg( [
             'site_url'   => home_url(),
-            'is_pro'     => LicenseInfo::instance()->isPro() ? '1' : '0',
+            'is_pro'     => $this->plugin->license_tier->is_pro() ? '1' : '0',
             'plugin_ver' => defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '',
             'ts'         => time(),
         ], ServerCommunication::API_BASE . ServerCommunication::EP_PULL_BLACKLIST );
@@ -277,6 +277,41 @@ class FeedSyncEngine extends BaseController {
 
         if ( ! $allow_remote ) {
             return $this->empty_lookup_result( $ip );
+        }
+
+        if ( '' === trim( $api_key ) && $this->plugin->license_tier->can_access_ip_proxy() ) {
+            $remote = LicenseInfo::instance()->checkIp( $ip )->getResult();
+            if ( is_array( $remote ) && ! empty( $remote ) ) {
+                $result = [
+                    'ip'           => $ip,
+                    'abuse_score'  => max( 0, min( 100, (int) ( $remote['abuse_score'] ?? $remote['score'] ?? 0 ) ) ),
+                    'is_threat'    => ! empty( $remote['is_blacklisted'] ) || ! empty( $remote['is_threat'] ) || (int) ( $remote['abuse_score'] ?? $remote['score'] ?? 0 ) > 0,
+                    'threat_types' => array_values( array_filter( (array) ( $remote['categories'] ?? $remote['threat_types'] ?? [] ) ) ),
+                    'country'      => sanitize_text_field( (string) ( $remote['country_code'] ?? $remote['country'] ?? '' ) ),
+                    'isp'          => sanitize_text_field( (string) ( $remote['isp'] ?? '' ) ),
+                    'is_tor'       => ! empty( $remote['is_tor'] ),
+                    'is_vpn'       => ! empty( $remote['is_vpn'] ),
+                    'cached'       => false,
+                ];
+
+                if ( $cache_table && $this->plugin->settings->get_option( 'ip_intelligence_cache_lookups', true ) ) {
+                    $hours = max( 1, (int) $this->plugin->settings->get_option( 'ip_intelligence_cache_duration_hours', 24 ) );
+                    $cache_table->upsert_cache( [
+                        'ip_address'   => $ip,
+                        'abuse_score'  => $result['abuse_score'],
+                        'is_threat'    => $result['is_threat'] ? 1 : 0,
+                        'threat_types' => wp_json_encode( $result['threat_types'] ),
+                        'country_code' => $result['country'],
+                        'isp'          => $result['isp'],
+                        'is_tor'       => $result['is_tor'] ? 1 : 0,
+                        'is_vpn'       => $result['is_vpn'] ? 1 : 0,
+                        'checked_at'   => current_time( 'mysql', true ),
+                        'expires_at'   => gmdate( 'Y-m-d H:i:s', time() + $hours * HOUR_IN_SECONDS ),
+                    ] );
+                }
+
+                return $result;
+            }
         }
 
         $response = SecureRemoteTransport::request_json( 'GET', 'https://api.abuseipdb.com/api/v2/check?ipAddress=' . rawurlencode( $ip ) . '&maxAgeInDays=90&verbose', [

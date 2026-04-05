@@ -25,7 +25,6 @@ class ReputationMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_check_now(): void {
-        $this->require_pro_feature( 'reputation_monitor', __( 'run a blacklist and reputation check', 'ultraguard-security-suite' ) );
         $this->send_success( $this->engine()->run_all_checks() );
     }
 
@@ -46,8 +45,6 @@ class ReputationMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
-        $this->require_pro_feature( 'reputation_monitor', __( 'save Reputation Monitor settings', 'ultraguard-security-suite' ) );
-
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'reputation_monitor_enabled'           => [ 'type' => 'bool', 'default' => true ],
             'reputation_monitor_google_api_key'    => [ 'type' => 'text', 'default' => '' ],
@@ -64,6 +61,9 @@ class ReputationMonitorAjax extends AbstractAjaxHandler {
             'reputation_monitor_webhook_alert'     => [ 'type' => 'bool', 'default' => false ],
             'reputation_monitor_webhook_url'       => [ 'type' => 'text', 'default' => '' ],
         ] );
+        if ( ! $this->plugin->license_tier->can_schedule_scans() ) {
+            $data['reputation_monitor_weekly_report'] = false;
+        }
 
         $ok = $this->plugin->settings->save_module_settings( 'reputation_monitor', $data );
         if ( ! $ok ) {

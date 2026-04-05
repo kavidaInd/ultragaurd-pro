@@ -19,11 +19,11 @@ class IpIntelligenceModule extends AbstractModule {
     }
 
     protected function requires_pro(): bool {
-        return true;
+        return false;
     }
 
     protected function allow_preview_mode(): bool {
-        return true;
+        return false;
     }
 
     public function boot(): void {
@@ -54,14 +54,12 @@ class IpIntelligenceModule extends AbstractModule {
         ( new IpIntelligenceDashboardContributor( $this->plugin ) )->register();
         add_action( 'ultraguard_after_enqueue_assets', [ $this, 'enqueue_assets' ] );
 
-        if ( ! $this->is_preview_mode() ) {
-            add_action( 'init', [ $this, 'maybe_check_request_ip' ], 2 );
-            add_action( 'ultraguard_ip_intel_sync_feed', [ $this, 'sync_feed' ] );
-            add_action( 'ultraguard_ip_intel_refresh_ip', [ $this, 'refresh_ip_lookup' ], 10, 1 );
-            add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
-            add_action( 'ultraguard_pro/firewall/ip_blocked', [ $this, 'learn_from_block' ], 10, 3 );
-            ( new IpIntelligenceNotifications( $this->plugin ) )->register();
-        }
+        add_action( 'init', [ $this, 'maybe_check_request_ip' ], 2 );
+        add_action( 'ultraguard_ip_intel_sync_feed', [ $this, 'sync_feed' ] );
+        add_action( 'ultraguard_ip_intel_refresh_ip', [ $this, 'refresh_ip_lookup' ], 10, 1 );
+        add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
+        add_action( 'ultraguard_pro/firewall/ip_blocked', [ $this, 'learn_from_block' ], 10, 3 );
+        ( new IpIntelligenceNotifications( $this->plugin ) )->register();
 
         do_action( 'ultraguard_pro/ip_intelligence/booted', $this );
     }
@@ -126,10 +124,6 @@ class IpIntelligenceModule extends AbstractModule {
         }
 
         $api_key = trim( (string) $this->option( 'ip_intelligence_abuseipdb_api_key', '' ) );
-        if ( '' === $api_key ) {
-            return;
-        }
-
         ( new FeedSyncEngine( $this->plugin ) )->lookup_ip_abuse_score( $ip, $api_key );
     }
 

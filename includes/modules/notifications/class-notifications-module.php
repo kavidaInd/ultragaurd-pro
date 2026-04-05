@@ -1,6 +1,6 @@
 <?php
 /**
- * NotificationsModule — Pro-tier security alert delivery and notification history.
+ * NotificationsModule — security alert delivery and notification history.
  *
  * Responsibilities:
  *   • Owns 3 DB tables : notification_log, notification_rules, notification_channels

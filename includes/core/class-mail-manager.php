@@ -1574,13 +1574,13 @@ class MailManager {
                             <td width="28" valign="top" style="font-size:20px;line-height:1;">!</td>
                             <td style="padding-left:10px;font-size:12px;color:#9a3412;line-height:1.8;">
                                 <strong style="font-size:13px;color:#7c2d12;">Free plan definition updates are delayed by %d days.</strong><br>
-                                Malware signatures, antivirus data and firewall rules reach your site <strong>%d days after release</strong>. Upgrade for real-time threat response and immediate rule coverage.
+                                Malware signatures, antivirus data and firewall rules reach your site <strong>%d days after release</strong>. Enable UltraGuard Cloud for faster threat response and fresher rule coverage.
                             </td>
                         </tr>
                     </table>
                 </td></tr>
                 <tr><td style="padding:12px 32px;background:#ffedd5;text-align:center;">
-                    <a href="%s" style="display:inline-block;background:#ea580c;color:#fff;font-size:12px;font-weight:700;padding:9px 20px;border-radius:999px;text-decoration:none;letter-spacing:.3px;">Upgrade to Pro for Real-Time Protection</a>
+                    <a href="%s" style="display:inline-block;background:#ea580c;color:#fff;font-size:12px;font-weight:700;padding:9px 20px;border-radius:999px;text-decoration:none;letter-spacing:.3px;">Enable UltraGuard Cloud</a>
                 </td></tr>
                 %s
             </table>',

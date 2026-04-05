@@ -752,9 +752,14 @@ class FilecheckerAjax {
 
     public function handle_save_settings(): void {
         $this->verify();
-        $this->require_pro( 'file_integrity_scan', 'save file checker settings' );
 
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), $this->field_schema() );
+        if ( ! $this->plugin->license_tier->can_schedule_scans() ) {
+            $data['filechecker_scheduled'] = false;
+        }
+        if ( ! $this->plugin->license_tier->has_paid_plan() ) {
+            $data['filechecker_compare_remote'] = false;
+        }
         $ok   = $this->plugin->settings->save_module_settings( 'filechecker', $data );
 
         if ( ! $ok ) {
@@ -773,7 +778,6 @@ class FilecheckerAjax {
      */
     public function handle_run_integrity_check(): void {
         $this->verify();
-        $this->require_pro( 'file_integrity_scan', 'run an integrity check' );
         wp_schedule_single_event( time() + 3, 'ultraguard_filechecker_run' );
         AjaxResponseBuilder::make()
             ->success( __( 'Full integrity check scheduled — it will begin in a few seconds.', 'ultraguard-security-suite' ) )
@@ -786,7 +790,6 @@ class FilecheckerAjax {
      */
     public function handle_reset_baseline(): void {
         $this->verify();
-        $this->require_pro( 'baseline_reset', 'reset the file baseline' );
 
         $table = $this->integrity_table();
         $count = $table ? $table->reset_baseline() : 0;

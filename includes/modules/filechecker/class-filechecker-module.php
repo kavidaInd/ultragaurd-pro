@@ -24,7 +24,6 @@ namespace UltraguardPro\modules\filechecker;
 
 use UltraguardPro\modules\core\AbstractModule;
 use UltraguardPro\support\AjaxResponseBuilder;
-use UltraguardPro\support\LicenseInfo;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -64,12 +63,6 @@ class FilecheckerModule extends AbstractModule {
 
         // 4. Admin pages
         add_action( 'ultraguard_register_admin_pages', [ $this, 'register_pages' ], 25, 1 );
-
-        // Free users still get the dashboard preview, but not the live runtime hooks.
-        if ( $this->is_preview_mode() ) {
-            do_action( 'ultraguard_pro/filechecker/preview_booted', $this );
-            return;
-        }
 
         // 5. WP Cron hooks
         add_action( 'ultraguard_filechecker_run',       [ $this, 'run_full_scan' ] );
@@ -178,6 +171,11 @@ class FilecheckerModule extends AbstractModule {
      * Runs on `init` so settings are already loaded.
      */
     public function maybe_schedule_cron(): void {
+        if ( ! $this->tier()->can_schedule_scans() ) {
+            wp_clear_scheduled_hook( 'ultraguard_filechecker_run' );
+            return;
+        }
+
         if ( ! $this->option( 'filechecker_scheduled', true ) ) {
             wp_clear_scheduled_hook( 'ultraguard_filechecker_run' );
             return;
@@ -245,6 +243,10 @@ class FilecheckerModule extends AbstractModule {
      * @param array        $hook_extra Extra data from the upgrader hook.
      */
     public function on_upgrade( \WP_Upgrader $upgrader, array $hook_extra ): void {
+        if ( ! $this->tier()->can_schedule_scans() ) {
+            return;
+        }
+
         if ( $this->option( 'filechecker_scan_on_update', true ) ) {
             wp_schedule_single_event( time() + 60, 'ultraguard_filechecker_run' );
         }

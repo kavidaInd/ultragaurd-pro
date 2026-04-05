@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 use UltraguardPro\modules\compliance_reports\ReportBuilderEngine;
 use UltraguardPro\modules\core\AbstractAjaxHandler;
+use UltraguardPro\support\UpgradeManager;
 
 class ComplianceReportsAjax extends AbstractAjaxHandler {
 
@@ -28,6 +29,8 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     public function handle_generate(): void {
+        $this->require_compliance_report_access( __( 'generate compliance reports', 'ultraguard-security-suite' ) );
+
         $site_now  = new \DateTimeImmutable( 'now', wp_timezone() );
         $type      = sanitize_key( wp_unslash( $_POST['report_type'] ?? 'security_audit' ) );
         $title     = sanitize_text_field( wp_unslash( $_POST['report_title'] ?? '' ) );
@@ -76,6 +79,7 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     public function handle_download_report(): void {
+        $this->require_compliance_report_access( __( 'download compliance reports', 'ultraguard-security-suite' ) );
         $this->verify_cap( 'manage_options' );
 
         $report = $this->get_report( absint( $_POST['report_id'] ?? 0 ) );
@@ -98,6 +102,7 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     public function handle_delete_report(): void {
+        $this->require_compliance_report_access( __( 'delete generated compliance reports', 'ultraguard-security-suite' ) );
         $report_id = absint( $_POST['report_id'] ?? 0 );
         $report    = $this->get_report( $report_id );
         if ( empty( $report ) ) {
@@ -117,6 +122,8 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
+        $this->require_compliance_report_access( __( 'configure compliance report delivery', 'ultraguard-security-suite' ) );
+
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'compliance_reports_organization_name' => [ 'type' => 'text', 'default' => get_bloginfo( 'name' ) ],
             'compliance_reports_contact_name'      => [ 'type' => 'text', 'default' => '' ],
@@ -140,6 +147,14 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
         }
 
         $this->send_success( [ 'message' => __( 'Compliance Reports settings saved.', 'ultraguard-security-suite' ) ] );
+    }
+
+    private function require_compliance_report_access( string $action_description ): void {
+        if ( $this->plugin->license_tier->can_generate_compliance_reports() ) {
+            return;
+        }
+
+        UpgradeManager::soft_gate_response( 'compliance_reports', $action_description );
     }
 
     private function get_download_url( int $report_id ): string {

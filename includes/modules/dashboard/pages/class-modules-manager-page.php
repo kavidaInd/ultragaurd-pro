@@ -64,7 +64,6 @@ class ModulesManagerPage extends BasePage {
         $feature_mods = array_filter( $all, fn( $m ) => ( $m['type'] ?? '' ) === 'feature' );
         $core_mods    = array_filter( $all, fn( $m ) => ( $m['type'] ?? '' ) === 'core' );
         $other_mods   = array_filter( $all, fn( $m ) => ! in_array( $m['type'] ?? '', [ 'core', 'feature' ], true ) );
-        $upgrade_url  = $manager ? esc_url( $manager->get_upgrade_url() ) : 'https://ultraguard.net/pricing';
 
         return apply_filters( 'ultraguard_modules_manager_scheme', [
             'type'      => 'page',
@@ -107,30 +106,7 @@ class ModulesManagerPage extends BasePage {
                     ],
                 ],
 
-                // ── License alert ────────────────────────────────────────────
-                ! $is_pro ? [
-                    'type'    => 'html',
-                    'content' => sprintf(
-                        '<div class="ug-module-upgrade-notice">'
-                        . '<div class="ug-module-upgrade-notice__icon">'
-                        . '<span class="dashicons dashicons-info-outline"></span>'
-                        . '</div>'
-                        . '<div class="ug-module-upgrade-notice__content">'
-                        . '<strong class="ug-module-upgrade-notice__title">%s</strong>'
-                        . '<span class="ug-module-upgrade-notice__text">%s</span>'
-                        . '</div>'
-                        . '<div class="ug-module-upgrade-notice__action">'
-                        . '<a href="%s" target="_blank" rel="noopener noreferrer"'
-                        . ' class="button ultraguard-button ug-module-btn ug-module-btn--upgrade">'
-                        . '<span class="dashicons dashicons-star-filled"></span>%s</a>'
-                        . '</div>'
-                        . '</div>',
-                        esc_html__( 'Free Plan Active: ', 'ultraguard-security-suite' ),
-                        esc_html__( ' Some modules require a Pro license — File Checker, .htaccess Manager and Notifications.', 'ultraguard-security-suite' ),
-                        esc_url( $upgrade_url ),
-                        esc_html__( 'Upgrade to Pro', 'ultraguard-security-suite' )
-                    ),
-                ] : [
+                [
                     'type'       => 'alert-box',
                     'alert_type' => 'info',
                     'message'    => __( 'Changes take effect on the next page load. The page reloads automatically after each action.', 'ultraguard-security-suite' ),
@@ -159,7 +135,7 @@ class ModulesManagerPage extends BasePage {
                             'icon'  => 'dashicons-upload',
                             'data'  => [
                                 $this->module_list_component( $other_mods, $nonce, 'third-party', $is_pro ),
-                                $this->install_card( $nonce, $is_pro, $upgrade_url ),
+                        $this->install_card( $nonce ),
                             ],
                         ],
                         [
@@ -167,7 +143,7 @@ class ModulesManagerPage extends BasePage {
                             'title' => __( 'Install New', 'ultraguard-security-suite' ),
                             'icon'  => 'dashicons-plus-alt',
                             'data'  => [
-                                $this->install_card( $nonce, $is_pro, $upgrade_url ),
+                        $this->install_card( $nonce ),
                                 $this->module_format_card(),
                             ],
                         ],
@@ -429,49 +405,20 @@ class ModulesManagerPage extends BasePage {
     /**
      * Build the "Install Module from ZIP" card schema.
      *
-     * @param  string $nonce       Security nonce.
-     * @param  bool   $is_pro      Whether the current user has a Pro license.
-     * @param  string $upgrade_url Upgrade page URL.
+     * @param  string $nonce  Security nonce.
      * @return array<string,mixed>
      */
-    private function install_card( string $nonce, bool $is_pro, string $upgrade_url ): array {
-        $data = [];
-
-        if ( ! $is_pro ) {
-            $in_plugin_url = admin_url( \UltraguardPro\support\UpgradeManager::UPGRADE_PAGE_URL_PATTERN );
-            $data[] = [
-                'type'    => 'html',
-                'content' => sprintf(
-                    '<table width="100%%" cellpadding="0" cellspacing="0" style="background:#fffbeb;border:1px solid #f59e0b;border-radius:8px;"><tr>'
-                    . '<td width="44" valign="middle" style="padding:16px 0 16px 16px;">'
-                    . '<span class="dashicons dashicons-awards" style="font-size:28px;width:28px;height:28px;color:#d97706;display:block;"></span>'
-                    . '</td>'
-                    . '<td valign="middle" style="padding:16px 12px;">'
-                    . '<strong style="display:block;font-size:13px;color:#92400e;margin:0 0 3px;">%s</strong>'
-                    . '<span style="font-size:13px;color:#78350f;">%s</span>'
-                    . '</td>'
-                    . '<td width="180" valign="middle" style="padding:16px 16px 16px 0;white-space:nowrap;">'
-                    . '<a href="%s" class="button ultraguard-button ug-module-btn ug-module-btn--upgrade">'
-                    . '<span class="dashicons dashicons-star-filled"></span>%s</a>'
-                    . '</td>'
-                    . '</tr></table>',
-                    esc_html__( 'Pro Feature', 'ultraguard-security-suite' ),
-                    esc_html__( 'Third-party module upload requires UltraGuard Pro. See the full comparison to learn what\'s included.', 'ultraguard-security-suite' ),
-                    esc_url( $in_plugin_url ),
-                    esc_html__( 'Compare Free vs Pro', 'ultraguard-security-suite' )
-                ),
-            ];
-        } else {
-            $data[] = [
-                'type'       => 'alert-box',
-                'alert_type' => 'info',
-                'message'    => __( 'Upload a ZIP file containing a valid UltraGuard Pro module. The ZIP must include a module.json manifest at its root.', 'ultraguard-security-suite' ),
-            ];
-            $data[] = [
-                'type'    => 'html',
-                'content' => $this->render_upload_form(),
-            ];
-        }
+    private function install_card( string $nonce ): array {
+        $data   = [];
+        $data[] = [
+            'type'       => 'alert-box',
+            'alert_type' => 'info',
+            'message'    => __( 'Upload a ZIP file containing a valid UltraGuard module. The ZIP must include a module.json manifest at its root.', 'ultraguard-security-suite' ),
+        ];
+        $data[] = [
+            'type'    => 'html',
+            'content' => $this->render_upload_form(),
+        ];
 
         return [
             'type'  => 'card',
@@ -525,7 +472,7 @@ class ModulesManagerPage extends BasePage {
                         [ 'icon' => 'dashicons-yes', 'text' => __( 'Root folder must contain a module.json manifest file', 'ultraguard-security-suite' ) ],
                         [ 'icon' => 'dashicons-yes', 'text' => __( 'module.json must define: id, name, description, version, class, type', 'ultraguard-security-suite' ) ],
                         [ 'icon' => 'dashicons-yes', 'text' => __( 'The class must extend AbstractModule and implement get_id() and boot()', 'ultraguard-security-suite' ) ],
-                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Set "license_required": "pro" in module.json to restrict to Pro users', 'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Use "license_required" in module.json only for modules distributed outside the WordPress.org package.', 'ultraguard-security-suite' ) ],
                         [ 'icon' => 'dashicons-yes', 'text' => __( 'All cross-module communication must use WordPress actions/filters only', 'ultraguard-security-suite' ) ],
                     ],
                 ],

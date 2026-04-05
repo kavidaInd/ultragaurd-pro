@@ -316,7 +316,7 @@ abstract class BasePage {
      * @return array  card component, or [] for Pro users
      */
     protected function pro_upsell_card( string $feature_key ): array {
-        if ( \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
+        if ( $this->plugin->license_tier->has_paid_plan() ) {
             return [];
         }
 
@@ -327,16 +327,16 @@ abstract class BasePage {
         if ( ! $feature ) {
             return [
                 'type'  => 'card',
-                'title' => __( '🔒 Pro Feature', 'ultraguard-security-suite' ),
+                'title' => __( '☁ UltraGuard Cloud', 'ultraguard-security-suite' ),
                 'class' => 'ultraguard-security-suite-upsell-card',
                 'data'  => [
                     [
                         'type'       => 'alert-box',
                         'alert_type' => 'info',
-                        'title'      => __( 'Upgrade to Pro to unlock this feature.', 'ultraguard-security-suite' ),
+                        'title'      => __( 'This feature is available through an UltraGuard Cloud plan.', 'ultraguard-security-suite' ),
                         'message'    => '',
                         'actions'    => [
-                            [ 'type' => 'button', 'text' => __( 'Upgrade to Pro →', 'ultraguard-security-suite' ), 'button_style' => 'primary', 'url' => $upgrade_url ],
+                            [ 'type' => 'button', 'text' => __( 'View Cloud Plans →', 'ultraguard-security-suite' ), 'button_style' => 'primary', 'url' => $upgrade_url ],
                         ],
                     ],
                 ],
@@ -350,8 +350,8 @@ abstract class BasePage {
 
         return [
             'type'  => 'card',
-            'title' => /* translators: %1$s: feature name, %2$s: 'Pro Feature' label */
-            sprintf( '🔒 %1$s — %2$s', esc_html( $feature['label'] ), esc_html( __( 'Pro Feature', 'ultraguard-security-suite' ) ) ),
+            'title' => /* translators: %1$s: feature name, %2$s: 'Cloud Plan' label */
+            sprintf( '☁ %1$s — %2$s', esc_html( $feature['label'] ), esc_html( __( 'Cloud Plan', 'ultraguard-security-suite' ) ) ),
             'icon'  => $feature['icon'] ?? 'dashicons-lock',
             'class' => 'ultraguard-security-suite-upsell-card',
             'data'  => array_filter( [
@@ -371,19 +371,19 @@ abstract class BasePage {
                     'buttons'   => [
                         [
                             'type'         => 'button',
-                            'text'         => __( 'Upgrade to Pro →', 'ultraguard-security-suite' ),
+                            'text'         => __( 'View Cloud Plans →', 'ultraguard-security-suite' ),
                             'button_style' => 'primary',
                             'url'          => $upgrade_url,
                         ],
                         [
                             'type'         => 'button',
-                            'text'         => __( 'See All Pro Features', 'ultraguard-security-suite' ),
+                            'text'         => __( 'Explore Cloud Features', 'ultraguard-security-suite' ),
                             'button_style' => 'secondary',
                             'url'          => $upgrade_url,
                         ],
                         [
                             'type'         => 'button',
-                            'text'         => __( 'Activate Existing License →', 'ultraguard-security-suite' ),
+                            'text'         => __( 'Connect Existing Plan →', 'ultraguard-security-suite' ),
                             'button_style' => 'link',
                             'url'          => $activate_url,
                         ],
@@ -402,7 +402,7 @@ abstract class BasePage {
      * @return array  alert-box component, or [] for Pro users
      */
     protected function pro_retention_hint( string $message, string $feature_key ): array {
-        if ( \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
+        if ( $this->plugin->license_tier->has_paid_plan() ) {
             return [];
         }
 
@@ -411,12 +411,12 @@ abstract class BasePage {
         return [
             'type'       => 'alert-box',
             'alert_type' => 'warning',
-            'title'      => __( '⏳ Free Plan Data Limit', 'ultraguard-security-suite' ),
+            'title'      => __( '⏳ Security History Limit', 'ultraguard-security-suite' ),
             'message'    => $message,
             'actions'    => [
                 [
                     'type'         => 'button',
-                    'text'         => __( 'Upgrade to Pro for Full History →', 'ultraguard-security-suite' ),
+                    'text'         => __( 'View Cloud History Options →', 'ultraguard-security-suite' ),
                     'button_style' => 'secondary',
                     'url'          => $upgrade_url,
                 ],
@@ -464,19 +464,19 @@ abstract class BasePage {
                 'alert_type' => 'warning',
                 'title'      => sprintf(
                     /* translators: %s: module name */
-                    __( '%s is a Premium Module', 'ultraguard-security-suite' ),
+                    __( '%s Uses UltraGuard Cloud', 'ultraguard-security-suite' ),
                     $module_name
                 ),
                 'message'    => sprintf(
                     /* translators: 1: module name, 2: required license tier */
-                    __( 'You are viewing the %1$s dashboard in preview mode. Sample data is shown, and saving changes or running mutating actions is disabled until you upgrade to %2$s.', 'ultraguard-security-suite' ),
+                    __( 'You are viewing the %1$s dashboard in preview mode. Sample data is shown here, and live hosted actions become available when this site is connected to an UltraGuard %2$s plan.', 'ultraguard-security-suite' ),
                     $module_name,
-                    strtoupper( $license_required )
+                    ucwords( str_replace( '_', ' ', $license_required ) )
                 ),
                 'actions'    => [
                     [
                         'type'         => 'button',
-                        'text'         => __( 'Upgrade to Pro', 'ultraguard-security-suite' ),
+                        'text'         => __( 'View Cloud Plans', 'ultraguard-security-suite' ),
                         'button_style' => 'primary',
                         'url'          => $manager->get_upgrade_url(),
                     ],
@@ -519,7 +519,7 @@ abstract class BasePage {
             'title'      => __( 'Preview Data Shown In Free Mode', 'ultraguard-security-suite' ),
             'message'    => $message ?: sprintf(
                 /* translators: %s: module name */
-                __( '%s is currently showing curated sample data so you can explore the workflow safely. Upgrade to unlock live data, real scans, and save actions.', 'ultraguard-security-suite' ),
+                __( '%s is currently showing curated sample data so you can explore the workflow safely. Enable an UltraGuard Cloud plan to use live service data, hosted workflows, and saved actions where available.', 'ultraguard-security-suite' ),
                 $module_name
             ),
         ];

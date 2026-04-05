@@ -306,15 +306,15 @@ class UpgradePage extends BasePage {
             ],
             [
                 'q' => __( 'Can I upgrade later without losing my settings?', 'ultraguard-security-suite' ),
-                'a' => __( 'Yes. Upgrading activates Pro features on top of your existing configuration. All your current rules, logs, and settings carry over. You can also downgrade back to Free at any time — Pro-only data is retained but the Pro-only interfaces are hidden until you upgrade again.', 'ultraguard-security-suite' ),
+                'a' => __( 'Yes. Moving to an UltraGuard Cloud plan keeps your current rules, logs, and settings in place. If your paid plan later expires, your local protection settings remain on the site and cloud-backed extras simply stop refreshing until service is restored.', 'ultraguard-security-suite' ),
             ],
             [
                 'q' => __( 'Is the File Integrity scanner available on Free?', 'ultraguard-security-suite' ),
-                'a' => __( 'The file integrity scanner — including scheduled scans, core checksum verification, malware pattern detection, and file quarantine — is a Pro feature. Free users can see the scanner dashboard to understand what it does, but running scans and taking action on results requires Pro.', 'ultraguard-security-suite' ),
+                'a' => __( 'Yes. The plugin\'s file integrity and malware scanning tools run locally in the plugin. Some cloud-backed intelligence feeds and faster service tiers may improve freshness or add external processing, but the scanner itself is not locked behind a license check in the WordPress.org package.', 'ultraguard-security-suite' ),
             ],
             [
                 'q' => __( 'What happens if my Pro license expires?', 'ultraguard-security-suite' ),
-                'a' => __( 'Your site stays protected by the Free plan features. Intelligence updates shift back to the 24-hour delivery window. File integrity scanning pauses. Notification rules are retained but not dispatched until you renew.', 'ultraguard-security-suite' ),
+                'a' => __( 'Your local protection continues running in WordPress. If you were using a paid UltraGuard Cloud plan, any cloud-backed services fall back to the default service level or stop refreshing until the subscription is restored.', 'ultraguard-security-suite' ),
             ],
             [
                 'q' => __( 'Do I need technical knowledge to use Pro features?', 'ultraguard-security-suite' ),

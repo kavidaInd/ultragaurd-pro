@@ -10,8 +10,8 @@ use UltraguardPro\support\ServerCommunication;
 class ServerIntelligenceSettings extends ServerIntelligencePage {
 
     public function get_scheme( $context ): array {
-        $is_pro      = LicenseInfo::instance()->isPro();
-        $free_delay  = LicenseInfo::instance()->getUpdateDelay();
+        $status      = LicenseInfo::instance()->getStatus();
+        $is_pro      = ! empty( $status['is_pro'] );
         $last_pull   = (int) get_option( 'ultraguard_si_last_pull', 0 );
         $sync_config = $this->server_communication()->get_schedule_snapshot();
         $nonce       = $this->create_nonce( 'ultraguard_admin_nonce' );
@@ -32,7 +32,7 @@ class ServerIntelligenceSettings extends ServerIntelligencePage {
                 [
                     'type'       => 'alert-box',
                     'alert_type' => $is_pro ? 'success' : 'warning',
-                    'title'      => $is_pro ? __( 'Pro sync active', 'ultraguard-security-suite' ) : __( 'Free tier: updates within 24 hours', 'ultraguard-security-suite' ),
+                    'title'      => $is_pro ? __( 'Immediate-sync profile active', 'ultraguard-security-suite' ) : __( 'Delayed-sync profile active', 'ultraguard-security-suite' ),
                     'message'    => $last_pull
                         /* translators: %s: string */
                         ? sprintf( __( 'Last full intelligence pull: %s ago.', 'ultraguard-security-suite' ), human_time_diff( $last_pull ) )
@@ -49,8 +49,8 @@ class ServerIntelligenceSettings extends ServerIntelligencePage {
                                 'alert_type' => 'info',
                                 'title'      => __( 'Granular sync timing', 'ultraguard-security-suite' ),
                                 'message'    => $is_pro
-                                    ? __( 'Each intelligence feed can be enabled and scheduled independently. Faster intervals mean fresher data but more frequent remote checks.', 'ultraguard-security-suite' )
-                                    : __( 'You can tune how often each feed checks for updates, but free-tier updates arrive within 24 hours of publication.', 'ultraguard-security-suite' ),
+                                    ? __( 'Each intelligence feed can be enabled and scheduled independently. Faster intervals mean fresher data and more frequent cloud checks.', 'ultraguard-security-suite' )
+                                    : __( 'Each feed can still be scheduled independently, but the cloud service may release some datasets on a delayed cadence for this site profile.', 'ultraguard-security-suite' ),
                             ],
                         ],
                         $this->build_sync_control_fields( $sync_config )

@@ -73,40 +73,16 @@ class AntivirusDashboard extends BasePage {
 
         $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
 
-        // For free users, calculate scan cooldown status
-        $free_cooldown_info = [];
+        // Free plan keeps all local scanning available and only nudges toward
+        // cloud-backed automation and verification services.
+        $free_scan_hint = [];
         if ( ! $is_pro ) {
-            $last_manual    = (int) get_option( 'ultraguard_av_last_manual_scan', 0 );
-            $cooldown_secs  = 48 * HOUR_IN_SECONDS;
-            $next_available = $last_manual ? $last_manual + $cooldown_secs : 0;
-            $can_scan_now   = ! $last_manual || ( time() >= $next_available );
-            if ( ! $can_scan_now ) {
-                $diff    = $next_available - time();
-                $hours   = (int) floor( $diff / HOUR_IN_SECONDS );
-                $minutes = (int) floor( ( $diff % HOUR_IN_SECONDS ) / MINUTE_IN_SECONDS );
-                $free_cooldown_info = [
-                    'type'       => 'alert-box',
-                    'alert_type' => 'warning',
-                    'title'      => sprintf(
-                        /* translators: Placeholder values are inserted into this string. */
-                        __( '⏱ Free Plan: Next scan available in %s', 'ultraguard-security-suite' ),
-                        $hours > 0
-                            /* translators: %1$d: integer, %2$d: integer */
-                            ? sprintf( __( '%1$dh %2$dm', 'ultraguard-security-suite' ), $hours, $minutes )
-                            /* translators: %d: integer */
-                            : sprintf( __( '%dm', 'ultraguard-security-suite' ), $minutes )
-                    ),
-                    'message'    => __( 'Free plan scans are limited to once every 48 hours. Upgrade to Pro for unlimited scheduled scans.', 'ultraguard-security-suite' ),
-                    'actions'    => [
-                        [
-                            'type'         => 'button',
-                            'text'         => __( 'Upgrade to Pro — Unlimited Scans →', 'ultraguard-security-suite' ),
-                            'button_style' => 'secondary',
-                            'url'          => \UltraguardPro\support\UpgradeManager::upgrade_page_url(),
-                        ],
-                    ],
-                ];
-            }
+            $free_scan_hint = [
+                'type'       => 'alert-box',
+                'alert_type' => 'info',
+                'title'      => __( 'Manual Scans Are Fully Available', 'ultraguard-security-suite' ),
+                'message'    => __( 'Run local quick or full scans whenever you need to. UltraGuard Cloud plans add scheduled scanning and cloud verification for suspicious files.', 'ultraguard-security-suite' ),
+            ];
         }
 
         $scheme = [
@@ -129,8 +105,7 @@ class AntivirusDashboard extends BasePage {
                 // Pro upsell card for free users (shows scheduled scanning benefit)
                 $is_pro ? [] : $this->pro_upsell_card( 'scheduled_av_scan' ),
 
-                // Cooldown notice when free user's scan is rate-limited
-                $free_cooldown_info ?: [],
+                $free_scan_hint ?: [],
                 $is_running ? [
                     'type'       => 'alert-box',
                     'alert_type' => 'info',

@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\compliance_reports\ReportBuilderEngine;
 use UltraguardPro\modules\core\BasePage;
+use UltraguardPro\support\UpgradeManager;
 
 class ComplianceReportsDashboard extends BasePage {
 
@@ -18,8 +19,8 @@ class ComplianceReportsDashboard extends BasePage {
     }
 
     public function get_scheme( $context ): array {
-        $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
-        $preview_mode = $this->is_soft_gated_module_preview( 'compliance_reports' );
+        $can_generate_reports = $this->plugin->license_tier->can_generate_compliance_reports();
+        $preview_mode = ! $can_generate_reports || $this->is_soft_gated_module_preview( 'compliance_reports' );
         $site_now = new \DateTimeImmutable( 'now', wp_timezone() );
         $current_month_start = $site_now->format( 'Y-m-01' );
         $today = $site_now->format( 'Y-m-d' );
@@ -35,10 +36,10 @@ class ComplianceReportsDashboard extends BasePage {
         $stats    = $this->build_stats( $reports );
 
         $data = [
-            ! $is_pro ? $this->pro_upsell_card( 'compliance_reports' ) : [],
+            $preview_mode ? UpgradeManager::teaser_card( 'compliance_reports' ) : [],
             $preview_mode ? $this->soft_gated_preview_data_notice(
                 __( 'Compliance Reports', 'ultraguard-security-suite' ),
-                __( 'These generated reports and evidence summaries are sample artifacts that demonstrate the final audit output. Upgrade to build reports from your site\'s real security activity.', 'ultraguard-security-suite' )
+                __( 'These sample reports show the final audit output style. Enable an UltraGuard Cloud plan to build reports from your site\'s real security activity and retain generated evidence.', 'ultraguard-security-suite' )
             ) : [],
         ];
 
@@ -49,17 +50,21 @@ class ComplianceReportsDashboard extends BasePage {
             'header'    => [
                 'title'    => __( 'Compliance Reports', 'ultraguard-security-suite' ),
                 'subtitle' => __( 'Generate audit-ready compliance reports from UltraGuard security activity. Open in browser and use Print → Save as PDF to download.', 'ultraguard-security-suite' ),
-                'actions'  => [
-                    $this->create_url_button( __( 'Settings', 'ultraguard-security-suite' ), $this->get_page_url( 'compliance-reports-settings' ), 'secondary', 'dashicons-admin-settings' ),
-                    $this->create_ajax_button( __( 'Generate Security Audit', 'ultraguard-security-suite' ), 'ultraguard_compliance_generate', [
-                        'report_type' => 'security_audit',
-                        'report_title'=> __( 'Security Audit Report', 'ultraguard-security-suite' ),
-                        'date_from'   => $current_month_start,
-                        'date_to'     => $today,
-                        'format'      => 'html',
-                        'sections'    => $engine->get_default_sections_for_type( 'security_audit' ),
-                    ], 'primary', 'dashicons-media-document' ),
-                ],
+                'actions'  => $preview_mode
+                    ? [
+                        $this->create_url_button( __( 'See Cloud Plans', 'ultraguard-security-suite' ), UpgradeManager::upgrade_page_url(), 'primary', 'dashicons-cloud' ),
+                    ]
+                    : [
+                        $this->create_url_button( __( 'Settings', 'ultraguard-security-suite' ), $this->get_page_url( 'compliance-reports-settings' ), 'secondary', 'dashicons-admin-settings' ),
+                        $this->create_ajax_button( __( 'Generate Security Audit', 'ultraguard-security-suite' ), 'ultraguard_compliance_generate', [
+                            'report_type' => 'security_audit',
+                            'report_title'=> __( 'Security Audit Report', 'ultraguard-security-suite' ),
+                            'date_from'   => $current_month_start,
+                            'date_to'     => $today,
+                            'format'      => 'html',
+                            'sections'    => $engine->get_default_sections_for_type( 'security_audit' ),
+                        ], 'primary', 'dashicons-media-document' ),
+                    ],
             ],
             'data'      => $this->prepend_soft_gated_module_notice( 'compliance_reports', __( 'Compliance Reports', 'ultraguard-security-suite' ), array_merge( array_values( array_filter( $data ) ), [
                 [
@@ -78,10 +83,10 @@ class ComplianceReportsDashboard extends BasePage {
                     'columns' => 12,
                     'gap'     => '18px',
                     'items'   => [
-                        [ 'span' => 3, 'component' => $this->report_card( 'gdpr', __( 'GDPR Report', 'ultraguard-security-suite' ), __( 'Privacy, access control, and incident evidence for GDPR-oriented reviews.', 'ultraguard-security-suite' ), 'dashicons-shield-alt' ) ],
-                        [ 'span' => 3, 'component' => $this->report_card( 'pci_dss', __( 'PCI-DSS Report', 'ultraguard-security-suite' ), __( 'Patch, firewall, and authentication controls aligned to Level 4 evidence needs.', 'ultraguard-security-suite' ), 'dashicons-lock' ) ],
-                        [ 'span' => 3, 'component' => $this->report_card( 'security_audit', __( 'Security Audit', 'ultraguard-security-suite' ), __( 'A broad operational report for security reviews and client hand-offs.', 'ultraguard-security-suite' ), 'dashicons-search' ) ],
-                        [ 'span' => 3, 'component' => $this->report_card( 'custom', __( 'Custom Report', 'ultraguard-security-suite' ), __( 'Choose the exact sections and export format you need.', 'ultraguard-security-suite' ), 'dashicons-admin-generic' ) ],
+                        [ 'span' => 3, 'component' => $this->report_card( 'gdpr', __( 'GDPR Report', 'ultraguard-security-suite' ), __( 'Privacy, access control, and incident evidence for GDPR-oriented reviews.', 'ultraguard-security-suite' ), 'dashicons-shield-alt', $can_generate_reports ) ],
+                        [ 'span' => 3, 'component' => $this->report_card( 'pci_dss', __( 'PCI-DSS Report', 'ultraguard-security-suite' ), __( 'Patch, firewall, and authentication controls aligned to Level 4 evidence needs.', 'ultraguard-security-suite' ), 'dashicons-lock', $can_generate_reports ) ],
+                        [ 'span' => 3, 'component' => $this->report_card( 'security_audit', __( 'Security Audit', 'ultraguard-security-suite' ), __( 'A broad operational report for security reviews and client hand-offs.', 'ultraguard-security-suite' ), 'dashicons-search', $can_generate_reports ) ],
+                        [ 'span' => 3, 'component' => $this->report_card( 'custom', __( 'Custom Report', 'ultraguard-security-suite' ), __( 'Choose the exact sections and export format you need.', 'ultraguard-security-suite' ), 'dashicons-admin-generic', $can_generate_reports ) ],
                     ],
                 ],
                 [
@@ -139,7 +144,7 @@ class ComplianceReportsDashboard extends BasePage {
         ];
     }
 
-    private function report_card( string $type, string $title, string $description, string $icon ): array {
+    private function report_card( string $type, string $title, string $description, string $icon, bool $can_generate_reports ): array {
         return [
             'type'  => 'card',
             'title' => $title,
@@ -151,10 +156,11 @@ class ComplianceReportsDashboard extends BasePage {
                 [ 'type' => 'paragraph', 'content' => sprintf( __( 'Includes: %s', 'ultraguard-security-suite' ), implode( ', ', $this->engine()->get_default_sections_for_type( $type ) ) ) ],
                 [
                     'type'         => 'button',
-                    'text'         => __( 'Generate', 'ultraguard-security-suite' ),
+                    'text'         => $can_generate_reports ? __( 'Generate', 'ultraguard-security-suite' ) : __( 'Upgrade to Generate', 'ultraguard-security-suite' ),
                     'button_style' => 'primary',
-                    'icon'         => 'dashicons-media-document',
-                        'ajax'         => [
+                    'icon'         => $can_generate_reports ? 'dashicons-media-document' : 'dashicons-cloud',
+                    ...( $can_generate_reports ? [
+                        'ajax' => [
                             'action' => 'ultraguard_compliance_generate',
                             'nonce'  => $this->create_nonce( 'ultraguard_admin_nonce' ),
                             'data'   => [
@@ -162,9 +168,12 @@ class ComplianceReportsDashboard extends BasePage {
                                 'report_title' => $title,
                                 'date_from'    => $this->get_site_month_start(),
                                 'date_to'      => $this->get_site_today(),
-                                'format'       => 'html', // always HTML; browser print handles PDF
+                                'format'       => 'html',
                             ],
                         ],
+                    ] : [
+                        'url' => UpgradeManager::upgrade_page_url(),
+                    ] ),
                 ],
             ],
         ];

@@ -23,7 +23,6 @@ use UltraguardPro\Plugin;
 use UltraguardPro\core\DatabaseCrud;
 use UltraguardPro\core\Logger;
 use UltraguardPro\support\AjaxResponseBuilder;
-use UltraguardPro\support\LicenseInfo;
 use UltraguardPro\support\UpgradeManager;
 use UltraguardPro\modules\database_scanner\DatabaseScannerEngine;
 
@@ -67,14 +66,6 @@ class DatabaseScannerAjax {
 
     public function handle_start_scan(): void {
         $this->cap();
-
-        if ( ! LicenseInfo::instance()->isPro() ) {
-            UpgradeManager::soft_gate_response(
-                'database_scan',
-                __( 'run a database scan', 'ultraguard-security-suite' )
-            );
-            return;
-        }
 
         if ( get_transient( self::RUNNING_TRANSIENT ) ) {
             AjaxResponseBuilder::make()
@@ -159,7 +150,7 @@ class DatabaseScannerAjax {
     public function handle_clean_injection(): void {
         $this->cap();
 
-        if ( ! LicenseInfo::instance()->isPro() ) {
+        if ( ! $this->plugin->license_tier->has_paid_plan() ) {
             UpgradeManager::soft_gate_response(
                 'database_scan',
                 __( 'clean a database injection', 'ultraguard-security-suite' )
@@ -219,7 +210,7 @@ class DatabaseScannerAjax {
     public function handle_ignore_result(): void {
         $this->cap();
 
-        if ( ! LicenseInfo::instance()->isPro() ) {
+        if ( ! $this->plugin->license_tier->has_paid_plan() ) {
             UpgradeManager::soft_gate_response(
                 'database_scan',
                 __( 'mark database findings as false positives', 'ultraguard-security-suite' )
@@ -259,7 +250,7 @@ class DatabaseScannerAjax {
     public function handle_export_results(): void {
         $this->cap();
 
-        if ( ! LicenseInfo::instance()->isPro() ) {
+        if ( ! $this->plugin->license_tier->has_paid_plan() ) {
             UpgradeManager::soft_gate_response(
                 'database_scan',
                 __( 'export database scan results', 'ultraguard-security-suite' )
@@ -329,15 +320,10 @@ class DatabaseScannerAjax {
     public function handle_save_settings(): void {
         $this->cap();
 
-        if ( ! LicenseInfo::instance()->isPro() ) {
-            UpgradeManager::soft_gate_response(
-                'database_scan',
-                __( 'save database scanner settings', 'ultraguard-security-suite' )
-            );
-            return;
-        }
-
         $scheduled = filter_var( wp_unslash( $_POST['database_scanner_scheduled'] ?? '0' ), FILTER_VALIDATE_BOOLEAN );
+        if ( ! $this->plugin->license_tier->can_schedule_scans() ) {
+            $scheduled = false;
+        }
 
         $ok = $this->plugin->settings->save_module_settings( 'database_scanner', [
             'database_scanner_scheduled' => $scheduled,

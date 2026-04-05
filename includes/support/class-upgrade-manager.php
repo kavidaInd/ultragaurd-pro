@@ -287,7 +287,7 @@ final class UpgradeManager {
                 'benefits'    => [
                     __( 'Automatic scheduled scans — daily, weekly, or on update', 'ultraguard-security-suite' ),
                     __( 'Email alert the moment a threat is discovered', 'ultraguard-security-suite' ),
-                    __( 'No 48-hour cooldown — scan whenever you need to', 'ultraguard-security-suite' ),
+                    __( 'Run additional on-demand scans whenever you need them', 'ultraguard-security-suite' ),
                     __( 'Full scan history with trend charts', 'ultraguard-security-suite' ),
                 ],
             ],
@@ -310,11 +310,11 @@ final class UpgradeManager {
             'audit_log_retention' => [
                 'label'       => __( 'Extended Audit Log Retention', 'ultraguard-security-suite' ),
                 'headline'    => __( 'Most breaches are discovered weeks after they happen — but your free log only goes back 7 days.', 'ultraguard-security-suite' ),
-                'description' => __( 'Pro keeps 90 days of every admin action, login, file edit, and security event. When something goes wrong — and eventually it will — you will have the full picture.', 'ultraguard-security-suite' ),
+                'description' => __( 'Pro keeps 1 year of every admin action, login, file edit, and security event. When something goes wrong — and eventually it will — you will have the full picture.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-backup',
                 'module'      => 'audit_log',
                 'benefits'    => [
-                    __( '90-day audit log retention vs 7-day on free plan', 'ultraguard-security-suite' ),
+                    __( '1-year audit log retention vs 7-day on free plan', 'ultraguard-security-suite' ),
                     __( 'Full history export to CSV for compliance audits', 'ultraguard-security-suite' ),
                     __( 'Never lose evidence when you need it most', 'ultraguard-security-suite' ),
                 ],
@@ -402,10 +402,10 @@ final class UpgradeManager {
      * Returns an empty array if the user is Pro (nothing to show).
      *
      * @param  string $feature_key  Key from self::features()
-     * @param  string $context      Optional extra sentence for this specific location
+     * @param  mixed  $context      Optional extra sentence or structured context for this specific location
      * @return array  alert-box component or []
      */
-    public static function inline_hint( string $feature_key, string $context = '' ): array {
+    public static function inline_hint( string $feature_key, $context = '' ): array {
         if ( ! self::should_show_nudge() ) { return []; }
 
         $feature = self::feature( $feature_key );
@@ -413,8 +413,13 @@ final class UpgradeManager {
 
         $upgrade_url = self::upgrade_page_url();
         $message     = $feature['headline'];
-        if ( $context ) {
-            $message .= ' ' . $context;
+        if ( is_array( $context ) ) {
+            $extra = trim( (string) ( $context['message'] ?? '' ) );
+            if ( '' !== $extra ) {
+                $message = $extra;
+            }
+        } elseif ( is_string( $context ) && '' !== trim( $context ) ) {
+            $message .= ' ' . trim( $context );
         }
 
         return [
@@ -460,7 +465,7 @@ final class UpgradeManager {
                     [
                         'type'       => 'alert-box',
                         'alert_type' => 'info',
-                        'title'      => __( 'Upgrade to Pro to unlock this feature.', 'ultraguard-security-suite' ),
+                        'title'      => __( 'This feature is available through an UltraGuard Cloud plan.', 'ultraguard-security-suite' ),
                         'message'    => '',
                     ],
                 ],
@@ -512,12 +517,12 @@ final class UpgradeManager {
 
         $headline = $feature
             ? $feature['headline']
-            : __( 'This action is available to Pro users.', 'ultraguard-security-suite' );
+            : __( 'This action is available through an UltraGuard Cloud plan.', 'ultraguard-security-suite' );
 
         $msg = $action_description
             ? sprintf(
                 /* translators: 1: action e.g. "run a full scan", 2: headline */
-                __( 'To %1$s, you\'ll need UltraGuard Pro. %2$s', 'ultraguard-security-suite' ),
+                __( 'To %1$s, you\'ll need an UltraGuard Cloud plan. %2$s', 'ultraguard-security-suite' ),
                 $action_description,
                 $headline
               )
@@ -528,7 +533,7 @@ final class UpgradeManager {
             ->addData( 'upgrade_url', $upgrade_url )
             ->addData( 'feature', $feature_key )
             ->addNotification( $msg, 'warning', 7000 )
-            ->addNotification( __( 'Upgrade to Pro to unlock this action and the related dashboard tools.', 'ultraguard-security-suite' ), 'info', 7000 )
+            ->addNotification( __( 'Enable an UltraGuard Cloud plan to use this action and the related dashboard tools.', 'ultraguard-security-suite' ), 'info', 7000 )
             ->send( 200 );
     }
 
@@ -563,7 +568,9 @@ final class UpgradeManager {
      * @return bool
      */
     public static function should_show_nudge(): bool {
-        return ! LicenseInfo::instance()->isPro()
+        $tier = class_exists( LicenseTierService::class ) ? LicenseTierService::instance() : null;
+
+        return ! ( $tier ? $tier->is_pro() : LicenseInfo::instance()->isPro() )
             && (bool) get_option( 'upgrade_manager_show_inline_nudges', true );
     }
 }

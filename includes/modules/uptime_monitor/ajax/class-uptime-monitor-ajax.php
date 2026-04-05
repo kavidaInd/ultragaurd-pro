@@ -24,7 +24,6 @@ class UptimeMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_check_now(): void {
-        $this->require_pro_feature( 'uptime_monitor', __( 'run an uptime and SSL check', 'ultraguard-security-suite' ) );
         $module = $this->plugin->modules->get( 'uptime_monitor' );
         if ( ! $module || ! method_exists( $module, 'run_uptime_check' ) ) {
             $this->send_error( __( 'Uptime monitor module is not available.', 'ultraguard-security-suite' ), 500, 'module_missing' );
@@ -61,8 +60,6 @@ class UptimeMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
-        $this->require_pro_feature( 'uptime_monitor', __( 'save Uptime Monitor settings', 'ultraguard-security-suite' ) );
-
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [ // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Ajax action registered through the shared protected handler stack.
             'uptime_monitor_enabled'           => [ 'type' => 'bool', 'default' => true ],
             'uptime_monitor_check_url'         => [ 'type' => 'text', 'default' => home_url() ],
@@ -76,6 +73,9 @@ class UptimeMonitorAjax extends AbstractAjaxHandler {
             'uptime_monitor_recovery_email'    => [ 'type' => 'bool', 'default' => true ],
             'uptime_monitor_weekly_report'     => [ 'type' => 'bool', 'default' => false ],
         ] );
+        if ( ! $this->plugin->license_tier->can_access_external_monitoring() ) {
+            $data['uptime_monitor_weekly_report'] = false;
+        }
 
         $ok = $this->plugin->settings->save_module_settings( 'uptime_monitor', $data );
         if ( ! $ok ) {

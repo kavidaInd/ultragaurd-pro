@@ -63,12 +63,6 @@ class TrafficMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_export(): void {
-        // Export is a Pro-only feature
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            $this->require_pro_feature( 'traffic_history', __( 'export traffic logs', 'ultraguard-security-suite' ) );
-            return;
-        }
-
         $data = $this->engine()->get_live_traffic( [
             'page'         => 1,
             'ip'           => sanitize_text_field( wp_unslash( $_POST['ip'] ?? '' ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by AbstractAjaxHandler/AjaxManager registration pipeline.

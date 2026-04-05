@@ -21,8 +21,12 @@ class AuditLogPage extends BasePage {
     }
 
     public function get_scheme( $context ): array {
-        $is_pro         = \UltraguardPro\support\LicenseInfo::instance()->isPro();
-        $retention_days = $is_pro ? 90 : 7;
+        $module         = $this->plugin->modules->get( 'audit_log' );
+        $tier           = $this->plugin->license_tier;
+        $retention_days = $tier->get_log_retention_days();
+        $expiry_warning = $module && method_exists( $module, 'get_expiry_warning' )
+            ? $module->get_expiry_warning()
+            : null;
 
         $db    = $this->plugin->modules->get_db_tables();
         $table = $db ? $db->get_table( 'audit_logs' ) : null;
@@ -100,7 +104,9 @@ class AuditLogPage extends BasePage {
                 ],
                 'actions' => [
                     $this->create_ajax_button( __( 'Refresh',      'ultraguard-security-suite' ), 'ultraguard_audit_filter',  [], 'secondary', 'dashicons-update'   ),
-                    $this->create_ajax_button( __( 'Export CSV',   'ultraguard-security-suite' ), 'ultraguard_audit_export',  [], 'secondary', 'dashicons-download' ),
+                    $tier->can_export_logs()
+                        ? $this->create_ajax_button( __( 'Export CSV', 'ultraguard-security-suite' ), 'ultraguard_audit_export', [], 'secondary', 'dashicons-download' )
+                        : $this->create_url_button( __( 'Export CSV', 'ultraguard-security-suite' ), $this->get_page_url( 'upgrade-manager' ), 'secondary', 'dashicons-download' ),
                     $this->create_ajax_button( __( 'Clear Old (30d)', 'ultraguard-security-suite' ), 'ultraguard_audit_clear',   [ 'older_than_days' => 30 ], 'secondary', 'dashicons-trash',
                         __( 'Clear audit log entries older than 30 days?', 'ultraguard-security-suite' ) ),
                     $this->create_ajax_button( __( 'Clear All',    'ultraguard-security-suite' ), 'ultraguard_audit_clear',   [ 'older_than_days' => 0 ], 'danger', 'dashicons-trash',
@@ -109,16 +115,16 @@ class AuditLogPage extends BasePage {
             ],
 
             'data' => array_values( array_filter( [
-                // Retention warning for free users (shown first)
-                $is_pro ? [] : $this->pro_retention_hint(
+                $expiry_warning,
+                ! $tier->can_export_logs() ? $this->pro_retention_hint(
                     sprintf(
                         /* translators: %1$d = days, %2$s = cutoff date */
-                        __( 'Your audit log shows the last %1$d days only. Events older than %2$s are automatically removed on the free plan. Upgrade to Pro to keep 90 days of complete history.', 'ultraguard-security-suite' ),
+                        __( 'Your audit log shows the last %1$d days only. Events older than %2$s are automatically removed on the free plan. Upgrade to Pro to keep 1 year of complete history and CSV export.', 'ultraguard-security-suite' ),
                         $retention_days,
                         gmdate( 'M j, Y', strtotime( '-' . $retention_days . ' days' ) )
                     ),
                     'audit_log_retention'
-                ),
+                ) : [],
 
                 // Stats
                 [

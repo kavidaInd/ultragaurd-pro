@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
+use UltraguardPro\support\UpgradeManager;
 
 class ComplianceReportsSettings extends BasePage {
 
@@ -15,6 +16,38 @@ class ComplianceReportsSettings extends BasePage {
     }
 
     public function get_scheme( $context ): array {
+        if ( ! $this->plugin->license_tier->can_generate_compliance_reports() ) {
+            return [
+                'type'      => 'page',
+                'id'        => 'compliance-reports-settings',
+                'page_slug' => 'compliance-reports-settings',
+                'header'    => [
+                    'title'    => __( 'Compliance Reports Settings', 'ultraguard-security-suite' ),
+                    'subtitle' => __( 'Branding, scheduled delivery, and raw-evidence controls are available with an UltraGuard Cloud plan.', 'ultraguard-security-suite' ),
+                    'actions'  => [
+                        $this->create_url_button( __( 'Back to Reports', 'ultraguard-security-suite' ), $this->get_page_url( 'compliance-reports' ), 'secondary', 'dashicons-arrow-left-alt' ),
+                        $this->create_url_button( __( 'See Cloud Plans', 'ultraguard-security-suite' ), UpgradeManager::upgrade_page_url(), 'primary', 'dashicons-cloud' ),
+                    ],
+                ],
+                'data'      => [
+                    UpgradeManager::teaser_card( 'compliance_reports' ),
+                    [
+                        'type'  => 'card',
+                        'title' => __( 'Preview Only In Free Mode', 'ultraguard-security-suite' ),
+                        'icon'  => 'dashicons-visibility',
+                        'data'  => [
+                            [
+                                'type'       => 'alert-box',
+                                'alert_type' => 'info',
+                                'message'    => __( 'Free sites can explore the compliance workflow using sample output. Generated reports, monthly automation, branding, and raw evidence options are enabled through the hosted compliance plan.', 'ultraguard-security-suite' ),
+                            ],
+                        ],
+                    ],
+                ],
+                'form'      => [ 'enable' => false ],
+            ];
+        }
+
         $settings = $this->settings->get_module_settings( 'compliance_reports' );
         $nonce    = $this->create_nonce( 'ultraguard_admin_nonce' );
 

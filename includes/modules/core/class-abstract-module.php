@@ -24,6 +24,7 @@ namespace UltraguardPro\modules\core;
 use UltraguardPro\Plugin;
 use UltraguardPro\contracts\ModuleInterface;
 use UltraguardPro\support\LicenseInfo;
+use UltraguardPro\support\LicenseTierService;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -111,6 +112,10 @@ abstract class AbstractModule implements ModuleInterface {
      */
     protected function license(): LicenseInfo {
         return LicenseInfo::instance();
+    }
+
+    protected function tier(): LicenseTierService {
+        return $this->plugin->license_tier;
     }
 
     /**

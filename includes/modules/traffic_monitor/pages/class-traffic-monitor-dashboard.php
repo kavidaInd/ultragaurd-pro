@@ -99,7 +99,7 @@ class TrafficMonitorDashboard extends BasePage {
         // Retention / upsell hint for free users
         if ( ! $is_pro ) {
             $hint = $this->pro_retention_hint(
-                __( 'You are viewing the last 200 requests (24-hour window). Upgrade to Pro for unlimited traffic history, date-range filtering, and CSV export for incident response.', 'ultraguard-security-suite' ),
+                __( 'You are viewing the last 200 requests in the current local history window. UltraGuard Cloud plans add longer retention, date-range filtering, and export tools for incident response.', 'ultraguard-security-suite' ),
                 'traffic_history'
             );
             if ( ! empty( $hint ) ) {
@@ -235,7 +235,7 @@ class TrafficMonitorDashboard extends BasePage {
                 'title'    => __( 'Live Traffic Monitor', 'ultraguard-security-suite' ),
                 'subtitle' => $is_pro
                     ? __( 'Watch requests hit your site in real time, inspect threats, and block suspicious IPs instantly.', 'ultraguard-security-suite' )
-                    : __( 'Live traffic monitor — last 200 requests displayed. Upgrade to Pro for full history and export.', 'ultraguard-security-suite' ),
+                    : __( 'Live traffic monitor with local request history. UltraGuard Cloud plans add longer retention and export tools.', 'ultraguard-security-suite' ),
                 'actions'  => $header_actions,
             ],
             'data'      => $data_sections,

@@ -8,140 +8,108 @@ Stable tag: 6.7.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPress security plugin with firewall protection, malware scanning, login hardening, traffic monitoring, and security headers in one package.
+WordPress security plugin with firewall protection, malware scanning, login hardening, traffic monitoring, security headers, and cloud-assisted threat intelligence.
 
 == Description ==
 
-**UltraGuard** is a modular WordPress security plugin for site owners, developers, and agencies who want one place to manage core site protection.
+**UltraGuard** is a modular WordPress security plugin for site owners, developers, and agencies who want one place to manage site protection, monitoring, and cloud-assisted threat analysis.
 
-The plugin includes a firewall, malware scanner, login protection, security headers, audit logging, and real-time traffic monitoring. Additional advanced features can be unlocked with a valid Pro license.
+The plugin includes local protection layers such as a firewall, malware scanning, login hardening, security headers, audit logging, and traffic monitoring. Some functionality is powered by the **UltraGuard Cloud** service at `ultraguard.net`, where security data is processed remotely and the results are returned to your WordPress dashboard.
 
 = Core Features Included In This Plugin =
 
 **Firewall (WAF)**
-A fully integrated Web Application Firewall with 8 detection layers: IP whitelist/blacklist, CIDR range support, sliding-window rate limiting, geo-blocking, bot and bad-UA detection, proxy/VPN/datacenter detection, OWASP-aligned attack pattern matching (SQLi, XSS, RFI, RCE, Path Traversal, XXE, SSRF, CMDi, LFI), and user-defined custom rules. Auto-bans IPs that exceed attack thresholds. Includes hotlink protection and reputation feed integration.
+Web application firewall with IP and CIDR controls, rate limiting, attack-pattern matching, bot detection, and custom rules.
 
-**Antivirus Scanner (10 Layers)**
-Detection layers include hash matching against known malware signatures, critical PHP heuristics, suspicious obfuscation patterns, JavaScript threat detection, HTML injection detection, WordPress core file integrity verification via official api.wordpress.org checksums, high-entropy string analysis, and plugin/theme vulnerability checks.
+**Antivirus Scanner**
+File scanning, malware signature checks, heuristic detection, WordPress core checksum verification, and quarantine workflows.
 
-**Login Limiter**
-Brute-force protection with configurable lockout thresholds, temporary and permanent IP bans, session management, and real-time lockout notifications.
-
-**Login URL Obfuscation**
-Hide your WordPress login page behind a custom secret path. Direct hits to the default wp-login.php are logged and can trigger automatic blocking.
-
-**WordPress Hardening**
-Apply a curated set of security hardening measures to your WordPress installation with a single click — disable XML-RPC, remove version exposure, protect sensitive files, and more.
+**Login Protection**
+Brute-force defense, lockouts, secret login path support, and login event monitoring.
 
 **Security Headers**
-Configure and send all critical HTTP security headers: Content-Security-Policy (CSP), HTTP Strict Transport Security (HSTS), X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, and more. Live header previewer included.
-
-**.htaccess Manager**
-Visual editor and template library for Apache .htaccess security rules. Safely preview, apply, and roll back changes without leaving wp-admin.
-
-**Live Traffic Monitor (Real-Time SSE)**
-Watch every request hit your site in real time — including threat classification, geo hints, user-agent, and one-click block action. Powered by Server-Sent Events (SSE) for true real-time delivery without expensive polling overhead.
+Configure CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy, and related headers from wp-admin.
 
 **Audit Log**
-Full activity trail: logins, logouts, failed attempts, settings changes, plugin activations/deactivations, user management events, and more. Searchable, filterable, and exportable.
+Track logins, plugin changes, role changes, settings changes, and other security-relevant activity in one place.
 
-**Auto Plugin, Theme & Core Updater**
-Safely automate WordPress core, plugin, and theme updates with configurable scheduling, per-item include/exclude lists, detailed update logs, and rollback hooks.
+**Traffic Monitoring**
+View live request activity, blocked requests, IP trends, and security events from the admin dashboard.
 
-**Notifications (Email + Webhook + Slack)**
-Deliver security alerts through email, any HTTP webhook endpoint, or directly to a Slack channel. Independently configure delivery per event type.
+**Cloud-Assisted Security Services**
+Threat intelligence feeds, remote reputation checks, external uptime monitoring, cloud-assisted scan analysis, and related datasets are processed on UltraGuard servers and then synchronized back to the plugin.
 
-**Onboarding Wizard**
-Step-by-step setup guide that helps new users select modules, apply recommended settings, seed baseline scan data, and activate a license in minutes.
+= How UltraGuard Cloud Works =
 
-= Additional Features Available With Pro =
+UltraGuard Cloud is a legitimate external security service used to perform processing that happens on UltraGuard servers, not inside the plugin itself. Depending on the feature you enable, the service can:
 
-* **Authenticator** — App-based TOTP two-factor authentication and WebAuthn **passkeys** for password-less login. Configurable per user role, grace periods, backup codes, and self-enrollment options.
-* **REST API & XML-RPC Security** — Route-level access controls, API key enforcement, rate limiting per endpoint, and full XML-RPC disable/allow-list options.
-* **IP Reputation & Threat Intelligence** — Automatic synchronisation of hostile IP feeds from cloud threat intelligence sources. Seamlessly integrates with the firewall to block known bad actors before they reach your site.
-* **Vulnerability Scanner** — Detect known CVEs in installed plugins, themes, and WordPress core via WPScan and Patchstack databases. Includes **Virtual WAF Patching** — instantly deploy a firewall rule to block exploitation of an unpatched vulnerability.
-* **File Checker** — Continuous file integrity monitoring and change detection. Get alerted the moment any tracked file is created, modified, or deleted.
-* **Database Scanner** — Scan every WordPress database table for injected malicious content: SEO spam, pharma hacks, eval() injections, hidden zero-pixel iframes, base64/gzinflate obfuscated payloads, header redirect injections, and orphaned backdoor admin accounts.
-* **Blacklist & Reputation Monitor** — Continuously monitor your domain and server IP against major blacklist providers. Get an immediate alert if you are listed anywhere.
-* **Uptime & SSL Monitor** — Monitor site availability, response time, and SSL certificate health. Receive alerts before your certificate expires and the moment downtime is detected.
-* **WooCommerce Security Mode** — Checkout-specific security rules, real-time JavaScript skimmer detection, secure store headers, and WooCommerce-aware event logging.
-* **Compliance Reports** — Generate downloadable security evidence reports from your UltraGuard data. Ideal for GDPR, PCI-DSS, ISO 27001, and SOC 2 audit requirements.
+* Process threat-intelligence feeds and return updated IP reputation, signatures, rules, and templates
+* Perform remote reputation and blacklist checks
+* Accept site security event telemetry and aggregate it into network intelligence
+* Run external uptime and SSL checks
+* Process cloud-assisted scan lookups and return verdicts to the plugin
+* Build and return service-backed dashboard or reporting data
+
+The plugin remains usable on its own, and cloud-powered features depend on the external service performing this remote work.
 
 = Built for Developers & Agencies =
 
-UltraGuard is engineered to the same standards you hold your own code to:
-
-* **PSR-4 autoloader** with full namespace separation — zero procedural globals
-* **Dependency-injected modular architecture** — every module receives the plugin container via constructor, making it safe to extend without coupling
-* **Server-Sent Events** for real-time data delivery — no polling overhead
-* **DB-query caching layer** with granular key-based invalidation
-* **Native multisite/network support** included in the free tier
-* **PHP 8.1+** — typed properties, named arguments, match expressions, readonly
-* Exposes `ultraguard_pro_init`, `ultraguard_pro/early_security_init/before|after`, and dozens of additional action/filter hooks for custom integrations
+* PSR-4 autoloader with namespaced modules
+* Modular architecture with isolated DB schema, AJAX, assets, and admin pages
+* Server-Sent Events for real-time admin updates
+* Native multisite/network support
+* PHP 8.1+ codebase with typed properties and modern syntax
 
 = Privacy =
 
 UltraGuard does not sell or share user data.
 
-This plugin can connect to external services when specific features are enabled or configured by the site owner:
-
-* **UltraGuard licensing / cloud services** at `ultraguard.net` for Pro license validation and threat intelligence sync.
-* **WordPress.org** for core checksum and update data.
-* **WPScan** and **Patchstack** for vulnerability lookups when vulnerability scanning is used.
-* **ip-api.com** for IP geolocation lookups when country detection is needed.
-* **Google reCAPTCHA** or **Cloudflare Turnstile** when CAPTCHA protection is enabled.
-* **Slack** or any configured **webhook endpoint** when notification channels are enabled.
-
-Data sent depends on the enabled feature and can include your site URL, license key/email, public IP address being checked, or alert payloads sent to your own configured notification destination.
+This plugin can connect to external services when specific features are enabled or configured by the site owner.
 
 == External Services ==
 
-This plugin optionally connects to the following third-party external services. Each service is only contacted when the relevant feature is explicitly enabled by the site administrator.
+This plugin optionally connects to the following third-party external services. Each service is contacted only when the related feature is enabled or used by the site administrator.
 
-= UltraGuard Cloud (ultraguard.net) =
-Used for: Threat intelligence sync, firewall rule updates, malware signature updates, and IP reputation data.
-Data sent: Site URL, plugin version, license key (if applicable), and public IP addresses of blocked visitors.
+= UltraGuard Cloud (`ultraguard.net`) =
+Used for: Threat intelligence sync, firewall rule updates, malware signature updates, remote reputation checks, uptime/SSL monitoring, cloud-assisted scan analysis, and service-backed dashboard/reporting data.
+Data sent: Site URL, site name, plugin version, WordPress version, PHP version, event telemetry related to enabled features, public IPs being checked or reported, and feature-specific metadata required to return the requested result.
 Terms of Use: https://ultraguard.net/terms
 Privacy Policy: https://ultraguard.net/privacy
 
-= WordPress.org Checksums API (api.wordpress.org) =
-Used for: Verifying the integrity of WordPress core files during malware scans. This is an official WordPress service.
+= WordPress.org Checksums API (`api.wordpress.org`) =
+Used for: Verifying WordPress core file integrity during malware scans.
 Data sent: Your WordPress version and locale.
 Privacy Policy: https://wordpress.org/about/privacy/
 
-= AbuseIPDB (api.abuseipdb.com) =
-Used for: Downloading IP reputation blocklists when the IP Intelligence module is enabled.
-Data sent: An API request with your configured AbuseIPDB API key. No visitor data is sent.
-Terms of Use: https://www.abuseipdb.com/legal
-Privacy Policy: https://www.abuseipdb.com/privacy
+= WPScan / Patchstack =
+Used for: Vulnerability intelligence when vulnerability-related checks are enabled.
+Data sent: Installed component metadata needed for vulnerability matching.
+WPScan Terms: https://wpscan.com/terms-of-service/
+WPScan Privacy Policy: https://wpscan.com/privacy-policy/
+Patchstack Terms: https://patchstack.com/terms/
+Patchstack Privacy Policy: https://patchstack.com/privacy-policy/
 
-= MxToolbox (api.mxtoolbox.com) =
-Used for: Domain reputation and email blacklist checks when the Reputation Monitor module is enabled.
-Data sent: Your site domain name.
-Terms of Use: https://mxtoolbox.com/terms-of-use.aspx
-Privacy Policy: https://mxtoolbox.com/privacy-policy.aspx
+= ip-api.com =
+Used for: IP geolocation lookups when country detection is enabled.
+Data sent: IP address being geolocated.
+Terms: https://ip-api.com/docs/legal
+Privacy Policy: https://ip-api.com/docs/legal
 
-= FireHOL IP Blocklists (raw.githubusercontent.com) =
-Used for: Downloading the FireHOL Level 1 IP blocklist when the reputation feed sync feature is enabled. This is an optional, administrator-controlled feature.
-Data sent: A standard HTTP GET request; no personal data is transmitted.
-Source: https://github.com/firehol/blocklist-ipsets
-License: The blocklist data is provided under the CC BY-SA 4.0 license.
-
-= Google reCAPTCHA (google.com/recaptcha) =
-Used for: Bot and abuse protection on the WordPress login page when CAPTCHA is enabled.
-Data sent: User interaction data (mouse movements, IP address) is sent to Google to evaluate whether the visitor is human.
+= Google reCAPTCHA =
+Used for: Bot protection on login or authentication screens when reCAPTCHA is enabled.
+Data sent: Visitor interaction signals and IP address.
 Terms of Use: https://policies.google.com/terms
 Privacy Policy: https://policies.google.com/privacy
 
-= Cloudflare Turnstile (challenges.cloudflare.com) =
-Used for: Privacy-friendly bot protection on the WordPress login page when Turnstile CAPTCHA is enabled.
-Data sent: Visitor interaction signals are sent to Cloudflare for challenge evaluation.
+= Cloudflare Turnstile =
+Used for: Bot protection when Turnstile is enabled.
+Data sent: Visitor interaction signals required for challenge evaluation.
 Terms of Use: https://www.cloudflare.com/terms/
 Privacy Policy: https://www.cloudflare.com/privacypolicy/
 
 = Slack / Custom Webhooks =
-Used for: Sending security alert notifications when a webhook notification channel is configured by the administrator.
-Data sent: Alert payload including event type, timestamp, and site URL. Configured entirely by the site administrator.
+Used for: Sending notifications when the administrator configures a notification channel.
+Data sent: Alert payloads chosen by the site owner, such as event type, timestamp, and site URL.
 Slack Privacy Policy: https://slack.com/trust/privacy/privacy-policy
 
 == Installation ==
@@ -152,7 +120,7 @@ Slack Privacy Policy: https://slack.com/trust/privacy/privacy-policy
 2. Navigate to **Plugins → Add New**.
 3. Search for **UltraGuard**.
 4. Click **Install Now**, then **Activate**.
-5. The onboarding wizard will launch automatically to guide you through setup.
+5. Open **UltraGuard → Dashboard** to finish setup.
 
 = Manual Installation =
 
@@ -160,7 +128,7 @@ Slack Privacy Policy: https://slack.com/trust/privacy/privacy-policy
 2. In your admin, go to **Plugins → Add New → Upload Plugin**.
 3. Upload the ZIP file and click **Install Now**.
 4. Activate the plugin.
-5. Navigate to **UltraGuard → Dashboard** to begin setup.
+5. Navigate to **UltraGuard → Dashboard**.
 
 = Requirements =
 
@@ -172,75 +140,50 @@ Slack Privacy Policy: https://slack.com/trust/privacy/privacy-policy
 
 = Will UltraGuard slow down my site? =
 
-UltraGuard is engineered for minimal performance overhead. The firewall runs at the earliest possible WordPress hook, the dashboard uses Server-Sent Events instead of polling, and a granular DB-query caching layer prevents redundant database reads. On most hosting environments the impact is not measurable.
+UltraGuard is designed for low overhead. Local protection runs inside WordPress, while cloud-assisted features offload remote processing to UltraGuard servers.
 
-= Is the firewall free or paid? =
+= Which features use the cloud service? =
 
-The WAF, IP blocking, rate limiting, geo-blocking, bot detection, and all core firewall functionality are included in the **free** version. No paid license is required to protect your site.
+Threat intelligence synchronization, remote reputation checks, external uptime/SSL monitoring, cloud-assisted scan analysis, and some service-backed reporting and dashboard datasets use UltraGuard Cloud at `ultraguard.net`.
+
+= Is malware scan data stored locally? =
+
+Yes. Local scan results, quarantine records, and plugin settings stay in your WordPress database. Specific cloud-assisted features may send limited feature-related data to UltraGuard Cloud so the remote service can process and return a result.
 
 = Does UltraGuard support WordPress Multisite? =
 
-Yes. UltraGuard natively supports WordPress Multisite/Network from the free tier. Network activation is supported via the `Network: true` plugin header.
-
-= Where is malware scan data stored? =
-
-All scan results, quarantine records, and malware signatures are stored in your own WordPress database. No file content is transmitted externally unless you explicitly opt in to cloud-assisted scanning features.
+Yes. UltraGuard supports multisite/network installations and can be network-activated.
 
 = Can I use UltraGuard alongside other security plugins? =
 
-It is generally recommended to avoid running two WAF-level plugins simultaneously, as conflicting firewall rules can cause unexpected blocks. UltraGuard is designed as a full-stack security solution so that additional security plugins are not necessary.
-
-= Does the free version include malware scanning? =
-
-Yes. The 10-layer antivirus scanner is included in the free version. The Pro tier adds the database scanner, file integrity monitor, vulnerability scanner with virtual patching, and IP threat intelligence feeds.
-
-= How do I activate a Pro license? =
-
-Navigate to **UltraGuard → License & Upgrade Center** and enter your license key and email address. The plugin validates the key with the UltraGuard licensing server and unlocks Pro modules immediately.
+Running multiple firewall-level plugins is usually not recommended because overlapping rules can cause conflicts.
 
 = What PHP version is required? =
 
-PHP 8.1 or higher is required. UltraGuard is actively tested on PHP 8.1, 8.2, and 8.3.
-
-= Is there a multisite per-site license option? =
-
-Please refer to the pricing page on ultraguard.net for current license tiers, including agency and unlimited-site options.
+PHP 8.1 or higher is required.
 
 == Screenshots ==
 
-1. **Security Dashboard** — At-a-glance security score, real-time threat stats, and module status overview.
-2. **Firewall Rules** — Visual rule builder with IP, CIDR, country, and attack-type controls.
-3. **Antivirus Scanner** — Scan progress, detection results, and one-click quarantine actions.
-4. **Live Traffic Monitor** — Real-time request feed with threat labels and geo hints via SSE.
-5. **Login Limiter** — Brute-force protection settings and live lockout log.
-6. **Security Headers** — Point-and-click header configuration with live preview.
-7. **Vulnerability Scanner** — CVE detection results with virtual patch controls.
-8. **Compliance Reports** — Report configuration and download centre.
+1. Security dashboard with module status and cloud sync health
+2. Firewall controls and rule management
+3. Antivirus scan results and quarantine tools
+4. Live traffic monitoring
+5. Login protection settings
+6. Security headers configuration
+7. Server intelligence and cloud sync controls
+8. Compliance and reporting screens
 
 == Changelog ==
 
-= 6.7.1 =
-* Hardened the plugin for WordPress.org submission by resolving the remaining Plugin Check and PHPCS security, escaping, i18n, and database warnings.
-* Replaced external admin assets with bundled local files for Font Awesome, chart plugins, and CAPTCHA loaders to improve compliance and reliability.
-* Improved performance by moving license sync, free registration, signature refresh, firewall data refresh, and IP intelligence lookups into background processing where appropriate.
-* Fixed self-interference edge cases so UltraGuard can safely perform its own uptime checks, security header tests, and other internal actions without being blocked.
-* Fixed dashboard and module data issues affecting firewall summaries, live traffic country reporting, notifications charts, malware result previews, and protection coverage layouts.
-* Improved soft-gating, upgrade flows, multisite behavior, uninstall cleanup, and license state handling across Free, Pro, and Agency experiences.
-* Added internal antivirus allowlisting for UltraGuard detection sources to prevent false positives against the plugin's own signature and scanning files.
+= 6.7.3 =
+* Updated the plugin for WordPress.org compliance by removing stale upgrade-lock messaging and documenting UltraGuard Cloud as an external processing service.
+* Expanded the Server Intelligence UI and AJAX layer so newer cloud resources such as database patterns and cloud scan hashes can be fetched and monitored from wp-admin.
+* Simplified module activation flows so built-in and uploaded modules no longer depend on legacy upgrade gating.
 
-= 6.7.0 =
-* Added a richer Free / Pro / Agency upgrade experience with improved license status messaging and clearer plan comparisons.
-* Improved multisite support across activation, provisioning for new sites, network-safe admin links, and cleanup flows.
-* Expanded soft-gating so premium modules show persuasive preview states with sample data while blocking paid-only actions safely.
-* Fixed Login URL Protection edge cases, including logout flow handling, old `wp-login.php` hit logging, and overlap with Login Limiter ownership.
-* Improved backend communication with `ultraguard.net` for licensing and remote intelligence, including better endpoint resolution, sync handling, and timeout backoff.
-* Fixed firewall and analytics data issues affecting top blocked IPs, attacked URIs, notification failure charts, and other dashboard summaries.
-* Hardened uninstall and database cleanup behavior, including better multisite cleanup propagation and more complete table / option removal.
-* Fixed shared database-layer issues affecting chunked query cache reconstruction, UTC-based retention cleanup, and firewall rate-limit window calculations.
-
-= [Archived] =
+= 6.7.2 =
+* Maintenance and compatibility fixes.
 
 == Upgrade Notice ==
 
-= 6.7.2 =
-Maintenance and submission hardening release with performance, compatibility, and dashboard/data fixes.
+= 6.7.3 =
+Improves WordPress.org compliance language and expands the cloud sync management flow.

@@ -28,7 +28,9 @@ use UltraguardPro\support\ModuleIntegrationHub;
 use UltraguardPro\support\CloudEventDispatcher;
 use UltraguardPro\support\DashboardSyncManager;
 use UltraguardPro\support\CloudScanProxy;
+use UltraguardPro\support\LicenseTierService;
 use UltraguardPro\support\ServerCommunication;
+use UltraguardPro\support\UpsellTriggerEngine;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 final class Plugin {
@@ -74,6 +76,12 @@ final class Plugin {
 
     /** @var support\CloudScanProxy */
     public readonly support\CloudScanProxy $cloud_scan_proxy;
+
+    /** @var support\LicenseTierService */
+    public readonly support\LicenseTierService $license_tier;
+
+    /** @var support\UpsellTriggerEngine */
+    public readonly support\UpsellTriggerEngine $upsell_triggers;
 
     /** @var support\LicenseInfo|null (lazy) */
     public ?support\LicenseInfo $license = null;
@@ -128,6 +136,9 @@ final class Plugin {
         $this->db_installer = new core\DatabaseInstaller( $this );
         LicenseInfo::init();
         $this->license = LicenseInfo::instance();
+        $this->license_tier = LicenseTierService::init( $this );
+        $this->upsell_triggers = UpsellTriggerEngine::init( $this );
+        $this->upsell_triggers->register();
         $this->integration_hub = new ModuleIntegrationHub( $this );
         $this->integration_hub->register();
 

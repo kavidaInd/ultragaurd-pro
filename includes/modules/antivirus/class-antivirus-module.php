@@ -8,7 +8,6 @@
 namespace UltraguardPro\modules\antivirus;
 
 use UltraguardPro\modules\core\AbstractModule;
-use UltraguardPro\support\LicenseInfo;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -29,9 +28,6 @@ class AntivirusModule extends AbstractModule {
      * Gate on license first, then the user-configured toggle.
      */
     public function is_enabled(): bool {
-        if ( $this->requires_pro() && ! LicenseInfo::instance()->isPro() ) {
-            return false;
-        }
         return (bool) $this->option( 'antivirus_enabled', true );
     }
 
@@ -64,7 +60,7 @@ class AntivirusModule extends AbstractModule {
         add_action( 'ultraguard_av_scan_chunk',            [ $this, 'process_scan_chunk'  ] );
         add_action( 'ultraguard_antivirus_run_vuln_scan',  [ $this, 'process_vuln_scan'   ] );
 
-        if ( \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
+        if ( $this->tier()->can_schedule_scans() ) {
             // Pro: scheduled automatic scans
             add_action( 'ultraguard_antivirus_scheduled_scan', [ $this, 'run_scheduled_scan' ] );
             add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
@@ -380,6 +376,11 @@ class AntivirusModule extends AbstractModule {
      * Register the scheduled scan cron event if not already scheduled.
      */
     public function maybe_setup_schedule(): void {
+        if ( ! $this->tier()->can_schedule_scans() ) {
+            wp_clear_scheduled_hook( 'ultraguard_antivirus_scheduled_scan' );
+            return;
+        }
+
         if ( ! (bool) $this->option( 'antivirus_scheduled_scan', true ) ) { return; }
         if ( ! wp_next_scheduled( 'ultraguard_antivirus_scheduled_scan' ) ) {
             $frequency = (string) $this->option( 'antivirus_scan_frequency', 'daily' );
@@ -395,6 +396,9 @@ class AntivirusModule extends AbstractModule {
      */
     public function reschedule_cron( $old = null, $new = null ): void {
         wp_clear_scheduled_hook( 'ultraguard_antivirus_scheduled_scan' );
+        if ( ! $this->tier()->can_schedule_scans() ) {
+            return;
+        }
         if ( (bool) $this->option( 'antivirus_scheduled_scan', true ) ) {
             $frequency = (string) $this->option( 'antivirus_scan_frequency', 'daily' );
             wp_schedule_event( time() + HOUR_IN_SECONDS, $frequency, 'ultraguard_antivirus_scheduled_scan' );

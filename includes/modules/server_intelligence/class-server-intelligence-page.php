@@ -48,16 +48,16 @@ class ServerIntelligencePage extends BasePage {
             'header' => [
                 'title'    => __( 'Server Intelligence', 'ultraguard-security-suite' ),
                 'subtitle' => $is_pro
-                    ? __( 'Pro: All threat data synced immediately. Push events delivered in real-time.', 'ultraguard-security-suite' )
+                    ? __( 'This site is connected to the immediate-sync cloud profile. Push events and intelligence fetches are active.', 'ultraguard-security-suite' )
                     : sprintf(
                         /* translators: Placeholder values are inserted into this string. */
-                        __( 'Free: Pull updates delayed %d days. Push events always real-time.', 'ultraguard-security-suite' ),
+                        __( 'This site is connected to a delayed-sync cloud profile. Pull updates follow a %d-day service window while push events remain real-time.', 'ultraguard-security-suite' ),
                         $free_delay
                       ),
                 'badge' => [
                     'text'       => $is_pro
-                        ? __( 'Pro — Immediate Sync', 'ultraguard-security-suite' )
-                        : __( 'Free — Within 24 Hours', 'ultraguard-security-suite' ),
+                        ? __( 'Immediate Sync', 'ultraguard-security-suite' )
+                        : __( 'Delayed Sync', 'ultraguard-security-suite' ),
                     'badge_type' => $is_pro ? 'success' : 'warning',
                 ],
                 'actions' => [
@@ -85,17 +85,10 @@ class ServerIntelligencePage extends BasePage {
                     'alert_type' => 'warning',
                     'title'      => sprintf(
                         /* translators: Placeholder values are inserted into this string. */
-                        __( 'Free Tier: Intelligence updates delayed %d days', 'ultraguard-security-suite' ),
+                        __( 'Delayed cloud sync profile: %d-day release window', 'ultraguard-security-suite' ),
                         $free_delay
                     ),
-                    'message' => __( 'Push events (hack attempts, malware, brute force) are always sent to the server instantly. However, pull updates — threat IPs, signatures, vulnerability DB, firewall rules, .htaccess templates — are available within 24 hours of server release. Upgrade to Pro for real-time sync.', 'ultraguard-security-suite' ),
-                    'actions' => [ [
-                        'type'         => 'button',
-                        'text'         => __( 'Upgrade to Pro', 'ultraguard-security-suite' ),
-                        'button_style' => 'primary',
-                        'url'          => 'https://ultraguard.net/pricing',
-                        'target'       => '_blank',
-                    ] ],
+                    'message' => __( 'Push events are always sent to the server immediately. Pull updates such as threat IPs, signatures, vulnerability data, firewall rules, and templates are released to this site on its assigned cloud-service cadence.', 'ultraguard-security-suite' ),
                 ] : null,
 
                 // Stat row
@@ -112,7 +105,7 @@ class ServerIntelligencePage extends BasePage {
                                 'message'    => $is_pro
                                     ? __( 'Each intelligence feed can now be enabled and scheduled independently. Faster intervals mean fresher cloud data but more frequent remote checks.', 'ultraguard-security-suite' )
                                     : sprintf(
-                                        __( 'You can tune how often each feed checks for updates. Free tier updates arrive within 24 hours of server publication.', 'ultraguard-security-suite' ),
+                                        __( 'You can tune how often each feed checks for updates. This site currently follows a %d-day delayed release window for some cloud datasets.', 'ultraguard-security-suite' ),
                                         $free_delay
                                     ),
                             ],
@@ -431,13 +424,13 @@ class ServerIntelligencePage extends BasePage {
 
     private function build_tier_card( bool $is_pro, int $last_pull ): array {
         /* translators: %s: string */
-        $last_str = $last_pull ? sprintf( __( 'Last pull: %s ago', 'ultraguard-security-suite' ), human_time_diff( $last_pull ) ) : __( 'Never synced', 'ultraguard-security-suite' );
+        $last_str = $last_pull ? sprintf( __( 'Last pull: %s ago', 'ultraguard-security-suite' ), human_time_diff( $last_pull ) ) : __( 'No pull has completed yet.', 'ultraguard-security-suite' );
 
         if ( $is_pro ) {
             return [
-                'type' => 'card', 'title' => __( 'Pro — Immediate Sync', 'ultraguard-security-suite' ), 'icon' => 'dashicons-awards',
+                'type' => 'card', 'title' => __( 'Cloud Service Status', 'ultraguard-security-suite' ), 'icon' => 'dashicons-cloud',
                 'data' => [
-                    [ 'type' => 'alert-box', 'alert_type' => 'success', 'title' => __( 'Pro license active', 'ultraguard-security-suite' ), 'message' => $last_str ],
+                    [ 'type' => 'alert-box', 'alert_type' => 'success', 'title' => __( 'Immediate-sync profile active', 'ultraguard-security-suite' ), 'message' => $last_str ],
                     [ 'type' => 'list', 'items' => [
                         [ 'icon' => 'dashicons-yes', 'text' => __( 'Threat IP blacklist: hourly',   'ultraguard-security-suite' ) ],
                         [ 'icon' => 'dashicons-yes', 'text' => __( 'Malware signatures: 0-day',    'ultraguard-security-suite' ) ],
@@ -450,9 +443,9 @@ class ServerIntelligencePage extends BasePage {
         }
 
         return [
-            'type' => 'card', 'title' => __( 'Free — 24-Hour Delay', 'ultraguard-security-suite' ), 'icon' => 'dashicons-clock',
+            'type' => 'card', 'title' => __( 'Cloud Service Status', 'ultraguard-security-suite' ), 'icon' => 'dashicons-cloud',
             'data' => [
-                [ 'type' => 'alert-box', 'alert_type' => 'warning', 'title' => __( 'Pull updates delivered within 24 hours', 'ultraguard-security-suite' ), 'message' => $last_str ],
+                [ 'type' => 'alert-box', 'alert_type' => 'warning', 'title' => __( 'Delayed-sync profile active', 'ultraguard-security-suite' ), 'message' => $last_str ],
                 [ 'type' => 'list', 'items' => [
                     [ 'icon' => 'dashicons-yes',   'text' => __( 'Push events: real-time', 'ultraguard-security-suite' ) ],
                     [ 'icon' => 'dashicons-clock', 'text' => __( 'Threat blacklist: within 24h', 'ultraguard-security-suite' ) ],
@@ -460,11 +453,6 @@ class ServerIntelligencePage extends BasePage {
                     [ 'icon' => 'dashicons-clock', 'text' => __( 'Vulnerability DB: within 24h', 'ultraguard-security-suite' ) ],
                     [ 'icon' => 'dashicons-clock', 'text' => __( 'Firewall rules: within 24h', 'ultraguard-security-suite' ) ],
                 ] ],
-                [
-                    'type' => 'button', 'text' => __( 'Upgrade to Pro', 'ultraguard-security-suite' ),
-                    'button_style' => 'primary', 'icon' => 'dashicons-awards',
-                        'url' => 'https://ultraguard.net/pricing', 'target' => '_blank',
-                ],
             ],
         ];
     }

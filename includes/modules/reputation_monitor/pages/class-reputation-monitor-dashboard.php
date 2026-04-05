@@ -18,7 +18,8 @@ class ReputationMonitorDashboard extends BasePage {
     }
 
     public function get_scheme( $context ): array {
-        $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
+        $tier = $this->plugin->license_tier;
+        $is_pro = $tier->can_access_reputation_proxy();
         $preview_mode = $this->is_soft_gated_module_preview( 'reputation_monitor' );
 
         $nonce    = $this->create_nonce( 'ultraguard_admin_nonce' );
@@ -50,6 +51,12 @@ class ReputationMonitorDashboard extends BasePage {
         $banner   = 'clean' === $overall ? __( 'Your site is CLEAN', 'ultraguard-security-suite' ) : sprintf( __( 'Blacklist attention needed on %d source(s)', 'ultraguard-security-suite' ), (int) $summary['currently_blacklisted'] );
 
         $data = [
+            ! $is_pro ? [
+                'type'       => 'alert-box',
+                'alert_type' => 'info',
+                'title'      => __( 'Manual Reputation Checks Enabled', 'ultraguard-security-suite' ),
+                'message'    => __( 'Free plan checks run with local lookups and any API keys you configure here. Paid UltraGuard Cloud plans can proxy supported reputation providers so checks work without separate user API setup.', 'ultraguard-security-suite' ),
+            ] : [],
             ! $is_pro ? $this->pro_upsell_card( 'reputation_monitor' ) : [],
             $preview_mode ? $this->soft_gated_preview_data_notice(
                 __( 'Blacklist & Reputation Monitor', 'ultraguard-security-suite' ),

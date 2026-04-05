@@ -26,13 +26,14 @@ class NotificationsRules extends BasePage {
     public function get_scheme( $context ): array {
         $db      = $this->plugin->modules->get_db_tables();
         $rules_t = $db ? $db->get_table( 'notification_rules' ) : null;
+        $can_manage_rules = $this->plugin->license_tier->can_manage_notification_rules();
 
         $total  = $rules_t ? $rules_t->count()                       : 0;
         $active = $rules_t ? $rules_t->count( [ 'is_active' => 1 ] ) : 0;
         $nonce  = $this->create_nonce( 'ultraguard_admin_nonce' );
 
         $rows = $rules_t ? $rules_t->get_by( [], 200, 'name', 'ASC' ) : [];
-        $data = $this->build_rules_table_data( $rows );
+        $data = $this->build_rules_table_data( $rows, $can_manage_rules );
 
         return apply_filters( 'ultraguard_notifications_rules_scheme', [
             'type'      => 'page',
@@ -51,14 +52,15 @@ class NotificationsRules extends BasePage {
                 'actions' => [
                     $this->create_ajax_button( __( 'Send Test Email', 'ultraguard-security-suite' ), 'ultraguard_notif_send_test',
                         [ 'channel' => 'email', 'recipient' => get_option( 'admin_email' ) ], 'secondary', 'dashicons-email-alt' ),
-                    $this->create_url_button(  __( 'Add Rule', 'ultraguard-security-suite' ), '#rule-form', 'primary', 'dashicons-plus-alt' ),
+                    $can_manage_rules
+                        ? $this->create_url_button( __( 'Add Rule', 'ultraguard-security-suite' ), '#rule-form', 'primary', 'dashicons-plus-alt' )
+                        : $this->create_url_button( __( 'Enable Cloud Plan', 'ultraguard-security-suite' ), UpgradeManager::upgrade_page_url(), 'primary', 'dashicons-cloud' ),
                 ],
             ],
 
             'data' => [
-                // ── Contextual Pro nudge (free users only) ────────
-                ...( UpgradeManager::should_show_nudge()
-                    ? [ UpgradeManager::inline_hint( 'notification_rules', __( 'Custom rules let you choose exactly which events trigger a notification and where it goes.', 'ultraguard-security-suite' ) ) ]
+                ...( ! $can_manage_rules
+                    ? [ UpgradeManager::inline_hint( 'notification_rules', __( 'Default critical alerts stay active on every site. UltraGuard Cloud plans add custom rules, cooldowns, and extra delivery targets.', 'ultraguard-security-suite' ) ) ]
                     : [] ),
 
 
@@ -91,19 +93,20 @@ class NotificationsRules extends BasePage {
                     'data'               => $data,
                     'searchable'         => true,
                     'search_placeholder' => __( 'Search rules…', 'ultraguard-security-suite' ),
-                    'bulk_actions'       => [
+                    'bulk_actions'       => $can_manage_rules ? [
                         'bulk_toggle' => __( 'Toggle Active',   'ultraguard-security-suite' ),
                         'bulk_delete' => __( 'Delete Selected', 'ultraguard-security-suite' ),
-                    ],
+                    ] : [],
                     'pagination'         => [ 'enabled' => true, 'page_size' => 20 ],
                     'empty_state'        => [
                         'title'       => __( 'No alert rules configured', 'ultraguard-security-suite' ),
-                        'description' => __( 'Use the form below to create your first notification rule.', 'ultraguard-security-suite' ),
+                        'description' => $can_manage_rules
+                            ? __( 'Use the form below to create your first notification rule.', 'ultraguard-security-suite' )
+                            : __( 'Default email-based protection alerts will appear here after the first security event is recorded.', 'ultraguard-security-suite' ),
                     ],
                 ],
 
-                // Add / Edit rule form
-                [
+                $can_manage_rules ? [
                     'type'  => 'card',
                     'id'    => 'rule-form',
                     'title' => __( 'Add / Edit Alert Rule', 'ultraguard-security-suite' ),
@@ -156,7 +159,7 @@ class NotificationsRules extends BasePage {
                             $this->create_ajax_button( __( 'Save Rule', 'ultraguard-security-suite' ), 'ultraguard_notif_save_rule', [], 'primary',   'dashicons-saved'     ),
                         ],
                     ],
-                ],
+                ] : UpgradeManager::teaser_card( 'notification_rules' ),
             ],
 
             'form' => [ 'enable' => false ],
@@ -171,7 +174,7 @@ class NotificationsRules extends BasePage {
      * @param  array $rows
      * @return array
      */
-    private function build_rules_table_data( array $rows ): array {
+    private function build_rules_table_data( array $rows, bool $can_manage_rules ): array {
         $data          = [];
         $nonce         = $this->create_nonce();
         $event_opts    = $this->get_event_type_options();
@@ -254,18 +257,24 @@ class NotificationsRules extends BasePage {
                     'content' => $active ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Paused', 'ultraguard-security-suite' ),
                     'class'   => $active ? 'success' : 'secondary',
                 ],
-                'actions' => $this->row_actions( [
-                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-visibility',       'button_style' => 'secondary', 'title' => __( 'View details',  'ultraguard-security-suite' ), 'modal' => $view_modal ],
-                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-edit',             'button_style' => 'primary',   'title' => __( 'Edit rule',     'ultraguard-security-suite' ), 'modal' => $edit_modal ],
-                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-email-alt',        'button_style' => 'secondary', 'title' => __( 'Send test',     'ultraguard-security-suite' ),
-                      'ajax' => [ 'action' => 'ultraguard_notif_test_rule', 'nonce' => $nonce, 'data' => [ 'rule_id' => $id ] ] ],
-                    [ 'type' => 'button', 'text' => '', 'icon' => $active ? 'dashicons-controls-pause' : 'dashicons-controls-play', 'button_style' => $active ? 'warning' : 'success',
-                      'title' => $active ? __( 'Pause rule', 'ultraguard-security-suite' ) : __( 'Enable rule', 'ultraguard-security-suite' ),
-                      'ajax' => [ 'action' => 'ultraguard_notif_toggle_rule', 'nonce' => $nonce, 'data' => [ 'rule_id' => $id ] ] ],
-                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-trash', 'button_style' => 'danger', 'title' => __( 'Delete rule', 'ultraguard-security-suite' ),
-                      /* translators: %s: string */
-                      'ajax' => [ 'action' => 'ultraguard_notif_delete_rule', 'nonce' => $nonce, 'data' => [ 'rule_id' => $id ], 'confirm' => sprintf( __( 'Delete rule "%s"?', 'ultraguard-security-suite' ), esc_js( $r['name'] ?? '' ) ) ] ],
-                ] ),
+                'actions' => $this->row_actions(
+                    $can_manage_rules
+                        ? [
+                            [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-visibility',       'button_style' => 'secondary', 'title' => __( 'View details',  'ultraguard-security-suite' ), 'modal' => $view_modal ],
+                            [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-edit',             'button_style' => 'primary',   'title' => __( 'Edit rule',     'ultraguard-security-suite' ), 'modal' => $edit_modal ],
+                            [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-email-alt',        'button_style' => 'secondary', 'title' => __( 'Send test',     'ultraguard-security-suite' ),
+                              'ajax' => [ 'action' => 'ultraguard_notif_test_rule', 'nonce' => $nonce, 'data' => [ 'rule_id' => $id ] ] ],
+                            [ 'type' => 'button', 'text' => '', 'icon' => $active ? 'dashicons-controls-pause' : 'dashicons-controls-play', 'button_style' => $active ? 'warning' : 'success',
+                              'title' => $active ? __( 'Pause rule', 'ultraguard-security-suite' ) : __( 'Enable rule', 'ultraguard-security-suite' ),
+                              'ajax' => [ 'action' => 'ultraguard_notif_toggle_rule', 'nonce' => $nonce, 'data' => [ 'rule_id' => $id ] ] ],
+                            [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-trash', 'button_style' => 'danger', 'title' => __( 'Delete rule', 'ultraguard-security-suite' ),
+                              /* translators: %s: string */
+                              'ajax' => [ 'action' => 'ultraguard_notif_delete_rule', 'nonce' => $nonce, 'data' => [ 'rule_id' => $id ], 'confirm' => sprintf( __( 'Delete rule "%s"?', 'ultraguard-security-suite' ), esc_js( $r['name'] ?? '' ) ) ] ],
+                        ]
+                        : [
+                            [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-visibility', 'button_style' => 'secondary', 'title' => __( 'View details', 'ultraguard-security-suite' ), 'modal' => $view_modal ],
+                        ]
+                ),
             ];
         }
         return $data;

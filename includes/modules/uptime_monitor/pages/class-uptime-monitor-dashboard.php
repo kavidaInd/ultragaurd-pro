@@ -18,7 +18,8 @@ class UptimeMonitorDashboard extends BasePage {
     }
 
     public function get_scheme( $context ): array {
-        $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
+        $tier = $this->plugin->license_tier;
+        $is_pro = $tier->can_access_external_monitoring();
         $preview_mode = $this->is_soft_gated_module_preview( 'uptime_monitor' );
 
         if ( $preview_mode ) {
@@ -50,6 +51,12 @@ class UptimeMonitorDashboard extends BasePage {
         }
 
         $data = [
+            ! $is_pro ? [
+                'type'       => 'alert-box',
+                'alert_type' => 'info',
+                'title'      => __( 'Local Monitoring Active', 'ultraguard-security-suite' ),
+                'message'    => __( 'This site is currently using local uptime and SSL checks. If the site goes down completely, local checks cannot run. External monitoring from UltraGuard Cloud is available on paid plans.', 'ultraguard-security-suite' ),
+            ] : [],
             ! $is_pro ? $this->pro_upsell_card( 'uptime_monitor' ) : [],
             $preview_mode ? $this->soft_gated_preview_data_notice(
                 __( 'Uptime & SSL Monitor', 'ultraguard-security-suite' ),

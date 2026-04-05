@@ -251,6 +251,11 @@ class ComplianceReportsModule extends AbstractModule {
 
     public function maybe_setup_schedule(): void {
         $hook      = 'ultraguard_compliance_monthly_report';
+        if ( ! $this->plugin->license_tier->can_schedule_compliance_reports() ) {
+            wp_clear_scheduled_hook( $hook );
+            return;
+        }
+
         $enabled   = $this->option_enabled( 'compliance_reports_auto_monthly' );
         $scheduled = wp_next_scheduled( $hook );
 
@@ -267,6 +272,10 @@ class ComplianceReportsModule extends AbstractModule {
     }
 
     public function run_monthly_report(): void {
+        if ( ! $this->plugin->license_tier->can_schedule_compliance_reports() ) {
+            return;
+        }
+
         $engine = new ReportBuilderEngine( $this->plugin );
         $site_now = new \DateTimeImmutable( 'now', wp_timezone() );
         $month    = $site_now->modify( 'first day of last month' );

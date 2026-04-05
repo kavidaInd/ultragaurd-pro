@@ -20,11 +20,11 @@ class UptimeMonitorModule extends AbstractModule {
     }
 
     protected function requires_pro(): bool {
-        return true;
+        return false;
     }
 
     protected function allow_preview_mode(): bool {
-        return true;
+        return false;
     }
 
     public function boot(): void {
@@ -54,12 +54,12 @@ class UptimeMonitorModule extends AbstractModule {
         ( new UptimeMonitorDashboardContributor( $this->plugin ) )->register();
         add_action( 'ultraguard_after_enqueue_assets', [ $this, 'enqueue_assets' ] );
 
-        if ( ! $this->is_preview_mode() ) {
-            add_filter( 'cron_schedules', [ $this, 'register_cron_schedules' ] );
-            add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
-            add_action( 'ultraguard_uptime_check', [ $this, 'run_uptime_check' ] );
-            add_action( 'ultraguard_ssl_check', [ $this, 'run_ssl_check' ] );
-            add_action( 'ultraguard_uptime_weekly_report', [ $this, 'run_weekly_report' ] );
+        add_filter( 'cron_schedules', [ $this, 'register_cron_schedules' ] );
+        add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
+        add_action( 'ultraguard_uptime_check', [ $this, 'run_uptime_check' ] );
+        add_action( 'ultraguard_ssl_check', [ $this, 'run_ssl_check' ] );
+        add_action( 'ultraguard_uptime_weekly_report', [ $this, 'run_weekly_report' ] );
+        if ( $this->tier()->can_access_external_monitoring() ) {
             ( new UptimeMonitorNotifications( $this->plugin ) )->register();
         }
 
@@ -135,7 +135,7 @@ class UptimeMonitorModule extends AbstractModule {
         $schedule     = $interval_map[ $interval ] ?? 'every_5_minutes';
         $current      = wp_get_schedule( $uptime_hook );
 
-        if ( ! $enabled ) {
+        if ( ! $enabled || ! $this->tier()->can_access_external_monitoring() ) {
             wp_clear_scheduled_hook( $uptime_hook );
             wp_clear_scheduled_hook( $ssl_hook );
             wp_clear_scheduled_hook( $report_hook );
@@ -189,7 +189,11 @@ class UptimeMonitorModule extends AbstractModule {
     }
 
     public function run_weekly_report(): void {
-        if ( ! $this->option_enabled( 'uptime_monitor_enabled' ) || ! $this->option_enabled( 'uptime_monitor_weekly_report' ) ) {
+        if (
+            ! $this->option_enabled( 'uptime_monitor_enabled' )
+            || ! $this->option_enabled( 'uptime_monitor_weekly_report' )
+            || ! $this->tier()->can_access_external_monitoring()
+        ) {
             return;
         }
 

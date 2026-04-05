@@ -70,6 +70,14 @@ class AuditLogAjax {
 
     public function handle_export(): void {
         $this->cap();
+        if ( ! $this->plugin->license_tier->can_export_logs() ) {
+            \UltraguardPro\support\UpgradeManager::soft_gate_response(
+                'audit_log_retention',
+                __( 'export audit log records', 'ultraguard-security-suite' )
+            );
+            return;
+        }
+
         $table = $this->t( 'audit_logs' );
         if ( ! $table ) {
             AjaxResponseBuilder::make()

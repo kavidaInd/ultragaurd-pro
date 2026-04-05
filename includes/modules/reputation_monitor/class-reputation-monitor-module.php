@@ -23,11 +23,11 @@ class ReputationMonitorModule extends AbstractModule {
     }
 
     protected function requires_pro(): bool {
-        return true;
+        return false;
     }
 
     protected function allow_preview_mode(): bool {
-        return true;
+        return false;
     }
 
     public function boot(): void {
@@ -62,11 +62,11 @@ class ReputationMonitorModule extends AbstractModule {
         ( new ReputationMonitorDashboardContributor( $this->plugin ) )->register();
         add_action( 'ultraguard_after_enqueue_assets', [ $this, 'enqueue_assets' ] );
 
-        if ( ! $this->is_preview_mode() ) {
-            add_filter( 'cron_schedules', [ $this, 'register_cron_schedules' ] );
-            add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
-            add_action( 'ultraguard_reputation_check', [ $this, 'run_hourly_check' ] );
-            add_action( 'ultraguard_reputation_weekly_report', [ $this, 'send_weekly_report' ] );
+        add_filter( 'cron_schedules', [ $this, 'register_cron_schedules' ] );
+        add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
+        add_action( 'ultraguard_reputation_check', [ $this, 'run_hourly_check' ] );
+        add_action( 'ultraguard_reputation_weekly_report', [ $this, 'send_weekly_report' ] );
+        if ( $this->tier()->can_schedule_scans() ) {
             ( new ReputationMonitorNotifications( $this->plugin ) )->register();
             add_action( 'ultraguard_pro/reputation_monitor/check_complete', [ $this, 'handle_check_complete' ], 10, 1 );
         }
@@ -154,7 +154,7 @@ class ReputationMonitorModule extends AbstractModule {
         }
 
         $current = wp_get_schedule( $hook );
-        if ( ! $enabled ) {
+        if ( ! $enabled || ! $this->tier()->can_schedule_scans() ) {
             if ( $current ) {
                 wp_clear_scheduled_hook( $hook );
             }
@@ -179,7 +179,7 @@ class ReputationMonitorModule extends AbstractModule {
     }
 
     public function run_hourly_check(): void {
-        if ( ! $this->option_enabled( 'reputation_monitor_enabled' ) ) {
+        if ( ! $this->option_enabled( 'reputation_monitor_enabled' ) || ! $this->tier()->can_schedule_scans() ) {
             return;
         }
 
@@ -196,7 +196,11 @@ class ReputationMonitorModule extends AbstractModule {
     }
 
     public function send_weekly_report(): void {
-        if ( ! $this->option_enabled( 'reputation_monitor_enabled' ) || ! $this->option_enabled( 'reputation_monitor_weekly_report' ) ) {
+        if (
+            ! $this->option_enabled( 'reputation_monitor_enabled' )
+            || ! $this->option_enabled( 'reputation_monitor_weekly_report' )
+            || ! $this->tier()->can_schedule_scans()
+        ) {
             return;
         }
 

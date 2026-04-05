@@ -1566,9 +1566,9 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
                 );
                 ?>
                 <a href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" style="font-weight:600;color:#b45309;">
-                    <?php esc_html_e( 'Upgrade to Pro', 'ultraguard-security-suite' ); ?>
+                    <?php esc_html_e( 'Enable UltraGuard Cloud', 'ultraguard-security-suite' ); ?>
                 </a>
-                <?php esc_html_e( 'for real-time protection.', 'ultraguard-security-suite' ); ?>
+                <?php esc_html_e( 'for faster intelligence delivery.', 'ultraguard-security-suite' ); ?>
             </p>
             <button type="button" class="notice-dismiss ultraguard-notice-dismiss" data-notice="free-footer">
                 <span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'ultraguard-security-suite' ); ?></span>

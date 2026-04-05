@@ -225,7 +225,7 @@ tr:nth-child(even) td { background: #f9fafb; }
         $html .= '<div class="report-header-logo"><div class="shield">🛡</div></div>';
         $html .= '<div class="report-header-text">';
         $html .= '<h1>' . $title . '</h1>';
-        $html .= '<div class="subtitle">UltraGuard Pro Security Compliance Report &mdash; ' . esc_html( $org_name ) . '</div>';
+        $html .= '<div class="subtitle">UltraGuard Security Compliance Report &mdash; ' . esc_html( $org_name ) . '</div>';
         $html .= '</div></div>';
 
         // Meta block

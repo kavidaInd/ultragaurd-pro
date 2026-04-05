@@ -5,7 +5,7 @@
  * Security layers on EVERY handler:
  *   1. check_ajax_referer( NONCE, 'nonce' )  — CSRF
  *   2. current_user_can( 'manage_options' )   — privilege
- *   3. LicenseInfo::instance()->isPro()       — Pro license gate
+ *   3. Service-level checks for premium delivery UX and exports
  *
  * All actions use the shared nonce: 'ultraguard_admin_nonce'.
  * Action prefix: 'ultraguard_notif_' to avoid collisions.
@@ -19,9 +19,9 @@ namespace UltraguardPro\modules\notifications\ajax;
 use UltraguardPro\modules\core\ModuleAjaxSettingsTrait;
 
 use UltraguardPro\Plugin;
-use UltraguardPro\support\LicenseInfo;
 use UltraguardPro\modules\notifications\NotificationsDispatcher;
 use UltraguardPro\support\AjaxResponseBuilder;
+use UltraguardPro\support\UpgradeManager;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -96,15 +96,18 @@ class NotificationsAjax {
     public function handle_save_rule(): void {
         $this->verify();
 
+        $this->require_notification_rules_access( __( 'manage custom notification rules', 'ultraguard-security-suite' ) );
+
         $t       = $this->t( 'notification_rules' );
         $rule_id = absint( $_POST['rule_id'] ?? 0 );
 
         $channel = sanitize_key( wp_unslash( $_POST['channel'] ?? 'email'  ) );
 
-        // Free plan: only email channel is allowed
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() && $channel !== 'email' ) {
-            $this->require_pro_feature( 'slack_notifications', __( 'add Slack or webhook notification channels', 'ultraguard-security-suite' ) );
-            return;
+        if ( ! $this->plugin->license_tier->can_use_notification_integrations() && ! in_array( $channel, [ 'email', 'admin_notice' ], true ) ) {
+            UpgradeManager::soft_gate_response(
+                'slack_notifications',
+                __( 'send alerts to Slack or webhook destinations', 'ultraguard-security-suite' )
+            );
         }
 
         $data = [
@@ -150,6 +153,7 @@ class NotificationsAjax {
 
     public function handle_delete_rule(): void {
         $this->verify();
+        $this->require_notification_rules_access( __( 'delete custom notification rules', 'ultraguard-security-suite' ) );
         $id = absint( $_POST['rule_id'] ?? 0 );
         $t  = $this->t( 'notification_rules' );
         if ( $t && $t->delete( $id ) ) {
@@ -168,6 +172,7 @@ class NotificationsAjax {
 
     public function handle_toggle_rule(): void {
         $this->verify();
+        $this->require_notification_rules_access( __( 'toggle custom notification rules', 'ultraguard-security-suite' ) );
         $id   = absint( $_POST['rule_id'] ?? 0 );
         $t    = $this->t( 'notification_rules' );
         $rule = $t ? $t->get( $id ) : null;
@@ -194,6 +199,7 @@ class NotificationsAjax {
 
     public function handle_test_rule(): void {
         $this->verify();
+        $this->require_notification_rules_access( __( 'test custom notification rules', 'ultraguard-security-suite' ) );
         $rule_id = absint( $_POST['rule_id'] ?? 0 );
         $t       = $this->t( 'notification_rules' );
         $rule    = $t ? $t->get( $rule_id ) : null;
@@ -233,6 +239,7 @@ class NotificationsAjax {
 
     public function handle_bulk_toggle_rules(): void {
         $this->verify();
+        $this->require_notification_rules_access( __( 'bulk edit custom notification rules', 'ultraguard-security-suite' ) );
         $ids   = array_map( 'absint', (array) wp_unslash( $_POST['rule_ids'] ?? [] ) );
         $t     = $this->t( 'notification_rules' );
         $count = 0;
@@ -254,6 +261,7 @@ class NotificationsAjax {
 
     public function handle_bulk_delete_rules(): void {
         $this->verify();
+        $this->require_notification_rules_access( __( 'delete custom notification rules', 'ultraguard-security-suite' ) );
         $ids   = array_map( 'absint', (array) wp_unslash( $_POST['rule_ids'] ?? [] ) );
         $t     = $this->t( 'notification_rules' );
         $count = 0;
@@ -279,6 +287,7 @@ class NotificationsAjax {
 
     public function handle_save_channel(): void {
         $this->verify();
+        $this->require_notification_channels_access( __( 'save reusable delivery channels', 'ultraguard-security-suite' ) );
         $t  = $this->t( 'notification_channels' );
         $id = absint( $_POST['channel_id'] ?? 0 );
 
@@ -292,6 +301,13 @@ class NotificationsAjax {
 
         if ( empty( $data['name'] ) || empty( $data['address'] ) ) {
             AjaxResponseBuilder::make()->error( __( 'Name and address are required.', 'ultraguard-security-suite' ) )->addNotification( __( 'Name and address are required.', 'ultraguard-security-suite' ), 'error' )->send(); return;
+        }
+
+        if ( ! $this->plugin->license_tier->can_use_notification_integrations() && ! in_array( $data['channel_type'], [ 'email', 'admin_notice' ], true ) ) {
+            UpgradeManager::soft_gate_response(
+                'slack_notifications',
+                __( 'save Slack or webhook delivery channels', 'ultraguard-security-suite' )
+            );
         }
 
         if ( $id ) {
@@ -319,6 +335,7 @@ class NotificationsAjax {
 
     public function handle_delete_channel(): void {
         $this->verify();
+        $this->require_notification_channels_access( __( 'delete reusable delivery channels', 'ultraguard-security-suite' ) );
         $id = absint( $_POST['channel_id'] ?? 0 );
         $t  = $this->t( 'notification_channels' );
         if ( $t && $t->delete( $id ) ) {
@@ -337,6 +354,7 @@ class NotificationsAjax {
 
     public function handle_test_channel(): void {
         $this->verify();
+        $this->require_notification_channels_access( __( 'test reusable delivery channels', 'ultraguard-security-suite' ) );
         $id      = absint( $_POST['channel_id'] ?? 0 );
         $t       = $this->t( 'notification_channels' );
         $channel = $t ? $t->get( $id ) : null;
@@ -380,6 +398,12 @@ class NotificationsAjax {
 
     public function handle_export_log(): void {
         $this->verify();
+        if ( ! $this->plugin->license_tier->can_export_logs() ) {
+            UpgradeManager::soft_gate_response(
+                'notification_rules',
+                __( 'export the notification delivery log', 'ultraguard-security-suite' )
+            );
+        }
         $t   = $this->t( 'notification_log' );
         $csv = $t ? $t->export_to_csv(
             [],
@@ -517,6 +541,21 @@ class NotificationsAjax {
         $this->verify();
 
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), $this->field_schema() );
+
+        if ( ! $this->plugin->license_tier->can_use_notification_integrations() ) {
+            $data['notifications_webhook_enabled'] = false;
+            $data['notifications_slack_enabled']   = false;
+            $data['notifications_webhook_url']     = '';
+            $data['notifications_webhook_secret']  = '';
+            $data['notifications_slack_webhook']   = '';
+        }
+
+        if ( ! $this->plugin->license_tier->can_use_notification_digest_controls() ) {
+            $data['notifications_digest_mode']      = false;
+            $data['notifications_digest_frequency'] = 'daily';
+            $data['notifications_global_cooldown']  = 0;
+        }
+
         $ok   = $this->plugin->settings->save_module_settings( 'notifications', $data );
 
         if ( ! $ok ) {
@@ -544,6 +583,13 @@ class NotificationsAjax {
         $channel   = sanitize_key( wp_unslash( $_POST['channel']   ?? 'email'  ) );
         $recipient = sanitize_text_field( wp_unslash( $_POST['recipient'] ?? get_option( 'admin_email' ) ) );
 
+        if ( ! $this->plugin->license_tier->can_use_notification_integrations() && ! in_array( $channel, [ 'email', 'admin_notice' ], true ) ) {
+            UpgradeManager::soft_gate_response(
+                'slack_notifications',
+                __( 'send test notifications to Slack or webhook destinations', 'ultraguard-security-suite' )
+            );
+        }
+
         $sent = $this->dispatcher()->send_test( $channel, $recipient );
 
         if ( $sent ) {
@@ -563,6 +609,12 @@ class NotificationsAjax {
 
     public function handle_send_digest_now(): void {
         $this->verify();
+        if ( ! $this->plugin->license_tier->can_use_notification_digest_controls() ) {
+            UpgradeManager::soft_gate_response(
+                'slack_notifications',
+                __( 'dispatch notification digests manually', 'ultraguard-security-suite' )
+            );
+        }
         do_action( 'ultraguard_notifications_digest' );
         AjaxResponseBuilder::make()
             ->success( __( 'Digest email dispatch triggered.', 'ultraguard-security-suite' ) )
@@ -586,12 +638,22 @@ class NotificationsAjax {
                 ->permissionError( __( 'Permission denied.', 'ultraguard-security-suite' ) )
                 ->send( 403 );
         }
-        if ( ! LicenseInfo::instance()->isPro() ) {
-            \UltraguardPro\support\UpgradeManager::soft_gate_response(
-                'notification_rules',
-                __( 'manage custom notification rules', 'ultraguard-security-suite' )
-            );
+    }
+
+    private function require_notification_rules_access( string $action_description ): void {
+        if ( $this->plugin->license_tier->can_manage_notification_rules() ) {
+            return;
         }
+
+        UpgradeManager::soft_gate_response( 'notification_rules', $action_description );
+    }
+
+    private function require_notification_channels_access( string $action_description ): void {
+        if ( $this->plugin->license_tier->can_manage_notification_channels() ) {
+            return;
+        }
+
+        UpgradeManager::soft_gate_response( 'notification_channels', $action_description );
     }
 
     /**

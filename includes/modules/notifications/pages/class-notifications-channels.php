@@ -27,13 +27,14 @@ class NotificationsChannels extends BasePage {
     public function get_scheme( $context ): array {
         $db    = $this->plugin->modules->get_db_tables();
         $ch_t  = $db ? $db->get_table( 'notification_channels' ) : null;
+        $can_manage_channels = $this->plugin->license_tier->can_manage_notification_channels();
 
         $total  = $ch_t ? $ch_t->count()                       : 0;
         $active = $ch_t ? $ch_t->count( [ 'is_active' => 1 ] ) : 0;
         $nonce  = $this->create_nonce( 'ultraguard_admin_nonce' );
 
         $rows = $ch_t ? $ch_t->get_by( [], 200, 'name', 'ASC' ) : [];
-        $data = $this->build_channels_table_data( $rows );
+        $data = $this->build_channels_table_data( $rows, $can_manage_channels );
 
         return apply_filters( 'ultraguard_notifications_channels_scheme', [
             'type'      => 'page',
@@ -50,14 +51,15 @@ class NotificationsChannels extends BasePage {
                     'badge_type' => $active > 0 ? 'success' : 'secondary',
                 ],
                 'actions' => [
-                    $this->create_url_button( __( 'Add Channel', 'ultraguard-security-suite' ), '#channel-form', 'primary', 'dashicons-plus-alt' ),
+                    $can_manage_channels
+                        ? $this->create_url_button( __( 'Add Channel', 'ultraguard-security-suite' ), '#channel-form', 'primary', 'dashicons-plus-alt' )
+                        : $this->create_url_button( __( 'Enable Cloud Plan', 'ultraguard-security-suite' ), UpgradeManager::upgrade_page_url(), 'primary', 'dashicons-cloud' ),
                 ],
             ],
 
             'data' => [
-                // ── Contextual Pro nudge (free users only) ────────
-                ...( UpgradeManager::should_show_nudge()
-                    ? [ UpgradeManager::inline_hint( 'notification_channels', __( 'Save reusable Slack, webhook, and email destinations used across all your rules.', 'ultraguard-security-suite' ) ) ]
+                ...( ! $can_manage_channels
+                    ? [ UpgradeManager::inline_hint( 'notification_channels', __( 'Free sites deliver alerts to the admin email. UltraGuard Cloud plans add reusable Slack, webhook, and team inbox targets.', 'ultraguard-security-suite' ) ) ]
                     : [] ),
 
 
@@ -95,7 +97,7 @@ class NotificationsChannels extends BasePage {
                 ],
 
                 // Add channel form
-                [
+                $can_manage_channels ? [
                     'type'  => 'card',
                     'id'    => 'channel-form',
                     'title' => __( 'Add Delivery Channel', 'ultraguard-security-suite' ),
@@ -124,7 +126,7 @@ class NotificationsChannels extends BasePage {
                             $this->create_ajax_button( __( 'Save Channel', 'ultraguard-security-suite' ), 'ultraguard_notif_save_channel', [], 'primary', 'dashicons-saved' ),
                         ],
                     ],
-                ],
+                ] : UpgradeManager::teaser_card( 'notification_channels' ),
 
                 // Info card
                 [
@@ -154,7 +156,7 @@ class NotificationsChannels extends BasePage {
      * @param  array $rows
      * @return array
      */
-    private function build_channels_table_data( array $rows ): array {
+    private function build_channels_table_data( array $rows, bool $can_manage_channels ): array {
         $data         = [];
         $nonce        = $this->create_nonce();
         $channel_opts = [
@@ -224,15 +226,21 @@ class NotificationsChannels extends BasePage {
                     'content' => $active ? __( 'Active', 'ultraguard-security-suite' ) : __( 'Inactive', 'ultraguard-security-suite' ),
                     'class'   => $active ? 'success' : 'secondary',
                 ],
-                'actions' => $this->row_actions( [
-                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-visibility', 'button_style' => 'secondary', 'title' => __( 'View details',   'ultraguard-security-suite' ), 'modal' => $view_modal ],
-                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-edit',       'button_style' => 'primary',   'title' => __( 'Edit channel',   'ultraguard-security-suite' ), 'modal' => $edit_modal ],
-                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-email-alt',  'button_style' => 'secondary', 'title' => __( 'Send test',      'ultraguard-security-suite' ),
-                      'ajax' => [ 'action' => 'ultraguard_notif_test_channel', 'nonce' => $nonce, 'data' => [ 'channel_id' => $id ] ] ],
-                    [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-trash',      'button_style' => 'danger',    'title' => __( 'Delete channel', 'ultraguard-security-suite' ),
-                      /* translators: %s: string */
-                      'ajax' => [ 'action' => 'ultraguard_notif_delete_channel', 'nonce' => $nonce, 'data' => [ 'channel_id' => $id ], 'confirm' => sprintf( __( 'Delete channel "%s"?', 'ultraguard-security-suite' ), esc_js( $r['name'] ?? '' ) ) ] ],
-                ] ),
+                'actions' => $this->row_actions(
+                    $can_manage_channels
+                        ? [
+                            [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-visibility', 'button_style' => 'secondary', 'title' => __( 'View details',   'ultraguard-security-suite' ), 'modal' => $view_modal ],
+                            [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-edit',       'button_style' => 'primary',   'title' => __( 'Edit channel',   'ultraguard-security-suite' ), 'modal' => $edit_modal ],
+                            [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-email-alt',  'button_style' => 'secondary', 'title' => __( 'Send test',      'ultraguard-security-suite' ),
+                              'ajax' => [ 'action' => 'ultraguard_notif_test_channel', 'nonce' => $nonce, 'data' => [ 'channel_id' => $id ] ] ],
+                            [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-trash',      'button_style' => 'danger',    'title' => __( 'Delete channel', 'ultraguard-security-suite' ),
+                              /* translators: %s: string */
+                              'ajax' => [ 'action' => 'ultraguard_notif_delete_channel', 'nonce' => $nonce, 'data' => [ 'channel_id' => $id ], 'confirm' => sprintf( __( 'Delete channel "%s"?', 'ultraguard-security-suite' ), esc_js( $r['name'] ?? '' ) ) ] ],
+                        ]
+                        : [
+                            [ 'type' => 'button', 'text' => '', 'icon' => 'dashicons-visibility', 'button_style' => 'secondary', 'title' => __( 'View details', 'ultraguard-security-suite' ), 'modal' => $view_modal ],
+                        ]
+                ),
             ];
         }
         return $data;

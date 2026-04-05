@@ -1141,7 +1141,7 @@ final class LicenseInfo {
      * @return bool
      */
     public function isPro(): bool {
-        return true;
+        return (bool) ( $this->getStatus()['is_pro'] ?? false );
     }
 
     /**
@@ -1150,7 +1150,32 @@ final class LicenseInfo {
      * @return bool
      */
     public function isAgency(): bool {
-        return true;
+        $status = $this->getStatus();
+        $plan   = strtolower(
+            (string) (
+                $status['plan']
+                ?? $status['data']['plan']
+                ?? $status['data']['plan_name']
+                ?? $status['data']['tier']
+                ?? $status['data']['license_type']
+                ?? ''
+            )
+        );
+
+        if ( false !== strpos( $plan, 'agency' ) ) {
+            return true;
+        }
+
+        $subscriber_plan = strtolower(
+            (string) (
+                $status['subscriber']['plan']
+                ?? $status['subscriber']['account_type']
+                ?? $status['subscriber']['tier']
+                ?? ''
+            )
+        );
+
+        return false !== strpos( $subscriber_plan, 'agency' );
     }
 
     /**
@@ -1159,7 +1184,7 @@ final class LicenseInfo {
      * @return bool
      */
     public function isValid(): bool {
-        return true;
+        return (bool) ( $this->getStatus()['is_valid'] ?? false );
     }
 
     /**
@@ -1168,7 +1193,7 @@ final class LicenseInfo {
      * @return int
      */
     public function getUpdateDelay(): int {
-        return 0;
+        return max( 0, (int) ( $this->getStatus()['update_delay'] ?? self::FREE_UPDATE_DELAY ) );
     }
 
     /**
@@ -2354,22 +2379,50 @@ final class LicenseInfo {
         if ( '' === trim( $license_key ) ) {
             $subscriber = get_option( self::OPTION_SUBSCRIBER, [] );
             $messages   = get_option( self::OPTION_MESSAGES, [] );
+            $data       = is_array( $data ) ? $data : [];
+            $status     = strtolower( (string) ( $cached_status ?: ( $data['status'] ?? 'free' ) ) );
+            $plan       = strtolower( (string) ( $data['plan'] ?? $data['plan_name'] ?? $data['tier'] ?? $data['license_type'] ?? 'free' ) );
+            $free_plans = [ 'free', 'community', 'starter', 'basic', 'local_free' ];
+
+            $data_is_pro = null;
+            if ( isset( $data['is_pro'] ) ) {
+                $data_is_pro = filter_var( $data['is_pro'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE );
+            }
+
+            $free_delay_days = isset( $data['free_delay_days'] ) ? max( 0, (int) $data['free_delay_days'] ) : self::FREE_UPDATE_DELAY;
+            $has_remote_state = ! empty( $subscriber )
+                || ! empty( $messages )
+                || '' !== (string) ( $data['transport_key'] ?? '' )
+                || '' !== (string) ( $data['cloud_subscription_id'] ?? '' )
+                || '' !== (string) ( $data['subscriber_id'] ?? '' );
+
+            $invalid_statuses = [ 'invalid', 'inactive', 'expired', 'revoked', 'cancelled', 'canceled', 'suspended' ];
+            $is_valid         = $has_remote_state && ! in_array( $status, $invalid_statuses, true );
+
+            if ( null !== $data_is_pro ) {
+                $is_pro = $data_is_pro && $is_valid;
+            } else {
+                $is_pro = $is_valid && 0 === $free_delay_days && ! in_array( $plan, $free_plans, true );
+            }
+
+            $normalized_status = $is_valid ? ( $status ?: 'active' ) : 'free';
+            $normalized_plan   = $is_pro ? ( $plan ?: 'pro' ) : ( $plan ?: 'free' );
 
             return [
-                'status'       => 'valid',
-                'plan'         => 'pro',
-                'is_pro'       => true,
-                'is_valid'     => true,
+                'status'       => $normalized_status,
+                'plan'         => $normalized_plan,
+                'is_pro'       => $is_pro,
+                'is_valid'     => $is_valid,
                 'license_key'  => '',
                 'email'        => $email,
                 'expires_at'   => '',
                 'manage_url'   => '',
                 'upgrade_url'  => '',
-                'data'         => is_array( $data ) ? $data : [],
+                'data'         => $data,
                 'subscriber'   => is_array( $subscriber ) ? $subscriber : [],
                 'messages'     => is_array( $messages ) ? $messages : [],
-                'free_layout'  => [],
-                'update_delay' => 0,
+                'free_layout'  => is_array( $data['free_layout'] ?? null ) ? $data['free_layout'] : [],
+                'update_delay' => $is_pro ? 0 : $free_delay_days,
             ];
         }
 

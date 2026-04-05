@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
+use UltraguardPro\support\LicenseInfo;
 use UltraguardPro\support\ServerCommunication;
 
 abstract class ServerIntelligencePage extends BasePage {
@@ -32,6 +33,8 @@ abstract class ServerIntelligencePage extends BasePage {
             'vulndb'     => __( 'Vulnerability DB', 'ultraguard-security-suite' ),
             'fw_rules'   => __( 'Firewall Rules', 'ultraguard-security-suite' ),
             'htaccess'   => __( '.htaccess Templates', 'ultraguard-security-suite' ),
+            'db_patterns' => __( 'Database Threat Patterns', 'ultraguard-security-suite' ),
+            'cloud_scan_hashes' => __( 'Cloud Scan Hashes', 'ultraguard-security-suite' ),
         ];
     }
 
@@ -226,53 +229,35 @@ __( '                        %1$dh %2$dm', 'ultraguard-security-suite' ),
     }
 
     protected function build_tier_card( bool $is_pro, int $last_pull ): array {
+        $status      = LicenseInfo::instance()->getStatus();
+        $subscriber  = is_array( $status['subscriber'] ?? null ) ? $status['subscriber'] : [];
+        $connected   = ! empty( $subscriber ) || ! empty( $status['is_valid'] );
+        $status_text = $connected
+            ? __( 'Cloud connection healthy', 'ultraguard-security-suite' )
+            : __( 'Waiting for cloud registration', 'ultraguard-security-suite' );
+        $status_type = $connected ? 'success' : 'warning';
         /* translators: %s: string */
-        $last_str = $last_pull ? sprintf( __( 'Last pull: %s ago', 'ultraguard-security-suite' ), human_time_diff( $last_pull ) ) : __( 'Never synced', 'ultraguard-security-suite' );
-
-        if ( $is_pro ) {
-            return [
-                'type'  => 'card',
-                'title' => __( 'Pro - Immediate Sync', 'ultraguard-security-suite' ),
-                'icon'  => 'dashicons-awards',
-                'data'  => [
-                    [ 'type' => 'alert-box', 'alert_type' => 'success', 'title' => __( 'Pro license active', 'ultraguard-security-suite' ), 'message' => $last_str ],
-                    [
-                        'type'  => 'list',
-                        'items' => [
-                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Threat IP blacklist: hourly', 'ultraguard-security-suite' ) ],
-                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Malware signatures: 0-day', 'ultraguard-security-suite' ) ],
-                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Vulnerability DB: 0-day', 'ultraguard-security-suite' ) ],
-                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Cloud firewall rules: instant', 'ultraguard-security-suite' ) ],
-                            [ 'icon' => 'dashicons-yes', 'text' => __( 'Push events: real-time', 'ultraguard-security-suite' ) ],
-                        ],
-                    ],
-                ],
-            ];
-        }
+        $last_str = $last_pull ? sprintf( __( 'Last pull: %s ago', 'ultraguard-security-suite' ), human_time_diff( $last_pull ) ) : __( 'No pull has completed yet.', 'ultraguard-security-suite' );
 
         return [
             'type'  => 'card',
-            'title' => __( 'Free — 24-Hour Delay', 'ultraguard-security-suite' ),
-            'icon'  => 'dashicons-clock',
+            'title' => __( 'Cloud Service Status', 'ultraguard-security-suite' ),
+            'icon'  => 'dashicons-cloud',
             'data'  => [
-                [ 'type' => 'alert-box', 'alert_type' => 'warning', 'title' => __( 'Pull updates delivered within 24 hours', 'ultraguard-security-suite' ), 'message' => $last_str ],
+                [
+                    'type'       => 'alert-box',
+                    'alert_type' => $status_type,
+                    'title'      => $status_text,
+                    'message'    => $last_str,
+                ],
                 [
                     'type'  => 'list',
                     'items' => [
-                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Push events: real-time', 'ultraguard-security-suite' ) ],
-                        [ 'icon' => 'dashicons-clock', 'text' => __( 'Threat blacklist: within 24h', 'ultraguard-security-suite' ) ],
-                        [ 'icon' => 'dashicons-clock', 'text' => __( 'Malware signatures: within 24h', 'ultraguard-security-suite' ) ],
-                        [ 'icon' => 'dashicons-clock', 'text' => __( 'Vulnerability DB: within 24h', 'ultraguard-security-suite' ) ],
-                        [ 'icon' => 'dashicons-clock', 'text' => __( 'Firewall rules: within 24h', 'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Security events are queued locally and pushed to ultraguard.net.', 'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-yes', 'text' => __( 'Threat feeds, signatures, rules, and templates are fetched from the cloud service.', 'ultraguard-security-suite' ) ],
+                        [ 'icon' => $is_pro ? 'dashicons-yes' : 'dashicons-clock', 'text' => $is_pro ? __( 'This site is on the immediate-sync service profile.', 'ultraguard-security-suite' ) : __( 'This site is on a delayed-sync service profile.', 'ultraguard-security-suite' ) ],
+                        [ 'icon' => 'dashicons-admin-links', 'text' => __( 'Use Test Connection and Test Push to verify the full round trip.', 'ultraguard-security-suite' ) ],
                     ],
-                ],
-                [
-                    'type'         => 'button',
-                    'text'         => __( 'Upgrade to Pro', 'ultraguard-security-suite' ),
-                    'button_style' => 'primary',
-                    'icon'         => 'dashicons-awards',
-                                    'url'          => 'https://ultraguard.net/pricing',
-                    'target'       => '_blank',
                 ],
             ],
         ];

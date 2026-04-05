@@ -119,42 +119,6 @@ class AntivirusAjax {
     public function handle_start_scan(): void {
         $this->verify();
 
-        // Free plan: enforce 48-hour cooldown between manual scans
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            $last_scan = (int) get_option( 'ultraguard_av_last_manual_scan', 0 );
-            $cooldown  = 48 * HOUR_IN_SECONDS;
-            if ( $last_scan && ( time() - $last_scan ) < $cooldown ) {
-                $next_available = $last_scan + $cooldown;
-                $diff           = $next_available - time();
-                $hours          = (int) floor( $diff / HOUR_IN_SECONDS );
-                $minutes        = (int) floor( ( $diff % HOUR_IN_SECONDS ) / MINUTE_IN_SECONDS );
-                $time_str       = $hours > 0
-                    /* translators: %1$d: integer, %2$d: integer */
-                    ? sprintf( __( '%1$dh %2$dm', 'ultraguard-security-suite' ), $hours, $minutes )
-                    /* translators: %d: integer */
-                    : sprintf( __( '%dm', 'ultraguard-security-suite' ), $minutes );
-
-                \UltraguardPro\support\AjaxResponseBuilder::make()
-                    ->error( sprintf(
-                        /* translators: Placeholder values are inserted into this string. */
-                        __( 'Free plan scans are limited to once every 48 hours. Next scan available in: %s. Upgrade to Pro for unlimited scheduled scans.', 'ultraguard-security-suite' ),
-                        $time_str
-                    ), 'scan_cooldown' )
-                    ->addNotification(
-                        /* translators: %s: string */
-                        sprintf( __( 'Next scan available in %s. Upgrade to Pro to scan anytime.', 'ultraguard-security-suite' ), $time_str ),
-                        'warning',
-                        8000
-                    )
-                    ->addData( 'upgrade_url', \UltraguardPro\support\UpgradeManager::upgrade_page_url() )
-                    ->addData( 'next_scan_in_seconds', $diff )
-                    ->send( 429 );
-                return;
-            }
-            // Record this scan attempt so the cooldown can be enforced going forward
-            update_option( 'ultraguard_av_last_manual_scan', time(), false );
-        }
-
         $scan_type   = sanitize_key( wp_unslash( $_POST['scan_type']   ?? 'quick'  ) );
         $custom_path = isset( $_POST['custom_path'] )
             ? sanitize_text_field( wp_unslash( $_POST['custom_path'] ) )
@@ -1102,22 +1066,13 @@ class AntivirusAjax {
     // ── Section A: Malware Cleaner ─────────────────────────────────────────────
 
     /**
-     * Clean & Restore a quarantined file using MalwareCleaner (Pro only).
+     * Clean & restore a quarantined file using MalwareCleaner.
      *
      * POST params:
      *   quarantine_id  int   Required. Row ID in ultraguard_quarantine.
      */
     public function handle_clean_file(): void {
         $this->verify();
-
-        // Pro gate — soft push instead of hard wall
-        if ( ! \UltraguardPro\support\LicenseInfo::instance()->isPro() ) {
-            \UltraguardPro\support\UpgradeManager::soft_gate_response(
-                'file_quarantine',
-                __( 'clean a quarantined file', 'ultraguard-security-suite' )
-            );
-            return;
-        }
 
         $quarantine_id = absint( $_POST['quarantine_id'] ?? 0 );
 

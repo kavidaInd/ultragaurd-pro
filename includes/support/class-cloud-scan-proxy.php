@@ -81,7 +81,7 @@ class CloudScanProxy {
      * @return array  Result shape (see UNKNOWN_RESULT for fields).
      */
     public function scan_file( string $path, string $threat_type = 'unknown', string $scan_id = '' ): array {
-        if ( ! LicenseInfo::instance()->isPro() ) {
+        if ( ! $this->plugin->license_tier->can_access_cloud_scan() ) {
             return array_merge( self::UNKNOWN_RESULT, [ 'source' => 'tier_restricted' ] );
         }
 
@@ -158,7 +158,7 @@ class CloudScanProxy {
             'used'       => (int) ( $quota_data['used'] ?? 0 ),
             'limit'      => self::DAILY_QUOTA,
             'resets_at'  => $midnight_utc,
-            'is_pro'     => LicenseInfo::instance()->isPro(),
+            'is_pro'     => $this->plugin->license_tier->can_access_cloud_scan(),
         ];
     }
 
