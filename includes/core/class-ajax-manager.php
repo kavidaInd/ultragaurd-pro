@@ -455,6 +455,7 @@ class AjaxManager {
 
         if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
+            return;
         }
 
         $options = isset( $_POST['options'] ) ? wp_unslash( $_POST['options'] ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above; array is sanitized field-by-field below.
@@ -512,6 +513,7 @@ class AjaxManager {
 
         if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
+            return;
         }
 
         $source  = isset( $_POST['source'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['source'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and values are sanitized through sanitize_array().
@@ -545,6 +547,7 @@ class AjaxManager {
 
         if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
+            return;
         }
 
         $widget_id = isset( $_POST['widget_id'] ) ? sanitize_key( wp_unslash( $_POST['widget_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
@@ -586,6 +589,11 @@ class AjaxManager {
     public function handle_validate_field() {
         $this->verify_nonce( 'ultraguard_validate_field' );
 
+        if ( ! $this->current_user_can_manage() ) {
+            $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
+            return;
+        }
+
         $field = isset( $_POST['field'] ) ? sanitize_key( wp_unslash( $_POST['field'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
         $value = isset( $_POST['value'] ) ? $this->sanitize_validation_value( wp_unslash( $_POST['value'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and value is sanitized by sanitize_validation_value().
         $rules = isset( $_POST['rules'] ) ? $this->sanitize_array( (array) wp_unslash( $_POST['rules'] ) ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above and values are sanitized through sanitize_array().
@@ -622,6 +630,7 @@ class AjaxManager {
 
         if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
+            return;
         }
 
         $query = isset( $_POST['query'] ) ? sanitize_text_field( wp_unslash( $_POST['query'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
@@ -671,6 +680,7 @@ class AjaxManager {
 
         if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
+            return;
         }
 
         $action = isset( $_POST['bulk_action'] ) ? sanitize_key( wp_unslash( $_POST['bulk_action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
@@ -1225,6 +1235,7 @@ class AjaxManager {
 
         if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
+            return;
         }
 
         $widget_id = isset( $_POST['widget_id'] ) ? sanitize_key( wp_unslash( $_POST['widget_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
@@ -1265,6 +1276,7 @@ class AjaxManager {
 
         if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
+            return;
         }
 
         $export_type = isset( $_POST['export_type'] ) ? sanitize_key( wp_unslash( $_POST['export_type'] ) ) : 'settings'; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
@@ -1329,14 +1341,23 @@ class AjaxManager {
 
         if ( ! $this->current_user_can_manage() ) {
             $this->send_error( esc_html__( 'Insufficient permissions', 'ultraguard-security-suite' ) );
+            return;
         }
 
         $import_data = null;
 
         // Accept JSON payload in POST body
         if ( ! empty( $_POST['import_data'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
-            $raw = wp_unslash( $_POST['import_data'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above; JSON payload is decoded and validated immediately after.
+            $raw = sanitize_text_field( wp_unslash( $_POST['import_data'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
             $import_data = json_decode( $raw, true );
+            // Sanitize decoded values recursively before use.
+            if ( is_array( $import_data ) ) {
+                array_walk_recursive( $import_data, function( &$val ) {
+                    if ( is_string( $val ) ) {
+                        $val = sanitize_text_field( $val );
+                    }
+                } );
+            }
         }
 
         // Or accept uploaded JSON file
@@ -1350,6 +1371,14 @@ class AjaxManager {
                 }
                 $contents    = file_get_contents( $tmp );
                 $import_data = json_decode( $contents, true );
+                // Sanitize decoded values recursively (same as POST path).
+                if ( is_array( $import_data ) ) {
+                    array_walk_recursive( $import_data, function( &$val ) {
+                        if ( is_string( $val ) ) {
+                            $val = sanitize_text_field( $val );
+                        }
+                    } );
+                }
             }
         }
 

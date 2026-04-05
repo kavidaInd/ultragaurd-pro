@@ -790,17 +790,18 @@ class ChartRenderer extends BaseRenderer {
         // Inject spin-animation CSS once for the gathering overlay
         if ( ! self::$gathering_css_injected ) {
             self::$gathering_css_injected = true;
-            add_action( 'admin_head', function() {
-                echo '<style id="ultraguard-gathering-anim">'
-                    . '@keyframes ultraguard-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}'
+            add_action( 'admin_enqueue_scripts', function() {
+                wp_add_inline_style(
+                    'ultraguard-admin-base',
+                    '@keyframes ultraguard-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}'
                     . '.ultraguard-chart-gathering .dashicons,'
                     . '.ultraguard-gathering-empty .dashicons,'
                     . '.ultraguard-spin-icon{'
                     . 'animation:ultraguard-spin 1.5s linear infinite;}'
                     . '.ultraguard-gathering-empty{'
                     . 'border:1px dashed #e2e8f0;border-radius:8px;background:rgba(0,0,0,.02);}'
-                    . '</style>';
-            }, 99 );
+                );
+            } );
         }
         // Return early if already enqueued for this request
         if ( self::$chart_assets_enqueued ) {
@@ -863,61 +864,35 @@ class ChartRenderer extends BaseRenderer {
     public function output_chart_init_script() {
         if ( ! wp_script_is( 'chart-js', 'enqueued' ) ) {
             return;
-        }?>
-        <script>
-        (function($) {
-            'use strict';
-
-            var ultraguardChartInitialized = false;
-
-            function initializeCharts() {
-                if (ultraguardChartInitialized || typeof Chart === 'undefined') {
-                    return;
+        }
+        static $done = false;
+        if ( $done ) { return; }
+        $done = true;
+        wp_add_inline_script(
+            'chart-js',
+            '(function($) {
+                "use strict";
+                var ultraguardChartInitialized = false;
+                function initializeCharts() {
+                    if (ultraguardChartInitialized || typeof Chart === "undefined") { return; }
+                    $(".ultraguard-chart-container canvas").each(function() {
+                        var canvas = this;
+                        var configData = $(canvas).data("config");
+                        if (!canvas || !configData) { return; }
+                        var config = typeof configData === "string" ? JSON.parse(configData) : configData;
+                        var existingChart = Chart.getChart(canvas);
+                        if (existingChart) { existingChart.destroy(); }
+                        try { new Chart(canvas, config); } catch (error) { console.error("Chart initialization error:", error); }
+                    });
+                    ultraguardChartInitialized = true;
                 }
-
-                $('.ultraguard-chart-container canvas').each(function() {
-                    var canvas = this;
-                    var configData = $(canvas).data('config');
-
-                    if (!canvas || !configData) {
-                        return;
-                    }
-
-                    var config = typeof configData === 'string' ?
-                        JSON.parse(configData) : configData;
-
-                    var existingChart = Chart.getChart(canvas);
-                    if (existingChart) {
-                        existingChart.destroy();
-                    }
-
-                    try {
-                        new Chart(canvas, config);
-                    } catch (error) {
-                        console.error('Chart initialization error:', error);
-                    }
+                $(function() {
+                    if (typeof Chart !== "undefined") { initializeCharts(); }
+                    else { $(document).on("chartjs:loaded", initializeCharts); }
                 });
-
-                ultraguardChartInitialized = true;
-            }
-
-            // Initialize on DOM ready
-            $(function() {
-                if (typeof Chart !== 'undefined') {
-                    initializeCharts();
-                } else {
-                    $(document).on('chartjs:loaded', initializeCharts);
-                }
-            });
-
-            // Reinitialize on dynamic content changes
-            $(document).on('ultraguard:dynamic:content:loaded', function() {
-                setTimeout(initializeCharts, 100);
-            });
-
-        })(jQuery);
-        </script>
-        <?php
+                $(document).on("ultraguard:dynamic:content:loaded", function() { setTimeout(initializeCharts, 100); });
+            })(jQuery);'
+        );
     }
 
     /**

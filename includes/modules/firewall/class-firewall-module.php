@@ -1240,7 +1240,7 @@ class FirewallModule extends AbstractModule {
      * @return bool  True = skip all firewall checks.
      */
     private function is_safe_admin_request(): bool {
-        $script = wp_normalize_path( wp_unslash( $_SERVER['SCRIPT_FILENAME'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Script filename is unslashed and normalized before comparison.
+        $script = wp_normalize_path( sanitize_text_field( wp_unslash( (string) ( $_SERVER['SCRIPT_FILENAME'] ?? '' ) ) ) );
         $admin  = wp_normalize_path( ABSPATH . 'wp-admin/' );
 
         // Tier 1: script lives inside wp-admin (unconditional)

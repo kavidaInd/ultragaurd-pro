@@ -219,7 +219,7 @@ class TwoFactorModule extends AbstractModule {
         $module_url = plugin_dir_url( __FILE__ );
         $version    = defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0.0';
 
-        wp_enqueue_style( 'ultraguard-two-factor-page', $module_url . 'assets/css/two-factor-page.css', [ 'admin-base', 'admin-components' ], $version );
+        wp_enqueue_style( 'ultraguard-two-factor-page', $module_url . 'assets/css/two-factor-page.css', [ 'ultraguard-admin-base', 'ultraguard-admin-components' ], $version );
         wp_enqueue_script( 'ultraguard-two-factor-page', $module_url . 'assets/js/two-factor-page.js', [ 'jquery', 'ultraguard-core', 'ultraguard-managers' ], $version, true );
 
         wp_localize_script( 'ultraguard-two-factor-page', 'ultraguardTwoFactor', [

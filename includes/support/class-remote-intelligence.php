@@ -45,6 +45,8 @@
 
 namespace UltraguardPro\support;
 
+use UltraguardPro\support\LicenseInfo;
+
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class RemoteIntelligence {
@@ -85,6 +87,26 @@ class RemoteIntelligence {
             'file'          => 'country-codes.json',
             'endpoint'      => '/intelligence/country-codes',
             'payload_key'   => 'countries',
+            'compare_param' => 'current_version',
+        ],
+        // ── New data types ────────────────────────────────────────────────────
+        'db-malware-patterns' => [
+            'file'          => 'db-malware-patterns.json',
+            'endpoint'      => '/intelligence/db-patterns',
+            'payload_key'   => 'patterns',
+            'compare_param' => 'current_version',
+        ],
+        'cloud-scan-hashes' => [
+            'file'          => null,      // No local fallback — Pro only
+            'endpoint'      => '/intelligence/scan-hashes',
+            'payload_key'   => 'hashes',
+            'compare_param' => 'current_version',
+            'pro_only'      => true,
+        ],
+        'woo-skimmer-patterns' => [
+            'file'          => 'woo-skimmer-patterns.json',
+            'endpoint'      => '/intelligence/woo-skimmer',
+            'payload_key'   => 'patterns',
             'compare_param' => 'current_version',
         ],
     ];
@@ -136,6 +158,18 @@ class RemoteIntelligence {
     public function fetch( string $type, string $since = '', bool $force = false ): array {
         if ( ! isset( self::DATA_TYPES[ $type ] ) ) {
             return $this->error_result( "Unknown data type: {$type}" );
+        }
+
+        // ── Tier restriction check ─────────────────────────────────────────────
+        $config = self::DATA_TYPES[ $type ];
+        if ( ! empty( $config['pro_only'] ) && ! LicenseInfo::instance()->isPro() ) {
+            $result = $this->error_result( "Pro license required for data type: {$type}" );
+            $result['source'] = 'tier_restricted';
+
+            // Log for the Server Intelligence admin page
+            $this->record_tier_restriction( $type );
+
+            return $result;
         }
 
         // ── 1. Transient cache ─────────────────────────────────────────────────
@@ -204,6 +238,80 @@ class RemoteIntelligence {
             $results[ $type ] = $this->fetch( $type, '', $force );
         }
         return $results;
+    }
+
+    /**
+     * Fetch a data type with automatic local-JSON fallback on tier restriction.
+     *
+     * 1. Attempts `fetch($type)` normally.
+     * 2. On `tier_restricted` result: returns bundled local JSON (or empty array
+     *    when no local file exists — e.g. `cloud-scan-hashes`).
+     * 3. On remote failure: returns bundled local JSON (existing behaviour).
+     * 4. Logs the tier restriction for the Server Intelligence admin page.
+     *
+     * @param  string $type  One of the DATA_TYPES keys.
+     * @return array  Same shape as fetch().
+     */
+    public function fetch_with_tier_fallback( string $type ): array {
+        $result = $this->fetch( $type );
+
+        if ( ( $result['source'] ?? '' ) === 'tier_restricted' ) {
+            $this->log( "fetch_with_tier_fallback({$type}): Pro required, using local fallback." );
+            $local = $this->read_local( $type );
+            // If no local file exists for a Pro-only type, return empty gracefully
+            if ( 'error' === ( $local['source'] ?? '' ) ) {
+                return [
+                    'data'       => [],
+                    'source'     => 'tier_restricted',
+                    'version'    => '',
+                    'up_to_date' => false,
+                    'error'      => 'Pro license required; no local fallback available.',
+                ];
+            }
+            return $local;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Return freshness and tier metadata for every registered data type.
+     * Consumed by the Server Intelligence admin page and the cloud dashboard API.
+     *
+     * @return array<string, array{
+     *   source: 'remote'|'local'|'cache'|'tier_restricted'|'error',
+     *   last_fetched: int,
+     *   version: string,
+     *   tier_required: 'free'|'pro',
+     *   available: bool,
+     * }>
+     */
+    public function get_tier_status(): array {
+        $status        = [];
+        $last_fetches  = (array) get_option( self::LAST_FETCH_OPTION, [] );
+        $is_pro        = LicenseInfo::instance()->isPro();
+
+        foreach ( self::DATA_TYPES as $type => $config ) {
+            $pro_only      = ! empty( $config['pro_only'] );
+            $tier_required = $pro_only ? 'pro' : 'free';
+            $available     = $pro_only ? $is_pro : true;
+
+            // Peek at the cache to determine current source without hitting the network
+            $cached      = $this->get_cache( $type );
+            $source      = $cached ? 'cache' : ( $available ? 'remote' : 'tier_restricted' );
+            $last_fetched = isset( $last_fetches[ $type ] ) ? (int) $last_fetches[ $type ] : 0;
+            $version      = $cached ? ( $cached['_meta']['version'] ?? '' ) : '';
+
+            $status[ $type ] = [
+                'source'        => $source,
+                'last_fetched'  => $last_fetched,
+                'version'       => $version,
+                'tier_required' => $tier_required,
+                'available'     => $available,
+            ];
+        }
+
+        return $status;
     }
 
     /**
@@ -666,6 +774,26 @@ class RemoteIntelligence {
             ? ULTRAGUARD_PRO_PATH
             : trailingslashit( dirname( __DIR__, 2 ) );
         return trailingslashit( $base . 'assets/json' );
+    }
+
+    /**
+     * Record that a tier restriction was hit for a given data type.
+     * Stored in a transient so the Server Intelligence admin page can surface it.
+     *
+     * @param string $type
+     */
+    private function record_tier_restriction( string $type ): void {
+        $key       = 'ultraguard_tier_restriction_log';
+        $log       = (array) get_option( $key, [] );
+        $log[ $type ] = [
+            'at'            => time(),
+            'tier_required' => 'pro',
+        ];
+        // Keep only the last 20 entries
+        if ( count( $log ) > 20 ) {
+            $log = array_slice( $log, -20, 20, true );
+        }
+        update_option( $key, $log, false );
     }
 
     /**

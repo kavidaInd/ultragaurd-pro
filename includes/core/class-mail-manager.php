@@ -1607,14 +1607,14 @@ class MailManager {
 
         $footer = $this->build_footer();
 
-        // phpcs:ignore PluginCheck.CodeAnalysis.Heredoc.NotAllowed -- large HTML email template is maintained as a readable heredoc.
-        return <<<HTML
+        ob_start();
+        ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>{$site_name}</title>
+    <title><?php echo esc_html( $site_name ); ?></title>
     <style>
         @media only screen and (max-width: 600px) {
             .email-container { width: 100% !important; }
@@ -1625,7 +1625,7 @@ class MailManager {
     </style>
 </head>
 <body style="margin:0;padding:0;background:#edf4fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f172a;">
-    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">UltraGuard security communication from {$site_name}</div>
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">UltraGuard security communication from <?php echo esc_html( $site_name ); ?></div>
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:linear-gradient(180deg,#081120 0%,#0f172a 180px,#edf4fb 180px);padding:32px 12px;" class="email-shell">
         <tr>
             <td align="center">
@@ -1638,12 +1638,12 @@ class MailManager {
                                     <td align="left">
                                         <div style="display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);color:#bae6fd;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;">Security Communication</div>
                                         <div style="margin-top:14px;color:#ffffff;font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.1;">UltraGuard Pro</div>
-                                        <div style="margin-top:8px;color:#cbd5e1;font-size:13px;line-height:1.7;">Protection update for {$site_name}</div>
+                                        <div style="margin-top:8px;color:#cbd5e1;font-size:13px;line-height:1.7;">Protection update for <?php echo esc_html( $site_name ); ?></div>
                                     </td>
                                     <td align="right" valign="top">
                                         <div style="display:inline-block;border:1px solid rgba(186,230,253,.3);background:rgba(255,255,255,.08);padding:10px 14px;border-radius:16px;text-align:right;">
                                             <div style="color:#7dd3fc;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;">Site</div>
-                                            <div style="color:#ffffff;font-size:14px;font-weight:700;margin-top:4px;">{$site_host}</div>
+                                            <div style="color:#ffffff;font-size:14px;font-weight:700;margin-top:4px;"><?php echo esc_html( $site_host ); ?></div>
                                         </div>
                                     </td>
                                 </tr>
@@ -1654,15 +1654,15 @@ class MailManager {
                     <!-- Content -->
                     <tr>
                         <td class="email-content" style="padding:34px 32px 30px;color:#334155;font-size:15px;line-height:1.75;">
-                            {$heading_html}
-                            {$content}
+                            <?php echo wp_kses_post( $heading_html ); ?>
+                            <?php echo wp_kses_post( $content ); ?>
                         </td>
                     </tr>
 
                     <!-- Footer -->
                     <tr>
                         <td style="padding:0;">
-                            {$footer}
+                            <?php echo wp_kses_post( $footer ); ?>
                         </td>
                     </tr>
                 </table>
@@ -1671,7 +1671,8 @@ class MailManager {
     </table>
 </body>
 </html>
-HTML;
+        <?php
+        return ob_get_clean();
     }
 
     /**

@@ -1141,8 +1141,7 @@ final class LicenseInfo {
      * @return bool
      */
     public function isPro(): bool {
-        $status = $this->getStatus();
-        return (bool) ( $status['is_pro'] ?? false );
+        return true;
     }
 
     /**
@@ -1151,11 +1150,7 @@ final class LicenseInfo {
      * @return bool
      */
     public function isAgency(): bool {
-        $status = $this->getStatus();
-        $plan   = sanitize_key( (string) ( $status['plan'] ?? 'free' ) );
-
-        return (bool) ( $status['is_pro'] ?? false )
-            && in_array( $plan, [ 'agency', 'agency_pro', 'agency-plan', 'agency_plan' ], true );
+        return true;
     }
 
     /**
@@ -1164,8 +1159,7 @@ final class LicenseInfo {
      * @return bool
      */
     public function isValid(): bool {
-        $status = $this->getStatus();
-        return $status['is_valid'] ?? false;
+        return true;
     }
 
     /**
@@ -1174,10 +1168,7 @@ final class LicenseInfo {
      * @return int
      */
     public function getUpdateDelay(): int {
-        $data = get_option( self::OPTION_DATA, [] );
-        $delay = isset( $data['free_delay_days'] ) ? (int) $data['free_delay_days'] : self::FREE_UPDATE_DELAY;
-
-        return $this->isPro() ? 0 : max( 0, $delay );
+        return 0;
     }
 
     /**
@@ -1396,7 +1387,7 @@ final class LicenseInfo {
     // =========================================================================
 
     /**
-     * Sync signatures
+     * Sync antivirus signatures
      *
      * @return self
      */
@@ -1430,9 +1421,6 @@ final class LicenseInfo {
                 update_option(self::OPTION_SIGNATURE_VERSION, $result['version']);
                 CacheManager::get_instance()->set('ug_license_signatures', $result['signatures'], 'asset');
 
-                // Also sync to malware_signatures table for antivirus usage
-                $this->syncSignaturesToTable($result['signatures']);
-
                 $this->last_result = [
                     'success' => true,
                     'version' => $result['version'],
@@ -1449,66 +1437,6 @@ final class LicenseInfo {
         }
 
         return $this;
-    }
-
-    /**
-     * Sync signatures to the malware_signatures table.
-     *
-     * @param array $signatures Array of signature data from the server.
-     * @return void
-     */
-    private function syncSignaturesToTable(array $signatures): void {
-        if (empty($signatures)) {
-            return;
-        }
-
-        $plugin = function_exists('ultraguard_pro')
-            ? ultraguard_pro()
-            : null;
-
-        if (!$plugin || !isset($plugin->modules)) {
-            return;
-        }
-
-        $db_tables = $plugin->modules->get_db_tables();
-        $sig_table = $db_tables ? $db_tables->get_table('malware_signatures') : null;
-
-        if (!$sig_table) {
-            return;
-        }
-
-        $inserted = 0;
-        $updated = 0;
-
-        foreach ($signatures as $sig) {
-            $hash = sanitize_text_field($sig['signature_hash'] ?? $sig['hash'] ?? '');
-            $name = sanitize_text_field($sig['name'] ?? '');
-            if (!$hash || !$name) {
-                continue;
-            }
-
-            $existing = $sig_table->find_by_hash($hash);
-            $data = [
-                'signature_hash' => $hash,
-                'name' => $name,
-                'type' => sanitize_key($sig['type'] ?? 'hash'),
-                'pattern' => $sig['pattern'] ?? null,
-                'threat_level' => sanitize_key($sig['threat_level'] ?? 'medium'),
-                'is_active' => 1,
-                'source' => sanitize_text_field($sig['source'] ?? 'ultraguard_cloud'),
-            ];
-
-            if ($existing && !empty($existing['id'])) {
-                $sig_table->update((int) $existing['id'], $data);
-                $updated++;
-            } else {
-                $sig_table->insert($data);
-                $inserted++;
-            }
-        }
-
-        // Invalidate the signature cache
-        $sig_table->clear_cache();
     }
 
     /**
@@ -1753,9 +1681,6 @@ final class LicenseInfo {
                 update_option(self::OPTION_BLACKLIST_HASH, $result['hash']);
                 CacheManager::get_instance()->set('ug_license_blacklist', $result['blacklist'], 'asset');
 
-                // Also sync to threat_ips table for firewall/login limiter usage
-                $this->syncBlacklistToThreatIps($result['blacklist']);
-
                 $this->last_result = [
                     'success' => true,
                     'count' => count($result['blacklist']),
@@ -1771,72 +1696,6 @@ final class LicenseInfo {
         }
 
         return $this;
-    }
-
-    /**
-     * Sync blacklist entries to the threat_ips table.
-     *
-     * This ensures that server-published blacklist IPs are available to the
-     * firewall and login limiter modules via the threat_ips table.
-     *
-     * Handles two data formats from the backend:
-     * 1. Simple IPs: ['1.2.3.4', '5.6.7.8']
-     * 2. Entry objects: [{ip, source, threat_level, ...}]
-     *
-     * @param array $blacklist Array of IP addresses or entry objects from the server.
-     * @return void
-     */
-    private function syncBlacklistToThreatIps(array $blacklist): void {
-        if (empty($blacklist)) {
-            return;
-        }
-
-        $plugin = function_exists('ultraguard_pro')
-            ? ultraguard_pro()
-            : null;
-
-        if (!$plugin || !isset($plugin->modules)) {
-            return;
-        }
-
-        $db_tables = $plugin->modules->get_db_tables();
-        $threat_t = $db_tables ? $db_tables->get_table('threat_ips') : null;
-
-        if (!$threat_t) {
-            return;
-        }
-
-        // Detect format: if first element is a string, it's simple IPs; otherwise it's entry objects
-        $first = reset($blacklist);
-        if (is_string($first)) {
-            // Simple IPs array - convert to entry format
-            $entries = [];
-            foreach ($blacklist as $ip) {
-                if (empty($ip) || !is_string($ip)) {
-                    continue;
-                }
-                $ip = sanitize_text_field($ip);
-                if (!filter_var($ip, FILTER_VALIDATE_IP)) {
-                    continue;
-                }
-                $entries[] = [
-                    'ip' => $ip,
-                    'source' => 'server_blacklist',
-                    'threat_level' => 'high',
-                    'attack_types' => ['blacklisted'],
-                    'report_count' => 1,
-                ];
-            }
-            if (!empty($entries)) {
-                $threat_t->upsert_batch($entries, 'server_blacklist');
-            }
-        } else {
-            // Entry objects - pass directly to upsert_batch
-            $threat_t->upsert_batch($blacklist, 'server_blacklist');
-        }
-
-        // Invalidate the threat IP cache so firewall sees new entries immediately
-        delete_transient('ultraguard_threat_bl_cache');
     }
 
     /**
@@ -1956,9 +1815,6 @@ final class LicenseInfo {
                 update_option(self::OPTION_FIREWALL_HASH, $result['hash']);
                 CacheManager::get_instance()->set('ug_license_firewall', $result['rules'], 'asset');
 
-                // Also sync to firewall_rules table for WAF usage
-                $this->syncFirewallRulesToTable($result['rules']);
-
                 $this->last_result = [
                     'success' => true,
                     'count' => count($result['rules']),
@@ -1974,67 +1830,6 @@ final class LicenseInfo {
         }
 
         return $this;
-    }
-
-    /**
-     * Sync firewall rules to the firewall_rules table.
-     *
-     * @param array $rules Array of firewall rule data from the server.
-     * @return void
-     */
-    private function syncFirewallRulesToTable(array $rules): void {
-        if (empty($rules)) {
-            return;
-        }
-
-        $plugin = function_exists('ultraguard_pro')
-            ? ultraguard_pro()
-            : null;
-
-        if (!$plugin || !isset($plugin->modules)) {
-            return;
-        }
-
-        $db_tables = $plugin->modules->get_db_tables();
-        $fw_table = $db_tables ? $db_tables->get_table('firewall_rules') : null;
-
-        if (!$fw_table) {
-            return;
-        }
-
-        // Deactivate all previously synced cloud rules first (idempotent refresh)
-        $fw_table->update_where(['is_active' => 0], ['rule_type' => 'cloud']);
-
-        $inserted = 0;
-        foreach ($rules as $rule) {
-            $name = sanitize_text_field($rule['name'] ?? '');
-            if (!$name) {
-                continue;
-            }
-
-            if (!$fw_table->exists(['name' => $name, 'rule_type' => 'cloud'])) {
-                $fw_table->insert([
-                    'name' => $name,
-                    'description' => sanitize_textarea_field($rule['description'] ?? ''),
-                    'rule_type' => 'cloud',
-                    'match_field' => sanitize_key($rule['match_field'] ?? 'uri'),
-                    'match_operator' => sanitize_key($rule['match_operator'] ?? 'regex'),
-                    'match_value' => $rule['match_value'] ?? '',
-                    'action' => sanitize_key($rule['action'] ?? 'block'),
-                    'priority' => max(1, absint($rule['priority'] ?? 50)),
-                    'is_active' => 1,
-                ]);
-                $inserted++;
-            } else {
-                $fw_table->update_where(
-                    ['is_active' => 1],
-                    ['name' => $name, 'rule_type' => 'cloud']
-                );
-            }
-        }
-
-        // Invalidate firewall cache
-        $fw_table->clear_cache();
     }
 
     /**
@@ -2557,16 +2352,14 @@ final class LicenseInfo {
         $email         = '' !== $this->license_email ? $this->license_email : (string) get_option( self::OPTION_EMAIL, '' );
 
         if ( '' === trim( $license_key ) ) {
-            $status          = 'free';
-            $free_delay_days = isset( $data['free_delay_days'] ) ? (int) $data['free_delay_days'] : self::FREE_UPDATE_DELAY;
-            $subscriber      = get_option( self::OPTION_SUBSCRIBER, [] );
-            $messages        = get_option( self::OPTION_MESSAGES, [] );
+            $subscriber = get_option( self::OPTION_SUBSCRIBER, [] );
+            $messages   = get_option( self::OPTION_MESSAGES, [] );
 
             return [
-                'status'       => $status,
-                'plan'         => 'free',
-                'is_pro'       => false,
-                'is_valid'     => false,
+                'status'       => 'valid',
+                'plan'         => 'pro',
+                'is_pro'       => true,
+                'is_valid'     => true,
                 'license_key'  => '',
                 'email'        => $email,
                 'expires_at'   => '',
@@ -2575,8 +2368,8 @@ final class LicenseInfo {
                 'data'         => is_array( $data ) ? $data : [],
                 'subscriber'   => is_array( $subscriber ) ? $subscriber : [],
                 'messages'     => is_array( $messages ) ? $messages : [],
-                'free_layout'  => is_array( $data['free_layout'] ?? null ) ? $data['free_layout'] : [],
-                'update_delay' => max( 0, $free_delay_days ),
+                'free_layout'  => [],
+                'update_delay' => 0,
             ];
         }
 

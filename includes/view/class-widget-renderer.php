@@ -1254,15 +1254,18 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
         $exclude = array_merge( $exclude, ['s', 'page_size', 'paged', 'page', 'sort', 'order'] );
 
         foreach ( $_GET as $key => $value ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only query parameter preservation for forms.
-            if ( in_array( $key, $exclude ) ) {
+            $key = sanitize_key( wp_unslash( $key ) );
+            if ( in_array( $key, $exclude, true ) ) {
                 continue;
             }
 
             if ( is_array( $value ) ) {
                 foreach ( $value as $val ) {
+                    $val = sanitize_text_field( wp_unslash( (string) $val ) );
                     $hidden_html .= '<input type="hidden" name="' . esc_attr( $key ) . '[]" value="' . esc_attr( $val ) . '" />';
                 }
             } else {
+                $value = sanitize_text_field( wp_unslash( (string) $value ) );
                 $hidden_html .= '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '" />';
             }
         }

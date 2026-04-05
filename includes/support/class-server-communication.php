@@ -63,6 +63,34 @@ class ServerCommunication {
     public const EP_PULL_HTACCESS    = '/intelligence/htaccess-rules';
     public const EP_PULL_MANIFEST    = '/intelligence/manifest';
 
+    // Pull endpoints — new (Pro / tiered)
+    public const EP_PULL_DB_PATTERNS        = '/intelligence/db-patterns';
+    public const EP_PULL_CLOUD_SCAN_HASHES  = '/intelligence/scan-hashes';
+
+    // Cloud scan proxy (Pro only)
+    public const EP_CLOUD_SCAN        = '/scan/submit';
+    public const EP_CLOUD_SCAN_RESULT = '/scan/result/{scan_id}';
+
+    // External monitoring (Pro only)
+    public const EP_MONITORING_REGISTER = '/monitoring/register';
+    public const EP_MONITORING_RESULT   = '/monitoring/result';
+    public const EP_MONITORING_SSL      = '/monitoring/ssl';
+
+    // Reputation proxy (Pro only)
+    public const EP_REPUTATION_CHECK = '/reputation/check';
+
+    // Dashboard snapshot
+    public const EP_DASHBOARD_SNAPSHOT = '/dashboard/snapshot';
+    public const EP_DASHBOARD_CONFIG    = '/dashboard/config';
+
+    // Agency dashboard endpoints (server-side stubs — implement later)
+    public const EP_AGENCY_SITES_REGISTER = '/agency/sites/register';
+    public const EP_AGENCY_SITES_LIST     = '/agency/sites/list';
+    public const EP_AGENCY_SITE_DETAIL    = '/agency/sites/{site_id}';
+    public const EP_AGENCY_ALERTS_STREAM  = '/agency/alerts/stream';
+    public const EP_AGENCY_REPORT_RENDER  = '/agency/reports/render';
+    public const EP_AGENCY_BULK_ACTION    = '/agency/actions/bulk';
+
     /** Push queue WP option key. */
     private const PUSH_QUEUE_OPTION  = 'ultraguard_push_queue';
 
@@ -85,38 +113,63 @@ class ServerCommunication {
     /**
      * Syncable intelligence resources and their cron metadata.
      *
+     * Free-tier intervals are intentionally longer: the server stamps `released_at`
+     * and the client skips packages not yet aged past the tier delay. Interval
+     * differentiation adds a client-side layer so free sites don't hammer the endpoint.
+     *
+     * `default_free => 'never'` means the resource is Pro-only and the cron hook is
+     * never scheduled for free installations.
+     *
      * @var array<string,array<string,mixed>>
      */
     private const SYNC_RESOURCES = [
         'blacklist'  => [
             'hook'         => 'ultraguard_si_pull_blacklist',
             'default_pro'  => 'hourly',
-            'default_free' => 'twicedaily',
+            'default_free' => 'daily',
             'offset'       => 60,
         ],
         'signatures' => [
             'hook'         => 'ultraguard_si_pull_signatures',
-            'default_pro'  => 'daily',
-            'default_free' => 'daily',
+            'default_pro'  => 'hourly',
+            'default_free' => 'twicedaily',
             'offset'       => 120,
         ],
         'vulndb'     => [
             'hook'         => 'ultraguard_si_pull_vulndb',
-            'default_pro'  => 'daily',
-            'default_free' => 'daily',
+            'default_pro'  => 'twicedaily',
+            'default_free' => 'weekly',
             'offset'       => 180,
         ],
         'fw_rules'   => [
             'hook'         => 'ultraguard_si_pull_fw_rules',
-            'default_pro'  => 'twicedaily',
-            'default_free' => 'twicedaily',
+            'default_pro'  => 'hourly',
+            'default_free' => 'daily',
             'offset'       => 240,
         ],
         'htaccess'   => [
             'hook'         => 'ultraguard_si_pull_htaccess',
-            'default_pro'  => 'weekly',
+            'default_pro'  => 'daily',
             'default_free' => 'weekly',
             'offset'       => 300,
+        ],
+        'db_patterns' => [
+            'hook'         => 'ultraguard_si_pull_db_patterns',
+            'default_pro'  => 'daily',
+            'default_free' => 'weekly',
+            'offset'       => 360,
+        ],
+        'cloud_scan_hashes' => [
+            'hook'         => 'ultraguard_si_pull_cloud_scan_hashes',
+            'default_pro'  => 'hourly',
+            'default_free' => 'never',   // Pro-only cloud resource
+            'offset'       => 420,
+        ],
+        'reputation_cache' => [
+            'hook'         => 'ultraguard_si_pull_reputation_cache',
+            'default_pro'  => 'daily',
+            'default_free' => 'never',   // Pro-only cloud resource
+            'offset'       => 480,
         ],
     ];
 
@@ -153,11 +206,13 @@ class ServerCommunication {
         add_action( 'shutdown',     [ $this, 'flush_push_queue' ], 99, 0 );  // 0 = accept no args from WP hook
 
         // ── PULL: cron hooks ───────────────────────────────────────────────────
-        add_action( 'ultraguard_si_pull_blacklist',   [ $this, 'pull_blacklist'   ] );
-        add_action( 'ultraguard_si_pull_signatures',  [ $this, 'pull_signatures'  ] );
-        add_action( 'ultraguard_si_pull_vulndb',      [ $this, 'pull_vulndb'      ] );
-        add_action( 'ultraguard_si_pull_fw_rules',    [ $this, 'pull_fw_rules'    ] );
-        add_action( 'ultraguard_si_pull_htaccess',    [ $this, 'pull_htaccess'    ] );
+        add_action( 'ultraguard_si_pull_blacklist',          [ $this, 'pull_blacklist'          ] );
+        add_action( 'ultraguard_si_pull_signatures',         [ $this, 'pull_signatures'         ] );
+        add_action( 'ultraguard_si_pull_vulndb',             [ $this, 'pull_vulndb'             ] );
+        add_action( 'ultraguard_si_pull_fw_rules',           [ $this, 'pull_fw_rules'           ] );
+        add_action( 'ultraguard_si_pull_htaccess',           [ $this, 'pull_htaccess'           ] );
+        add_action( 'ultraguard_si_pull_db_patterns',        [ $this, 'pull_db_patterns'        ] );
+        add_action( 'ultraguard_si_pull_cloud_scan_hashes',  [ $this, 'pull_cloud_scan_hashes'  ] );
 
         // ── PULL: schedule cron events if not already registered ──────────────
         add_action( 'wp_loaded', [ $this, 'maybe_schedule_crons' ] );
@@ -983,6 +1038,9 @@ class ServerCommunication {
 
     /**
      * Register WP-Cron events on `wp_loaded` if they are not already scheduled.
+     *
+     * Resources with `default_free => 'never'` are only scheduled when the site
+     * holds a valid Pro license. If the license lapses the hook is cleared.
      */
     public function maybe_schedule_crons(): void {
         foreach ( self::SYNC_RESOURCES as $resource => $config ) {
@@ -990,6 +1048,14 @@ class ServerCommunication {
             $enabled   = $this->is_resource_enabled( $resource );
             $interval  = $this->get_resource_interval( $resource );
             $scheduled = wp_get_scheduled_event( $hook );
+
+            // Pro-only resources: if interval resolves to 'never', unschedule and skip.
+            if ( 'never' === $interval ) {
+                if ( $scheduled ) {
+                    wp_clear_scheduled_hook( $hook );
+                }
+                continue;
+            }
 
             if ( ! $enabled ) {
                 if ( $scheduled ) {
@@ -1164,11 +1230,23 @@ class ServerCommunication {
 
     /**
      * Get the default recurrence for a resource based on license tier.
+     *
+     * Returns the special sentinel value 'never' for Pro-only resources when
+     * the current license is free. `maybe_schedule_crons()` checks for this
+     * value and skips scheduling (or unschedules any existing cron).
      */
     private function get_default_interval( string $resource ): string {
         $config = self::SYNC_RESOURCES[ $resource ] ?? [];
         $key    = LicenseInfo::instance()->isPro() ? 'default_pro' : 'default_free';
-        $value  = sanitize_key( (string) ( $config[ $key ] ?? 'daily' ) );
+        $value  = (string) ( $config[ $key ] ?? 'daily' );
+
+        // 'never' is a first-class sentinel — return it verbatim so the
+        // scheduler can skip/clear this resource.
+        if ( 'never' === $value ) {
+            return 'never';
+        }
+
+        $value   = sanitize_key( $value );
         $allowed = $this->get_allowed_intervals();
 
         if ( isset( $allowed[ $value ] ) ) {
@@ -1362,6 +1440,363 @@ class ServerCommunication {
         }
 
         return $patterns;
+    }
+
+    // =========================================================================
+    // PULL: DB MALWARE PATTERNS  (new — both tiers, different freshness)
+    // =========================================================================
+
+    /**
+     * Pull database-injection malware patterns from the cloud.
+     * Pro: daily. Free: weekly.
+     */
+    public function pull_db_patterns(): void {
+        $current_version = get_option( self::OPT_SYNC_PREFIX . 'db_patterns_version', '0' );
+
+        $response = $this->blocking_get( self::EP_PULL_DB_PATTERNS, [
+            'current_version' => $current_version,
+        ] );
+
+        if ( ! $response['success'] ) {
+            $this->log( 'pull_db_patterns failed: ' . ( $response['message'] ?? 'unknown' ) );
+            return;
+        }
+        if ( ! empty( $response['up_to_date'] ) ) { return; }
+        if ( ! $this->is_update_available( $response['released_at'] ?? '' ) ) {
+            $this->log( 'pull_db_patterns: update not yet available for free tier.' );
+            return;
+        }
+
+        $patterns = $response['patterns'] ?? [];
+        if ( empty( $patterns ) ) { return; }
+
+        update_option( self::OPT_SYNC_PREFIX . 'db_patterns', $patterns, false );
+        update_option( self::OPT_SYNC_PREFIX . 'db_patterns_version', sanitize_text_field( $response['version'] ?? $current_version ), false );
+
+        do_action( 'ultraguard_si/db_patterns_updated', count( $patterns ) );
+        $this->log( sprintf( 'pull_db_patterns: %d patterns updated (v%s).', count( $patterns ), $response['version'] ?? '?' ) );
+    }
+
+    // =========================================================================
+    // PULL: CLOUD SCAN HASHES  (new — Pro only)
+    // =========================================================================
+
+    /**
+     * Pull known-clean / known-malware file hashes for the cloud scan engine.
+     * Pro only — the cron hook is never scheduled for free sites.
+     */
+    public function pull_cloud_scan_hashes(): void {
+        if ( ! LicenseInfo::instance()->isPro() ) { return; }
+
+        $current_version = get_option( self::OPT_SYNC_PREFIX . 'scan_hashes_version', '0' );
+
+        $response = $this->blocking_get( self::EP_PULL_CLOUD_SCAN_HASHES, [
+            'current_version' => $current_version,
+        ] );
+
+        if ( ! $response['success'] ) {
+            $this->log( 'pull_cloud_scan_hashes failed: ' . ( $response['message'] ?? 'unknown' ) );
+            return;
+        }
+        if ( ! empty( $response['up_to_date'] ) ) { return; }
+
+        $hashes = $response['hashes'] ?? [];
+        if ( empty( $hashes ) ) { return; }
+
+        update_option( self::OPT_SYNC_PREFIX . 'cloud_scan_hashes', $hashes, false );
+        update_option( self::OPT_SYNC_PREFIX . 'scan_hashes_version', sanitize_text_field( $response['version'] ?? $current_version ), false );
+
+        do_action( 'ultraguard_si/cloud_scan_hashes_updated', count( $hashes ) );
+        $this->log( sprintf( 'pull_cloud_scan_hashes: %d hashes updated (v%s).', count( $hashes ), $response['version'] ?? '?' ) );
+    }
+
+    // =========================================================================
+    // CLOUD SCAN PROXY  (new — Pro only)
+    // =========================================================================
+
+    /**
+     * Submit a suspicious file to the cloud scan proxy for deep analysis.
+     *
+     * Non-blocking on network failure — always returns a result shape so callers
+     * never need to guard against exceptions.
+     *
+     * @param  string $file_path   Absolute path to the file on disk.
+     * @param  string $threat_type Threat category hint (e.g. 'malware', 'backdoor').
+     * @param  string $scan_id     Local scan session ID for correlation.
+     * @return array{
+     *   verdict: 'clean'|'malware'|'suspicious'|'unknown',
+     *   confidence: int,
+     *   pattern_name: string,
+     *   suggested_action: 'quarantine'|'clean'|'ignore'|'manual_review',
+     *   signature_id: string|null,
+     * }
+     */
+    public function submit_cloud_scan( string $file_path, string $threat_type, string $scan_id ): array {
+        $unknown = [
+            'verdict'          => 'unknown',
+            'confidence'       => 0,
+            'pattern_name'     => '',
+            'suggested_action' => 'manual_review',
+            'signature_id'     => null,
+        ];
+
+        if ( ! LicenseInfo::instance()->isPro() || ! LicenseInfo::instance()->isValid() ) {
+            return $unknown;
+        }
+
+        if ( ! is_readable( $file_path ) ) {
+            return $unknown;
+        }
+
+        $file_contents = file_get_contents( $file_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+        if ( false === $file_contents ) {
+            return $unknown;
+        }
+
+        $hash    = hash( 'sha256', $file_contents );
+        $snippet = $this->extract_safe_snippet( $file_contents );
+
+        $payload = [
+            'hash'        => $hash,
+            'snippet'     => $snippet,
+            'threat_type' => sanitize_key( $threat_type ),
+            'scan_id'     => sanitize_text_field( $scan_id ),
+            'file_size'   => strlen( $file_contents ),
+            'php_version' => PHP_VERSION,
+            'wp_version'  => get_bloginfo( 'version' ),
+        ];
+
+        $transport_key = $this->get_transport_license_key();
+        $last_error    = 'Scan submission failed';
+
+        foreach ( self::endpointUrlCandidates( self::EP_CLOUD_SCAN ) as $url ) {
+            $result = SecureRemoteTransport::signed_request_json(
+                'POST',
+                $url,
+                self::EP_CLOUD_SCAN,
+                $payload,
+                $transport_key,
+                home_url(),
+                'UltraGuardPro/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0' ),
+                [
+                    'blocking'  => true,
+                    'timeout'   => 20,
+                    'sslverify' => self::shouldVerifySslForUrl( $url ),
+                ],
+                $this->require_signed_responses(),
+                $this->get_transport_identity_key()
+            );
+
+            if ( empty( $result['success'] ) ) {
+                $last_error = (string) ( $result['message'] ?? $last_error );
+                continue;
+            }
+
+            $body = is_array( $result['body'] ?? null ) ? $result['body'] : [];
+
+            return [
+                'verdict'          => sanitize_key( $body['verdict']          ?? 'unknown' ),
+                'confidence'       => min( 100, max( 0, (int) ( $body['confidence'] ?? 0 ) ) ),
+                'pattern_name'     => sanitize_text_field( $body['pattern_name']     ?? '' ),
+                'suggested_action' => sanitize_key( $body['suggested_action'] ?? 'manual_review' ),
+                'signature_id'     => isset( $body['signature_id'] ) ? sanitize_text_field( (string) $body['signature_id'] ) : null,
+            ];
+        }
+
+        $this->log( 'submit_cloud_scan failed: ' . $last_error );
+        return $unknown;
+    }
+
+    /**
+     * Extract a sanitised code snippet (max 2KB) safe for cloud submission.
+     * Strips executable content to avoid uploading live payloads.
+     *
+     * @param  string $contents Raw file contents.
+     * @return string           Sanitised snippet, max 2048 bytes.
+     */
+    private function extract_safe_snippet( string $contents ): string {
+        // Remove PHP open/close tags that could execute on the server
+        $snippet = preg_replace( '/<\?(?:php)?.*?\?>/si', '/* [php_block] */', $contents ) ?? $contents;
+
+        // Strip base64-encoded payloads (common obfuscation technique)
+        $snippet = preg_replace( '/base64_decode\s*\([^)]+\)/i', '/* [base64_block] */', $snippet ) ?? $snippet;
+
+        // Strip eval() calls
+        $snippet = preg_replace( '/eval\s*\(/i', '/* [eval] */(', $snippet ) ?? $snippet;
+
+        // Truncate to 2KB
+        return substr( $snippet, 0, 2048 );
+    }
+
+    // =========================================================================
+    // EXTERNAL MONITORING  (new — Pro only)
+    // =========================================================================
+
+    /**
+     * Register this site with the UltraGuard external monitoring service.
+     * Called once on Pro license activation.
+     * Non-blocking — failure is silent and re-attempted on next activation.
+     */
+    public function register_site_for_monitoring(): void {
+        if ( ! LicenseInfo::instance()->isPro() ) { return; }
+
+        $payload = [
+            'site_url'    => home_url(),
+            'site_name'   => sanitize_text_field( get_bloginfo( 'name' ) ),
+            'license_key' => $this->get_license_key(),
+            'wp_version'  => get_bloginfo( 'version' ),
+            'plugin_ver'  => defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '',
+            'registered_at' => ( new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) ) )->format( 'Y-m-d\TH:i:s\Z' ),
+        ];
+
+        $this->dispatch_nonblocking( self::EP_MONITORING_REGISTER, $payload );
+        $this->log( 'register_site_for_monitoring: registration dispatched.' );
+    }
+
+    /**
+     * Push a single uptime check result to the cloud so the dashboard has a
+     * complete history before external probes begin.
+     *
+     * Non-blocking — must never delay the local check.
+     *
+     * @param array $result { status, response_ms, checked_at, check_source, ... }
+     */
+    public function on_uptime_result_push( array $result ): void {
+        if ( ! LicenseInfo::instance()->isPro() ) { return; }
+
+        $payload = array_merge(
+            [
+                'site_url'     => home_url(),
+                'license_key'  => $this->get_license_key(),
+                'check_source' => 'local',
+                'pushed_at'    => ( new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) ) )->format( 'Y-m-d\TH:i:s\Z' ),
+            ],
+            $result
+        );
+
+        $this->dispatch_nonblocking( self::EP_MONITORING_RESULT, $payload );
+    }
+
+    // =========================================================================
+    // REPUTATION PROXY  (new — Pro delegates to server, Free uses local)
+    // =========================================================================
+
+    /**
+     * Check domain/IP reputation via the UltraGuard cloud proxy.
+     *
+     * Pro: your server calls Google Safe Browsing, MXToolbox, Spamhaus — no
+     * user API keys required. Returns a result matching ReputationCheckEngine
+     * make_result() shape.
+     *
+     * Free: returns an empty array so the caller falls through to local direct calls.
+     *
+     * @param  string $domain_or_ip Target to check.
+     * @param  string $check_type   'domain'|'ip'.
+     * @return array  Normalised reputation result, or [] to signal fallthrough.
+     */
+    public function check_reputation_via_proxy( string $domain_or_ip, string $check_type ): array {
+        if ( ! LicenseInfo::instance()->isPro() ) {
+            return []; // Caller falls through to local ReputationCheckEngine
+        }
+
+        $payload = [
+            'target'     => sanitize_text_field( $domain_or_ip ),
+            'check_type' => sanitize_key( $check_type ),
+            'site_url'   => home_url(),
+        ];
+
+        $transport_key = $this->get_transport_license_key();
+
+        foreach ( self::endpointUrlCandidates( self::EP_REPUTATION_CHECK ) as $url ) {
+            $result = SecureRemoteTransport::signed_request_json(
+                'POST',
+                $url,
+                self::EP_REPUTATION_CHECK,
+                $payload,
+                $transport_key,
+                home_url(),
+                'UltraGuardPro/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0' ),
+                [
+                    'blocking'  => true,
+                    'timeout'   => 15,
+                    'sslverify' => self::shouldVerifySslForUrl( $url ),
+                ],
+                $this->require_signed_responses(),
+                $this->get_transport_identity_key()
+            );
+
+            if ( empty( $result['success'] ) ) { continue; }
+
+            $body = is_array( $result['body'] ?? null ) ? $result['body'] : [];
+            return $body; // Already in make_result() shape from server
+        }
+
+        $this->log( 'check_reputation_via_proxy: all endpoints failed, returning empty for local fallback.' );
+        return [];
+    }
+
+    // =========================================================================
+    // DASHBOARD SNAPSHOT  (new — Pro pushes aggregated site state to cloud)
+    // =========================================================================
+
+    /**
+     * Push an aggregated site-state snapshot to the UltraGuard cloud dashboard.
+     * Called by DashboardSyncManager on its hourly cron (Pro only).
+     * Non-blocking — never delays admin page loads.
+     *
+     * @param array $snapshot  Full snapshot payload from DashboardSyncManager::collect_snapshot().
+     */
+    public function push_dashboard_snapshot( array $snapshot = [] ): void {
+        if ( ! LicenseInfo::instance()->isPro() ) { return; }
+
+        if ( empty( $snapshot ) ) { return; }
+
+        $snapshot['site_url']    = home_url();
+        $snapshot['license_key'] = $this->get_license_key();
+        $snapshot['pushed_at']   = ( new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) ) )->format( 'Y-m-d\TH:i:s\Z' );
+
+        $this->dispatch_nonblocking( self::EP_DASHBOARD_SNAPSHOT, $snapshot );
+        $this->log( 'push_dashboard_snapshot: snapshot dispatched.' );
+    }
+
+    // =========================================================================
+    // AGENCY DASHBOARD  (stubs — implement server-side later)
+    // =========================================================================
+
+    /**
+     * Register this site with the agency dashboard pool.
+     * No-ops when the license is not Agency tier.
+     */
+    public function register_with_agency_dashboard(): void {
+        if ( ! $this->is_agency_license() ) { return; }
+
+        $payload = [
+            'site_url'    => home_url(),
+            'site_name'   => sanitize_text_field( get_bloginfo( 'name' ) ),
+            'license_key' => $this->get_license_key(),
+            'registered_at' => ( new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) ) )->format( 'Y-m-d\TH:i:s\Z' ),
+        ];
+
+        $this->dispatch_nonblocking( self::EP_AGENCY_SITES_REGISTER, $payload );
+        $this->log( 'register_with_agency_dashboard: registration dispatched.' );
+    }
+
+    /**
+     * Whether the active license is Agency tier.
+     *
+     * @return bool
+     */
+    public function is_agency_license(): bool {
+        if ( ! class_exists( LicenseInfo::class ) ) { return false; }
+
+        $license = LicenseInfo::instance();
+        if ( method_exists( $license, 'isAgency' ) ) {
+            return (bool) $license->isAgency();
+        }
+
+        // Fallback: read plan string from stored license data
+        $data = (array) get_option( LicenseInfo::OPTION_DATA, [] );
+        return strtolower( (string) ( $data['plan'] ?? '' ) ) === 'agency';
     }
 
     /**

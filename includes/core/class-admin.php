@@ -1330,11 +1330,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
      * @access private
      */
     private function render_footer_styles() {
-        ?>
-        <style>
-
-        </style>
-        <?php
+        // Styles moved to wp_add_inline_style via maybe_enqueue_assets().
     }
 
     /**
@@ -1344,25 +1340,7 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
      * @access private
      */
     private function render_footer_script() {
-        ?>
-        <script type="text/javascript">
-            jQuery(document).ready(function($) {
-                $('#ultraguard-dismiss-footer').on('click', function() {
-                    $.ajax({
-                        url: ajaxurl,
-                        type: 'POST',
-                        data: {
-                            action: 'ultraguard_dismiss_free_footer',
-                            nonce: <?php echo wp_json_encode( wp_create_nonce( 'ultraguard_dismiss_footer' ) ); ?>
-                        },
-                        success: function() {
-                            $('#ultraguard-free-footer').addClass('ultraguard-footer-dismissed');
-                        }
-                    });
-                });
-            });
-        </script>
-        <?php
+        // Enqueued inline via maybe_enqueue_assets() using wp_add_inline_script.
     }
 
     /**
@@ -1597,17 +1575,9 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
             </button>
         </div>
 
-        <script>
-        jQuery(document).ready(function($) {
-            $('.ultraguard-notice-dismiss').on('click', function() {
-                $.post(ajaxurl, {
-                    action: 'ultraguard_dismiss_free_footer',
-                    nonce: <?php echo wp_json_encode( wp_create_nonce( 'ultraguard_dismiss_footer' ) ); ?>
-                });
-                $(this).closest('.notice').fadeOut();
-            });
-        });
-        </script>
+        <?php
+        // Notice dismiss script is enqueued via wp_add_inline_script in maybe_enqueue_assets().
+        ?>
         <?php
     }
 
@@ -1766,30 +1736,30 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
 
         // Enqueue Main CSS
         wp_enqueue_style(
-            'admin-base',
+            'ultraguard-admin-base',
             $plugin_url . 'assets/css/admin-base.css',
             [ 'ultraguard-fontawesome' ],
             $plugin_version
         );
 
         wp_enqueue_style(
-            'admin-components',
+            'ultraguard-admin-components',
             $plugin_url . 'assets/css/admin-components.css',
-            ['admin-base'],
+            ['ultraguard-admin-base'],
             $plugin_version
         );
 
         wp_enqueue_style(
-            'admin-security',
+            'ultraguard-admin-security',
             $plugin_url . 'assets/css/admin-security.css',
-            ['admin-components'],
+            ['ultraguard-admin-components'],
             $plugin_version
         );
 
         wp_enqueue_style(
-            'admin-utilities',
+            'ultraguard-admin-utilities',
             $plugin_url . 'assets/css/admin-utilities.css',
-            ['admin-security'],
+            ['ultraguard-admin-security'],
             $plugin_version
         );
 
@@ -1797,7 +1767,7 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
         wp_enqueue_style(
             'ultraguard-realtime',
             $plugin_url . 'assets/css/admin-realtime.css',
-            ['admin-utilities'],
+            ['ultraguard-admin-utilities'],
             $plugin_version
         );
 
@@ -1937,6 +1907,21 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
 
         // Pass same config to real-time engine (ultraguardAdmin already set on window)
         wp_localize_script( 'ultraguard-realtime', 'ultraguardAdmin', $localize_data );
+
+        // Inline script: notice dismiss (replaces inline <script> in notice HTML)
+        $dismiss_nonce = wp_create_nonce( 'ultraguard_dismiss_footer' );
+        wp_add_inline_script(
+            'ultraguard-core',
+            'jQuery(document).ready(function($){
+                $(document).on("click",".ultraguard-notice-dismiss",function(){
+                    $.post(ajaxurl,{action:"ultraguard_dismiss_free_footer",nonce:' . wp_json_encode( $dismiss_nonce ) . '});
+                    $(this).closest(".notice").fadeOut();
+                });
+                $("#ultraguard-dismiss-footer").on("click",function(){
+                    $.ajax({url:ajaxurl,type:"POST",data:{action:"ultraguard_dismiss_free_footer",nonce:' . wp_json_encode( $dismiss_nonce ) . '},success:function(){$("#ultraguard-free-footer").addClass("ultraguard-footer-dismissed");}});
+                });
+            });'
+        );
 
         // Enqueue code editor
         if ( function_exists( 'wp_enqueue_code_editor' ) ) {

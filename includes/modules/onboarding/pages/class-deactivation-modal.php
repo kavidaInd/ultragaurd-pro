@@ -43,9 +43,15 @@ class DeactivationModal {
     // -------------------------------------------------------------------------
     // CSS
     // -------------------------------------------------------------------------
-    private function output_styles(): void { ?>
-<style id="ug-deact-css">
-/* Modal overlay */
+    private function output_styles(): void {
+        static $done = false;
+        if ( $done ) { return; }
+        $done = true;
+        wp_add_inline_style( 'ultraguard-admin-base', $this->get_deact_css() );
+    }
+
+    private function get_deact_css(): string {
+        return '/* Modal overlay */
 #ug-deact-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:100000;align-items:center;justify-content:center;padding:16px}
 #ug-deact-overlay.visible{display:flex}
 /* Modal card - flex column keeps header/footer always visible */
@@ -92,9 +98,7 @@ class DeactivationModal {
 .ug-dm-cancel-btn:hover{border-color:#94a3b8}
 /* Spinner */
 .ug-dm-spin{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:ugDmSpin .6s linear infinite}
-@keyframes ugDmSpin{to{transform:rotate(360deg)}}
-</style>
-<?php
+@keyframes ugDmSpin{to{transform:rotate(360deg)}}';
     }
 
     // -------------------------------------------------------------------------
@@ -196,146 +200,13 @@ class DeactivationModal {
     // JS
     // -------------------------------------------------------------------------
     private function output_scripts( string $nonce, string $basename ): void { ?>
-<script id="ug-deact-js">
-(function(){
-'use strict';
-var NONCE   = <?php echo wp_json_encode( $nonce ); ?>;
-                    var AJAXURL = <?php echo wp_json_encode( self_admin_url( 'admin-ajax.php' ) ); ?>;
-var PLUGIN  = <?php echo wp_json_encode( $basename ); ?>;
-
-var overlay  = document.getElementById('ug-deact-overlay');
-var submitBtn = document.getElementById('ug-dm-submit');
-var cancelBtn = document.getElementById('ug-dm-cancel');
-var skipBtn  = document.getElementById('ug-dm-skip');
-var detailsWrap = document.getElementById('ug-deact-details-wrap');
-var removalWarn = document.getElementById('ug-removal-warn');
-var deactLink = null;  // Will be set when intercepted
-
-// ---- Intercept the WP deactivate link for this plugin ----
-document.addEventListener('DOMContentLoaded', function(){
-    // The deactivation link href contains action=deactivate and the plugin slug.
-    var allLinks = document.querySelectorAll('a[href*="action=deactivate"]');
-    allLinks.forEach(function(link){
-        if(link.href.indexOf(encodeURIComponent(PLUGIN)) >= 0 ||
-           link.href.indexOf(PLUGIN.replace(/\//g,'%2F')) >= 0 ||
-           link.href.indexOf(PLUGIN) >= 0){
-            link.addEventListener('click', function(e){
-                e.preventDefault();
-                deactLink = link.href; // Save for skip-path fallback
-                showModal();
-            });
+<?php
+        static $ug_deact_js_added = false;
+        if ( ! $ug_deact_js_added ) {
+            $ug_deact_js_added = true;
+            wp_add_inline_script( 'ultraguard-core', '(function(){\n\'use strict\';\nvar NONCE   = <?php echo wp_json_encode( $nonce ); ?>;\n                    var AJAXURL = <?php echo wp_json_encode( self_admin_url( \'admin-ajax.php\' ) ); ?>;\nvar PLUGIN  = <?php echo wp_json_encode( $basename ); ?>;\n\nvar overlay  = document.getElementById(\'ug-deact-overlay\');\nvar submitBtn = document.getElementById(\'ug-dm-submit\');\nvar cancelBtn = document.getElementById(\'ug-dm-cancel\');\nvar skipBtn  = document.getElementById(\'ug-dm-skip\');\nvar detailsWrap = document.getElementById(\'ug-deact-details-wrap\');\nvar removalWarn = document.getElementById(\'ug-removal-warn\');\nvar deactLink = null;  // Will be set when intercepted\n\n// ---- Intercept the WP deactivate link for this plugin ----\ndocument.addEventListener(\'DOMContentLoaded\', function(){\n    // The deactivation link href contains action=deactivate and the plugin slug.\n    var allLinks = document.querySelectorAll(\'a[href*="action=deactivate"]\');\n    allLinks.forEach(function(link){\n        if(link.href.indexOf(encodeURIComponent(PLUGIN)) >= 0 ||\n           link.href.indexOf(PLUGIN.replace(/\\//g,\'%2F\')) >= 0 ||\n           link.href.indexOf(PLUGIN) >= 0){\n            link.addEventListener(\'click\', function(e){\n                e.preventDefault();\n                deactLink = link.href; // Save for skip-path fallback\n                showModal();\n            });\n        }\n    });\n\n    // ---- Reason radio selection ----\n    document.querySelectorAll(\'.ug-dm-reason\').forEach(function(item){\n        item.addEventListener(\'click\', function(){\n            document.querySelectorAll(\'.ug-dm-reason\').forEach(function(r){r.classList.remove(\'selected\');});\n            item.classList.add(\'selected\');\n            var radio = item.querySelector(\'input[type=radio]\');\n            if(radio) radio.checked = true;\n            // Show details textarea for some reasons\n            var showDetails = [\'bugs\',\'missing_feature\',\'better_plugin\',\'other\'];\n            detailsWrap.style.display = showDetails.indexOf(radio.value) >= 0 ? \'\' : \'none\';\n        });\n    });\n\n    // ---- Full removal warning ----\n    document.querySelectorAll(\'input[name=ug_remove_data]\').forEach(function(radio){\n        radio.addEventListener(\'change\', function(){\n            removalWarn.style.display = this.value === \'full\' ? \'\' : \'none\';\n        });\n    });\n\n    // ---- Cancel ----\n    cancelBtn.addEventListener(\'click\', hideModal);\n\n    // ---- Click outside to cancel ----\n    overlay.addEventListener(\'click\', function(e){\n        if(e.target === overlay) hideModal();\n    });\n\n    // ---- Escape key ----\n    document.addEventListener(\'keydown\', function(e){\n        if(e.key === \'Escape\' && overlay.classList.contains(\'visible\')) hideModal();\n    });\n\n    // ---- Skip (no questionnaire) ----\n    skipBtn.addEventListener(\'click\', function(){\n        setBusy(true, \'<?php echo esc_js( __( \'Deactivating...\', \'ultraguard-security-suite\' ) ); ?>\');\n        post(\'ultraguard_deactivation_skip\', {}).then(function(r){\n            if(r.success && r.data.redirect) location.href = r.data.redirect;\n            else fallbackDeactivate();\n        }).catch(fallbackDeactivate);\n    });\n\n    // ---- Submit with questionnaire ----\n    submitBtn.addEventListener(\'click\', function(){\n        var reason     = getCheckedValue(\'ug_deact_reason\') || \'no_reason\';\n        var details    = document.getElementById(\'ug-deact-details\').value.trim().substring(0, 500);\n        var removeData = getCheckedValue(\'ug_remove_data\') || \'none\';\n\n        if(removeData === \'full\'){\n            if(!confirm(\'<?php echo esc_js( __( \'This will permanently delete all plugin data including your security logs and scan history. Are you sure?\', \'ultraguard-security-suite\' ) ); ?>\')){\n                return;\n            }\n        }\n\n        setBusy(true, \'<?php echo esc_js( __( \'Processing...\', \'ultraguard-security-suite\' ) ); ?>\');\n\n        post(\'ultraguard_deactivation_submit\', {\n            reason      : reason,\n            details     : details,\n            remove_data : removeData\n        }).then(function(r){\n            if(r.success && r.data.redirect) location.href = r.data.redirect;\n            else fallbackDeactivate();\n        }).catch(fallbackDeactivate);\n    });\n});\n\nfunction showModal(){\n    overlay.classList.add(\'visible\');\n    document.body.style.overflow = \'hidden\';\n}\nfunction hideModal(){\n    overlay.classList.remove(\'visible\');\n    document.body.style.overflow = \'\';\n}\nfunction setBusy(busy, label){\n    submitBtn.disabled = busy;\n    skipBtn.disabled   = busy;\n    cancelBtn.disabled = busy;\n    if(busy){\n        submitBtn.innerHTML = \'<span class="ug-dm-spin"></span> \' + escHtml(label);\n    } else {\n        submitBtn.innerHTML = \'<span class="dashicons dashicons-no-alt" style="font-size:15px;width:15px;height:15px;"></span> <?php echo esc_js( __( \'Deactivate\', \'ultraguard-security-suite\' ) ); ?>\';\n    }\n}\nfunction fallbackDeactivate(){\n    // If AJAX fails, just follow the original deactivation link.\n    if(deactLink) location.href = deactLink;\n}\nfunction getCheckedValue(name){\n    var el = document.querySelector(\'input[name="\'+name+\'"]:checked\');\n    return el ? el.value : null;\n}\nfunction post(action, data){\n    var params = {action: action, nonce: NONCE};\n    Object.keys(data).forEach(function(k){ params[k] = data[k]; });\n    var body = new URLSearchParams(params);\n    return fetch(AJAXURL, {method:\'POST\', body:body})\n        .then(function(r){ return r.json(); })\n        .then(function(res){\n            if(!res.success && res.data && res.data.message) throw new Error(res.data.message);\n            return res;\n        });\n}\nfunction escHtml(s){\n    return String(s).replace(/&/g,\'&amp;\').replace(/</g,\'&lt;\').replace(/>/g,\'&gt;\').replace(/"/g,\'&quot;\');\n}\n}());' );
         }
-    });
-
-    // ---- Reason radio selection ----
-    document.querySelectorAll('.ug-dm-reason').forEach(function(item){
-        item.addEventListener('click', function(){
-            document.querySelectorAll('.ug-dm-reason').forEach(function(r){r.classList.remove('selected');});
-            item.classList.add('selected');
-            var radio = item.querySelector('input[type=radio]');
-            if(radio) radio.checked = true;
-            // Show details textarea for some reasons
-            var showDetails = ['bugs','missing_feature','better_plugin','other'];
-            detailsWrap.style.display = showDetails.indexOf(radio.value) >= 0 ? '' : 'none';
-        });
-    });
-
-    // ---- Full removal warning ----
-    document.querySelectorAll('input[name=ug_remove_data]').forEach(function(radio){
-        radio.addEventListener('change', function(){
-            removalWarn.style.display = this.value === 'full' ? '' : 'none';
-        });
-    });
-
-    // ---- Cancel ----
-    cancelBtn.addEventListener('click', hideModal);
-
-    // ---- Click outside to cancel ----
-    overlay.addEventListener('click', function(e){
-        if(e.target === overlay) hideModal();
-    });
-
-    // ---- Escape key ----
-    document.addEventListener('keydown', function(e){
-        if(e.key === 'Escape' && overlay.classList.contains('visible')) hideModal();
-    });
-
-    // ---- Skip (no questionnaire) ----
-    skipBtn.addEventListener('click', function(){
-        setBusy(true, '<?php echo esc_js( __( 'Deactivating...', 'ultraguard-security-suite' ) ); ?>');
-        post('ultraguard_deactivation_skip', {}).then(function(r){
-            if(r.success && r.data.redirect) location.href = r.data.redirect;
-            else fallbackDeactivate();
-        }).catch(fallbackDeactivate);
-    });
-
-    // ---- Submit with questionnaire ----
-    submitBtn.addEventListener('click', function(){
-        var reason     = getCheckedValue('ug_deact_reason') || 'no_reason';
-        var details    = document.getElementById('ug-deact-details').value.trim().substring(0, 500);
-        var removeData = getCheckedValue('ug_remove_data') || 'none';
-
-        if(removeData === 'full'){
-            if(!confirm('<?php echo esc_js( __( 'This will permanently delete all plugin data including your security logs and scan history. Are you sure?', 'ultraguard-security-suite' ) ); ?>')){
-                return;
-            }
-        }
-
-        setBusy(true, '<?php echo esc_js( __( 'Processing...', 'ultraguard-security-suite' ) ); ?>');
-
-        post('ultraguard_deactivation_submit', {
-            reason      : reason,
-            details     : details,
-            remove_data : removeData
-        }).then(function(r){
-            if(r.success && r.data.redirect) location.href = r.data.redirect;
-            else fallbackDeactivate();
-        }).catch(fallbackDeactivate);
-    });
-});
-
-function showModal(){
-    overlay.classList.add('visible');
-    document.body.style.overflow = 'hidden';
-}
-function hideModal(){
-    overlay.classList.remove('visible');
-    document.body.style.overflow = '';
-}
-function setBusy(busy, label){
-    submitBtn.disabled = busy;
-    skipBtn.disabled   = busy;
-    cancelBtn.disabled = busy;
-    if(busy){
-        submitBtn.innerHTML = '<span class="ug-dm-spin"></span> ' + escHtml(label);
-    } else {
-        submitBtn.innerHTML = '<span class="dashicons dashicons-no-alt" style="font-size:15px;width:15px;height:15px;"></span> <?php echo esc_js( __( 'Deactivate', 'ultraguard-security-suite' ) ); ?>';
-    }
-}
-function fallbackDeactivate(){
-    // If AJAX fails, just follow the original deactivation link.
-    if(deactLink) location.href = deactLink;
-}
-function getCheckedValue(name){
-    var el = document.querySelector('input[name="'+name+'"]:checked');
-    return el ? el.value : null;
-}
-function post(action, data){
-    var params = {action: action, nonce: NONCE};
-    Object.keys(data).forEach(function(k){ params[k] = data[k]; });
-    var body = new URLSearchParams(params);
-    return fetch(AJAXURL, {method:'POST', body:body})
-        .then(function(r){ return r.json(); })
-        .then(function(res){
-            if(!res.success && res.data && res.data.message) throw new Error(res.data.message);
-            return res;
-        });
-}
-function escHtml(s){
-    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-}());
-</script>
+        ?>
 <?php
     }
 }

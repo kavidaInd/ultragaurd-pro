@@ -113,7 +113,7 @@ class LoginProtectModule extends AbstractModule {
         $module_url = plugin_dir_url( __FILE__ );
         $version    = defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0.0';
 
-        wp_enqueue_style( 'ultraguard-login-protect-page', $module_url . 'assets/css/login-protect-page.css', [ 'admin-base', 'admin-components' ], $version );
+        wp_enqueue_style( 'ultraguard-login-protect-page', $module_url . 'assets/css/login-protect-page.css', [ 'ultraguard-admin-base', 'ultraguard-admin-components' ], $version );
         wp_enqueue_script( 'ultraguard-login-protect-page', $module_url . 'assets/js/login-protect-page.js', [ 'jquery', 'ultraguard-core', 'ultraguard-managers' ], $version, true );
         wp_localize_script( 'ultraguard-login-protect-page', 'ultraguardLoginProtect', [
             'nonce'   => wp_create_nonce( 'ultraguard_admin_nonce' ),

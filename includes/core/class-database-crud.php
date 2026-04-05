@@ -1927,7 +1927,7 @@ class DatabaseCrud {
         //    inside the wp-login.php request flow.  Security modules that log attempts
         //    or create lockouts MUST be allowed to write records during this phase.
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Server path is unslashed and normalized immediately for an internal login-flow path check.
-        $script = wp_normalize_path( wp_unslash( $_SERVER['SCRIPT_FILENAME'] ?? '' ) );
+        $script = wp_normalize_path( sanitize_text_field( wp_unslash( (string) ( $_SERVER['SCRIPT_FILENAME'] ?? '' ) ) ) );
         $login  = wp_normalize_path( ABSPATH . 'wp-login.php' );
         if ( $script && $script === $login ) {
             return true;

@@ -66,8 +66,7 @@ class Utils {
                 continue;
             }
 
-            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- $header comes from the trusted proxy header allowlist above.
-            $ip_candidates = explode(',', (string) wp_unslash( $_SERVER[ $header ] ) );
+            $ip_candidates = explode( ',', sanitize_text_field( wp_unslash( (string) $_SERVER[ $header ] ) ) );
             $ip = self::normalize_ip(trim((string) $ip_candidates[0]));
 
             if (!self::validate_ip($ip)) {
@@ -112,8 +111,7 @@ class Utils {
             return (bool) self::$caches['cloudflare_request'];
         }
 
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- REMOTE_ADDR is normalized and validated immediately below.
-        $remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? self::normalize_ip( (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+        $remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? self::normalize_ip( sanitize_text_field( wp_unslash( (string) $_SERVER['REMOTE_ADDR'] ) ) ) : '';
         if (!self::validate_ip($remote_addr)) {
             self::$caches['cloudflare_request'] = false;
             return false;

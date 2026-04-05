@@ -1967,20 +1967,28 @@ class DisplayRenderer extends BaseRenderer {
             ? '<div class="ultraguard-counter-label">' . esc_html( $scheme['label'] ) . '</div>'
             : '';
 
+        // Enqueue counter animation script once via wp_add_inline_script.
+        static $ultraguard_counter_js_added = false;
+        if ( ! $ultraguard_counter_js_added && did_action( 'admin_enqueue_scripts' ) ) {
+            $ultraguard_counter_js_added = true;
+            wp_add_inline_script(
+                'ultraguard-core',
+                'document.addEventListener("DOMContentLoaded",function(){'
+                . 'document.querySelectorAll(".ultraguard-animated-counter").forEach(function(el){'
+                . 'var end=parseFloat(el.getAttribute("data-target"));'
+                . 'var dur=parseInt(el.getAttribute("data-duration"),10)||1500;'
+                . 'var val=el.querySelector(".ultraguard-counter-value");if(!val)return;'
+                . 'var start=0,step=end/dur*16;'
+                . 'var timer=setInterval(function(){start+=step;if(start>=end){val.textContent=end;clearInterval(timer);}else{val.textContent=Math.floor(start);}},16);'
+                . '});});'
+            );
+        }
         $output = sprintf(
             '<div%s class="ultraguard-animated-counter%s" data-target="%s" data-duration="%d">'
             . '<span class="ultraguard-counter-prefix">%s</span>'
             . '<span class="ultraguard-counter-value">%s</span>'
             . '<span class="ultraguard-counter-suffix">%s</span>'
-            . '%s</div>'
-            . '<script>document.addEventListener("DOMContentLoaded",function(){'
-            . 'var el=document.querySelector("[data-target]");if(!el)return;'
-            . 'var end=parseFloat(el.getAttribute("data-target"));'
-            . 'var dur=parseInt(el.getAttribute("data-duration"),10)||1500;'
-            . 'var val=el.querySelector(".ultraguard-counter-value");if(!val)return;'
-            . 'var start=0,step=end/dur*16;'
-            . 'var timer=setInterval(function(){start+=step;if(start>=end){val.textContent=end;clearInterval(timer);}else{val.textContent=Math.floor(start);}},16);'
-            . '});</script>',
+            . '%s</div>',
             $id_attr, $class_attr,
             esc_attr( $scheme['value'] ), absint( $scheme['duration'] ),
             esc_html( $scheme['prefix'] ),

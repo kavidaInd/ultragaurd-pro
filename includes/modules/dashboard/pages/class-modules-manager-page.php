@@ -560,150 +560,29 @@ class ModulesManagerPage extends BasePage {
      * Public so it works as an add_action() callback with no Closure.
      */
     public function print_upload_script(): void {
-        $ajax_url   = wp_json_encode( self_admin_url( 'admin-ajax.php' ) );
-        $nonce_js   = wp_json_encode( $this->upload_nonce );
-
-        // All translatable strings encoded once — avoids repeated calls in JS
-        $i18n = wp_json_encode( [
-            'zip_only'    => __( 'Only ZIP files are accepted.',           'ultraguard-security-suite' ),
-            'uploading'   => __( 'Uploading…',                             'ultraguard-security-suite' ),
-            'installing'  => __( 'Installing…',                            'ultraguard-security-suite' ),
-            'reloading'   => __( 'Reloading…',                             'ultraguard-security-suite' ),
-            'up_fail'     => __( 'Upload failed.',                         'ultraguard-security-suite' ),
-            'bad_resp'    => __( 'Invalid server response.',               'ultraguard-security-suite' ),
-            'net_up'      => __( 'Network error during upload.',           'ultraguard-security-suite' ),
-            'inst_fail'   => __( 'Installation failed.',                   'ultraguard-security-suite' ),
-            'net_inst'    => __( 'Network error during installation.',     'ultraguard-security-suite' ),
-        ] );
-        ?>
-        <script id="ultraguard-module-upload-script">
-        (function() {
-            'use strict';
-
-            /* ── Live search filter ───────────────────────────── */
-            window.ugFilterModules = function(listId, query) {
-                var list = document.getElementById(listId);
-                if (!list) { return; }
-                var q = (query || '').toLowerCase().trim();
-                list.querySelectorAll('.ug-module-card').forEach(function(card) {
-                    var name = (card.dataset.moduleName || '').toLowerCase();
-                    card.style.display = (!q || name.includes(q)) ? '' : 'none';
-                });
-            };
-
-            /* ── ZIP upload handler ───────────────────────────── */
-            var ajaxUrl = <?php echo wp_json_encode($ajax_url); ?>
-            var nonce   = <?php echo wp_json_encode($nonce_js); ?>
-            var i18n    = <?php echo wp_json_encode($i18n); ?>
-
-            var input  = document.getElementById('module-zip-input');
-            var zone   = document.getElementById('module-drop-zone');
-            var prog   = document.getElementById('module-upload-progress');
-            var bar    = document.getElementById('module-upload-bar');
-            var status = document.getElementById('module-upload-status');
-            var result = document.getElementById('module-upload-result');
-
-            if (!input || !zone) { return; }
-
-            zone.addEventListener('dragover', function(e) {
-                e.preventDefault();
-                zone.classList.add('ug-drop-zone--over');
-            });
-            zone.addEventListener('dragleave', function() {
-                zone.classList.remove('ug-drop-zone--over');
-            });
-            zone.addEventListener('drop', function(e) {
-                e.preventDefault();
-                zone.classList.remove('ug-drop-zone--over');
-                if (e.dataTransfer.files.length) { upload(e.dataTransfer.files[0]); }
-            });
-            input.addEventListener('change', function() {
-                if (input.files.length) { upload(input.files[0]); }
-            });
-
-            function upload(file) {
-                if (!file.name.endsWith('.zip')) {
-                    showResult('error', i18n.zip_only);
-                    return;
-                }
-
-                prog.style.display   = 'block';
-                result.style.display = 'none';
-                bar.style.width      = '10%';
-                status.textContent   = i18n.uploading;
-
-                var fd = new FormData();
-                fd.append('action',     'ultraguard_module_upload_zip');
-                fd.append('nonce',      nonce);
-                fd.append('module_zip', file);
-
-                var xhr = new XMLHttpRequest();
-                xhr.upload.onprogress = function(e) {
-                    if (e.lengthComputable) {
-                        bar.style.width = Math.round((e.loaded / e.total) * 70) + '%';
-                    }
-                };
-                xhr.onload = function() {
-                    bar.style.width = '80%';
-                    var resp;
-                    try { resp = JSON.parse(xhr.responseText); }
-                    catch(ex) { showResult('error', i18n.bad_resp); return; }
-
-                    if (!resp.success) {
-                        showResult('error', (resp.data && resp.data.message) ? resp.data.message : i18n.up_fail);
-                        return;
-                    }
-                    status.textContent = i18n.installing;
-                    installModule(resp.data.zip_path);
-                };
-                xhr.onerror = function() { showResult('error', i18n.net_up); };
-                xhr.open('POST', ajaxUrl);
-                xhr.send(fd);
-            }
-
-            function installModule(zipPath) {
-                var fd = new FormData();
-                fd.append('action',   'ultraguard_module_install');
-                fd.append('nonce',    nonce);
-                fd.append('zip_path', zipPath);
-
-                fetch(ajaxUrl, { method: 'POST', body: fd })
-                    .then(function(r) { return r.json(); })
-                    .then(function(resp) {
-                        bar.style.width = '100%';
-                        if (resp.success) {
-                            showResult('success', resp.data.message || '');
-                            if (resp.data.reload) {
-                                status.textContent = i18n.reloading;
-                                setTimeout(function() { window.location.reload(); }, 1500);
-                            }
-                        } else {
-                            var msg = (resp.data && resp.data.message) ? resp.data.message : i18n.inst_fail;
-                            if (resp.data && resp.data.upgrade_url) {
-                                msg += ' <a href="' + resp.data.upgrade_url + '" target="_blank" rel="noopener noreferrer">Upgrade to Pro</a>';
-                            }
-                            showResult('error', msg, true);
-                        }
-                    })
-                    .catch(function() { showResult('error', i18n.net_inst); });
-            }
-
-            function showResult(type, message, isHtml) {
-                prog.style.display   = 'none';
-                result.style.display = 'block';
-                var isOk   = (type === 'success');
-                var colour = isOk ? '#10b981' : '#ef4444';
-                var icon   = isOk ? 'dashicons-yes-alt' : 'dashicons-warning';
-                var safe   = isHtml ? message
-                    : message.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-                result.innerHTML =
-                    '<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:8px;' +
-                    'background:' + (isOk ? '#f0fdf4' : '#fef2f2') + ';border:1px solid ' + colour + '30;">' +
-                    '<span class="dashicons ' + icon + '" style="color:' + colour + ';font-size:22px;width:22px;height:22px;flex-shrink:0;"></span>' +
-                    '<span style="color:' + colour + ';font-weight:500;font-size:14px;">' + safe + '</span></div>';
-            }
-        })();
-        </script>
-        <?php
+        // Pass data via wp_localize_script then attach JS via wp_add_inline_script
+        wp_localize_script(
+            'ultraguard-core',
+            'ultraguardModuleUpload',
+            [
+                'ajaxurl' => self_admin_url( 'admin-ajax.php' ),
+                'nonce'   => $this->upload_nonce,
+                'i18n'    => [
+                    'zip_only'    => __( 'Only ZIP files are accepted.',           'ultraguard-security-suite' ),
+                    'uploading'   => __( 'Uploadingâ¦',                             'ultraguard-security-suite' ),
+                    'installing'  => __( 'Installingâ¦',                            'ultraguard-security-suite' ),
+                    'reloading'   => __( 'Reloadingâ¦',                             'ultraguard-security-suite' ),
+                    'up_fail'     => __( 'Upload failed.',                         'ultraguard-security-suite' ),
+                    'bad_resp'    => __( 'Invalid server response.',               'ultraguard-security-suite' ),
+                    'net_up'      => __( 'Network error during upload.',           'ultraguard-security-suite' ),
+                    'inst_fail'   => __( 'Installation failed.',                   'ultraguard-security-suite' ),
+                    'net_inst'    => __( 'Network error during installation.',     'ultraguard-security-suite' ),
+                ],
+            ]
+        );
+        wp_add_inline_script(
+            'ultraguard-core',
+            '(function() {\n            \'use strict\';\n\n            /* ── Live search filter ───────────────────────────── */\n            window.ugFilterModules = function(listId, query) {\n                var list = document.getElementById(listId);\n                if (!list) { return; }\n                var q = (query || \'\').toLowerCase().trim();\n                list.querySelectorAll(\'.ug-module-card\').forEach(function(card) {\n                    var name = (card.dataset.moduleName || \'\').toLowerCase();\n                    card.style.display = (!q || name.includes(q)) ? \'\' : \'none\';\n                });\n            };\n\n            /* ── ZIP upload handler ───────────────────────────── */\n            var ajaxUrl = (window.ultraguardModuleUpload && ultraguardModuleUpload.ajaxurl) || "";\n            var nonce   = (window.ultraguardModuleUpload && ultraguardModuleUpload.nonce) || "";\n            var i18n    = (window.ultraguardModuleUpload && ultraguardModuleUpload.i18n) || {};\n\n            var input  = document.getElementById(\'module-zip-input\');\n            var zone   = document.getElementById(\'module-drop-zone\');\n            var prog   = document.getElementById(\'module-upload-progress\');\n            var bar    = document.getElementById(\'module-upload-bar\');\n            var status = document.getElementById(\'module-upload-status\');\n            var result = document.getElementById(\'module-upload-result\');\n\n            if (!input || !zone) { return; }\n\n            zone.addEventListener(\'dragover\', function(e) {\n                e.preventDefault();\n                zone.classList.add(\'ug-drop-zone--over\');\n            });\n            zone.addEventListener(\'dragleave\', function() {\n                zone.classList.remove(\'ug-drop-zone--over\');\n            });\n            zone.addEventListener(\'drop\', function(e) {\n                e.preventDefault();\n                zone.classList.remove(\'ug-drop-zone--over\');\n                if (e.dataTransfer.files.length) { upload(e.dataTransfer.files[0]); }\n            });\n            input.addEventListener(\'change\', function() {\n                if (input.files.length) { upload(input.files[0]); }\n            });\n\n            function upload(file) {\n                if (!file.name.endsWith(\'.zip\')) {\n                    showResult(\'error\', i18n.zip_only);\n                    return;\n                }\n\n                prog.style.display   = \'block\';\n                result.style.display = \'none\';\n                bar.style.width      = \'10%\';\n                status.textContent   = i18n.uploading;\n\n                var fd = new FormData();\n                fd.append(\'action\',     \'ultraguard_module_upload_zip\');\n                fd.append(\'nonce\',      nonce);\n                fd.append(\'module_zip\', file);\n\n                var xhr = new XMLHttpRequest();\n                xhr.upload.onprogress = function(e) {\n                    if (e.lengthComputable) {\n                        bar.style.width = Math.round((e.loaded / e.total) * 70) + \'%\';\n                    }\n                };\n                xhr.onload = function() {\n                    bar.style.width = \'80%\';\n                    var resp;\n                    try { resp = JSON.parse(xhr.responseText); }\n                    catch(ex) { showResult(\'error\', i18n.bad_resp); return; }\n\n                    if (!resp.success) {\n                        showResult(\'error\', (resp.data && resp.data.message) ? resp.data.message : i18n.up_fail);\n                        return;\n                    }\n                    status.textContent = i18n.installing;\n                    installModule(resp.data.zip_path);\n                };\n                xhr.onerror = function() { showResult(\'error\', i18n.net_up); };\n                xhr.open(\'POST\', ajaxUrl);\n                xhr.send(fd);\n            }\n\n            function installModule(zipPath) {\n                var fd = new FormData();\n                fd.append(\'action\',   \'ultraguard_module_install\');\n                fd.append(\'nonce\',    nonce);\n                fd.append(\'zip_path\', zipPath);\n\n                fetch(ajaxUrl, { method: \'POST\', body: fd })\n                    .then(function(r) { return r.json(); })\n                    .then(function(resp) {\n                        bar.style.width = \'100%\';\n                        if (resp.success) {\n                            showResult(\'success\', resp.data.message || \'\');\n                            if (resp.data.reload) {\n                                status.textContent = i18n.reloading;\n                                setTimeout(function() { window.location.reload(); }, 1500);\n                            }\n                        } else {\n                            var msg = (resp.data && resp.data.message) ? resp.data.message : i18n.inst_fail;\n                            if (resp.data && resp.data.upgrade_url) {\n                                msg += \' <a href="\' + resp.data.upgrade_url + \'" target="_blank" rel="noopener noreferrer">Upgrade to Pro</a>\';\n                            }\n                            showResult(\'error\', msg, true);\n                        }\n                    })\n                    .catch(function() { showResult(\'error\', i18n.net_inst); });\n            }\n\n            function showResult(type, message, isHtml) {\n                prog.style.display   = \'none\';\n                result.style.display = \'block\';\n                var isOk   = (type === \'success\');\n                var colour = isOk ? \'#10b981\' : \'#ef4444\';\n                var icon   = isOk ? \'dashicons-yes-alt\' : \'dashicons-warning\';\n                var safe   = isHtml ? message\n                    : message.replace(/&/g,\'&amp;\').replace(/</g,\'&lt;\').replace(/>/g,\'&gt;\');\n                result.innerHTML =\n                    \'<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:8px;\' +\n                    \'background:\' + (isOk ? \'#f0fdf4\' : \'#fef2f2\') + \';border:1px solid \' + colour + \'30;">\' +\n                    \'<span class="dashicons \' + icon + \'" style="color:\' + colour + \';font-size:22px;width:22px;height:22px;flex-shrink:0;"></span>\' +\n                    \'<span style="color:\' + colour + \';font-weight:500;font-size:14px;">\' + safe + \'</span></div>\';\n            }\n        })();'
+        );
     }
 }

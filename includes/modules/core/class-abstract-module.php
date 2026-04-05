@@ -92,19 +92,13 @@ abstract class AbstractModule implements ModuleInterface {
     // ── ModuleInterface: is_enabled() ─────────────────────────────────────────
 
     /**
-     * Two-stage gate:
-     *   1. License check — if requires_pro() and user is on free plan → false.
-     *   2. Settings check — reads the "{module_id}_enabled" option (default: true).
+     * Check if module is enabled via settings.
      *
-     * ModuleRegistry calls this before boot(). If false, the module is silently
-     * skipped — no hooks registered, no DB queries, no admin menu entries.
+     * All features are fully functional — no license gating.
      *
      * @return bool
      */
     public function is_enabled(): bool {
-        if ( $this->requires_pro() && ! $this->license()->isPro() && ! $this->allow_preview_mode() ) {
-            return false;
-        }
         return (bool) $this->settings->get_option( $this->get_id() . '_enabled', true );
     }
 

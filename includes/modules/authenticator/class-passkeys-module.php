@@ -23,8 +23,6 @@ class PasskeysModule extends AbstractModule {
 
     public function get_id(): string { return 'passkeys'; }
 
-    protected function requires_pro(): bool { return true; }
-
     public function boot(): void {
         // 1. Register DB schema
         $_db_tables = $this->plugin->modules->get_db_tables();

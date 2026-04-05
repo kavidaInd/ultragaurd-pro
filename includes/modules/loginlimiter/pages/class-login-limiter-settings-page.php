@@ -380,42 +380,29 @@ class LoginLimiterSettingsPage extends BasePage {
 
         wp_add_inline_script(
             'ultraguard-captcha-loader',
-            <<<'JS'
-(function () {
-    function updateCaptchaPreview() {
-        var providerField = document.querySelector('[name="loginlimiter_captcha_provider"]');
-        var turnstileWrap = document.getElementById('ultraguard-captcha-turnstile-test');
-        var recaptchaWrap = document.getElementById('ultraguard-captcha-recaptcha-test');
-        var provider = providerField ? providerField.value : 'turnstile';
-
-        if (turnstileWrap) {
-            turnstileWrap.style.display = provider === 'turnstile' ? '' : 'none';
-        }
-
-        if (recaptchaWrap) {
-            recaptchaWrap.style.display = provider === 'turnstile' ? 'none' : '';
-        }
-    }
-
-    document.addEventListener('click', function (event) {
-        if (event.target && event.target.id === 'ultraguard-test-captcha') {
-            var wrap = document.getElementById('ultraguard-captcha-test-wrap');
-            if (wrap) {
-                wrap.style.display = 'block';
-            }
-            updateCaptchaPreview();
-        }
-    });
-
-    document.addEventListener('change', function (event) {
-        if (event.target && event.target.name === 'loginlimiter_captcha_provider') {
-            updateCaptchaPreview();
-        }
-    });
-
-    document.addEventListener('DOMContentLoaded', updateCaptchaPreview);
-})();
-JS
+            '(function () {' .
+            '    function updateCaptchaPreview() {' .
+            "        var providerField = document.querySelector('[name=\"loginlimiter_captcha_provider\"]');" .
+            "        var turnstileWrap = document.getElementById('ultraguard-captcha-turnstile-test');" .
+            "        var recaptchaWrap = document.getElementById('ultraguard-captcha-recaptcha-test');" .
+            "        var provider = providerField ? providerField.value : 'turnstile';" .
+            "        if (turnstileWrap) { turnstileWrap.style.display = provider === 'turnstile' ? '' : 'none'; }" .
+            "        if (recaptchaWrap) { recaptchaWrap.style.display = provider === 'turnstile' ? 'none' : ''; }" .
+            '    }' .
+            "    document.addEventListener('click', function (event) {" .
+            "        if (event.target && event.target.id === 'ultraguard-test-captcha') {" .
+            "            var wrap = document.getElementById('ultraguard-captcha-test-wrap');" .
+            "            if (wrap) { wrap.style.display = 'block'; }" .
+            '            updateCaptchaPreview();' .
+            '        }' .
+            '    });' .
+            "    document.addEventListener('change', function (event) {" .
+            "        if (event.target && event.target.name === 'loginlimiter_captcha_provider') {" .
+            '            updateCaptchaPreview();' .
+            '        }' .
+            '    });' .
+            "    document.addEventListener('DOMContentLoaded', updateCaptchaPreview);" .
+            '})();'
         );
     }
 }

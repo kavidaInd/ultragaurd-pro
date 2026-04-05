@@ -151,7 +151,7 @@ class AutoUpdaterModule extends AbstractModule {
         wp_enqueue_style(
             'ultraguard-auto-updater-page',
             $module_url . 'assets/css/auto-updater-page.css',
-            [ 'admin-base', 'admin-components' ],
+            [ 'ultraguard-admin-base', 'ultraguard-admin-components' ],
             $version
         );
 

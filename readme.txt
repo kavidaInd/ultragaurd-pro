@@ -94,6 +94,56 @@ This plugin can connect to external services when specific features are enabled 
 
 Data sent depends on the enabled feature and can include your site URL, license key/email, public IP address being checked, or alert payloads sent to your own configured notification destination.
 
+== External Services ==
+
+This plugin optionally connects to the following third-party external services. Each service is only contacted when the relevant feature is explicitly enabled by the site administrator.
+
+= UltraGuard Cloud (ultraguard.net) =
+Used for: Threat intelligence sync, firewall rule updates, malware signature updates, and IP reputation data.
+Data sent: Site URL, plugin version, license key (if applicable), and public IP addresses of blocked visitors.
+Terms of Use: https://ultraguard.net/terms
+Privacy Policy: https://ultraguard.net/privacy
+
+= WordPress.org Checksums API (api.wordpress.org) =
+Used for: Verifying the integrity of WordPress core files during malware scans. This is an official WordPress service.
+Data sent: Your WordPress version and locale.
+Privacy Policy: https://wordpress.org/about/privacy/
+
+= AbuseIPDB (api.abuseipdb.com) =
+Used for: Downloading IP reputation blocklists when the IP Intelligence module is enabled.
+Data sent: An API request with your configured AbuseIPDB API key. No visitor data is sent.
+Terms of Use: https://www.abuseipdb.com/legal
+Privacy Policy: https://www.abuseipdb.com/privacy
+
+= MxToolbox (api.mxtoolbox.com) =
+Used for: Domain reputation and email blacklist checks when the Reputation Monitor module is enabled.
+Data sent: Your site domain name.
+Terms of Use: https://mxtoolbox.com/terms-of-use.aspx
+Privacy Policy: https://mxtoolbox.com/privacy-policy.aspx
+
+= FireHOL IP Blocklists (raw.githubusercontent.com) =
+Used for: Downloading the FireHOL Level 1 IP blocklist when the reputation feed sync feature is enabled. This is an optional, administrator-controlled feature.
+Data sent: A standard HTTP GET request; no personal data is transmitted.
+Source: https://github.com/firehol/blocklist-ipsets
+License: The blocklist data is provided under the CC BY-SA 4.0 license.
+
+= Google reCAPTCHA (google.com/recaptcha) =
+Used for: Bot and abuse protection on the WordPress login page when CAPTCHA is enabled.
+Data sent: User interaction data (mouse movements, IP address) is sent to Google to evaluate whether the visitor is human.
+Terms of Use: https://policies.google.com/terms
+Privacy Policy: https://policies.google.com/privacy
+
+= Cloudflare Turnstile (challenges.cloudflare.com) =
+Used for: Privacy-friendly bot protection on the WordPress login page when Turnstile CAPTCHA is enabled.
+Data sent: Visitor interaction signals are sent to Cloudflare for challenge evaluation.
+Terms of Use: https://www.cloudflare.com/terms/
+Privacy Policy: https://www.cloudflare.com/privacypolicy/
+
+= Slack / Custom Webhooks =
+Used for: Sending security alert notifications when a webhook notification channel is configured by the administrator.
+Data sent: Alert payload including event type, timestamp, and site URL. Configured entirely by the site administrator.
+Slack Privacy Policy: https://slack.com/trust/privacy/privacy-policy
+
 == Installation ==
 
 = Automatic Installation =

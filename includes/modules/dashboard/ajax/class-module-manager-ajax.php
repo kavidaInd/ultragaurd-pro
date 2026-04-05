@@ -133,7 +133,7 @@ class ModuleManagerAjax {
     public function handle_upload_zip(): void {
         $this->verify();
 
-        $file_error = (int) ( $_FILES['module_zip']['error'] ?? UPLOAD_ERR_NO_FILE ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Upload error code is cast to int before use.
+        $file_error = (int) ( $_FILES['module_zip']['error'] ?? UPLOAD_ERR_NO_FILE );
 
         if ( empty( $_FILES['module_zip'] ) || $file_error !== UPLOAD_ERR_OK ) {
             AjaxResponseBuilder::make()
@@ -143,18 +143,47 @@ class ModuleManagerAjax {
             return;
         }
 
-        $file = isset($_FILES['module_zip'] ) ? $_FILES['module_zip'] : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- FILE upload array, tmp_name and name validated below.
+        $manager  = $this->get_manager();
+        $dest_dir = $manager->get_modules_dir();
+        wp_mkdir_p( $dest_dir );
 
-        $type_check = wp_check_filetype( $file['name'], [ 'zip' => 'application/zip' ] );
-        if ( $type_check['ext'] !== 'zip' ) {
+        // Use wp_handle_upload() instead of move_uploaded_file() for WP compatibility.
+        if ( ! function_exists( 'wp_handle_upload' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
+
+        // Override the upload directory to our plugin-owned modules folder.
+        $override_dir = $dest_dir;
+        add_filter( 'upload_dir', function( $dirs ) use ( $override_dir ) {
+            $dirs['path']   = $override_dir;
+            $dirs['url']    = '';
+            $dirs['subdir'] = '';
+            return $dirs;
+        } );
+
+        $uploaded = wp_handle_upload(
+            $_FILES['module_zip'], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- passed directly to wp_handle_upload which handles validation.
+            [
+                'test_form'              => false,
+                'mimes'                  => [ 'zip' => 'application/zip' ],
+                'unique_filename_callback' => function( $dir, $name ) {
+                    return 'upload_' . time() . '_' . wp_generate_password( 8, false ) . '.zip';
+                },
+            ]
+        );
+
+        remove_all_filters( 'upload_dir' );
+
+        if ( isset( $uploaded['error'] ) ) {
             AjaxResponseBuilder::make()
-                ->error( __( 'Only ZIP files are accepted.', 'ultraguard-security-suite' ) )
-                ->addNotification( __( 'Only ZIP files are accepted.', 'ultraguard-security-suite' ), 'error' )
+                ->error( $uploaded['error'] )
+                ->addNotification( $uploaded['error'], 'error' )
                 ->send();
             return;
         }
 
-        if ( (int) $file['size'] > 50 * 1024 * 1024 ) {
+        if ( (int) filesize( $uploaded['file'] ) > 50 * 1024 * 1024 ) {
+            wp_delete_file( $uploaded['file'] );
             AjaxResponseBuilder::make()
                 ->error( __( 'ZIP file must be 50 MB or smaller.', 'ultraguard-security-suite' ) )
                 ->addNotification( __( 'ZIP file must be 50 MB or smaller.', 'ultraguard-security-suite' ), 'error' )
@@ -162,32 +191,9 @@ class ModuleManagerAjax {
             return;
         }
 
-        $manager  = $this->get_manager();
-        $dest_dir = $manager->get_modules_dir();
-        wp_mkdir_p( $dest_dir );
-
-        $dest = $dest_dir . 'upload_' . time() . '_' . wp_generate_password( 8, false ) . '.zip';
-
-        if ( ! is_uploaded_file( $file['tmp_name'] ) ) {
-            AjaxResponseBuilder::make()
-                ->error( __( 'Invalid upload source.', 'ultraguard-security-suite' ) )
-                ->addNotification( __( 'Invalid upload source.', 'ultraguard-security-suite' ), 'error' )
-                ->send();
-            return;
-        }
-
-        // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- validated upload is moved into a plugin-owned temporary install path.
-        if ( ! move_uploaded_file( $file['tmp_name'], $dest ) ) {
-            AjaxResponseBuilder::make()
-                ->error( __( 'Failed to save the uploaded file. Check directory permissions.', 'ultraguard-security-suite' ) )
-                ->addNotification( __( 'Failed to save the uploaded file.', 'ultraguard-security-suite' ), 'error' )
-                ->send();
-            return;
-        }
-
         AjaxResponseBuilder::make()
             ->success( __( 'File uploaded — ready to install.', 'ultraguard-security-suite' ) )
-            ->addData( 'zip_path', $dest )
+            ->addData( 'zip_path', $uploaded['file'] )
             ->addNotification( __( 'File uploaded successfully.', 'ultraguard-security-suite' ), 'success' )
             ->send();
     }

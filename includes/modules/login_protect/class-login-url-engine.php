@@ -195,7 +195,7 @@ class LoginUrlEngine extends BaseController {
             return;
         }
 
-        $key = 'login_protect_hits_' . md5( $ip . gmdate( 'YmdH' ) );
+        $key = 'ultraguard_login_protect_hits_' . md5( $ip . gmdate( 'YmdH' ) );
         $hits = (int) get_transient( $key ) + 1;
         set_transient( $key, $hits, HOUR_IN_SECONDS );
 
@@ -216,11 +216,11 @@ class LoginUrlEngine extends BaseController {
     }
 
     private function bootstrap_hidden_login(): void {
-        if ( defined( 'LOGIN_PROTECT_BOOTSTRAPPED' ) ) {
+        if ( defined( 'ULTRAGUARD_LOGIN_PROTECT_BOOTSTRAPPED' ) ) {
             return;
         }
 
-        define( 'LOGIN_PROTECT_BOOTSTRAPPED', true );
+        define( 'ULTRAGUARD_LOGIN_PROTECT_BOOTSTRAPPED', true );
 
         global $pagenow;
         $pagenow = 'wp-login.php';

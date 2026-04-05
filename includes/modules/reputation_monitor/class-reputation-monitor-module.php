@@ -239,7 +239,7 @@ class ReputationMonitorModule extends AbstractModule {
         wp_enqueue_style(
             'ultraguard-reputation-monitor-page',
             $module_url . 'assets/css/reputation-monitor-page.css',
-            [ 'admin-base', 'admin-components' ],
+            [ 'ultraguard-admin-base', 'ultraguard-admin-components' ],
             $version
         );
 

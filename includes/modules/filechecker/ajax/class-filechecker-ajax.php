@@ -824,16 +824,11 @@ class FilecheckerAjax {
     }
 
     /**
-     * Soft license gate — sends a friendly upgrade nudge instead of a dead wall.
-     * Free users learn what they'd get rather than hitting a blank error.
-     *
-     * @param string $feature_key  Key from UpgradeManager::features()
-     * @param string $action_desc  Short description of what they tried to do
+     * No-op — all features are fully functional for every user.
+     * Previously gated behind Pro license; removed for WordPress.org compliance.
      */
     private function require_pro( string $feature_key = 'file_integrity_scan', string $action_desc = '' ): void {
-        if ( ! LicenseInfo::instance()->isPro() ) {
-            \UltraguardPro\support\UpgradeManager::soft_gate_response( $feature_key, $action_desc );
-        }
+        // All features are free — no gating.
     }
 
     /**

@@ -217,14 +217,11 @@ abstract class AbstractAjaxHandler {
     }
 
     /**
-     * Return a consistent Pro upgrade response for paid actions.
+     * No-op — all features are fully functional for every user.
+     * Previously gated behind Pro license; removed for WordPress.org compliance.
      */
     protected function require_pro_feature( string $feature_key, string $action_description = '' ): void {
-        if ( LicenseInfo::instance()->isPro() ) {
-            return;
-        }
-
-        UpgradeManager::soft_gate_response( $feature_key, $action_description );
+        // All features are free — no gating.
     }
 
     // ── Database helpers ──────────────────────────────────────────────────────

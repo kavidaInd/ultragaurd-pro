@@ -191,7 +191,7 @@ class ComplianceReportsModule extends AbstractModule {
         wp_enqueue_style(
             'ultraguard-compliance-reports-page',
             $module_url . 'assets/css/compliance-reports-page.css',
-            [ 'admin-base', 'admin-components' ],
+            [ 'ultraguard-admin-base', 'ultraguard-admin-components' ],
             $version
         );
 

@@ -30,12 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class FilecheckerModule extends AbstractModule {
 
-    // ── License ────────────────────────────────────────────────────────────────
-
-    /** This module requires a Pro license. */
-    protected function requires_pro(): bool { return true; }
-
-    protected function allow_preview_mode(): bool { return true; }
+    // ── Module identity ────────────────────────────────────────────────────────
 
     public function get_id(): string { return 'filechecker'; }
 

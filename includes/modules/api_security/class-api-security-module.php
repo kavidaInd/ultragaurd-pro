@@ -221,7 +221,7 @@ class ApiSecurityModule extends AbstractModule {
         wp_enqueue_style(
             'ultraguard-api-security-page',
             $module_url . 'assets/css/api-security-page.css',
-            [ 'admin-base', 'admin-components' ],
+            [ 'ultraguard-admin-base', 'ultraguard-admin-components' ],
             $version
         );
 

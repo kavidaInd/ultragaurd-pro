@@ -24,10 +24,6 @@ class DatabaseScannerModule extends AbstractModule {
 
     public function get_id(): string { return 'database_scanner'; }
 
-    protected function requires_pro(): bool { return true; }
-
-    protected function allow_preview_mode(): bool { return true; }
-
     public function boot(): void {
         // 1. Register DB schema
         $_db_tables = $this->plugin->modules->get_db_tables();

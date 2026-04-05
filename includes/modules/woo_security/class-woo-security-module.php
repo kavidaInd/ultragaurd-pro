@@ -230,7 +230,7 @@ class WooSecurityModule extends AbstractModule {
         wp_enqueue_style(
             'ultraguard-woo-security-page',
             $module_url . 'assets/css/woo-security-page.css',
-            [ 'admin-base', 'admin-components' ],
+            [ 'ultraguard-admin-base', 'ultraguard-admin-components' ],
             $version
         );
 

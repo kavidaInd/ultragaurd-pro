@@ -113,10 +113,10 @@ class OnboardingModule extends AbstractModule {
         if ( empty( $url ) ) { return; }
 
         wp_enqueue_style( 'dashicons' );
-        wp_enqueue_style( 'admin-base',       $url . 'assets/css/admin-base.css',       [],                   $ver );
-        wp_enqueue_style( 'admin-components', $url . 'assets/css/admin-components.css', ['admin-base'],       $ver );
-        wp_enqueue_style( 'admin-utilities',  $url . 'assets/css/admin-utilities.css',  ['admin-components'], $ver );
-        wp_enqueue_style( 'admin-theme',      $url . 'assets/css/admin-theme.css',      ['admin-components'], $ver );
+        wp_enqueue_style( 'ultraguard-admin-base',       $url . 'assets/css/admin-base.css',       [],                   $ver );
+        wp_enqueue_style( 'ultraguard-admin-components', $url . 'assets/css/admin-components.css', ['ultraguard-admin-base'],       $ver );
+        wp_enqueue_style( 'ultraguard-admin-utilities',  $url . 'assets/css/admin-utilities.css',  ['ultraguard-admin-components'], $ver );
+        wp_enqueue_style( 'ultraguard-admin-theme',      $url . 'assets/css/admin-theme.css',      ['ultraguard-admin-components'], $ver );
     }
 
     // ── Admin menu ────────────────────────────────────────────────────────────

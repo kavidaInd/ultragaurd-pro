@@ -25,6 +25,10 @@ use UltraguardPro\contracts\ModuleInterface;
 use UltraguardPro\modules\ModuleRegistry;
 use UltraguardPro\support\LicenseInfo;
 use UltraguardPro\support\ModuleIntegrationHub;
+use UltraguardPro\support\CloudEventDispatcher;
+use UltraguardPro\support\DashboardSyncManager;
+use UltraguardPro\support\CloudScanProxy;
+use UltraguardPro\support\ServerCommunication;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 final class Plugin {
@@ -61,6 +65,15 @@ final class Plugin {
 
     /** @var support\ModuleIntegrationHub */
     public readonly support\ModuleIntegrationHub $integration_hub;
+
+    /** @var support\ServerCommunication */
+    public readonly support\ServerCommunication $server_communication;
+
+    /** @var support\DashboardSyncManager */
+    public readonly support\DashboardSyncManager $dashboard_sync;
+
+    /** @var support\CloudScanProxy */
+    public readonly support\CloudScanProxy $cloud_scan_proxy;
 
     /** @var support\LicenseInfo|null (lazy) */
     public ?support\LicenseInfo $license = null;
@@ -117,6 +130,15 @@ final class Plugin {
         $this->license = LicenseInfo::instance();
         $this->integration_hub = new ModuleIntegrationHub( $this );
         $this->integration_hub->register();
+
+        // Cloud layer support services
+        $this->server_communication = new support\ServerCommunication( $this );
+        $this->server_communication->register();
+
+        $this->dashboard_sync = new DashboardSyncManager( $this );
+        $this->dashboard_sync->register();
+
+        $this->cloud_scan_proxy = new CloudScanProxy( $this );
 
         // 2. Module registry — discovers & boots all modules
         $this->modules = new modules\ModuleRegistry( $this );

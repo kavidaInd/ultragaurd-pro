@@ -234,7 +234,7 @@ class UptimeMonitorModule extends AbstractModule {
         wp_enqueue_style(
             'ultraguard-uptime-monitor-page',
             $module_url . 'assets/css/uptime-monitor-page.css',
-            [ 'admin-base', 'admin-components' ],
+            [ 'ultraguard-admin-base', 'ultraguard-admin-components' ],
             $version
         );
 

@@ -28,7 +28,6 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     public function handle_generate(): void {
-        $this->require_pro_feature( 'compliance_reports', __( 'generate compliance reports', 'ultraguard-security-suite' ) );
         $site_now  = new \DateTimeImmutable( 'now', wp_timezone() );
         $type      = sanitize_key( wp_unslash( $_POST['report_type'] ?? 'security_audit' ) );
         $title     = sanitize_text_field( wp_unslash( $_POST['report_title'] ?? '' ) );
@@ -99,7 +98,6 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     public function handle_delete_report(): void {
-        $this->require_pro_feature( 'compliance_reports', __( 'manage generated compliance reports', 'ultraguard-security-suite' ) );
         $report_id = absint( $_POST['report_id'] ?? 0 );
         $report    = $this->get_report( $report_id );
         if ( empty( $report ) ) {
@@ -119,8 +117,6 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
-        $this->require_pro_feature( 'compliance_reports', __( 'save Compliance Reports settings', 'ultraguard-security-suite' ) );
-
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'compliance_reports_organization_name' => [ 'type' => 'text', 'default' => get_bloginfo( 'name' ) ],
             'compliance_reports_contact_name'      => [ 'type' => 'text', 'default' => '' ],
