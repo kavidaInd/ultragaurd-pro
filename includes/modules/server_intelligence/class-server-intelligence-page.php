@@ -105,6 +105,7 @@ class ServerIntelligencePage extends BasePage {
                                 'message'    => $is_pro
                                     ? __( 'Each intelligence feed can now be enabled and scheduled independently. Faster intervals mean fresher cloud data but more frequent remote checks.', 'ultraguard-security-suite' )
                                     : sprintf(
+                                        /* translators: %d: number of days in the delay window */
                                         __( 'You can tune how often each feed checks for updates. This site currently follows a %d-day delayed release window for some cloud datasets.', 'ultraguard-security-suite' ),
                                         $free_delay
                                     ),
@@ -448,10 +449,10 @@ class ServerIntelligencePage extends BasePage {
                 [ 'type' => 'alert-box', 'alert_type' => 'warning', 'title' => __( 'Delayed-sync profile active', 'ultraguard-security-suite' ), 'message' => $last_str ],
                 [ 'type' => 'list', 'items' => [
                     [ 'icon' => 'dashicons-yes',   'text' => __( 'Push events: real-time', 'ultraguard-security-suite' ) ],
-                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Threat blacklist: within 24h', 'ultraguard-security-suite' ) ],
-                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Malware signatures: within 24h', 'ultraguard-security-suite' ) ],
-                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Vulnerability DB: within 24h', 'ultraguard-security-suite' ) ],
-                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Firewall rules: within 24h', 'ultraguard-security-suite' ) ],
+                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Threat blacklist: within 1 day', 'ultraguard-security-suite' ) ],
+                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Malware signatures: within 1 day', 'ultraguard-security-suite' ) ],
+                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Vulnerability DB: within 1 day', 'ultraguard-security-suite' ) ],
+                    [ 'icon' => 'dashicons-clock', 'text' => __( 'Firewall rules: within 1 day', 'ultraguard-security-suite' ) ],
                 ] ],
             ],
         ];

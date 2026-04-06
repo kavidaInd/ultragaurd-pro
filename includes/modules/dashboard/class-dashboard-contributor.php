@@ -68,6 +68,7 @@ class DashboardContributor {
             'class'    => $class,
             'animated' => true,
             'hide_when_empty' => true,
+            'force_zero' => true,
             'priority' => 1,
             'span'     => 3,
         ] );

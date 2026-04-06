@@ -204,15 +204,17 @@ class DashboardSyncManager {
             global $wpdb;
             $table_name           = $log_table->get_table_name();
             $yesterday            = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
             $base['blocked_24h']  = (int) $wpdb->get_var(
-                $wpdb->prepare( "SELECT COUNT(*) FROM `{$table_name}` WHERE created_at >= %s", $yesterday ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table_name from internal DB table class, safe by design
+                $wpdb->prepare( "SELECT COUNT(*) FROM `{$table_name}` WHERE created_at >= %s", $yesterday )
             );
 
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
             $rows = $wpdb->get_results(
                 $wpdb->prepare(
-                    "SELECT reason, COUNT(*) as cnt FROM `{$table_name}` WHERE created_at >= %s GROUP BY reason ORDER BY cnt DESC LIMIT 5", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table_name from internal DB table class, safe by design
+                    "SELECT reason, COUNT(*) as cnt FROM `{$table_name}` WHERE created_at >= %s GROUP BY reason ORDER BY cnt DESC LIMIT 5",
                     $yesterday
                 ),
                 ARRAY_A
@@ -240,9 +242,10 @@ class DashboardSyncManager {
             global $wpdb;
             $table_name = $scan_table->get_table_name();
 
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
             $row = $wpdb->get_row(
-                "SELECT MAX(created_at) as last_scan, SUM(CASE WHEN status='infected' THEN 1 ELSE 0 END) as threats, SUM(CASE WHEN status='quarantined' THEN 1 ELSE 0 END) as quarantined FROM `{$table_name}`", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table_name from internal DB table class, safe by design
+                "SELECT MAX(created_at) as last_scan, SUM(CASE WHEN status='infected' THEN 1 ELSE 0 END) as threats, SUM(CASE WHEN status='quarantined' THEN 1 ELSE 0 END) as quarantined FROM `{$table_name}`",
                 ARRAY_A
             );
 
@@ -294,10 +297,11 @@ class DashboardSyncManager {
             $table_name = $uptime_table->get_table_name();
             $seven_days = gmdate( 'Y-m-d H:i:s', time() - ( 7 * DAY_IN_SECONDS ) );
 
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
             $row = $wpdb->get_row(
                 $wpdb->prepare(
-                    "SELECT status, response_time_ms, COUNT(*) as total, SUM(CASE WHEN status='up' THEN 1 ELSE 0 END) as up_count FROM `{$table_name}` WHERE checked_at >= %s ORDER BY checked_at DESC LIMIT 1000", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table_name from internal DB table class, safe by design
+                    "SELECT status, response_time_ms, COUNT(*) as total, SUM(CASE WHEN status='up' THEN 1 ELSE 0 END) as up_count FROM `{$table_name}` WHERE checked_at >= %s ORDER BY checked_at DESC LIMIT 1000",
                     $seven_days
                 ),
                 ARRAY_A
@@ -332,10 +336,11 @@ class DashboardSyncManager {
             $table_name = $login_table->get_table_name();
             $yesterday  = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
 
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
             $row = $wpdb->get_row(
                 $wpdb->prepare(
-                    "SELECT SUM(CASE WHEN status='locked' THEN 1 ELSE 0 END) as lockouts, SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END) as brute FROM `{$table_name}` WHERE created_at >= %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table_name from internal DB table class, safe by design
+                    "SELECT SUM(CASE WHEN status='locked' THEN 1 ELSE 0 END) as lockouts, SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END) as brute FROM `{$table_name}` WHERE created_at >= %s",
                     $yesterday
                 ),
                 ARRAY_A
@@ -366,9 +371,10 @@ class DashboardSyncManager {
             global $wpdb;
             $table_name = $vuln_table->get_table_name();
 
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
             $row = $wpdb->get_row(
-                "SELECT SUM(CASE WHEN severity='critical' AND status='open' THEN 1 ELSE 0 END) as critical, SUM(CASE WHEN severity='high' AND status='open' THEN 1 ELSE 0 END) as high, SUM(CASE WHEN status='patched' THEN 1 ELSE 0 END) as patched FROM `{$table_name}`", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table_name from internal DB table class, safe by design
+                "SELECT SUM(CASE WHEN severity='critical' AND status='open' THEN 1 ELSE 0 END) as critical, SUM(CASE WHEN severity='high' AND status='open' THEN 1 ELSE 0 END) as high, SUM(CASE WHEN status='patched' THEN 1 ELSE 0 END) as patched FROM `{$table_name}`",
                 ARRAY_A
             );
 

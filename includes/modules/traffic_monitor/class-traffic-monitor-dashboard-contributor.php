@@ -37,6 +37,7 @@ class TrafficMonitorDashboardContributor {
             'animated' => true,
             'priority' => 65,
             'span'     => 3,
+            'force_zero' => true,
         ] );
 
         do_action( 'ultraguard_dashboard_register_stat', [
@@ -50,6 +51,7 @@ class TrafficMonitorDashboardContributor {
             'priority' => 66,
             'hide_when_empty' => true,
             'span'     => 3,
+            'force_zero' => true,
         ] );
 
         do_action( 'ultraguard_dashboard_register_stat', [
@@ -63,6 +65,7 @@ class TrafficMonitorDashboardContributor {
             'priority' => 67,
             'hide_when_empty' => true,
             'span'     => 3,
+            'force_zero' => true,
         ] );
 
         do_action( 'ultraguard_dashboard_register_status', [

@@ -34,6 +34,7 @@ class LoginProtectDashboardContributor {
             'priority' => 32,
             'hide_when_empty' => true,
             'span'     => 3,
+            'force_zero' => true,
         ] );
 
         do_action( 'ultraguard_dashboard_register_status', [

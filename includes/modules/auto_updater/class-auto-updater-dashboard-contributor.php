@@ -37,6 +37,7 @@ class AutoUpdaterDashboardContributor {
             'hide_when_empty' => true,
             'priority' => 85,
             'span'     => 3,
+            'force_zero' => true,
         ] );
 
         do_action( 'ultraguard_dashboard_register_status', [

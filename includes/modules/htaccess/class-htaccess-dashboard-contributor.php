@@ -132,6 +132,7 @@ class HtaccessDashboardContributor {
 				'priority'        => 41,
 				'span'            => 3,
 				'hide_when_empty' => true,
+				'force_zero'      => true,
 			] );
 		}
 	}

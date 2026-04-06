@@ -42,6 +42,7 @@ class TwoFactorDashboardContributor {
             'priority' => 56,
             'hide_when_empty' => true,
             'span'     => 3,
+            'force_zero' => true,
         ] );
 
         do_action( 'ultraguard_dashboard_register_stat', [
@@ -55,6 +56,7 @@ class TwoFactorDashboardContributor {
             'hide_when_empty' => true,
             'priority' => 57,
             'span'     => 3,
+            'force_zero' => true,
         ] );
 
         do_action( 'ultraguard_dashboard_register_stat', [
@@ -68,6 +70,7 @@ class TwoFactorDashboardContributor {
             'hide_when_empty' => true,
             'priority' => 58,
             'span'     => 3,
+            'force_zero' => true,
         ] );
 
         do_action( 'ultraguard_dashboard_register_status', [

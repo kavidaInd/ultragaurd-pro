@@ -47,6 +47,7 @@ class AntivirusDashboardContributor {
             'priority' => 50,
             'span'     => 3,
             'hide_when_empty' => true,
+            'force_zero' => true,
         ] );
 
         // Status item

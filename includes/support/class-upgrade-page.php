@@ -78,8 +78,8 @@ class UpgradePage extends BasePage {
                 [
                     'type'       => 'alert-box',
                     'alert_type' => 'warning',
-                    'title'      => __( '24-hour intelligence update window on the local plan', 'ultraguard-security-suite' ),
-                    'message'    => __( 'Your malware signatures, threat IP blacklist, firewall rules, and vulnerability database are delivered within 24 hours of publication. Connected cloud plans receive the same feeds as soon as they are published.', 'ultraguard-security-suite' ),
+                    'title'      => __( '1-day intelligence update window on the local plan', 'ultraguard-security-suite' ),
+                    'message'    => __( 'Your malware signatures, threat IP blacklist, firewall rules, and vulnerability database are delivered within 1 day of publication. Connected cloud plans receive the same feeds as soon as they are published.', 'ultraguard-security-suite' ),
                     'actions'    => [ [
                         'type'         => 'button',
                         'text'         => __( 'Explore Cloud Plans', 'ultraguard-security-suite' ),
@@ -108,7 +108,7 @@ class UpgradePage extends BasePage {
                             'component' => $this->benefit_card(
                                 __( '⚡ Zero-Day Protection', 'ultraguard-security-suite' ),
                                 'dashicons-shield',
-                                __( 'Threat signatures and firewall rules are pushed to connected cloud sites as soon as they are published. Local-plan sites receive the same updates within 24 hours.', 'ultraguard-security-suite' ),
+                                __( 'Threat signatures and firewall rules are pushed to connected cloud sites as soon as they are published. Local-plan sites receive the same updates within 1 day.', 'ultraguard-security-suite' ),
                                 [ __( 'Hourly threat IP blacklist', 'ultraguard-security-suite' ), __( 'Instant signature updates', 'ultraguard-security-suite' ), __( 'Cloud WAF rules on day 0', 'ultraguard-security-suite' ) ]
                             ),
                         ],
@@ -214,8 +214,8 @@ class UpgradePage extends BasePage {
         $check         = '<span style="color:#10b981;font-weight:600">✓</span>';
         $cross         = '<span style="color:#94a3b8">—</span>';
         $daily_delay   = '<span style="color:#f59e0b">✓ (daily delayed)</span>';
-        $day_24_delay  = '<span style="color:#f59e0b">✓ (within 24h)</span>';
-        $day_72_delay  = '<span style="color:#f59e0b">✓ (within 72h)</span>';
+        $day_1_delay   = '<span style="color:#f59e0b">✓ (within 1 day)</span>';
+        $day_72_delay  = '<span style="color:#f59e0b">✓ (within 3 days)</span>';
         $manual_only   = '<span style="color:#0f172a;font-weight:600">Manual only</span>';
         $local_only    = '<span style="color:#0f172a;font-weight:600">Local only</span>';
         $user_keys     = '<span style="color:#0f172a;font-weight:600">User API keys</span>';
@@ -241,9 +241,9 @@ class UpgradePage extends BasePage {
 
                 [ 'feature' => '<strong>' . __( 'Threat Intelligence And Cloud Services', 'ultraguard-security-suite' ) . '</strong>',  'free' => '', 'pro' => '' ],
                 [ 'feature' => __( 'Threat IP blacklist feed', 'ultraguard-security-suite' ),                                          'free' => $daily_delay,  'pro' => $check . ' (hourly)' ],
-                [ 'feature' => __( 'Malware signature feed', 'ultraguard-security-suite' ),                                            'free' => $day_24_delay, 'pro' => $check . ' (hourly)' ],
-                [ 'feature' => __( 'Vulnerability feed (bundled/proxied)', 'ultraguard-security-suite' ),                              'free' => $day_72_delay, 'pro' => $check . ' (real-time)' ],
-                [ 'feature' => __( 'Cloud firewall and attack-pattern feeds', 'ultraguard-security-suite' ),                           'free' => $day_24_delay, 'pro' => $check . ' (hourly)' ],
+                [ 'feature' => __( 'Malware signature feed', 'ultraguard-security-suite' ),                                            'free' => $day_1_delay, 'pro' => $check . ' (hourly)' ],
+                [ 'feature' => __( 'Vulnerability feed (bundled/proxied)', 'ultraguard-security-suite' ),                              'free' => $day_1_delay, 'pro' => $check . ' (real-time)' ],
+                [ 'feature' => __( 'Cloud firewall and attack-pattern feeds', 'ultraguard-security-suite' ),                           'free' => $day_1_delay, 'pro' => $check . ' (hourly)' ],
                 [ 'feature' => __( 'Shared brute-force and reputation feeds', 'ultraguard-security-suite' ),                           'free' => $daily_delay,  'pro' => $check . ' (hourly)' ],
                 [ 'feature' => __( 'Cloud hash verification for suspicious files', 'ultraguard-security-suite' ),                      'free' => $cross,        'pro' => $check ],
                 [ 'feature' => __( 'Reputation provider proxy checks', 'ultraguard-security-suite' ),                                  'free' => $user_keys,    'pro' => $check . ' (no extra keys)' ],
@@ -298,7 +298,7 @@ class UpgradePage extends BasePage {
         $faqs = [
             [
                 'q' => __( 'Do I lose any security protection on the local plan?', 'ultraguard-security-suite' ),
-                'a' => __( 'Your core firewall, brute-force protection, and security monitoring all work on the local plan. The main difference is threat intelligence freshness: signatures, IP blacklists, and firewall rule updates arrive within 24 hours instead of immediately from the cloud service. For most sites this is acceptable. For production ecommerce or sites handling sensitive data, a connected cloud plan is recommended.', 'ultraguard-security-suite' ),
+                'a' => __( 'Your core firewall, brute-force protection, and security monitoring all work on the local plan. The main difference is threat intelligence freshness: signatures, IP blacklists, and firewall rule updates arrive within 1 day instead of immediately from the cloud service. For most sites this is acceptable. For production ecommerce or sites handling sensitive data, a connected cloud plan is recommended.', 'ultraguard-security-suite' ),
             ],
             [
                 'q' => __( 'What\'s the pricing?', 'ultraguard-security-suite' ),

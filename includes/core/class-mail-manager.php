@@ -1836,7 +1836,7 @@ class MailManager {
 
         $subheadline = esc_html(
             $data['subheadline'] ??
-            "You're on the local plan — malware, antivirus, and firewall definitions arrive within 24 hours."
+            "You're on the local plan — malware, antivirus, and firewall definitions arrive within 1 day."
         );
 
         $cta_label = esc_html($data['cta_label'] ?? '☁ Explore UltraGuard Cloud Plans');
@@ -1881,9 +1881,9 @@ class MailManager {
 
         // Comparison table
         $comparison = $data['comparison'] ?? [
-            ['label' => 'Definition updates', 'free' => "within 24 hours", 'pro' => 'Real-time ✓'],
+            ['label' => 'Definition updates', 'free' => "within 1 day", 'pro' => 'Real-time ✓'],
             ['label' => 'Malware scanner', 'free' => 'Basic', 'pro' => 'Deep + Auto-clean ✓'],
-            ['label' => 'Firewall rules', 'free' => "within 24 hours", 'pro' => 'Instant ✓'],
+            ['label' => 'Firewall rules', 'free' => "within 1 day", 'pro' => 'Instant ✓'],
             ['label' => 'Login protection', 'free' => 'Limiter only', 'pro' => '2FA + CAPTCHA ✓'],
             ['label' => 'Security reports', 'free' => '—', 'pro' => 'Weekly PDF ✓'],
             ['label' => 'Support', 'free' => 'Community forums', 'pro' => 'Priority (4 hrs) ✓'],

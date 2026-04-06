@@ -64,7 +64,7 @@ class ComplianceReportsDashboard extends BasePage {
                     'type'       => 'alert-box',
                     'alert_type' => 'warning',
                     'title'      => __( '⚠️ Data Delay Notice', 'ultraguard-security-suite' ),
-                    'message'    => __( 'Your site is on the Free plan. Threat intelligence feeds (malware signatures, firewall rules, IP blacklists) are delayed by 24-72 hours. Reports generated from local data may not reflect the latest security status. Upgrade to Cloud plan for real-time threat intelligence and up-to-date compliance reports.', 'ultraguard-security-suite' ),
+                    'message'    => __( 'Your site is on the Free plan. Threat intelligence feeds (malware signatures, firewall rules, IP blacklists) are delayed by 1 day. Reports generated from local data may not reflect the latest security status. Upgrade to Cloud plan for real-time threat intelligence and up-to-date compliance reports.', 'ultraguard-security-suite' ),
                 ] : null,
                 [
                     'type'    => 'grid',

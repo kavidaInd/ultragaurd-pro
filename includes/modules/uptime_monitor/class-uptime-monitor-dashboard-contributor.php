@@ -34,6 +34,7 @@ class UptimeMonitorDashboardContributor {
             'animated' => true,
             'priority' => 120,
             'hide_when_empty' => true,
+            'force_zero' => true,
             'span'     => 3,
         ] );
 

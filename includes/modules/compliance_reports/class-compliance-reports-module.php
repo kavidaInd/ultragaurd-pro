@@ -141,7 +141,10 @@ class ComplianceReportsModule extends AbstractModule {
         $report_title  = esc_html( (string) ( $report['report_title'] ?? 'Compliance Report' ) );
         $dashboard_url = esc_url( admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=compliance-reports' ) );
 
+        // Inline assets for self-contained print preview report - intentionally not enqueued
+        // phpcs:ignore WordPress.WP.EnqueuedResources
         $toolbar = '<link rel="stylesheet" href="' . esc_url( plugins_url( 'assets/css/compliance-print.css', ULTRAGUARD_PRO_PLUGIN_FILE ) ) . '">'
+            // phpcs:ignore WordPress.WP.EnqueuedResources
             . '<script src="' . esc_url( plugins_url( 'assets/js/compliance-print.js', ULTRAGUARD_PRO_PLUGIN_FILE ) ) . '"></script>'
             . '<div id="ug-print-toolbar" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:linear-gradient(135deg,#1e3a8a,#1e40af);color:#e2e8f0;padding:10px 24px;display:flex;align-items:center;gap:12px;font-family:system-ui,sans-serif;font-size:14px;box-shadow:0 2px 12px rgba(0,0,0,.4);height:54px;box-sizing:border-box;">'
             . '<span style="flex:1;font-weight:700;color:#93c5fd;">&#128737; <strong>UltraGuard Security Suite</strong> &mdash; ' . $report_title . '</span>'

@@ -60,6 +60,7 @@ class UptimeMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Ajax action registered through the shared protected handler stack.
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'uptime_monitor_enabled'           => [ 'type' => 'bool', 'default' => true ],
             'uptime_monitor_check_url'         => [ 'type' => 'text', 'default' => home_url() ],

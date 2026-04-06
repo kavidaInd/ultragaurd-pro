@@ -38,7 +38,8 @@ class OnboardingPage {
         static $done = false;
         if ( $done ) { return; }
         $done = true;
-        echo '<style id="ultraguard-wizard-styles">' . $this->get_wizard_css() . '</style>';
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Internal CSS string, stripped of dangerous tags
+        echo '<style id="ultraguard-wizard-styles">' . wp_strip_all_tags( $this->get_wizard_css() ) . '</style>';
     }
 
     private function get_wizard_css(): string {
@@ -258,7 +259,7 @@ class OnboardingPage {
                 </div>
                 <div class="ug-delay-warning" id="ug-delay-warning">
                     <strong><?php esc_html_e( 'Important:', 'ultraguard-security-suite' ); ?></strong>
-                    <?php esc_html_e( 'Without a Pro licence, security definition updates are delivered within 24 hours. Pro users receive them instantly — including zero-day signatures within minutes of publication.', 'ultraguard-security-suite' ); ?>
+                    <?php esc_html_e( 'Without a Pro licence, security definition updates are delivered within 1 day. Pro users receive them instantly — including zero-day signatures within minutes of publication.', 'ultraguard-security-suite' ); ?>
                 </div>
             </div>
         </div>
@@ -500,7 +501,8 @@ function finishBaseline(){
     if(prog){prog.style.width=\'100%\';prog.style.background=\'var(--ug-success)\';}
 }
 })();';
-            echo '<script id="ultraguard-wizard-script">' . $script . '</script>';
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Internal JS string, stripped of dangerous tags
+            echo '<script id="ultraguard-wizard-script">' . wp_strip_all_tags( $script ) . '</script>';
         }
     }
 }

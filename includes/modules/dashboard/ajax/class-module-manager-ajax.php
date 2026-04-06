@@ -133,7 +133,7 @@ class ModuleManagerAjax {
     public function handle_upload_zip(): void {
         $this->verify();
 
-        $file_error = (int) ( $_FILES['module_zip']['error'] ?? UPLOAD_ERR_NO_FILE );
+        $file_error = (int) ( $_FILES['module_zip']['error'] ?? UPLOAD_ERR_NO_FILE ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cast to int above, value used only in comparison
 
         if ( empty( $_FILES['module_zip'] ) || $file_error !== UPLOAD_ERR_OK ) {
             AjaxResponseBuilder::make()

@@ -552,15 +552,15 @@ class SseStream {
     private function send_event( string $event, array $data, int $tick = 0 ): void {
         $id = absint( $tick );
 
-        echo "id: {$id}\n";
-        echo "event: {$event}\n";
+        echo "id: " . esc_attr( (string) $id ) . "\n";
+        echo "event: " . esc_attr( $event ) . "\n";
         echo 'data: ' . wp_json_encode( $data ) . "\n\n";
 
         flush();
     }
 
     private function send_heartbeat( int $tick ): void {
-        echo ': heartbeat tick=' . absint( $tick ) . ' ts=' . time() . "\n\n";
+        echo ': heartbeat tick=' . absint( $tick ) . ' ts=' . absint( time() ) . "\n\n";
         flush();
     }
 

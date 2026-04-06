@@ -8,7 +8,7 @@ Stable tag: 6.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPress security plugin with firewall protection, malware scanning, login hardening, traffic monitoring, security headers, and cloud-assisted threat intelligence.
+Comprehensive WordPress security plugin with firewall, malware scanner, login protection, and cloud threat intelligence.
 
 == Description ==
 
@@ -73,6 +73,7 @@ This plugin optionally connects to the following third-party external services. 
 = UltraGuard Cloud (`ultraguard.net`) =
 Used for: Threat intelligence sync, firewall rule updates, malware signature updates, remote reputation checks, uptime/SSL monitoring, cloud-assisted scan analysis, and service-backed dashboard/reporting data.
 Data sent: Site URL, site name, plugin version, WordPress version, PHP version, event telemetry related to enabled features, public IPs being checked or reported, and feature-specific metadata required to return the requested result.
+Sync Status: Free sites receive cloud updates with a 1-day delay. Pro sites receive updates in real-time.
 Terms of Use: https://ultraguard.net/terms
 Privacy Policy: https://ultraguard.net/privacy
 

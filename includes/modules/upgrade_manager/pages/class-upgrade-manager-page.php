@@ -494,6 +494,7 @@ abstract class UpgradeManagerPage extends BasePage {
                 $update_delay_text = __( 'Real-time', 'ultraguard-security-suite' );
             } elseif ( $has_free ) {
                 $update_delay_text = sprintf(
+                    /* translators: %d: number of days */
                     _n( '%d day delay', '%d days delay', $status['update_delay'] ?? 1, 'ultraguard-security-suite' ),
                     $status['update_delay'] ?? 1
                 );

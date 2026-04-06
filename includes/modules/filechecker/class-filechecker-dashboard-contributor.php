@@ -74,6 +74,7 @@ class FilecheckerDashboardContributor {
             'priority' => 40,
             'span'     => 3,
             'hide_when_empty' => true,
+            'force_zero' => true,
 
         ] );
 
@@ -108,9 +109,13 @@ class FilecheckerDashboardContributor {
 
         $coverage_label = (function ( $en, $sus, $chg, $qua, $tot ) {
             if ( ! $en ) { return __( 'Monitoring disabled', 'ultraguard-security-suite' ); }
+            /* translators: %d: number of suspicious files */
             if ( $sus > 0 ) { return sprintf( _n( '%d suspicious file', '%d suspicious files', $sus, 'ultraguard-security-suite' ), $sus ); }
+            /* translators: %d: number of changed files */
             if ( $chg > 0 ) { return sprintf( _n( '%d file changed', '%d files changed', $chg, 'ultraguard-security-suite' ), $chg ); }
+            /* translators: %d: number of quarantined files */
             if ( $qua > 0 ) { return sprintf( _n( '%d file quarantined', '%d files quarantined', $qua, 'ultraguard-security-suite' ), $qua ); }
+            /* translators: %d: number of monitored files */
             return sprintf( _n( '%d file monitored', '%d files monitored', $tot, 'ultraguard-security-suite' ), $tot );
         }) ( $enabled, $suspicious, $changed_files, $quarantined, $total_files );
 

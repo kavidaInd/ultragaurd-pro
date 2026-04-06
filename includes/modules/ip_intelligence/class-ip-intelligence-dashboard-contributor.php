@@ -34,6 +34,7 @@ class IpIntelligenceDashboardContributor {
             'priority' => 12,
             'span'     => 3,
             'hide_when_empty' => true,
+            'force_zero' => true,
         ] );
 
         do_action( 'ultraguard_dashboard_register_status', [

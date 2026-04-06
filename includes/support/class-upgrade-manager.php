@@ -155,7 +155,7 @@ final class UpgradeManager {
             'intelligence_sync' => [
                 'label'       => __( 'Real-Time Intelligence', 'ultraguard-security-suite' ),
                 'headline'    => __( 'Get threat updates the moment they\'re published.', 'ultraguard-security-suite' ),
-                'description' => __( 'Connected cloud plans receive new malware signatures, threat IP lists, firewall rules, and vulnerability DB entries immediately. Local-plan sites receive the same updates within 24 hours.', 'ultraguard-security-suite' ),
+                'description' => __( 'Connected cloud plans receive new malware signatures, threat IP lists, firewall rules, and vulnerability DB entries immediately. Local-plan sites receive the same updates within 1 day.', 'ultraguard-security-suite' ),
                 'icon'        => 'dashicons-cloud',
                 'module'      => 'server_intelligence',
                 'plans'       => [ 'cloud' ],
@@ -217,7 +217,7 @@ final class UpgradeManager {
                     __( 'Collect evidence from multiple UltraGuard modules', 'ultraguard-security-suite' ),
                     __( 'Download and archive workflows', 'ultraguard-security-suite' ),
                 ],
-                'footnote'    => __( '⚠️ Free plan: Threat intelligence feeds are delayed by 24-72 hours. Reports may not reflect the latest security data. Upgrade to Cloud plan for real-time feeds.', 'ultraguard-security-suite' ),
+                'footnote'    => __( '⚠️ Free plan: Threat intelligence feeds are delayed by 1 day. Reports may not reflect the latest security data. Upgrade to Cloud plan for real-time feeds.', 'ultraguard-security-suite' ),
             ],
             'woo_security' => [
                 'label'       => __( 'WooCommerce Security Mode', 'ultraguard-security-suite' ),

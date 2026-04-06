@@ -177,6 +177,7 @@ class FilecheckerDashboard extends BasePage {
                         'icon'   => 'dashicons-media-document',
                         'class'  => 'info',
                         'hide_when_empty' => true,
+                        'force_zero' => true,
                     ],
                 ],
                 [
@@ -192,7 +193,7 @@ class FilecheckerDashboard extends BasePage {
                         'trend'  => $added > 0
                             ? [ 'direction' => 'up', 'value' => $added, 'text' => __( 'new files', 'ultraguard-security-suite' ) ]
                             : [],
-                        'hide_when_empty' => true,
+                        'force_zero' => true,
                     ],
                 ],
                 [
@@ -206,6 +207,7 @@ class FilecheckerDashboard extends BasePage {
                         'icon'   => 'dashicons-shield-alt',
                         'class'  => $suspicious > 0 ? 'danger' : 'success',
                         'hide_when_empty' => true,
+                        'force_zero' => true,
                     ],
                 ],
                 [
@@ -219,6 +221,7 @@ class FilecheckerDashboard extends BasePage {
                         'icon'   => 'dashicons-lock',
                         'class'  => $quarantine > 0 ? 'danger' : 'success',
                         'hide_when_empty' => true,
+                        'force_zero' => true,
                     ],
                 ],
             ],

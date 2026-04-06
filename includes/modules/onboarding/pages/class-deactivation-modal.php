@@ -47,7 +47,8 @@ class DeactivationModal {
         static $done = false;
         if ( $done ) { return; }
         $done = true;
-        echo '<style id="ultraguard-deact-styles">' . $this->get_deact_css() . '</style>';
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Internal CSS string, stripped of dangerous tags
+        echo '<style id="ultraguard-deact-styles">' . wp_strip_all_tags( $this->get_deact_css() ) . '</style>';
     }
 
     private function get_deact_css(): string {
@@ -294,7 +295,8 @@ function submitDeactivate(){
     });
 }
 })();';
-            echo '<script id="ultraguard-deact-script">' . $script . '</script>';
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Internal JS string, stripped of dangerous tags
+            echo '<script id="ultraguard-deact-script">' . wp_strip_all_tags( $script ) . '</script>';
         }
     }
 }

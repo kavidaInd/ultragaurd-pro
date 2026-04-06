@@ -1269,14 +1269,14 @@ $external_url    = \UltraguardPro\support\UpgradeManager::external_upgrade_url()
                 <div class="ultraguard-footer-warning">
                     <span class="dashicons dashicons-warning"></span>
                     <div class="ultraguard-footer-message">
-                        <strong><?php esc_html_e( 'UltraGuard local plan — definition updates delivered within 24 hours.', 'ultraguard-security-suite' ); ?></strong>
+                        <strong><?php esc_html_e( 'UltraGuard local plan — definition updates delivered within 1 day.', 'ultraguard-security-suite' ); ?></strong>
                         <p>
                             <?php
                             echo esc_html(
                                 sprintf(
                                     /* translators: %d: number of days malware, antivirus, and firewall updates are delayed on the free plan. */
                                     esc_html__(
-                                    'Your malware signatures, antivirus database and firewall rules are pushed %d days after release. During that window your site is not protected against newly discovered threats.',
+                                    'Your malware signatures, antivirus database and firewall rules are pushed %d day after release. During that window your site is not protected against newly discovered threats.',
                                     'ultraguard-security-suite'
                                     ),
                                     $delay_days

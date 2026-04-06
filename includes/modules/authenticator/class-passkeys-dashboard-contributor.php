@@ -50,6 +50,7 @@ class PasskeysDashboardContributor {
             'priority'        => 22,
             'span'            => 3,
             'hide_when_empty' => true,
+            'force_zero'      => true,
             'link'            => admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=passkeys' ),
             'tooltip'         => sprintf(
                 /* translators: %d enrolled users, %d percent */

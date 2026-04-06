@@ -365,7 +365,7 @@ class OnboardingAjax {
             update_option( 'ultraguard_onboarding_skipped_license', true );
 
             $this->send_success( [
-                'message'          => __( 'Setup continued without a licence. Note: free users receive security updates within 24 hours. Pro users receive them instantly.', 'ultraguard-security-suite' ),
+                'message'          => __( 'Setup continued without a licence. Note: free users receive security updates within 1 day. Pro users receive them instantly.', 'ultraguard-security-suite' ),
                 'is_pro'           => false,
                 'skipped'          => true,
                 'delay_warning'    => true,

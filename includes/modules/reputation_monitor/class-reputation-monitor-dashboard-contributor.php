@@ -34,7 +34,8 @@ class ReputationMonitorDashboardContributor {
             'animated' => true,
             'priority' => 115,
             'span'     => 3,
-                        'hide_when_empty' => true,
+            'hide_when_empty' => true,
+            'force_zero' => true,
         ] );
 
         do_action( 'ultraguard_dashboard_register_stat', [
@@ -48,6 +49,7 @@ class ReputationMonitorDashboardContributor {
             'priority' => 116,
             'hide_when_empty' => true,
             'span'     => 3,
+            'force_zero' => true,
         ] );
 
         do_action( 'ultraguard_dashboard_register_status', [

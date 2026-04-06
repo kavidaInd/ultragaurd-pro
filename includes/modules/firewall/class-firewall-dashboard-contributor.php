@@ -55,6 +55,7 @@ class FirewallDashboardContributor {
             'priority' => 10,
             'span'     => 3,
             'hide_when_empty' => true,
+            'force_zero' => true,
         ] );
 
         // Module status item

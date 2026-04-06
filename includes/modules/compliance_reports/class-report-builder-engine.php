@@ -303,7 +303,7 @@ tr:nth-child(even) td { background: #f9fafb; }
         if ( ! $is_paid ) {
             $html .= '<div class="data-delay-warning">';
             $html .= '<h4>⚠️ Data Delay Notice — Free Plan</h4>';
-            $html .= '<p>This site is on the <strong>Free plan</strong>. Threat intelligence feeds (malware signatures, firewall rules, IP blacklists, CVE data) are delayed by <strong>24-72 hours</strong>. Reports generated from local data may not reflect the latest security status. Upgrade to a Cloud plan for real-time threat intelligence and up-to-date compliance reports.</p>';
+            $html .= '<p>This site is on the <strong>Free plan</strong>. Threat intelligence feeds (malware signatures, firewall rules, IP blacklists, CVE data) are delayed by <strong>1 day</strong>. Reports generated from local data may not reflect the latest security status. Upgrade to a Cloud plan for real-time threat intelligence and up-to-date compliance reports.</p>';
             $html .= '</div>';
         }
 
