@@ -114,13 +114,11 @@ class DatabaseScannerModule extends AbstractModule {
             ], DAY_IN_SECONDS );
 
             if ( $threats > 0 ) {
-                if ( ! $this->tier()->has_paid_plan() ) {
-                    do_action( 'ultraguard_upsell_trigger', 'db_threats_found', [
-                        'feature_key' => 'database_scan',
-                        'message'     => __( 'Database malware was found. UltraGuard Cloud can schedule recurring database scans and keep longer investigation history.', 'ultraguard-security-suite' ),
-                        'threats'     => $threats,
-                    ] );
-                }
+                do_action( 'ultraguard_upsell_trigger', 'db_threats_found', [
+                    'feature_key' => 'database_scan',
+                    'message'     => __( 'Database malware was found. UltraGuard Cloud can schedule recurring database scans and keep longer investigation history.', 'ultraguard-security-suite' ),
+                    'threats'     => $threats,
+                ] );
                 do_action( 'ultraguard_db_scan_threats_found', $scan_id, $result );
             }
 

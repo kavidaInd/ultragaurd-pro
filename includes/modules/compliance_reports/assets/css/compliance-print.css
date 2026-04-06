@@ -1,0 +1,26 @@
+@media print {
+    #ug-print-toolbar,
+    div[style*="height:54px"] {
+        display: none !important;
+    }
+    body {
+        margin: 0 !important;
+    }
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    tr {
+        page-break-inside: avoid;
+    }
+    h1, h2, h3 {
+        page-break-after: avoid;
+    }
+    .section {
+        page-break-inside: avoid;
+    }
+    @page {
+        size: A4;
+        margin: 15mm 12mm;
+    }
+}

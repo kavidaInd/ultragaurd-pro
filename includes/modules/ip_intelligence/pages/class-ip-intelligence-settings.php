@@ -6,7 +6,6 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
-use UltraguardPro\support\UpgradeManager;
 
 class IpIntelligenceSettings extends BasePage {
 
@@ -17,7 +16,6 @@ class IpIntelligenceSettings extends BasePage {
 
     public function get_scheme( $context ): array {
         $s = $this->settings->get_module_settings( 'ip_intelligence' );
-        $has_paid_plan = $this->plugin->license_tier->has_paid_plan();
 
         return [
             'type'      => 'page',
@@ -33,17 +31,12 @@ class IpIntelligenceSettings extends BasePage {
             'data'      => [
                 [ 'type' => 'card', 'title' => __( 'Sources', 'ultraguard-security-suite' ), 'icon' => 'dashicons-cloud', 'data' => [
                     [ 'type' => 'toggle', 'name' => 'ip_intelligence_enabled', 'label' => __( 'Enable IP Intelligence module', 'ultraguard-security-suite' ), 'value' => ! empty( $s['ip_intelligence_enabled'] ) ],
-                    $has_paid_plan
-                        ? [
-                            'type'       => 'alert-box',
-                            'alert_type' => 'info',
-                            'title'      => __( 'Cloud reputation data is fetched through UltraGuard Cloud.', 'ultraguard-security-suite' ),
-                            'message'    => __( 'This site uses ultraguard.net for hosted reputation lookups and feed enrichment. No third-party API key setup is required in WordPress.', 'ultraguard-security-suite' ),
-                        ]
-                        : UpgradeManager::inline_hint(
-                            'ip_intelligence',
-                            __( 'Free sites use local intelligence, Spamhaus sync, and the UltraGuard network feed. UltraGuard Cloud adds hosted reputation lookups and enriched threat data from ultraguard.net.', 'ultraguard-security-suite' )
-                        ),
+                    [
+                        'type'       => 'alert-box',
+                        'alert_type' => 'info',
+                        'title'      => __( 'Cloud reputation data is fetched through UltraGuard Cloud.', 'ultraguard-security-suite' ),
+                        'message'    => __( 'This site uses ultraguard.net for hosted reputation lookups and feed enrichment. No third-party API key setup is required in WordPress.', 'ultraguard-security-suite' ),
+                    ],
                     [ 'type' => 'toggle', 'name' => 'ip_intelligence_enable_spamhaus', 'label' => __( 'Enable Spamhaus ZEN feed', 'ultraguard-security-suite' ), 'value' => ! empty( $s['ip_intelligence_enable_spamhaus'] ) ],
                     [ 'type' => 'toggle', 'name' => 'ip_intelligence_enable_ultraguard_network', 'label' => __( 'Enable UltraGuard Network feed', 'ultraguard-security-suite' ), 'value' => ! empty( $s['ip_intelligence_enable_ultraguard_network'] ) ],
                 ] ],

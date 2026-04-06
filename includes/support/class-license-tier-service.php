@@ -92,15 +92,15 @@ class LicenseTierService {
     }
 
     public function can_generate_compliance_reports(): bool {
-        return $this->has_paid_plan() && $this->can_access_cloud_compliance_reports();
+        return $this->has_paid_plan();
     }
 
     public function can_customize_compliance_reports(): bool {
-        return $this->has_paid_plan() && $this->can_access_cloud_compliance_reports();
+        return $this->has_paid_plan();
     }
 
     public function can_schedule_compliance_reports(): bool {
-        return $this->has_paid_plan() && $this->can_access_cloud_compliance_reports();
+        return $this->has_paid_plan();
     }
 
     public function can_access_cloud_compliance_reports(): bool {

@@ -7,7 +7,6 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
 use UltraguardPro\modules\ip_intelligence\FeedSyncEngine;
-use UltraguardPro\support\UpgradeManager;
 
 class IpIntelligenceDashboard extends BasePage {
 
@@ -19,7 +18,6 @@ class IpIntelligenceDashboard extends BasePage {
     }
 
     public function get_scheme( $context ): array {
-        $has_paid_plan = $this->plugin->license_tier->has_paid_plan();
         $preview_mode = $this->is_soft_gated_module_preview( 'ip_intelligence' );
 
         if ( $preview_mode ) {
@@ -59,10 +57,6 @@ class IpIntelligenceDashboard extends BasePage {
         }
 
         $data = [
-            ! $has_paid_plan ? UpgradeManager::inline_hint(
-                'ip_intelligence',
-                __( 'Local IP intelligence, Spamhaus sync, and UltraGuard network checks run for every site. UltraGuard Cloud adds hosted reputation lookups and feed enrichment from ultraguard.net without any extra API-key setup.', 'ultraguard-security-suite' )
-            ) : [],
             $preview_mode ? $this->soft_gated_preview_data_notice(
                 __( 'IP Reputation & Threat Intelligence', 'ultraguard-security-suite' ),
                 __( 'The feed counts, reputation categories, and IP rows below are curated sample intelligence records. Connect this site to UltraGuard Cloud for live hosted lookups, cloud-fed threat data, and saved history.', 'ultraguard-security-suite' )
@@ -75,7 +69,7 @@ class IpIntelligenceDashboard extends BasePage {
                 [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Last Sync', 'ultraguard-security-suite' ), 'value' => $last_sync ? $this->format_time_ago( $last_sync ) : __( 'Never', 'ultraguard-security-suite' ), 'format' => 'text', 'icon' => 'dashicons-clock', 'class' => 'secondary' ] ],
             ] ],
             [ 'type' => 'grid', 'columns' => 12, 'gap' => '16px', 'items' => [
-                [ 'span' => 4, 'component' => $this->source_card( __( 'UltraGuard Cloud Reputation', 'ultraguard-security-suite' ), $has_paid_plan || $preview_mode, (string) ( $summary['cloud_reputation'] ?? 0 ), $has_paid_plan || $preview_mode ? __( 'Fetched through ultraguard.net', 'ultraguard-security-suite' ) : __( 'Available when this site is connected to UltraGuard Cloud', 'ultraguard-security-suite' ) ) ],
+                [ 'span' => 4, 'component' => $this->source_card( __( 'UltraGuard Cloud Reputation', 'ultraguard-security-suite' ), true, (string) ( $summary['cloud_reputation'] ?? 0 ), __( 'Fetched through ultraguard.net', 'ultraguard-security-suite' ) ) ],
                 [ 'span' => 4, 'component' => $this->source_card( __( 'Spamhaus', 'ultraguard-security-suite' ), (bool) $this->settings->get_option( 'ip_intelligence_enable_spamhaus', true ) || $preview_mode, (string) ( $summary['spamhaus'] ?? 0 ) ) ],
                 [ 'span' => 4, 'component' => $this->source_card( __( 'UltraGuard Network', 'ultraguard-security-suite' ), true, (string) ( $summary['ultraguard_network'] ?? 0 ) ) ],
             ] ],

@@ -754,12 +754,6 @@ class FilecheckerAjax {
         $this->verify();
 
         $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), $this->field_schema() );
-        if ( ! $this->plugin->license_tier->can_schedule_scans() ) {
-            $data['filechecker_scheduled'] = false;
-        }
-        if ( ! $this->plugin->license_tier->has_paid_plan() ) {
-            $data['filechecker_compare_remote'] = false;
-        }
         $ok   = $this->plugin->settings->save_module_settings( 'filechecker', $data );
 
         if ( ! $ok ) {

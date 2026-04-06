@@ -1608,6 +1608,7 @@ class MailManager {
         $footer = $this->build_footer();
 
         ob_start();
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML email requires inline styles; email clients strip external stylesheets.
         ?>
 <!DOCTYPE html>
 <html lang="en">

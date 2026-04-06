@@ -58,11 +58,9 @@ class ComplianceReportsModule extends AbstractModule {
         // Fires on admin_init so WordPress auth is already available.
         add_action( 'admin_init', [ $this, 'maybe_serve_print_view' ] );
 
-        if ( $this->plugin->license_tier->can_schedule_compliance_reports() ) {
-            add_filter( 'cron_schedules', [ $this, 'register_cron_schedules' ] );
-            add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
-            add_action( 'ultraguard_compliance_monthly_report', [ $this, 'run_monthly_report' ] );
-        }
+        add_filter( 'cron_schedules', [ $this, 'register_cron_schedules' ] );
+        add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
+        add_action( 'ultraguard_compliance_monthly_report', [ $this, 'run_monthly_report' ] );
 
         do_action( 'ultraguard_pro/compliance_reports/booted', $this );
     }
@@ -108,13 +106,6 @@ class ComplianceReportsModule extends AbstractModule {
             return;
         }
 
-        if ( ! $this->plugin->license_tier->can_generate_compliance_reports() ) {
-            wp_die(
-                esc_html__( 'Compliance reports are unavailable until the UltraGuard Cloud reporting service is active for this site.', 'ultraguard-security-suite' ),
-                403
-            );
-        }
-
         if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             wp_die( esc_html__( 'You do not have permission to view this report.', 'ultraguard-security-suite' ), 403 );
         }
@@ -150,25 +141,15 @@ class ComplianceReportsModule extends AbstractModule {
         $report_title  = esc_html( (string) ( $report['report_title'] ?? 'Compliance Report' ) );
         $dashboard_url = esc_url( admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=compliance-reports' ) );
 
-        $toolbar = '<div id="ug-print-toolbar" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#0f172a;color:#e2e8f0;padding:10px 24px;display:flex;align-items:center;gap:12px;font-family:system-ui,sans-serif;font-size:14px;box-shadow:0 2px 12px rgba(0,0,0,.4);">'
-            . '<span style="flex:1;font-weight:600;color:#93c5fd;">&#128737; UltraGuard &mdash; ' . $report_title . '</span>'
+        $toolbar = '<div id="ug-print-toolbar" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:linear-gradient(135deg,#1e3a8a,#1e40af);color:#e2e8f0;padding:10px 24px;display:flex;align-items:center;gap:12px;font-family:system-ui,sans-serif;font-size:14px;box-shadow:0 2px 12px rgba(0,0,0,.4);">'
+            . '<span style="flex:1;font-weight:700;color:#93c5fd;">&#128737; <strong>UltraGuard Security Suite</strong> &mdash; ' . $report_title . '</span>'
             . '<button onclick="window.print()" style="background:#3b82f6;color:#fff;border:none;border-radius:6px;padding:8px 18px;font-size:13px;font-weight:700;cursor:pointer;">&#128424; Print / Save as PDF</button>'
             . '<button onclick="window.close()" style="background:transparent;color:#94a3b8;border:1px solid #334155;border-radius:6px;padding:8px 14px;font-size:13px;cursor:pointer;">&times; Close</button>'
-            . '<a href="' . $dashboard_url . '" style="color:#64748b;font-size:12px;text-decoration:none;padding:8px 10px;border-radius:6px;border:1px solid #1e293b;">&larr; Reports</a>'
+            . '<a href="' . $dashboard_url . '" style="color:#93c5fd;font-size:12px;text-decoration:none;padding:8px 10px;border-radius:6px;border:1px solid #3b82f6;">&larr; Compliance Reports</a>'
             . '</div>'
             . '<div style="height:54px;"></div>'
-            . '<style>'
-            . '@media print{'
-            . '#ug-print-toolbar,div[style*="height:54px"]{display:none!important}'
-            . 'body{margin:0!important}'
-            . '*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'
-            . 'tr{page-break-inside:avoid}'
-            . 'h1,h2,h3{page-break-after:avoid}'
-            . '.section{page-break-inside:avoid}'
-            . '@page{size:A4;margin:15mm 12mm}'
-            . '}'
-            . '</style>'
-            . '<script>setTimeout(function(){window.print();},700);</script>';
+            . '<link rel="stylesheet" href="' . esc_url( plugins_url( 'assets/css/compliance-print.css', ULTRAGUARD_PRO_PLUGIN_FILE ) ) . '">'
+            . '<script src="' . esc_url( plugins_url( 'assets/js/compliance-print.js', ULTRAGUARD_PRO_PLUGIN_FILE ) ) . '"></script>';
 
         // Inject toolbar before </body>; append if tag is missing
         if ( false !== stripos( $html_content, '</body>' ) ) {
@@ -258,11 +239,6 @@ class ComplianceReportsModule extends AbstractModule {
 
     public function maybe_setup_schedule(): void {
         $hook      = 'ultraguard_compliance_monthly_report';
-        if ( ! $this->plugin->license_tier->can_schedule_compliance_reports() ) {
-            wp_clear_scheduled_hook( $hook );
-            return;
-        }
-
         $enabled   = $this->option_enabled( 'compliance_reports_auto_monthly' );
         $scheduled = wp_next_scheduled( $hook );
 
@@ -279,10 +255,6 @@ class ComplianceReportsModule extends AbstractModule {
     }
 
     public function run_monthly_report(): void {
-        if ( ! $this->plugin->license_tier->can_schedule_compliance_reports() ) {
-            return;
-        }
-
         $engine = new ReportBuilderEngine( $this->plugin );
         $site_now = new \DateTimeImmutable( 'now', wp_timezone() );
         $month    = $site_now->modify( 'first day of last month' );

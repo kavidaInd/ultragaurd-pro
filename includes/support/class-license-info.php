@@ -2406,7 +2406,11 @@ final class LicenseInfo {
             $is_valid         = $has_remote_state && ! in_array( $status, $invalid_statuses, true );
 
             if ( null !== $data_is_pro ) {
-                $is_pro = $data_is_pro && $is_valid;
+                if ( $data_is_pro ) {
+                    $is_pro = true;
+                } else {
+                    $is_pro = $is_valid;
+                }
             } else {
                 $is_pro = $is_valid && 0 === $free_delay_days && ! in_array( $plan, $free_plans, true );
             }
@@ -2447,7 +2451,11 @@ final class LicenseInfo {
         $is_valid = in_array( $status, $valid_statuses, true );
 
         if ( null !== $data_is_pro ) {
-            $is_pro = $data_is_pro && $is_valid;
+            if ( $data_is_pro ) {
+                $is_pro = true;
+            } else {
+                $is_pro = $is_valid;
+            }
         } elseif ( $is_valid ) {
             $is_pro = '' === $plan || ! in_array( $plan, $free_plans, true );
         } else {

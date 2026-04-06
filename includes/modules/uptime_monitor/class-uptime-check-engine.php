@@ -63,17 +63,6 @@ class UptimeCheckEngine extends BaseController {
             do_action( 'ultraguard_pro/uptime_monitor/status_changed', $previous, $result );
         }
 
-        if (
-            ! $this->plugin->license_tier->can_access_external_monitoring()
-            && in_array( $result['status'], [ 'down', 'timeout', 'error' ], true )
-        ) {
-            do_action( 'ultraguard_upsell_trigger', 'local_uptime_failure', [
-                'feature_key' => 'uptime_monitor',
-                'message'     => __( 'We detected a local connectivity problem. External monitoring would have alerted you from outside the site already.', 'ultraguard-security-suite' ),
-                'status'      => $result['status'],
-            ] );
-        }
-
         return $result;
     }
 

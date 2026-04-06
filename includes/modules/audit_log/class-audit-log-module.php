@@ -24,7 +24,6 @@ namespace UltraguardPro\modules\audit_log;
 
 use UltraguardPro\modules\core\AbstractModule;
 use UltraguardPro\core\Utils;
-use UltraguardPro\support\UpgradeManager;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -50,33 +49,7 @@ class AuditLogModule extends AbstractModule {
      * @return array<string,mixed>|null
      */
     public function get_expiry_warning(): ?array {
-        if ( $this->tier()->can_export_logs() ) {
-            return null;
-        }
-
-        $oldest = $this->get_oldest_entry_timestamp();
-        if ( '' === $oldest ) {
-            return null;
-        }
-
-        $oldest_ts = strtotime( $oldest );
-        if ( false === $oldest_ts || $oldest_ts <= 0 ) {
-            return null;
-        }
-
-        $hours_until_deletion = ( $this->get_retention_days() * 24 ) - ( ( time() - $oldest_ts ) / HOUR_IN_SECONDS );
-        if ( $hours_until_deletion > 48 ) {
-            return null;
-        }
-
-        return UpgradeManager::inline_hint( 'audit_log_retention', [
-            'message' => sprintf(
-                /* translators: 1: hours until deletion, 2: oldest entry datetime */
-                __( 'Your oldest audit log entry will be deleted in about %1$d hour(s). The oldest retained event is from %2$s. Upgrade to keep a full year of security history.', 'ultraguard-security-suite' ),
-                max( 0, (int) floor( $hours_until_deletion ) ),
-                $oldest
-            ),
-        ] );
+        return null;
     }
 
     /**

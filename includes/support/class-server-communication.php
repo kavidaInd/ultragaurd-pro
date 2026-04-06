@@ -79,6 +79,9 @@ class ServerCommunication {
     // Reputation proxy (Pro only)
     public const EP_REPUTATION_CHECK = '/reputation/check';
 
+    // Vulnerability proxy (Pro only)
+    public const EP_VULN_CHECK = '/vulnerability/check';
+
     // Dashboard snapshot
     public const EP_DASHBOARD_SNAPSHOT = '/dashboard/snapshot';
     public const EP_DASHBOARD_CONFIG    = '/dashboard/config';
@@ -1881,6 +1884,64 @@ class ServerCommunication {
         }
 
         $this->log( 'check_reputation_via_proxy: all endpoints failed, returning empty for local fallback.' );
+        return [];
+    }
+
+    /**
+     * Query vulnerability data via the UltraGuard server proxy.
+     * Falls back silently on network error.
+     *
+     * @param  string $slug    Component slug.
+     * @param  string $version Component version.
+     * @param  string $type    'plugin' | 'theme' | 'core'.
+     * @return array           Normalised vulnerability data, or [] on failure.
+     */
+    public function check_vulnerability_via_proxy( string $slug, string $version, string $type ): array {
+        if ( ! $this->plugin->license_tier->can_access_vulnerability_proxy() ) {
+            return [];
+        }
+
+        if ( ! self::is_endpoint_available( self::EP_VULN_CHECK ) ) {
+            $this->log( 'check_vulnerability_via_proxy skipped: endpoint unavailable.' );
+            return [];
+        }
+
+        $payload = [
+            'slug'    => sanitize_text_field( $slug ),
+            'version' => sanitize_text_field( $version ),
+            'type'    => sanitize_key( $type ),
+            'site_url' => home_url(),
+        ];
+
+        $transport_key = $this->get_transport_license_key();
+
+        foreach ( self::endpointUrlCandidates( self::EP_VULN_CHECK ) as $url ) {
+            $result = SecureRemoteTransport::signed_request_json(
+                'POST',
+                $url,
+                self::EP_VULN_CHECK,
+                $payload,
+                $transport_key,
+                home_url(),
+                'UltraGuardPro/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0' ),
+                [
+                    'blocking'  => true,
+                    'timeout'   => 15,
+                    'sslverify' => self::shouldVerifySslForUrl( $url ),
+                ],
+                $this->require_signed_responses(),
+                $this->get_transport_identity_key()
+            );
+
+            if ( empty( $result['success'] ) ) { continue; }
+
+            $body = is_array( $result['body'] ?? null ) ? $result['body'] : [];
+            if ( ! empty( $body ) ) {
+                return $body;
+            }
+        }
+
+        $this->log( 'check_vulnerability_via_proxy: all endpoints failed, returning empty for local fallback.' );
         return [];
     }
 

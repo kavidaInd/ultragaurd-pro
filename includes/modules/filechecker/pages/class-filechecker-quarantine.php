@@ -18,7 +18,6 @@ namespace UltraguardPro\modules\filechecker\pages;
 
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
-use UltraguardPro\support\UpgradeManager;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -143,12 +142,6 @@ class FilecheckerQuarantine extends BasePage {
             ],
 
             'data' => [
-                // ── Contextual Pro nudge (free users only) ────────
-                ...( UpgradeManager::should_show_nudge()
-                    ? [ UpgradeManager::inline_hint( 'file_quarantine', __( 'Quarantine safely isolates suspicious files without deleting them.', 'ultraguard-security-suite' ) ) ]
-                    : [] ),
-
-
                 // Stat row
                 [
                     'type'       => 'grid',

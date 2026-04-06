@@ -201,19 +201,30 @@ class AntivirusEngine {
     private $progress_cb = null;
     /** Set to true when the progress callback returns false (cancellation signal). */
     private bool $cancelled = false;
+    /** @var \UltraguardPro\Plugin|null */
+    private ?\UltraguardPro\Plugin $plugin = null;
 
     public function __construct(
         ?ScanResultsTable      $scan_table,
         MalwareSignaturesTable $sig_table,
         ?QuarantineTable       $quar_table,
         array                  $settings,
-        string                 $scan_id
+        string                 $scan_id,
+        ?\UltraguardPro\Plugin $plugin = null
     ) {
         $this->scan_table = $scan_table;
         $this->sig_table  = $sig_table;
         $this->quar_table = $quar_table;
         $this->settings   = $settings;
         $this->scan_id    = $scan_id;
+        $this->plugin     = $plugin;
+    }
+
+    /**
+     * Set the plugin instance (used when the engine is created without the plugin).
+     */
+    public function set_plugin( \UltraguardPro\Plugin $plugin ): void {
+        $this->plugin = $plugin;
     }
 
     // ── Public entry points ───────────────────────────────────────────────────
@@ -705,7 +716,7 @@ class AntivirusEngine {
             )
             : null;
 
-        return [
+        $result = [
             'scan_id'      => $this->scan_id,
             'scan_type'    => $scan_type,
             'file_path'    => $path,
@@ -717,6 +728,40 @@ class AntivirusEngine {
             'details'      => $details_payload ? wp_json_encode( $details_payload ) : null,
             'created_by'   => get_current_user_id() ?: null,
         ];
+
+        // ── Layer 8: Cloud scan for uncertain/suspicious results (Pro only) ──────
+        if ( in_array( $status, [ 'suspicious', 'uncertain' ], true ) && isset( $this->plugin->cloud_scan_proxy ) ) {
+            $cloud_result = $this->plugin->cloud_scan_proxy->scan_file(
+                $path,
+                $threat_type ?? 'unknown',
+                $this->scan_id
+            );
+
+            if ( ! empty( $cloud_result['verdict'] ) && $cloud_result['verdict'] !== 'unknown' ) {
+                $result['cloud_verdict']    = $cloud_result['verdict'];
+                $result['cloud_confidence'] = $cloud_result['confidence'] ?? 0;
+                $result['cloud_pattern']    = $cloud_result['pattern_name'] ?? '';
+
+                // If cloud says clean with high confidence, downgrade to clean
+                if ( $cloud_result['verdict'] === 'clean' && ( $cloud_result['confidence'] ?? 0 ) >= 80 ) {
+                    $result['status'] = 'clean';
+                    $result['threat_type'] = null;
+                    $result['threat_level'] = 'none';
+                }
+
+                // If cloud confirms malware with high confidence, upgrade to infected
+                if ( $cloud_result['verdict'] === 'malware' && ( $cloud_result['confidence'] ?? 0 ) >= 70 ) {
+                    $result['status'] = 'infected';
+                }
+            }
+
+            // Fire action so ModuleIntegrationHub can handle it
+            if ( ! empty( $cloud_result['verdict'] ) && $cloud_result['verdict'] !== 'unknown' ) {
+                do_action( 'ultraguard_pro/cloud_scan/result_received', $this->scan_id, $cloud_result );
+            }
+        }
+
+        return $result;
     }
 
     /**

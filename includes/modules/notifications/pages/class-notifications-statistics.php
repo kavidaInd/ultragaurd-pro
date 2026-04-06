@@ -14,7 +14,6 @@ namespace UltraguardPro\modules\notifications\pages;
 
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
-use UltraguardPro\support\UpgradeManager;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -28,7 +27,6 @@ class NotificationsStatistics extends BasePage {
     public function get_scheme( $context ): array {
         $db    = $this->plugin->modules->get_db_tables();
         $log_t = $db ? $db->get_table( 'notification_log' ) : null;
-        $can_export_logs = $this->plugin->license_tier->can_export_logs();
 
         $summary = $log_t ? $log_t->get_stats_summary() : [];
         $sent    = (int)   ( $summary['total_sent']    ?? 0 );
@@ -61,9 +59,7 @@ class NotificationsStatistics extends BasePage {
                 ],
                 'actions' => [
                     $this->create_ajax_button( __( 'Refresh',    'ultraguard-security-suite' ), 'ultraguard_notif_refresh_stats', [], 'secondary', 'dashicons-update'   ),
-                    $can_export_logs
-                        ? $this->create_ajax_button( __( 'Export Log', 'ultraguard-security-suite' ), 'ultraguard_notif_export_log', [], 'secondary', 'dashicons-download' )
-                        : $this->create_url_button( __( 'Enable CSV Export', 'ultraguard-security-suite' ), UpgradeManager::upgrade_page_url(), 'secondary', 'dashicons-cloud' ),
+                    $this->create_ajax_button( __( 'Export Log', 'ultraguard-security-suite' ), 'ultraguard_notif_export_log', [], 'secondary', 'dashicons-download' ),
                 ],
             ],
 

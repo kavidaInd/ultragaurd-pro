@@ -15,7 +15,6 @@ use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
 use UltraguardPro\core\DatabaseCrud;
 use UltraguardPro\support\LicenseInfo;
-use UltraguardPro\support\UpgradeManager;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -243,14 +242,6 @@ class DatabaseScannerDashboard extends BasePage {
                     __( 'These malicious SQL findings, table hotspots, and cleanup actions are sample database-scan results. Upgrade to scan your live WordPress tables and remediate real injections safely.', 'ultraguard-security-suite' )
                 ) : null,
 
-                // ── Soft nudge for free users (non-blocking) ───────────────────
-                UpgradeManager::should_show_nudge()
-                    ? UpgradeManager::inline_hint(
-                        'database_scan',
-                        __( 'Scan your WordPress database to detect injected malware, SEO spam, and hidden backdoors — then remove them with one click.', 'ultraguard-security-suite' )
-                    )
-                    : null,
-
                 // ── Live scan panel — rendered via RenderEngine ────────────────
                 $this->build_db_scan_panel_scheme( $scan_status, $is_running, $is_pro, $nonce ),
 
@@ -268,11 +259,6 @@ class DatabaseScannerDashboard extends BasePage {
                         [ 'span' => 2, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Ignored',  'ultraguard-security-suite' ), 'value' => $summary['ignored'],  'icon' => 'dashicons-hidden',   'class' => 'secondary' ] ],
                     ],
                 ],
-
-                // ── Teaser card for free users ─────────────────────────────────
-                UpgradeManager::should_show_nudge()
-                    ? UpgradeManager::teaser_card( 'database_scan' )
-                    : null,
 
                 // ── Charts: Threat types (doughnut) + Severity (bar) ──────────
                 [

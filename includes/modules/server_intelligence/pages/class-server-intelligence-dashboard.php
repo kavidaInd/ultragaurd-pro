@@ -27,6 +27,17 @@ class ServerIntelligenceDashboard extends ServerIntelligencePage {
         $threat_t  = $db_tables ? $db_tables->get_table( 'threat_ips' ) : null;
         $threat_s  = $threat_t && method_exists( $threat_t, 'get_threat_summary' ) ? $threat_t->get_threat_summary() : [];
 
+        // Get staleness upsell hints for free users
+        $upsell_hints = [];
+        if ( isset( $this->plugin->upsell_triggers ) ) {
+            $pending_hints = $this->plugin->upsell_triggers->get_pending_hints();
+            foreach ( $pending_hints as $hint ) {
+                if ( ! empty( $hint ) ) {
+                    $upsell_hints[] = $hint;
+                }
+            }
+        }
+
         return [
             'type'      => 'page',
             'id'        => 'ultraguard-server-intelligence-dashboard',
@@ -49,7 +60,9 @@ class ServerIntelligenceDashboard extends ServerIntelligencePage {
                     $this->create_ajax_button( __( 'Test Push', 'ultraguard-security-suite' ), 'ultraguard_si_test_push', [], 'secondary', 'dashicons-upload' ),
                 ],
             ],
-            'data'      => array_values( array_filter( [
+            'data'      => array_values( array_filter( array_merge(
+                ! empty( $upsell_hints ) ? $upsell_hints : [],
+                [
                 [
                     'type'       => 'alert-box',
                     'alert_type' => 'info',
@@ -162,7 +175,7 @@ class ServerIntelligenceDashboard extends ServerIntelligencePage {
                         [ 'span' => 6, 'responsive' => [ 'md' => 12 ], 'component' => [ 'type' => 'stat-card', 'title' => __( 'Cloud Scan Hashes', 'ultraguard-security-suite' ), 'value' => $hash_ver ?: __( 'Not synced', 'ultraguard-security-suite' ), 'format' => 'string', 'icon' => 'dashicons-cloud', 'class' => $hash_ver ? 'success' : 'warning' ] ],
                     ],
                 ],
-            ] ) ),
+            ] ) ) ),
             'form'      => [ 'enable' => false ],
         ];
     }

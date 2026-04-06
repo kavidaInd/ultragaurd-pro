@@ -23,7 +23,6 @@ use UltraguardPro\Plugin;
 use UltraguardPro\core\DatabaseCrud;
 use UltraguardPro\core\Logger;
 use UltraguardPro\support\AjaxResponseBuilder;
-use UltraguardPro\support\UpgradeManager;
 use UltraguardPro\modules\database_scanner\DatabaseScannerEngine;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -297,9 +296,6 @@ class DatabaseScannerAjax {
         $this->cap();
 
         $scheduled = filter_var( wp_unslash( $_POST['database_scanner_scheduled'] ?? '0' ), FILTER_VALIDATE_BOOLEAN );
-        if ( ! $this->plugin->license_tier->can_schedule_scans() ) {
-            $scheduled = false;
-        }
 
         $ok = $this->plugin->settings->save_module_settings( 'database_scanner', [
             'database_scanner_scheduled' => $scheduled,

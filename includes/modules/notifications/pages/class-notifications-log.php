@@ -14,7 +14,6 @@ namespace UltraguardPro\modules\notifications\pages;
 
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
-use UltraguardPro\support\UpgradeManager;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -28,7 +27,6 @@ class NotificationsLog extends BasePage {
     public function get_scheme( $context ): array {
         $db    = $this->plugin->modules->get_db_tables();
         $log_t = $db ? $db->get_table( 'notification_log' ) : null;
-        $can_export_logs = $this->plugin->license_tier->can_export_logs();
 
         $total  = $log_t ? $log_t->count()                            : 0;
         $sent   = $log_t ? $log_t->count( [ 'status' => 'sent'   ] ) : 0;
@@ -55,9 +53,7 @@ class NotificationsLog extends BasePage {
                     'badge_type' => 'info',
                 ],
                 'actions' => [
-                    $can_export_logs
-                        ? $this->create_ajax_button( __( 'Export CSV', 'ultraguard-security-suite' ), 'ultraguard_notif_export_log', [], 'secondary', 'dashicons-download' )
-                        : $this->create_url_button( __( 'Enable CSV Export', 'ultraguard-security-suite' ), UpgradeManager::upgrade_page_url(), 'secondary', 'dashicons-cloud' ),
+                    $this->create_ajax_button( __( 'Export CSV', 'ultraguard-security-suite' ), 'ultraguard_notif_export_log', [], 'secondary', 'dashicons-download' ),
                     $this->create_ajax_button( __( 'Retry Failed', 'ultraguard-security-suite' ), 'ultraguard_notif_retry_failed', [], 'secondary', 'dashicons-update'   ),
                     $this->create_ajax_button( __( 'Clear Log',    'ultraguard-security-suite' ), 'ultraguard_notif_clear_log',    [], 'danger',    'dashicons-trash',
                         __( 'Clear all notification log entries? This cannot be undone.', 'ultraguard-security-suite' ) ),
@@ -65,9 +61,6 @@ class NotificationsLog extends BasePage {
             ],
 
             'data' => [
-                ...( ! $can_export_logs
-                    ? [ UpgradeManager::inline_hint( 'notification_rules', __( 'Notification history stays visible on free sites. CSV export and advanced alert routing are included with UltraGuard Cloud plans.', 'ultraguard-security-suite' ) ) ]
-                    : [] ),
                 [
                     'type'    => 'grid', 'columns' => 12, 'gap' => '16px',
                     'items'   => [

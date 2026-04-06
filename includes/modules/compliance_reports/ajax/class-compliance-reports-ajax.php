@@ -8,7 +8,6 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 use UltraguardPro\modules\compliance_reports\ReportBuilderEngine;
 use UltraguardPro\modules\core\AbstractAjaxHandler;
-use UltraguardPro\support\UpgradeManager;
 
 class ComplianceReportsAjax extends AbstractAjaxHandler {
 
@@ -64,11 +63,6 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     public function handle_get_status(): void {
-        if ( ! $this->plugin->license_tier->can_generate_compliance_reports() ) {
-            $preview = $this->get_preview_report( absint( $_POST['report_id'] ?? 0 ) );
-            $this->send_success( [ 'report' => $preview ] );
-        }
-
         $report = $this->get_report( absint( $_POST['report_id'] ?? 0 ) );
         if ( empty( $report ) ) {
             $this->send_error( __( 'Report not found.', 'ultraguard-security-suite' ), 404, 'not_found' );
@@ -78,10 +72,6 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     public function handle_list_reports(): void {
-        if ( ! $this->plugin->license_tier->can_generate_compliance_reports() ) {
-            $this->send_success( [ 'reports' => $this->preview_reports() ] );
-        }
-
         $table   = $this->t( 'generated_reports' );
         $reports = $table ? $table->get_recent( max( 1, min( 100, absint( $_POST['limit'] ?? 30 ) ) ) ) : [];
         $this->send_success( [ 'reports' => $reports ] );
@@ -159,11 +149,7 @@ class ComplianceReportsAjax extends AbstractAjaxHandler {
     }
 
     private function require_compliance_report_access( string $action_description ): void {
-        if ( $this->plugin->license_tier->can_generate_compliance_reports() ) {
-            return;
-        }
-
-        UpgradeManager::soft_gate_response( 'compliance_reports', $action_description );
+        unset( $action_description );
     }
 
     private function get_download_url( int $report_id ): string {

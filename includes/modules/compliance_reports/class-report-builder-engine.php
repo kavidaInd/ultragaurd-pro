@@ -14,28 +14,28 @@ class ReportBuilderEngine extends BaseController {
     }
 
     public function build_report( string $type, array $options ): array {
-        if ( ! $this->plugin->license_tier->can_generate_compliance_reports() ) {
-            return [
-                'success' => false,
-                'message' => __( 'Compliance report generation is provided by UltraGuard Cloud and is not available in this plugin build yet.', 'ultraguard-security-suite' ),
-            ];
-        }
-
+        // Try server-side generation first for Pro/Agency users
         if ( property_exists( $this->plugin, 'server_communication' ) && method_exists( $this->plugin->server_communication, 'request_compliance_report' ) ) {
-            return $this->plugin->server_communication->request_compliance_report( $type, $options );
+            $server_result = $this->plugin->server_communication->request_compliance_report( $type, $options );
+            if ( ! empty( $server_result['success'] ) ) {
+                return $server_result;
+            }
+            // Server unavailable or failed - fall through to local generation
         }
 
-        return [
-            'success' => false,
-            'message' => __( 'The UltraGuard reporting service is not connected.', 'ultraguard-security-suite' ),
-        ];
+        // Fall back to local report generation
+        return $this->build_report_locally( $type, $options );
+    }
 
+    /**
+     * Generate a compliance report locally (on-site).
+     * Used as fallback when server-side generation is unavailable.
+     */
+    private function build_report_locally( string $type, array $options ): array {
         $site_now  = new \DateTimeImmutable( 'now', wp_timezone() );
         $table     = $this->plugin->modules->get_db_tables()->get_table( 'generated_reports' );
         $user      = wp_get_current_user();
         $title     = sanitize_text_field( $options['title'] ?? ucfirst( str_replace( '_', ' ', $type ) ) . ' Report' );
-        // Always generate as HTML — PDF conversion is handled by the browser's
-        // built-in Print → Save as PDF functionality. TCPDF has been removed.
         $format    = 'html';
         $date_from = sanitize_text_field( $options['date_from'] ?? $site_now->format( 'Y-m-01' ) );
         $date_to   = sanitize_text_field( $options['date_to'] ?? $site_now->format( 'Y-m-d' ) );
@@ -65,6 +65,7 @@ class ReportBuilderEngine extends BaseController {
                 'generated_at'      => current_time( 'mysql', true ),
                 'generated_by_name' => $user && $user->exists() ? $user->display_name : __( 'System', 'ultraguard-security-suite' ),
                 'format'            => $format,
+                'source'            => 'local',
             ];
             $collected = $this->collect_sections( $type, [
                 'date_from' => $date_from,
@@ -84,10 +85,11 @@ class ReportBuilderEngine extends BaseController {
             }
 
             return [
-                'success'   => true,
+                'success'    => true,
                 'report_id' => $report_id,
                 'file_path' => $path,
                 'format'    => 'html',
+                'source'    => 'local',
             ];
         } catch ( \Throwable $e ) {
             if ( $table && $report_id && method_exists( $table, 'update' ) ) {
@@ -130,7 +132,7 @@ body {
 }
 h1 { font-size: 22px; color: #0f172a; margin: 0 0 8px; font-weight: 700; }
 h2 { font-size: 15px; color: #1e3a5f; margin: 24px 0 10px; font-weight: 700;
-     border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+     border-bottom: 2px solid #3b82f6; padding-bottom: 6px; }
 h3 { font-size: 13px; color: #334155; margin: 16px 0 8px; font-weight: 600; }
 p  { margin: 0 0 8px; }
 
@@ -142,13 +144,25 @@ p  { margin: 0 0 8px; }
 }
 .report-header-logo { flex-shrink: 0; }
 .report-header-logo .shield {
-    width: 48px; height: 48px; background: #1e3a5f;
-    border-radius: 10px; display: flex; align-items: center;
-    justify-content: center; font-size: 26px; color: #fff;
+    width: 56px; height: 56px; background: linear-gradient(135deg, #1e40af, #3b82f6);
+    border-radius: 12px; display: flex; align-items: center;
+    justify-content: center; font-size: 28px; color: #fff;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
 }
 .report-header-text { flex: 1; }
 .report-header-text h1 { margin-bottom: 4px; }
-.report-header-text .subtitle { font-size: 12px; color: #64748b; }
+.report-header-text .subtitle { font-size: 13px; color: #64748b; font-weight: 500; }
+.report-header-text .plugin-brand {
+    display: inline-block;
+    background: linear-gradient(135deg, #1e40af, #3b82f6);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+}
 .meta {
     margin-bottom: 28px; padding: 16px 20px;
     background: #f8fafc; border: 1px solid #e4e7ec;
@@ -192,12 +206,17 @@ tr:nth-child(even) td { background: #f9fafb; }
     white-space: nowrap;
 }
 
-/* ── Footer ──────────────────────────────────────────────── */
+/* ── Footer ─────────────────────────────────────────────── */
 .report-footer {
     margin-top: 40px; padding-top: 16px;
     border-top: 1px solid #e2e8f0;
     font-size: 11px; color: #94a3b8;
     display: flex; justify-content: space-between;
+    align-items: center;
+}
+.report-footer .plugin-credit {
+    font-weight: 600;
+    color: #3b82f6;
 }
 
 /* ── Print-specific overrides ────────────────────────────── */
@@ -228,7 +247,7 @@ tr:nth-child(even) td { background: #f9fafb; }
         $html  = '<!doctype html><html lang="en"><head>';
         $html .= '<meta charset="utf-8">';
         $html .= '<meta name="viewport" content="width=device-width,initial-scale=1">';
-        $html .= '<title>' . $title . '</title>';
+        $html .= '<title>' . $title . ' - UltraGuard Security Suite</title>';
         $html .= '<style>' . $css . '</style>';
         $html .= '</head><body>';
 
@@ -236,17 +255,18 @@ tr:nth-child(even) td { background: #f9fafb; }
             $html .= '<div class="watermark">' . esc_html( $watermark ) . '</div>';
         }
 
-        // Report header
+        // Report header with clear plugin branding
         $html .= '<div class="report-header">';
         $html .= '<div class="report-header-logo"><div class="shield">🛡</div></div>';
         $html .= '<div class="report-header-text">';
         $html .= '<h1>' . $title . '</h1>';
-        $html .= '<div class="subtitle">UltraGuard Security Compliance Report &mdash; ' . esc_html( $org_name ) . '</div>';
+        $html .= '<div class="subtitle">Generated by UltraGuard Security Suite &mdash; ' . esc_html( $org_name ) . '</div>';
+        $html .= '<div class="plugin-brand">ULTRAGUARD SECURITY SUITE</div>';
         $html .= '</div></div>';
 
         // Meta block
         $html .= '<div class="meta">';
-        $html .= '<p><strong>Organisation:</strong> ' . esc_html( $org_name ) . '</p>';
+        $html .= '<p><strong>Organization:</strong> ' . esc_html( $org_name ) . '</p>';
         $html .= '<p><strong>Site URL:</strong> ' . esc_html( home_url() ) . '</p>';
         $html .= '<p><strong>Report Period:</strong> ' . $date_from . ' &rarr; ' . $date_to . '</p>';
         $html .= '<p><strong>Generated:</strong> ' . $gen_at . '</p>';
@@ -254,6 +274,7 @@ tr:nth-child(even) td { background: #f9fafb; }
         if ( '' !== $contact_str ) {
             $html .= '<p><strong>Contact:</strong> ' . $contact_str . '</p>';
         }
+        $html .= '<p><strong>Report Source:</strong> UltraGuard Security Suite Plugin</p>';
         $html .= '</div>';
 
         // Sections
@@ -264,10 +285,10 @@ tr:nth-child(even) td { background: #f9fafb; }
             $html .= '</div>';
         }
 
-        // Footer
+        // Footer with clear plugin attribution
         $html .= '<div class="report-footer">';
-        $html .= '<span>UltraGuard &mdash; ' . esc_html( home_url() ) . '</span>';
-        $html .= '<span>Generated ' . $gen_at . '</span>';
+        $html .= '<span><span class="plugin-credit">UltraGuard Security Suite</span> &mdash; ' . esc_html( home_url() ) . '</span>';
+        $html .= '<span>Generated ' . $gen_at . ' | Use Print &rarr; Save as PDF to download</span>';
         $html .= '</div>';
 
         $html .= '</body></html>';

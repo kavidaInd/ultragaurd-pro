@@ -7,7 +7,6 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
 use UltraguardPro\modules\uptime_monitor\UptimeCheckEngine;
-use UltraguardPro\support\UpgradeManager;
 
 class UptimeMonitorDashboard extends BasePage {
 
@@ -19,8 +18,6 @@ class UptimeMonitorDashboard extends BasePage {
     }
 
     public function get_scheme( $context ): array {
-        $tier = $this->plugin->license_tier;
-        $is_pro = $tier->can_access_external_monitoring();
         $preview_mode = $this->is_soft_gated_module_preview( 'uptime_monitor' );
 
         if ( $preview_mode ) {
@@ -59,16 +56,6 @@ class UptimeMonitorDashboard extends BasePage {
         }
 
         $data = [
-            ! $is_pro ? [
-                'type'       => 'alert-box',
-                'alert_type' => (string) ( $notice['alert_type'] ?? 'info' ),
-                'title'      => (string) ( $notice['title'] ?? __( 'Local Monitoring Active', 'ultraguard-security-suite' ) ),
-                'message'    => (string) ( $notice['message'] ?? '' ),
-            ] : [],
-            ( ! $is_pro && ! empty( $notice['trigger_upgrade'] ) )
-                ? UpgradeManager::inline_hint( 'uptime_monitor', __( 'We detected a local connectivity issue. External monitoring would have already alerted you from outside the site.', 'ultraguard-security-suite' ) )
-                : [],
-            ! $is_pro ? $this->pro_upsell_card( 'uptime_monitor' ) : [],
             $preview_mode ? $this->soft_gated_preview_data_notice(
                 __( 'Uptime & SSL Monitor', 'ultraguard-security-suite' ),
                 __( 'This status board is showing curated uptime incidents, response-time trends, and SSL health examples. Upgrade to monitor your real endpoints and certificate lifecycle.', 'ultraguard-security-suite' )

@@ -1416,11 +1416,12 @@ class RenderEngine {
     /**
      * Add dependency data to output
      *
-     * Adds JavaScript data attributes for dynamic dependency updates.
+     * Uses wp_add_inline_script to add dependency data to the core script,
+     * avoiding inline script tags in the output.
      *
      * @param  string $output Rendered HTML
      * @param  array  $scheme Scheme data
-     * @return string         Output with dependency data
+     * @return string         Output without dependency data script (added via wp_add_inline_script)
      * @access protected
      * @since  1.2.0
      */
@@ -1429,14 +1430,17 @@ class RenderEngine {
             return $output;
         }
 
-        // Add dependency data as a script
-        $dependency_json = wp_json_encode( $this->field_dependencies );
-        $script = sprintf(
-            '<script type="application/json" class="ultraguard-dependency-data">%s</script>',
-            $dependency_json
-        );
+        static $script_added = false;
+        if ( ! $script_added ) {
+            $script_added = true;
+            wp_add_inline_script(
+                'ultraguard-core',
+                'window.ultraguardDependencies = ' . wp_json_encode( $this->field_dependencies ) . ';',
+                'before'
+            );
+        }
 
-        return $output . $script;
+        return $output;
     }
 
     /**

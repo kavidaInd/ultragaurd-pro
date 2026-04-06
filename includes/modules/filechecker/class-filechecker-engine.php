@@ -348,8 +348,7 @@ Options -Indexes
             'exclude_paths'   => $this->parse_exclusion_list( (string) $s( 'filechecker_exclude_paths', '' ) ),
             'exclude_exts'    => $this->parse_exclusion_exts( (string) $s( 'filechecker_exclude_extensions', '' ) ),
             'hash_algo'       => (string) $s( 'filechecker_hash_algorithm', 'sha256' ),
-            'compare_remote'  => \UltraguardPro\support\LicenseTierService::instance()->has_paid_plan()
-                && (bool) $s( 'filechecker_compare_remote', true ),
+            'compare_remote'  => (bool) $s( 'filechecker_compare_remote', true ),
             'max_file_size'   => (int)  $s( 'filechecker_max_file_size',    50 ) * 1024 * 1024, // → bytes
             'malware_scan'    => (bool) $s( 'filechecker_malware_scan',    true ),
         ];

@@ -12,7 +12,6 @@ namespace UltraguardPro\modules\notifications\pages;
 
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
-use UltraguardPro\support\UpgradeManager;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -27,7 +26,6 @@ class NotificationsDashboard extends BasePage {
         $db      = $this->plugin->modules->get_db_tables();
         $log_t   = $db ? $db->get_table( 'notification_log' )   : null;
         $rules_t = $db ? $db->get_table( 'notification_rules' ) : null;
-        $can_manage_rules = $this->plugin->license_tier->can_manage_notification_rules();
 
         $today       = \UltraguardPro\core\Utils::site_day_start_utc();
         $month_start = \UltraguardPro\core\Utils::site_month_start_utc();
@@ -40,14 +38,6 @@ class NotificationsDashboard extends BasePage {
         $delivery_rate= (float)( $summary['delivery_rate'] ?? 100.0 );
         if ( $rules_t ) {
             $rule_rows = $rules_t->get_by( [], 200, 'name', 'ASC' );
-            if ( ! $can_manage_rules ) {
-                $rule_rows = array_values( array_filter( $rule_rows, static function ( array $rule ): bool {
-                    $channel = sanitize_key( (string) ( $rule['channel'] ?? 'email' ) );
-
-                    return 0 === (int) ( $rule['created_by'] ?? -1 )
-                        && in_array( $channel, [ 'email', 'admin_notice' ], true );
-                } ) );
-            }
             $total_rules  = count( $rule_rows );
             $active_rules = count( array_filter( $rule_rows, static fn( array $rule ): bool => ! empty( $rule['is_active'] ) ) );
         } else {
@@ -83,16 +73,11 @@ class NotificationsDashboard extends BasePage {
                 'actions' => [
                     $this->create_ajax_button( __( 'Refresh Stats',   'ultraguard-security-suite' ), 'ultraguard_notif_refresh_stats', [], 'secondary', 'dashicons-update'    ),
                     $this->create_ajax_button( __( 'Send Test Email', 'ultraguard-security-suite' ), 'ultraguard_notif_send_test',     [ 'channel' => 'email', 'recipient' => get_option( 'admin_email' ) ], 'secondary', 'dashicons-email-alt' ),
-                    $can_manage_rules
-                        ? $this->create_url_button( __( 'Add Alert Rule', 'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications-rules' ), 'primary', 'dashicons-plus-alt' )
-                        : $this->create_url_button( __( 'Enable Cloud Plan', 'ultraguard-security-suite' ), UpgradeManager::upgrade_page_url(), 'primary', 'dashicons-cloud' ),
+                    $this->create_url_button( __( 'Add Alert Rule', 'ultraguard-security-suite' ), admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=notifications-rules' ), 'primary', 'dashicons-plus-alt' ),
                 ],
             ],
 
             'data' => [
-                ...( ! $can_manage_rules
-                    ? [ UpgradeManager::inline_hint( 'notification_rules', __( 'Default security alerts stay active locally. UltraGuard Cloud plans add custom rules, reusable channels, and delivery throttling for busy teams.', 'ultraguard-security-suite' ) ) ]
-                    : [] ),
                 // Stats row
                 [
                     'type'    => 'grid',

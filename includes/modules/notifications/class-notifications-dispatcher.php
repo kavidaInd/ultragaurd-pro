@@ -77,10 +77,6 @@ class NotificationsDispatcher {
      * @return bool
      */
     public function send_test( string $channel, string $recipient ): bool {
-        if ( ! $this->plugin->license_tier->can_use_notification_integrations() && ! in_array( $channel, [ 'email', 'admin_notice' ], true ) ) {
-            return false;
-        }
-
         $context = [
             'event_type' => 'test',
             'severity'   => 'info',
@@ -110,7 +106,7 @@ class NotificationsDispatcher {
      * @param  array $queue  Array of [ 'rule' => ..., 'context' => ..., 'queued_at' => ... ]
      */
     public function send_digest( array $queue ): void {
-        if ( empty( $queue ) || ! $this->plugin->license_tier->can_use_notification_digest_controls() ) { return; }
+        if ( empty( $queue ) ) { return; }
 
         $admin_email = $this->plugin->settings->get_option( 'notifications_admin_email', get_option( 'admin_email' ) );
         $site_name   = get_bloginfo( 'name' );
@@ -269,7 +265,6 @@ class NotificationsDispatcher {
      * @return bool
      */
     private function send_webhook( string $url, string $subject, string $message, array $context, array $rule ): bool {
-        if ( ! $this->plugin->license_tier->can_use_notification_integrations() ) { return false; }
         if ( ! filter_var( $url, FILTER_VALIDATE_URL ) ) { return false; }
 
         $format = $this->plugin->settings->get_option( 'notifications_webhook_format', 'json' );
@@ -317,7 +312,6 @@ class NotificationsDispatcher {
      * @return bool
      */
     private function send_slack( string $webhook_url, string $subject, string $message, array $context ): bool {
-        if ( ! $this->plugin->license_tier->can_use_notification_integrations() ) { return false; }
         if ( ! filter_var( $webhook_url, FILTER_VALIDATE_URL ) ) { return false; }
 
         $payload = $this->build_slack_blocks( $subject, $message, $context );
@@ -448,19 +442,6 @@ class NotificationsDispatcher {
      * @return array<string,mixed>
      */
     private function normalize_rule_for_current_plan( array $rule ): array {
-        if ( $this->plugin->license_tier->can_manage_notification_rules() ) {
-            return $rule;
-        }
-
-        $channel = sanitize_key( (string) ( $rule['channel'] ?? 'email' ) );
-        if ( in_array( $channel, [ 'email', 'admin_notice' ], true ) ) {
-            return $rule;
-        }
-
-        $rule['channel']    = 'email';
-        $rule['recipient']  = (string) $this->plugin->settings->get_option( 'notifications_admin_email', get_option( 'admin_email', '' ) );
-        $rule['webhook_secret'] = null;
-
         return $rule;
     }
 

@@ -166,8 +166,7 @@ class NotificationsModule extends AbstractModule {
 
         foreach ( $matching as $rule ) {
             // Digest mode: batch non-critical alerts
-            if ( $this->tier()->can_use_notification_digest_controls()
-                 && $this->option( 'notifications_digest_mode', false )
+            if ( $this->option( 'notifications_digest_mode', false )
                  && ! in_array( $severity, [ 'critical', 'high' ], true ) ) {
                 $this->queue_for_digest( $rule, $context );
                 continue;
@@ -298,7 +297,7 @@ class NotificationsModule extends AbstractModule {
             wp_schedule_event( time() + 3600, 'daily', 'ultraguard_notifications_cleanup' );
         }
 
-        if ( $this->tier()->can_use_notification_digest_controls() && $this->option( 'notifications_digest_mode', false ) ) {
+        if ( $this->option( 'notifications_digest_mode', false ) ) {
             $freq = $this->option( 'notifications_digest_frequency', 'daily' );
             if ( ! wp_next_scheduled( 'ultraguard_notifications_digest' ) ) {
                 wp_schedule_event( time() + 300, $freq, 'ultraguard_notifications_digest' );
@@ -360,25 +359,6 @@ class NotificationsModule extends AbstractModule {
         $since = gmdate( 'Y-m-d H:i:s', time() - 3600 );
         $count = $log_t->count( [ 'created_at >=' => $since ] );
         return $count >= $max_per_hour;
-    }
-
-    /**
-     * Free sites keep the seeded local rules only.
-     *
-     * @param  array<int,array<string,mixed>> $rules
-     * @return array<int,array<string,mixed>>
-     */
-    private function filter_rules_for_current_plan( array $rules ): array {
-        if ( $this->tier()->can_manage_notification_rules() ) {
-            return $rules;
-        }
-
-        return array_values( array_filter( $rules, static function ( array $rule ): bool {
-            $channel = sanitize_key( (string) ( $rule['channel'] ?? 'email' ) );
-
-            return 0 === (int) ( $rule['created_by'] ?? -1 )
-                && in_array( $channel, [ 'email', 'admin_notice' ], true );
-        } ) );
     }
 
     /**

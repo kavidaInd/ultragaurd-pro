@@ -18,7 +18,6 @@ namespace UltraguardPro\modules\filechecker\pages;
 
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
-use UltraguardPro\support\UpgradeManager;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -64,12 +63,6 @@ class FilecheckerChanges extends BasePage {
             ],
 
             'data' => [
-                // ── Contextual Pro nudge (free users only) ────────
-                ...( UpgradeManager::should_show_nudge()
-                    ? [ UpgradeManager::inline_hint( 'file_integrity_scan', __( 'File integrity scanning detects every modification, addition, and deletion on your server.', 'ultraguard-security-suite' ) ) ]
-                    : [] ),
-
-
                 // Stat row
                 [
                     'type'       => 'grid',

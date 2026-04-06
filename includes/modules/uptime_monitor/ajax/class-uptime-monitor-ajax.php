@@ -60,7 +60,7 @@ class UptimeMonitorAjax extends AbstractAjaxHandler {
     }
 
     public function handle_save_settings(): void {
-        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [ // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Ajax action registered through the shared protected handler stack.
+        $data = $this->sanitize_fields( (array) wp_unslash( $_POST ), [
             'uptime_monitor_enabled'           => [ 'type' => 'bool', 'default' => true ],
             'uptime_monitor_check_url'         => [ 'type' => 'text', 'default' => home_url() ],
             'uptime_monitor_additional_urls'   => [ 'type' => 'textarea', 'default' => '' ],
@@ -68,19 +68,11 @@ class UptimeMonitorAjax extends AbstractAjaxHandler {
             'uptime_monitor_enable_ssl'        => [ 'type' => 'bool', 'default' => true ],
             'uptime_monitor_ssl_alert_30'      => [ 'type' => 'bool', 'default' => true ],
             'uptime_monitor_ssl_alert_7'       => [ 'type' => 'bool', 'default' => true ],
-            'uptime_monitor_downtime_email'    => [ 'type' => 'bool', 'default' => true ],
+            'uptime_monitor_downtime_email'   => [ 'type' => 'bool', 'default' => true ],
             'uptime_monitor_failure_threshold' => [ 'type' => 'int', 'default' => 2, 'min' => 1, 'max' => 10 ],
             'uptime_monitor_recovery_email'    => [ 'type' => 'bool', 'default' => true ],
             'uptime_monitor_weekly_report'     => [ 'type' => 'bool', 'default' => false ],
         ] );
-        if ( ! $this->plugin->license_tier->can_access_external_monitoring() ) {
-            $data['uptime_monitor_interval']       = '5_minutes';
-            $data['uptime_monitor_ssl_alert_30']   = false;
-            $data['uptime_monitor_ssl_alert_7']    = false;
-            $data['uptime_monitor_downtime_email'] = false;
-            $data['uptime_monitor_recovery_email'] = false;
-            $data['uptime_monitor_weekly_report'] = false;
-        }
 
         $ok = $this->plugin->settings->save_module_settings( 'uptime_monitor', $data );
         if ( ! $ok ) {
