@@ -2447,7 +2447,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
             if ( is_array( $scheme['footer'] ) && isset( $scheme['footer']['type'] ) ) {
                 $footer_content = $instance->engine->render( $scheme['footer'], $context );
             } else {
-                $footer_content = esc_html( $scheme['footer'] );
+                $footer_content = wp_kses_post( (string) $scheme['footer'] );
             }
             $footer_html = '<div class="ultraguard-card-footer">' . $footer_content . '</div>';
         }
@@ -2674,7 +2674,7 @@ protected function get_hidden_inputs_except( $exclude = [] ) {
             if ( is_array( $card['footer'] ) && isset( $card['footer']['type'] ) ) {
                 $footer_content = $this->engine->render( $card['footer'], $context );
             } else {
-                $footer_content = esc_html( $card['footer'] );
+                $footer_content = wp_kses_post( (string) $card['footer'] );
             }
             $footer_html = '<div class="ultraguard-card-footer">' . $footer_content . '</div>';
         }

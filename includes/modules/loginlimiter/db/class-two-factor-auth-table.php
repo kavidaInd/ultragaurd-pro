@@ -52,13 +52,23 @@ class TwoFactorAuthTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'user_id'      => absint( $v ),
-                'is_enabled'   => (int) (bool) $v,
-                'backup_codes' => is_null( $v ) ? null : ( is_array( $v ) ? wp_json_encode( $v ) : sanitize_textarea_field( (string) $v ) ),
-                'secret_key'   => sanitize_text_field( (string) $v ),
-                default        => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'user_id':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'is_enabled':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                case 'backup_codes':
+                    $out[ $k ] = is_null( $v ) ? null : ( is_array( $v ) ? wp_json_encode( $v ) : sanitize_textarea_field( (string) $v ) );
+                    break;
+                case 'secret_key':
+                    $out[ $k ] = sanitize_text_field( (string) $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }

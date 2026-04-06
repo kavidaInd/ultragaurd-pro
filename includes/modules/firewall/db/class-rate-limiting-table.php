@@ -42,11 +42,17 @@ class RateLimitingTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'request_count' => absint( $v ),
-                'is_blocked'    => (int) (bool) $v,
-                default         => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'request_count':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'is_blocked':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }

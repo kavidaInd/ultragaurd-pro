@@ -7,8 +7,11 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 use UltraguardPro\Plugin;
 use UltraguardPro\core\MailManager;
 use UltraguardPro\modules\core\AbstractModule;
+use UltraguardPro\modules\core\traits\SseChannelRegistration;
 
 class UptimeMonitorModule extends AbstractModule {
+
+    use SseChannelRegistration;
 
     public function __construct( Plugin $plugin ) {
         parent::__construct( $plugin );
@@ -63,7 +66,46 @@ class UptimeMonitorModule extends AbstractModule {
             ( new UptimeMonitorNotifications( $this->plugin ) )->register();
         }
 
+        add_action( 'ultraguard_pro_register_sse_channels', [ $this, 'register_sse_channels' ] );
+
         do_action( 'ultraguard_pro/uptime_monitor/booted', $this );
+    }
+
+    /**
+     * Register SSE channels for real-time uptime monitoring.
+     * Called via 'ultraguard_pro_register_sse_channels' hook.
+     */
+    public function register_sse_channels(): void {
+        $this->register_sse_channel( 'uptime_status', function() {
+            $schema = $this->get_table( 'uptime_checks' );
+            $checks = $schema ? $schema->get_all() : [];
+            $down_count = 0;
+            $up_count = 0;
+            $ssl_expiring = 0;
+
+            if ( $checks ) {
+                foreach ( $checks as $check ) {
+                    if ( ! empty( $check['is_enabled'] ) ) {
+                        if ( ! empty( $check['is_down'] ) ) {
+                            $down_count++;
+                        } else {
+                            $up_count++;
+                        }
+                        if ( ! empty( $check['ssl_expiry_days'] ) && $check['ssl_expiry_days'] <= 30 ) {
+                            $ssl_expiring++;
+                        }
+                    }
+                }
+            }
+
+            return [
+                'is_enabled'   => (bool) $this->option( 'uptime_monitor_enabled', true ),
+                'up_count'     => $up_count,
+                'down_count'   => $down_count,
+                'ssl_expiring' => $ssl_expiring,
+                'total_checks' => count( $checks ),
+            ];
+        }, 30 );
     }
 
     public function register_pages( $admin ): void {

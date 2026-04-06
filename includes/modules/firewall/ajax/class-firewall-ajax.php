@@ -1298,14 +1298,26 @@ class FirewallAjax {
 			->addNotification( __( 'Pattern is valid. Use Preview Effect to estimate matches from recent firewall logs.', 'ultraguard-security-suite' ), 'success' )
 			->send(); return; }
 
-        $matches = match ( $operator ) {
-            'equals'      => $test_val === $pattern,
-            'contains'    => str_contains( $test_val, $pattern ),
-            'starts_with' => str_starts_with( $test_val, $pattern ),
-            'ends_with'   => str_ends_with( $test_val, $pattern ),
-            'regex'       => (bool) @preg_match( $pattern, $test_val ),
-            default       => false,
-        };
+        switch ( $operator ) {
+            case 'equals':
+                $matches = $test_val === $pattern;
+                break;
+            case 'contains':
+                $matches = str_contains( $test_val, $pattern );
+                break;
+            case 'starts_with':
+                $matches = str_starts_with( $test_val, $pattern );
+                break;
+            case 'ends_with':
+                $matches = str_ends_with( $test_val, $pattern );
+                break;
+            case 'regex':
+                $matches = (bool) @preg_match( $pattern, $test_val );
+                break;
+            default:
+                $matches = false;
+                break;
+        }
         AjaxResponseBuilder::make()
 			->success( $matches ? __( 'Pattern MATCHES — rule would trigger', 'ultraguard-security-suite' ) : __( 'Pattern does NOT match', 'ultraguard-security-suite' ), )
 			->addData( 'matches', $matches )
@@ -1361,14 +1373,26 @@ class FirewallAjax {
         $hits     = 0;
         foreach ( $recent as $log ) {
             $subject = $field === 'ip' ? ( $log['ip_address'] ?? '' ) : ( $log['request_uri'] ?? '' );
-            $hit = match ( $operator ) {
-                'equals'      => $subject === $pattern,
-                'contains'    => str_contains( $subject, $pattern ),
-                'starts_with' => str_starts_with( $subject, $pattern ),
-                'ends_with'   => str_ends_with( $subject, $pattern ),
-                'regex'       => (bool) @preg_match( $pattern, $subject ),
-                default       => false,
-            };
+            switch ( $operator ) {
+                case 'equals':
+                    $hit = $subject === $pattern;
+                    break;
+                case 'contains':
+                    $hit = str_contains( $subject, $pattern );
+                    break;
+                case 'starts_with':
+                    $hit = str_starts_with( $subject, $pattern );
+                    break;
+                case 'ends_with':
+                    $hit = str_ends_with( $subject, $pattern );
+                    break;
+                case 'regex':
+                    $hit = (bool) @preg_match( $pattern, $subject );
+                    break;
+                default:
+                    $hit = false;
+                    break;
+            }
             if ( $hit ) { $hits++; }
         }
         AjaxResponseBuilder::make()

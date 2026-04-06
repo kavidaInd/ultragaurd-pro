@@ -89,13 +89,24 @@ class ScanResultsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'file_path', 'details' => sanitize_textarea_field( (string) $v ),
-                'file_size'            => absint( $v ),
-                'is_false_positive'    => (int) (bool) $v,
-                'created_by'           => $v === null ? null : absint( $v ),
-                default                => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'file_path':
+                case 'details':
+                    $out[ $k ] = sanitize_textarea_field( (string) $v );
+                    break;
+                case 'file_size':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'is_false_positive':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                case 'created_by':
+                    $out[ $k ] = $v === null ? null : absint( $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }

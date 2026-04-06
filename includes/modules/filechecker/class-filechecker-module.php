@@ -8,9 +8,9 @@
  *   • AJAX handlers     : registered via FilecheckerAjax (direct wp_ajax hooks)
  *   • Cron hooks        : full scan, quick scan, post-upgrade scan
  *   • Dashboard contrib : stat-card, status item, coverage bar, tile
+ *   • SSE channels      : filechecker_progress, file_scanner_status
  *
  * Architecture rules:
- *   • Requires Pro license (requires_pro() → true).
  *   • All scan logic is delegated to FilecheckerEngine — the module only
  *     wires hooks and owns the lifecycle.
  *   • Cross-module data uses apply_filters / do_action only.
@@ -23,11 +23,14 @@
 namespace UltraguardPro\modules\filechecker;
 
 use UltraguardPro\modules\core\AbstractModule;
+use UltraguardPro\modules\core\traits\SseChannelRegistration;
 use UltraguardPro\support\AjaxResponseBuilder;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class FilecheckerModule extends AbstractModule {
+
+    use SseChannelRegistration;
 
     // ── Module identity ────────────────────────────────────────────────────────
 
@@ -80,6 +83,9 @@ class FilecheckerModule extends AbstractModule {
 
         // 7. Register/reschedule the recurring cron event if needed
         add_action( 'init', [ $this, 'maybe_schedule_cron' ], 30 );
+
+        // 8. Register SSE channels for real-time scan updates
+        add_action( 'ultraguard_pro_register_sse_channels', [ $this, 'register_sse_channels' ] );
 
         do_action( 'ultraguard_pro/filechecker/booted', $this );
     }
@@ -362,6 +368,69 @@ class FilecheckerModule extends AbstractModule {
                 ] )
                 ->send();
         }
+    }
+
+    /**
+     * Register SSE channels for real-time file integrity scan updates.
+     * Called via 'ultraguard_pro_register_sse_channels' hook.
+     */
+    public function register_sse_channels(): void {
+        // Progress channel
+        $this->register_sse_channel( 'progress', function() {
+            $progress = get_transient( 'ultraguard_fc_scan_in_progress' );
+
+            if ( $progress && ! empty( $progress ) ) {
+                return [
+                    'is_scanning'     => true,
+                    'session_id'      => $progress['session_id'] ?? '',
+                    'type'            => $progress['type'] ?? 'full',
+                    'percent'         => (int) ( $progress['percent'] ?? 0 ),
+                    'status'          => $progress['status'] ?? 'running',
+                    'started_at'      => $progress['started_at'] ?? time(),
+                    'current_file'    => $progress['current_file'] ?? '',
+                    'changes_found'   => (int) ( $progress['changes_found'] ?? 0 ),
+                    'files_processed' => (int) ( $progress['files_processed'] ?? 0 ),
+                ];
+            }
+
+            return [
+                'is_scanning'     => false,
+                'percent'         => 0,
+                'current_file'    => '',
+                'changes_found'   => 0,
+                'files_processed' => 0,
+            ];
+        }, [
+            'idle_ticks'        => 5,
+            'is_active_callback' => function() {
+                return (bool) get_transient( 'ultraguard_fc_scan_in_progress' );
+            },
+        ] );
+
+        // Scanner status channel
+        $this->register_sse_channel( 'scanner_status', function() {
+            $progress = get_transient( 'ultraguard_fc_scan_in_progress' );
+            $is_scanning = ! empty( $progress );
+
+            $tbl = $this->plugin->modules->get_table( 'file_integrity' );
+            $changes = $tbl ? (int) $tbl->count() : 0;
+
+            $last_check = get_option( 'ultraguard_fc_last_scan', '' );
+            $last_check_human = $last_check
+                ? human_time_diff( strtotime( $last_check ), time() ) . ' ' . __( 'ago', 'ultraguard-security-suite' )
+                : __( 'Never', 'ultraguard-security-suite' );
+
+            return [
+                'status'            => $is_scanning ? 'scanning' : ( $changes > 0 ? 'warning' : 'ok' ),
+                'status_label'      => $is_scanning ? __( 'Scanning', 'ultraguard-security-suite' ) : ( $changes > 0 ? __( 'Changes Detected', 'ultraguard-security-suite' ) : __( 'Protected', 'ultraguard-security-suite' ) ),
+                'files_checked'     => (int) ( $progress['files_processed'] ?? get_option( 'ultraguard_fc_last_files_checked', 0 ) ),
+                'changes_detected'  => $changes,
+                'last_check_human'  => $last_check_human,
+                'quarantined'       => $this->plugin->modules->get_table( 'fc_quarantine' )
+                    ? (int) $this->plugin->modules->get_table( 'fc_quarantine' )->count()
+                    : 0,
+            ];
+        }, [ 'idle_ticks' => 5 ] );
     }
 
 }

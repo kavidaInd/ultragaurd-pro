@@ -44,12 +44,20 @@ class IpBlacklistTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'hits_count' => absint( $v ),
-                'is_active'  => (int) (bool) $v,
-                'added_by'   => $v === null ? null : absint( $v ),
-                default      => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'hits_count':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'is_active':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                case 'added_by':
+                    $out[ $k ] = $v === null ? null : absint( $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
@@ -67,7 +75,7 @@ class IpBlacklistTable extends BaseTable {
     }
 
     public function block_ip( string $ip, string $reason = '', string $source = 'manual',
-                              string $severity = 'medium', ?string $expires_at = null ): int|false {
+                              string $severity = 'medium', ?string $expires_at = null ) {
         if ( $this->exists( [ 'ip_address' => $ip ] ) ) {
             $existing = $this->get_by_field( 'ip_address', $ip );
             return $this->update( (int) $existing['id'], [ 'is_active' => 1, 'reason' => $reason ] ) ? (int) $existing['id'] : false;

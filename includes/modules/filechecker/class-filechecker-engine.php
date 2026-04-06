@@ -162,12 +162,20 @@ class FilecheckerEngine {
                 $result = $this->scan_file( $integrity_table, $path );
                 $processed++;
 
-                match ( $result ) {
-                    'added'      => [ $added++,      $changes_found++ ],
-                    'modified'   => [ $modified++,   $changes_found++ ],
-                    'suspicious' => [ $suspicious++,  $changes_found++ ],
-                    default      => null,
-                };
+                switch ( $result ) {
+                    case 'added':
+                        $added++;
+                        $changes_found++;
+                        break;
+                    case 'modified':
+                        $modified++;
+                        $changes_found++;
+                        break;
+                    case 'suspicious':
+                        $suspicious++;
+                        $changes_found++;
+                        break;
+                }
 
                 // Update progress every 25 files for smooth real-time feedback
                 if ( $processed % 25 === 0 || $processed === 1 ) {
@@ -234,7 +242,7 @@ class FilecheckerEngine {
      * @param  string $reason      Short reason string (e.g. 'suspicious', 'manual').
      * @return string|false        Quarantine destination path or false on failure.
      */
-    public function quarantine_file( string $file_path, string $reason = 'manual' ): string|false {
+    public function quarantine_file( string $file_path, string $reason = 'manual' ) {
         if ( ! file_exists( $file_path ) ) { return false; }
 
         $qdir = trailingslashit( wp_upload_dir()['basedir'] ) . 'ultraguard-security-suite/quarantine/';
@@ -668,7 +676,7 @@ Options -Indexes
      * @param  string            $type
      * @return int|false  New session row ID or false.
      */
-    private function open_session( ScanSessionsTable $table, string $type ): int|false {
+    private function open_session( ScanSessionsTable $table, string $type ) {
         return $table->insert( [
             'scan_type'  => $type,
             'status'     => 'running',
@@ -745,11 +753,14 @@ Options -Indexes
      * @return string
      */
     public function hash_file( string $path, string $algo = 'sha256' ): string {
-        return match ( $algo ) {
-            'sha256' => (string) @hash_file( 'sha256', $path ),
-            'sha1'   => (string) @sha1_file( $path ),
-            default  => (string) @md5_file( $path ),
-        };
+        switch ( $algo ) {
+            case 'sha256':
+                return (string) @hash_file( 'sha256', $path );
+            case 'sha1':
+                return (string) @sha1_file( $path );
+            default:
+                return (string) @md5_file( $path );
+        }
     }
 
     /**

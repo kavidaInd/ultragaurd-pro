@@ -1910,18 +1910,20 @@ $upgrade_url = \UltraguardPro\support\UpgradeManager::external_upgrade_url();
 
         // Inline script: notice dismiss (replaces inline <script> in notice HTML)
         $dismiss_nonce = wp_create_nonce( 'ultraguard_dismiss_footer' );
-        wp_add_inline_script(
-            'ultraguard-core',
+        $dismiss_script = sprintf(
             'jQuery(document).ready(function($){
                 $(document).on("click",".ultraguard-notice-dismiss",function(){
-                    $.post(ajaxurl,{action:"ultraguard_dismiss_free_footer",nonce:' . wp_json_encode( $dismiss_nonce ) . '});
+                    $.post(ajaxurl,{action:"ultraguard_dismiss_free_footer",nonce:%s});
                     $(this).closest(".notice").fadeOut();
                 });
                 $("#ultraguard-dismiss-footer").on("click",function(){
-                    $.ajax({url:ajaxurl,type:"POST",data:{action:"ultraguard_dismiss_free_footer",nonce:' . wp_json_encode( $dismiss_nonce ) . '},success:function(){$("#ultraguard-free-footer").addClass("ultraguard-footer-dismissed");}});
+                    $.ajax({url:ajaxurl,type:"POST",data:{action:"ultraguard_dismiss_free_footer",nonce:%s},success:function(){$("#ultraguard-free-footer").addClass("ultraguard-footer-dismissed");}});
                 });
-            });'
+            });',
+            wp_json_encode( $dismiss_nonce ),
+            wp_json_encode( $dismiss_nonce )
         );
+        wp_add_inline_script( 'ultraguard-core', $dismiss_script );
 
         // Enqueue code editor
         if ( function_exists( 'wp_enqueue_code_editor' ) ) {

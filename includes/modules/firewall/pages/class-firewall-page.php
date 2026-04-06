@@ -614,11 +614,18 @@ class FirewallPage extends BasePage {
     // ── Helper ────────────────────────────────────────────────────────────────
 
     private function severity_badge( string $sev ): string {
-        return match ( strtolower( $sev ) ) {
-            'critical', 'high'  => 'danger',
-            'medium'            => 'warning',
-            'low', 'none'       => 'secondary',
-            default             => 'info',
-        };
+        $sev = strtolower( $sev );
+        switch ( $sev ) {
+            case 'critical':
+            case 'high':
+                return 'danger';
+            case 'medium':
+                return 'warning';
+            case 'low':
+            case 'none':
+                return 'secondary';
+            default:
+                return 'info';
+        }
     }
 }

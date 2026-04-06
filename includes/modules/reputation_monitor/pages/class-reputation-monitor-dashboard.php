@@ -185,7 +185,6 @@ class ReputationMonitorDashboard extends BasePage {
                             'type'       => 'data-table',
                             'id'         => 'reputation-monitor-history',
                             'columns'    => [
-                                'source'    => [ 'title' => __( 'Source', 'ultraguard-security-suite' ) ],
                                 'target'    => [ 'title' => __( 'Target', 'ultraguard-security-suite' ) ],
                                 'change'    => [ 'title' => __( 'Old Status → New Status', 'ultraguard-security-suite' ) ],
                                 'threat'    => [ 'title' => __( 'Threat Type', 'ultraguard-security-suite' ) ],
@@ -285,7 +284,6 @@ class ReputationMonitorDashboard extends BasePage {
         foreach ( $history as $index => $row ) {
             $rows[] = [
                 'id'       => 'reputation-history-' . $index,
-                'source'   => esc_html( (string) ( $row['source_id'] ?? '' ) ),
                 'target'   => esc_html( (string) ( $row['target'] ?? '' ) ),
                 'change'   => esc_html( (string) ( $row['old_status'] ?? __( 'unknown', 'ultraguard-security-suite' ) ) . ' → ' . (string) ( $row['new_status'] ?? '' ) ),
                 'threat'   => esc_html( (string) ( $row['threat_type'] ?? '' ) ),
@@ -307,28 +305,12 @@ class ReputationMonitorDashboard extends BasePage {
     private function preview_results(): array {
         return [
             [
-                'source_name'     => 'Google Safe Browsing',
-                'source_id'       => 'google_safe_browsing',
+                'source_name'     => 'UltraGuard Network',
+                'source_id'       => 'ultraguard_network',
                 'status'          => 'clean',
                 'last_checked_at' => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS * 2 ),
                 'target'          => home_url(),
                 'details'         => __( 'No unsafe content flags detected.', 'ultraguard-security-suite' ),
-            ],
-            [
-                'source_name'     => 'Spamhaus DBL',
-                'source_id'       => 'spamhaus',
-                'status'          => 'blacklisted',
-                'last_checked_at' => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS * 3 ),
-                'target'          => wp_parse_url( home_url(), PHP_URL_HOST ),
-                'details'         => __( 'Domain listed for recent phishing-like traffic patterns. Review delisting workflow.', 'ultraguard-security-suite' ),
-            ],
-            [
-                'source_name'     => 'Norton Safe Web',
-                'source_id'       => 'norton',
-                'status'          => 'clean',
-                'last_checked_at' => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS * 4 ),
-                'target'          => home_url(),
-                'details'         => __( 'Trusted storefront reputation confirmed.', 'ultraguard-security-suite' ),
             ],
         ];
     }
@@ -336,19 +318,11 @@ class ReputationMonitorDashboard extends BasePage {
     private function preview_history(): array {
         return [
             [
-                'source_name'   => 'Spamhaus DBL',
-                'target'        => wp_parse_url( home_url(), PHP_URL_HOST ),
-                'old_status'    => 'clean',
-                'new_status'    => 'blacklisted',
-                'threat_type'   => 'phishing',
-                'created_at'    => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 2 ),
-            ],
-            [
-                'source_name'   => 'Google Safe Browsing',
+                'source_name'   => 'UltraGuard Network',
                 'target'        => home_url(),
                 'old_status'    => 'warning',
                 'new_status'    => 'clean',
-                'threat_type'   => 'malware',
+                'threat_type'   => 'site_issues',
                 'created_at'    => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS * 10 ),
             ],
         ];

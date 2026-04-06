@@ -323,9 +323,14 @@ class ChartRenderer extends BaseRenderer {
         if ( empty( $labels ) && empty( $datasets ) ) {
             $is_empty_chart = true;
         } elseif ( ! empty( $datasets ) ) {
+            $has_data = false;
             $all_zero = true;
             foreach ( $datasets as $ds ) {
                 $ds_data = is_array( $ds ) ? ( $ds['data'] ?? array() ) : array();
+                if ( empty( $ds_data ) ) {
+                    continue;
+                }
+                $has_data = true;
                 foreach ( $ds_data as $v ) {
                     if ( ! empty( $v ) ) {
                         $all_zero = false;
@@ -333,7 +338,7 @@ class ChartRenderer extends BaseRenderer {
                     }
                 }
             }
-            if ( $all_zero && empty( array_filter( $labels ) ) ) {
+            if ( ! $has_data || ( $all_zero && empty( array_filter( $labels ) ) ) ) {
                 $is_empty_chart = true;
             }
         }
@@ -814,7 +819,7 @@ class ChartRenderer extends BaseRenderer {
                 'chart-js',
                 ULTRAGUARD_PRO_URL . 'assets/js/chart.min.js',
                 array(),
-                '3.9.1',
+                '4.4.0',
                 true
             );
         }

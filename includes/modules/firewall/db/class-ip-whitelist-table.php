@@ -38,11 +38,17 @@ class IpWhitelistTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'is_active' => (int) (bool) $v,
-                'added_by'  => $v === null ? null : absint( $v ),
-                default     => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'is_active':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                case 'added_by':
+                    $out[ $k ] = $v === null ? null : absint( $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
@@ -52,7 +58,7 @@ class IpWhitelistTable extends BaseTable {
         return $record && ! empty( $record['is_active'] );
     }
 
-    public function add_ip( string $ip, string $label = '' ): int|false {
+    public function add_ip( string $ip, string $label = '' ) {
         if ( $this->exists( [ 'ip_address' => $ip ] ) ) { return false; }
         return $this->insert( [
             'ip_address' => $ip,

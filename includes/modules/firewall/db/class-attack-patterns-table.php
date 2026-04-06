@@ -41,13 +41,20 @@ class AttackPatternsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                // pattern_value is a regex — must not go through sanitize_textarea_field()
-                'pattern_value' => AttackPatternsTable::sanitize_regex_pattern( (string) $v ),
-                'match_count'   => absint( $v ),
-                'is_active'     => (int) (bool) $v,
-                default         => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'pattern_value':
+                    $out[ $k ] = AttackPatternsTable::sanitize_regex_pattern( (string) $v );
+                    break;
+                case 'match_count':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'is_active':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }

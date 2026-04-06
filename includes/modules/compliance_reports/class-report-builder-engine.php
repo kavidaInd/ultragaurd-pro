@@ -219,6 +219,27 @@ tr:nth-child(even) td { background: #f9fafb; }
     color: #3b82f6;
 }
 
+/* ── Data Delay Warning ───────────────────────────────── */
+.data-delay-warning {
+    margin: 0 0 24px;
+    padding: 14px 18px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-left: 4px solid #f97316;
+    border-radius: 6px;
+    font-size: 13px;
+}
+.data-delay-warning h4 {
+    margin: 0 0 6px;
+    color: #9a3412;
+    font-size: 13px;
+    font-weight: 700;
+}
+.data-delay-warning p {
+    margin: 0;
+    color: #9a3412;
+}
+
 /* ── Print-specific overrides ────────────────────────────── */
 @media print {
     body { margin: 0; font-size: 12px; }
@@ -276,6 +297,15 @@ tr:nth-child(even) td { background: #f9fafb; }
         }
         $html .= '<p><strong>Report Source:</strong> UltraGuard Security Suite Plugin</p>';
         $html .= '</div>';
+
+        // Data delay warning for free users
+        $is_paid = property_exists( $this->plugin, 'license_tier' ) && method_exists( $this->plugin->license_tier, 'has_paid_plan' ) && $this->plugin->license_tier->has_paid_plan();
+        if ( ! $is_paid ) {
+            $html .= '<div class="data-delay-warning">';
+            $html .= '<h4>⚠️ Data Delay Notice — Free Plan</h4>';
+            $html .= '<p>This site is on the <strong>Free plan</strong>. Threat intelligence feeds (malware signatures, firewall rules, IP blacklists, CVE data) are delayed by <strong>24-72 hours</strong>. Reports generated from local data may not reflect the latest security status. Upgrade to a Cloud plan for real-time threat intelligence and up-to-date compliance reports.</p>';
+            $html .= '</div>';
+        }
 
         // Sections
         foreach ( $sections as $section ) {

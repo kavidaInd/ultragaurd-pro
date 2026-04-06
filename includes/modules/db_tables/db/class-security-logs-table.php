@@ -44,11 +44,19 @@ class SecurityLogsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'message', 'context', 'details' => wp_kses_post( (string) $v ),
-                'user_id'                        => $v === null ? null : absint( $v ),
-                default                          => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'message':
+                case 'context':
+                case 'details':
+                    $out[ $k ] = wp_kses_post( (string) $v );
+                    break;
+                case 'user_id':
+                    $out[ $k ] = $v === null ? null : absint( $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
@@ -62,7 +70,7 @@ class SecurityLogsTable extends BaseTable {
      */
     public function log_event( string $event_type, string $message, string $severity = 'info',
                          ?string $ip = null, ?int $user_id = null, ?string $module = null,
-                         $context = null ): int|false {
+                         $context = null ) {
         return $this->insert( [
             'event_type' => $event_type,
             'message'    => $message,

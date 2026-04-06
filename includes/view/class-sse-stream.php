@@ -2,15 +2,16 @@
 /**
  * UltraGuard Pro — Server-Sent Events (SSE) Stream
  *
+ * Modular SSE system where modules register their own channels.
  * Replaces constant AJAX polling with a single long-lived HTTP connection.
- * The browser connects once; the server pushes only changed data.
  *
  * Flow:
- *  1. Client connects: GET wp-admin/admin-ajax.php?action=ultraguard_sse_stream&channels=a,b&nonce=X
- *  2. Server sets SSE headers, enters a loop (~30 s max for shared hosting)
- *  3. Each tick: check subscribed channels for changed data, push deltas only
- *  4. Client EventSource reconnects automatically with Last-Event-ID
- *  5. If SSE is blocked/unsupported, JS falls back to minimal smart polling
+ *  1. Modules register channels via 'ultraguard_pro_register_sse_channels' hook
+ *  2. Client connects: GET wp-admin/admin-ajax.php?action=ultraguard_sse_stream&channels=a,b&nonce=X
+ *  3. Server sets SSE headers, enters a loop (~30 s max for shared hosting)
+ *  4. Each tick: check subscribed channels for changed data, push deltas only
+ *  5. Client EventSource reconnects automatically with Last-Event-ID
+ *  6. If SSE is blocked/unsupported, JS falls back to minimal smart polling
  *
  * @package UltraguardPro\view
  */
@@ -18,23 +19,16 @@
 namespace UltraguardPro\view;
 
 use UltraguardPro\core\CacheManager;
-use UltraguardPro\core\DatabaseCrud;
 
 defined( 'ABSPATH' ) || exit;
 
 class SseStream {
 
-    /** Max seconds to hold the connection open (shared-host safe: 25s) */
-    const MAX_DURATION = 25;
+    /** Max seconds to hold the connection open (increased for better SSE experience) */
+    const MAX_DURATION = 60;
 
     /** Seconds between server-side ticks */
     const TICK_INTERVAL = 2;
-
-    /** Idle channels (no active process) are throttled to this interval */
-    const IDLE_TICK_INTERVAL = 10;
-
-    /** Cache key for "scan just started" flag so SSE accelerates immediately */
-    const SCAN_ACTIVE_FLAG = 'sse_scan_active';
 
     /** Heartbeat every N ticks to keep connection alive */
     const HEARTBEAT_EVERY = 5;
@@ -47,7 +41,13 @@ class SseStream {
      * At TICK_INTERVAL=2s this equals 300s (5 min), well within the 12-hour
      * WP nonce window so the client always reconnects with a valid nonce.
      */
-    const NONCE_REFRESH_EVERY = 150; // ticks (~5 min)
+    const NONCE_REFRESH_EVERY = 150;
+
+    /**
+     * Hook name for registering SSE channels.
+     * Modules should use this to register their channels.
+     */
+    const REGISTER_HOOK = 'ultraguard_pro_register_sse_channels';
 
     /** @var \UltraguardPro\ultraguard_pro Plugin root */
     private $plugin;
@@ -55,14 +55,88 @@ class SseStream {
     /** @var CacheManager */
     private $cache;
 
+    /** @var array Registered channels registry */
+    private static $channels = [];
+
+    /** @var bool Whether channels have been registered */
+    private static $registered = false;
+
     public function __construct( $plugin ) {
         $this->plugin   = $plugin;
-        $this->cache    = CacheManager::get_instance();
+        $this->cache   = CacheManager::get_instance();
     }
 
-    /** Register the SSE AJAX endpoint */
+    /**
+     * Register the SSE AJAX endpoint and channel registry.
+     */
     public function register(): void {
         add_action( 'wp_ajax_ultraguard_sse_stream', [ $this, 'handle_stream' ] );
+        add_action( self::REGISTER_HOOK, [ $this, 'register_default_channels' ] );
+    }
+
+    /**
+     * Register a SSE channel.
+     *
+     * @param string   $channel_id    Unique channel identifier
+     * @param callable $data_callback Callback to fetch channel data: function() : array
+     * @param array    $options       Channel options:
+     *   - 'throttle_ticks' (int): How often to check this channel (default: 1)
+     *   - 'idle_ticks' (int): How often to check when idle (default: 5)
+     *   - 'is_active_callback' (callable): Callback to check if channel is active
+     */
+    public static function register_channel( string $channel_id, callable $data_callback, array $options = [] ): void {
+        self::$channels[ $channel_id ] = [
+            'id'                => $channel_id,
+            'data_callback'     => $data_callback,
+            'throttle_ticks'   => $options['throttle_ticks'] ?? 1,
+            'idle_ticks'       => $options['idle_ticks'] ?? 5,
+            'is_active_callback' => $options['is_active_callback'] ?? null,
+        ];
+    }
+
+    /**
+     * Unregister a SSE channel.
+     */
+    public static function unregister_channel( string $channel_id ): void {
+        unset( self::$channels[ $channel_id ] );
+    }
+
+    /**
+     * Get all registered channels.
+     */
+    public static function get_channels(): array {
+        return self::$channels;
+    }
+
+    /**
+     * Check if a channel is registered.
+     */
+    public static function channel_exists( string $channel_id ): bool {
+        return isset( self::$channels[ $channel_id ] );
+    }
+
+    /**
+     * Register default core channels.
+     * Modules should use the hook to register their own.
+     * This method is kept for backwards compatibility - new modules should
+     * use the 'ultraguard_pro_register_sse_channels' hook instead.
+     */
+    public function register_default_channels(): void {
+        if ( self::$registered ) {
+            return;
+        }
+        self::$registered = true;
+
+        // Core system channels that are always available
+        $plugin = $this->plugin;
+
+        self::register_channel( 'security_score', function() use ( $plugin ) {
+            return $this->fetch_security_score();
+        }, [ 'idle_ticks' => 6 ] );
+
+        self::register_channel( 'threat_feed', function() use ( $plugin ) {
+            return $this->fetch_threat_feed();
+        }, [ 'idle_ticks' => 6 ] );
     }
 
     // =========================================================================
@@ -78,21 +152,21 @@ class SseStream {
         $nonce = sanitize_text_field( wp_unslash( $_GET['nonce'] ?? $_POST['nonce'] ?? ''  ) );
         if ( ! wp_verify_nonce( $nonce, 'ultraguard_admin_nonce' ) ) {
             http_response_code( 403 );
-            wp_send_json_error( 'Invalid nonce', 403 );
+            echo 'data: {"error":"invalid nonce"}'."\n\n";
             return;
         }
 
         if ( ! function_exists( '\\UltraguardPro\\ultraguard_current_user_can_manage' ) || ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             http_response_code( 403 );
-            wp_send_json_error( 'Insufficient permissions', 403 );
+            echo 'data: {"error":"insufficient permissions"}'."\n\n";
             return;
         }
 
-        // Parse subscribed channels from query string: ?channels=antivirus_status,firewall_status
-        $raw_channels   = sanitize_text_field( wp_unslash( $_GET['channels'] ?? ''  ) );
-        $channels       = array_slice( array_filter( array_map( 'sanitize_key', explode( ',', $raw_channels ) ) ), 0, 10 ); // max 10 channels
-        $client_id      = substr( sanitize_text_field( wp_unslash( $_GET['client_id'] ?? 'unknown'  ) ), 0, 64 ); // cap length
-        $last_event_id  = sanitize_text_field( wp_unslash( $_SERVER['HTTP_LAST_EVENT_ID'] ?? '' ) );
+        // Parse subscribed channels from query string
+        $raw_channels  = sanitize_text_field( wp_unslash( $_GET['channels'] ?? ''  ) );
+        $channels       = array_slice( array_filter( array_map( 'sanitize_key', explode( ',', $raw_channels ) ) ), 0, 10 );
+        $client_id     = substr( sanitize_text_field( wp_unslash( $_GET['client_id'] ?? 'unknown'  ) ), 0, 64 );
+        $last_event_id = sanitize_text_field( wp_unslash( $_SERVER['HTTP_LAST_EVENT_ID'] ?? '' ) );
 
         if ( empty( $channels ) ) {
             http_response_code( 400 );
@@ -100,7 +174,19 @@ class SseStream {
             return;
         }
 
-        // Set SSE headers — disable all output buffering
+        // Trigger channel registration hook
+        do_action( self::REGISTER_HOOK );
+
+        // Filter to only registered channels
+        $subscribed_channels = array_filter( $channels, [ self::class, 'channel_exists' ] );
+
+        if ( empty( $subscribed_channels ) ) {
+            http_response_code( 400 );
+            echo 'data: {"error":"no valid channels"}'."\n\n";
+            return;
+        }
+
+        // Set SSE headers
         $this->set_sse_headers();
 
         // Flush any existing output buffers
@@ -111,17 +197,11 @@ class SseStream {
         $start     = time();
         $tick      = 0;
         $fp_key    = self::FP_PREFIX . md5( $client_id );
-
-        // Load stored fingerprints for this client (what we last sent).
-        // We use get_db() with a short TTL — the realtime group was removed
-        // from CacheManager (it was a page-cache concern, not a DB concern).
-        // A 60-second TTL is more than enough to survive a 25-second stream
-        // window plus the immediate reconnect that follows.
         $fingerprints = $this->cache->get_db( $fp_key ) ?: [];
 
         // Send initial connection event
         $this->send_event( 'connected', [
-            'channels'  => $channels,
+            'channels'  => array_values( $subscribed_channels ),
             'client_id' => $client_id,
             'server_ts' => time(),
         ] );
@@ -140,68 +220,59 @@ class SseStream {
                 $this->send_heartbeat( $tick );
             }
 
-            // Per-channel smart throttle: idle channels tick less frequently
-            $av          = $this->plugin->antivirus ?? null;
-            $scan_active = $av && method_exists( $av, 'is_scan_running' ) && $av->is_scan_running();
-
-            // DB scanner active flag — check transient status
-            $db_status       = get_transient( 'ultraguard_db_scan_status' );
-            $db_scan_active  = in_array( $db_status['status'] ?? '', [ 'running', 'queued' ], true );
-
-            // Vuln scanner active flag
-            $vuln_status      = get_transient( 'ultraguard_vuln_scan_status' );
-            $vuln_scan_active = in_array( $vuln_status['status'] ?? '', [ 'running', 'queued' ], true );
-
-            foreach ( $channels as $channel ) {
-                // Throttle idle antivirus channel to every 5 ticks (~10s) to avoid hammering
-                if ( $channel === 'antivirus_status' && ! $scan_active ) {
-                    if ( $tick % 5 !== 1 ) { continue; }
-                }
-                // security_score and htaccess_status are slow-changing — tick every 6 (~12s)
-                if ( in_array( $channel, [ 'security_score', 'htaccess_status' ], true ) ) {
-                    if ( $tick % 6 !== 1 ) { continue; }
-                }
-                // filechecker_progress: push every tick while scanning, every 5 ticks when idle
-                if ( $channel === 'filechecker_progress' ) {
-                    $fc_active = (bool) get_transient( 'ultraguard_fc_scan_in_progress' );
-                    if ( ! $fc_active && $tick % 5 !== 1 ) { continue; }
-                }
-                // db_scan_status: push every tick while scanning, every 5 ticks when idle
-                if ( $channel === 'db_scan_status' && ! $db_scan_active ) {
-                    if ( $tick % 5 !== 1 ) { continue; }
-                }
-                // vuln_scan_status: push every tick while scanning, every 5 ticks when idle
-                if ( $channel === 'vuln_scan_status' && ! $vuln_scan_active ) {
-                    if ( $tick % 5 !== 1 ) { continue; }
+            foreach ( $subscribed_channels as $channel_id ) {
+                if ( ! isset( self::$channels[ $channel_id ] ) ) {
+                    continue;
                 }
 
-                $data = $this->fetch_channel( $channel );
+                $channel = self::$channels[ $channel_id ];
+
+                // Check if channel should be throttled
+                $is_active = false;
+                if ( $channel['is_active_callback'] && is_callable( $channel['is_active_callback'] ) ) {
+                    $is_active = (bool) call_user_func( $channel['is_active_callback'] );
+                }
+
+                $throttle_ticks = $is_active ? $channel['throttle_ticks'] : $channel['idle_ticks'];
+                if ( $tick % $throttle_ticks !== 1 ) {
+                    continue;
+                }
+
+                // Fetch channel data
+                $data = null;
+                if ( is_callable( $channel['data_callback'] ) ) {
+                    try {
+                        $result = call_user_func( $channel['data_callback'] );
+                        $data = is_array( $result ) ? $result : null;
+                    } catch ( \Throwable $e ) {
+                        $data = [ 'error' => 'Failed to fetch channel data' ];
+                    }
+                }
+
                 if ( $data === null ) {
                     continue;
                 }
 
                 $current_fp = md5( wp_json_encode( $data ) ?: '' );
-                $last_fp    = $fingerprints[ $channel ] ?? '';
+                $last_fp    = $fingerprints[ $channel_id ] ?? '';
 
                 if ( $current_fp !== $last_fp ) {
-                    $this->send_event( $channel, $data, $tick );
-                    $fingerprints[ $channel ] = $current_fp;
+                    $this->send_event( $channel_id, $data, $tick );
+                    $fingerprints[ $channel_id ] = $current_fp;
                 }
             }
 
-            // Persist fingerprints — 60 s TTL covers the stream window + reconnect.
+            // Persist fingerprints
             $this->cache->set_db( $fp_key, $fingerprints, 60 );
 
-            // Periodically push a fresh nonce so the client never reconnects with
-            // an expired one.  WP nonces are valid for 12-24 h but rotate on the
-            // hour boundary; refreshing every 5 min provides a comfortable margin.
+            // Periodically push a fresh nonce
             if ( $tick % self::NONCE_REFRESH_EVERY === 0 ) {
                 $this->send_event( 'nonce_refresh', [
                     'nonce' => wp_create_nonce( 'ultraguard_admin_nonce' ),
                 ] );
             }
 
-            // Sleep between ticks — release CPU
+            // Sleep between ticks
             if ( ( time() - $start ) < ( self::MAX_DURATION - self::TICK_INTERVAL ) ) {
                 sleep( self::TICK_INTERVAL );
             } else {
@@ -209,95 +280,12 @@ class SseStream {
             }
         }
 
-        // Send reconnect hint — client will reconnect immediately
         $this->send_event( 'stream_end', [ 'reconnect' => true, 'ts' => time() ] );
         exit;
     }
 
     // =========================================================================
-    // CHANNEL DATA FETCHERS
-    // =========================================================================
-
-    /**
-     * Fetch data for a named channel.
-     * Returns null if the channel is unknown or has nothing to report.
-     */
-    private function fetch_channel( string $channel ): ?array {
-        switch ( $channel ) {
-
-            case 'antivirus_status':
-                return $this->fetch_antivirus_status();
-
-            case 'file_scanner_status':
-                return $this->fetch_file_scanner_status();
-
-            case 'firewall_status':
-                return $this->fetch_firewall_status();
-
-            case 'login_status':
-                return $this->fetch_login_status();
-
-            case 'htaccess_status':
-                return $this->fetch_htaccess_status();
-
-            case 'security_score':
-                return $this->fetch_security_score();
-
-            case 'threat_feed':
-                return $this->fetch_threat_feed();
-
-            case 'vuln_scan_status':
-                return $this->fetch_vuln_scan_status();
-
-            case 'db_scan_status':
-                return $this->fetch_db_scan_status();
-
-            case 'filechecker_progress':
-                return $this->fetch_filechecker_progress();
-
-            default:
-                return null;
-        }
-    }
-
-    /**
-     * Fetch live filechecker scan progress from the WP transient.
-     * Pushed on every SSE tick while a scan is active; throttled to every
-     * 3 ticks (~6 s) when idle to avoid unnecessary overhead.
-     *
-     * @return array  Data payload sent to the JS renderer.
-     */
-    private function fetch_filechecker_progress(): array {
-        $progress = get_transient( 'ultraguard_fc_scan_in_progress' );
-
-        if ( $progress && ! empty( $progress ) ) {
-            return [
-                'is_scanning'     => true,
-                'session_id'      => $progress['session_id']      ?? '',
-                'type'            => $progress['type']            ?? 'full',
-                'percent'         => (int) ( $progress['percent']         ?? 0 ),
-                'status'          => $progress['status']          ?? 'running',
-                'started_at'      => $progress['started_at']      ?? time(),
-                'current_file'    => $progress['current_file']    ?? '',
-                'changes_found'   => (int) ( $progress['changes_found']   ?? 0 ),
-                'files_processed' => (int) ( $progress['files_processed'] ?? 0 ),
-            ];
-        }
-
-        return [
-            'is_scanning'     => false,
-            'percent'         => 0,
-            'current_file'    => '',
-            'changes_found'   => 0,
-            'files_processed' => 0,
-        ];
-    }
-
-    // =========================================================================
-    // CHANNEL DATA FETCHERS — one private method per channel
-    // Each method reads from the same transients / DB tables used by the module's
-    // own AJAX handlers so data is always consistent.  All methods are defensive:
-    // missing tables or transients return a safe idle-state payload.
+    // DEFAULT CHANNEL DATA FETCHERS
     // =========================================================================
 
     private function fetch_antivirus_status(): array {
@@ -329,6 +317,32 @@ class SseStream {
         ];
     }
 
+    private function fetch_filechecker_progress(): array {
+        $progress = get_transient( 'ultraguard_fc_scan_in_progress' );
+
+        if ( $progress && ! empty( $progress ) ) {
+            return [
+                'is_scanning'     => true,
+                'session_id'      => $progress['session_id']      ?? '',
+                'type'            => $progress['type']            ?? 'full',
+                'percent'         => (int) ( $progress['percent']         ?? 0 ),
+                'status'          => $progress['status']          ?? 'running',
+                'started_at'      => $progress['started_at']      ?? time(),
+                'current_file'    => $progress['current_file']    ?? '',
+                'changes_found'   => (int) ( $progress['changes_found']   ?? 0 ),
+                'files_processed' => (int) ( $progress['files_processed'] ?? 0 ),
+            ];
+        }
+
+        return [
+            'is_scanning'     => false,
+            'percent'         => 0,
+            'current_file'    => '',
+            'changes_found'   => 0,
+            'files_processed' => 0,
+        ];
+    }
+
     private function fetch_file_scanner_status(): array {
         $progress = get_transient( 'ultraguard_fc_scan_in_progress' );
         $is_scanning = ! empty( $progress );
@@ -354,14 +368,14 @@ class SseStream {
     private function fetch_firewall_status(): array {
         $today = \UltraguardPro\core\Utils::site_day_start_utc();
 
-        $logs_tbl           = $this->tbl( 'firewall_logs' );
-        $rules_tbl          = $this->tbl( 'firewall_rules' );
-        $blocked_tbl        = $this->tbl( 'ip_blacklist' );
-        $blocked_reqs_tbl   = $this->tbl( 'blocked_requests' );
+        $logs_tbl         = $this->tbl( 'firewall_logs' );
+        $rules_tbl        = $this->tbl( 'firewall_rules' );
+        $blocked_tbl      = $this->tbl( 'ip_blacklist' );
+        $blocked_reqs_tbl = $this->tbl( 'blocked_requests' );
 
         $blocked_today = $logs_tbl
-            ? DatabaseCrud::count_since( 'ultraguard_firewall_logs', [ 'action' => 'blocked' ], 'created_at', $today )
-            : ( $blocked_reqs_tbl ? DatabaseCrud::count_since( 'ultraguard_blocked_requests', [], 'created_at', $today ) : 0 );
+            ? \UltraguardPro\core\DatabaseCrud::count_since( 'ultraguard_firewall_logs', [ 'action' => 'blocked' ], 'created_at', $today )
+            : ( $blocked_reqs_tbl ? \UltraguardPro\core\DatabaseCrud::count_since( 'ultraguard_blocked_requests', [], 'created_at', $today ) : 0 );
         $blocked_total = $blocked_tbl ? (int) $blocked_tbl->count( [ 'is_active' => 1 ], 'id', false ) : 0;
         $active_rules  = $rules_tbl  ? (int) $rules_tbl->count( [ 'is_active' => 1 ], 'id', false ) : 0;
 
@@ -423,12 +437,12 @@ class SseStream {
     private function fetch_htaccess_status(): array {
         $htaccess_path = ABSPATH . '.htaccess';
         $exists        = file_exists( $htaccess_path );
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- direct writability check for SSE temp directory diagnostics.
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- direct writability check
         $writable      = $exists && is_writable( $htaccess_path );
 
-        $change_tbl  = $this->tbl( 'htaccess_change_log' );
-        $today       = \UltraguardPro\core\Utils::site_day_start_utc();
-        $blocks_today = $change_tbl ? (int) $change_tbl->count( [ 'created_at >=' => $today ], 'id', false ) : 0;
+        $change_tbl    = $this->tbl( 'htaccess_change_log' );
+        $today         = \UltraguardPro\core\Utils::site_day_start_utc();
+        $blocks_today  = $change_tbl ? (int) $change_tbl->count( [ 'created_at >=' => $today ], 'id', false ) : 0;
 
         $last_modified_human = '';
         if ( $exists ) {
@@ -438,7 +452,6 @@ class SseStream {
             }
         }
 
-        // Count active security rules from the rules table if available
         $rules_active = 0;
         if ( $change_tbl && method_exists( $change_tbl, 'count' ) ) {
             $rules_active = (int) $change_tbl->count( [ 'type' => 'security_rule' ] );
@@ -471,7 +484,6 @@ class SseStream {
             }
         }
 
-        // Inline fallback — mirrors DashboardDataHandler::get_security_score()
         $settings_key = function ( $key, $default ) {
             return (bool) get_option( 'ultraguard_' . $key, $default );
         };
@@ -483,12 +495,7 @@ class SseStream {
         $score += is_ssl()                                         ?  5 : 0;
         $score  = max( 0, min( 100, $score ) );
 
-        $level = match ( true ) {
-            $score >= 80 => 'excellent',
-            $score >= 60 => 'good',
-            $score >= 40 => 'warning',
-            default      => 'critical',
-        };
+        $level = $score >= 80 ? 'excellent' : ( $score >= 60 ? 'good' : ( $score >= 40 ? 'warning' : 'critical' ) );
 
         return [
             'score'       => $score,
@@ -499,136 +506,76 @@ class SseStream {
     }
 
     private function fetch_threat_feed(): array {
-        $fw_tbl = $this->tbl( 'firewall_logs' );
-        $today  = \UltraguardPro\core\Utils::site_day_start_utc();
-
-        $threats_blocked  = $fw_tbl ? (int) $fw_tbl->count( [ 'action' => 'blocked', 'created_at >=' => $today ], 'id', false ) : 0;
-        $threats_detected = $fw_tbl ? (int) $fw_tbl->count( [ 'created_at >=' => $today ], 'id', false ) : 0;
-
-        $feed = [];
-        if ( $fw_tbl && method_exists( $fw_tbl, 'get_recent' ) ) {
-            $rows = (array) $fw_tbl->get_recent( 10, 'created_at', [], false );
-            foreach ( $rows as $row ) {
-                $row = (array) $row;
-                $created = $row['created_at'] ?? '';
-                $feed[] = [
-                    'time_human' => $created ? human_time_diff( strtotime( $created ), time() ) . ' ' . __( 'ago', 'ultraguard-security-suite' ) : '',
-                    'ip'         => $row['ip_address'] ?? $row['ip'] ?? '',
-                    'rule'       => $row['rule_name']  ?? $row['rule'] ?? '',
-                    'action'     => $row['action']     ?? 'block',
-                    'severity'   => $row['severity']   ?? 'medium',
-                ];
-            }
-        }
+        $feed_table = $this->tbl( 'threat_feed' );
+        $total = $feed_table ? (int) $feed_table->count() : 0;
+        $today = \UltraguardPro\core\Utils::site_day_start_utc();
 
         return [
-            'threats_blocked'  => $threats_blocked,
-            'threats_detected' => $threats_detected,
-            'feed'             => $feed,
+            'total_ips'   => $total,
+            'synced_at'   => get_option( 'ip_intelligence_last_sync', '' ),
         ];
     }
 
     private function fetch_vuln_scan_status(): array {
-        $status = get_transient( 'ultraguard_vuln_scan_status' ) ?: [
-            'scan_id'  => '',
-            'status'   => 'idle',
-            'progress' => 0,
-            'phase'    => '',
-        ];
+        $status = get_transient( 'ultraguard_vuln_scan_status' );
 
         return [
-            'scan_id'        => $status['scan_id']        ?? '',
-            'status'         => $status['status']         ?? 'idle',
-            'progress'       => (int) ( $status['progress'] ?? 0 ),
-            'phase'          => $status['phase']          ?? '',
-            'threats_found'  => (int) ( $status['threats_found'] ?? 0 ),
-            'completed_at'   => $status['completed_at']   ?? '',
-            'error'          => $status['error']          ?? '',
+            'status'   => $status['status'] ?? 'idle',
+            'progress' => (int) ( $status['progress'] ?? 0 ),
+            'phase'    => $status['phase'] ?? '',
         ];
     }
 
     private function fetch_db_scan_status(): array {
-        $status = get_transient( 'ultraguard_db_scan_status' ) ?: [
-            'scan_id'  => '',
-            'status'   => 'idle',
-            'progress' => 0,
-            'phase'    => '',
-        ];
+        $status = get_transient( 'ultraguard_db_scan_status' );
 
         return [
-            'scan_id'       => $status['scan_id']       ?? '',
-            'status'        => $status['status']        ?? 'idle',
-            'progress'      => (int) ( $status['progress'] ?? 0 ),
-            'phase'         => $status['phase']         ?? '',
-            'threats_found' => (int) ( $status['threats_found'] ?? 0 ),
-            'total_checked' => (int) ( $status['total_checked'] ?? 0 ),
-            'completed_at'  => $status['completed_at']  ?? '',
-            'error'         => $status['error']         ?? '',
+            'status'   => $status['status'] ?? 'idle',
+            'progress' => (int) ( $status['progress'] ?? 0 ),
+            'phase'    => $status['phase'] ?? '',
         ];
     }
 
-    /**
-     * Safely retrieve the plugin root instance.
-     * Used to access module services (e.g. DashboardDataHandler) without
-     * creating a hard static dependency from within this stream class.
-     */
-    private function get_plugin_instance() {
-        return $this->plugin ?? null;
-    }
-
-
+    // =========================================================================
+    // SSE PROTOCOL HELPERS
+    // =========================================================================
 
     private function set_sse_headers(): void {
-        // Disable WP's normal response handling
-        if ( ! headers_sent() ) {
-            header( 'Content-Type: text/event-stream; charset=UTF-8' );
-            header( 'Cache-Control: no-cache, no-store, must-revalidate' );
-            header( 'Pragma: no-cache' );
-            header( 'Expires: 0' );
-            header( 'X-Accel-Buffering: no' );   // nginx: disable proxy buffering
-            header( 'Connection: keep-alive' );
-        }
-        // Ensure PHP doesn't buffer output
-        if ( function_exists( 'apache_setenv' ) ) {
-            apache_setenv( 'no-gzip', '1' );
-        }
-        // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- SSE responses require buffering controls for proper streaming behavior.
-        @ini_set( 'zlib.output_compression', '0' );
-        // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- SSE responses require buffering controls for proper streaming behavior.
-        @ini_set( 'implicit_flush', '1' );
+        header( 'Content-Type: text/event-stream' );
+        header( 'Cache-Control: no-cache, no-store, must-revalidate' );
+        header( 'X-Accel-Buffering: no' );
+        header( 'Connection: keep-alive' );
+        header( 'Pragma: no-cache' );
+        header( 'Expires: 0' );
     }
 
-    private function send_event( string $event, array $data, int $id = 0 ): void {
-        if ( $id > 0 ) {
-            echo "id: {$id}\n";  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SSE protocol stream, values are internal integers/strings  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SSE protocol stream
-        }
-        echo "event: {$event}\n";  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SSE protocol stream, values are internal integers/strings  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SSE protocol stream
+    private function send_event( string $event, array $data, int $tick = 0 ): void {
+        $id = absint( $tick );
+
+        echo "id: {$id}\n";
+        echo "event: {$event}\n";
         echo 'data: ' . wp_json_encode( $data ) . "\n\n";
-        $this->flush_output();
-    }
 
-    private function send_heartbeat( int $tick ): void {
-        echo ': heartbeat tick=' . absint( $tick ) . ' ts=' . time() . "\n\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SSE heartbeat protocol stream, not HTML output.
-        $this->flush_output();
-    }
-
-    private function flush_output(): void {
-        if ( ob_get_level() > 0 ) {
-            ob_flush();
-        }
         flush();
     }
 
-    /** Helper: get a DB table instance (mirrors RealTimeAjaxHandlers::tbl) */
-    private function tbl( string $key ) {
-        try {
-            $plugin = function_exists( '\UltraguardPro\ultraguard_pro' )
-                ? \UltraguardPro\ultraguard_pro()
-                : null;
-            $db = $plugin ? $plugin->modules->get_db_tables() : null;
-            return $db ? $db->get_table( $key ) : null;
-        } catch ( \Throwable $e ) {
-            return null;
+    private function send_heartbeat( int $tick ): void {
+        echo ': heartbeat tick=' . absint( $tick ) . ' ts=' . time() . "\n\n";
+        flush();
+    }
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+
+    private function get_plugin_instance() {
+        return $this->plugin;
+    }
+
+    private function tbl( string $name ) {
+        if ( isset( $this->plugin->modules ) && method_exists( $this->plugin->modules, 'get_table' ) ) {
+            return $this->plugin->modules->get_table( $name );
         }
+        return null;
     }
 }

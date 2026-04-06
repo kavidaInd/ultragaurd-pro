@@ -60,14 +60,21 @@ class NotificationLogTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'message',
-                'error_message' => is_null( $v ) ? null : wp_kses_post( (string) $v ),
-                'context_json'  => is_null( $v ) ? null
-                                 : ( is_array( $v ) ? wp_json_encode( $v ) : sanitize_textarea_field( (string) $v ) ),
-                'rule_id'       => is_null( $v ) ? null : absint( $v ),
-                default         => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'message':
+                case 'error_message':
+                    $out[ $k ] = is_null( $v ) ? null : wp_kses_post( (string) $v );
+                    break;
+                case 'context_json':
+                    $out[ $k ] = is_null( $v ) ? null : ( is_array( $v ) ? wp_json_encode( $v ) : sanitize_textarea_field( (string) $v ) );
+                    break;
+                case 'rule_id':
+                    $out[ $k ] = is_null( $v ) ? null : absint( $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
@@ -102,7 +109,7 @@ class NotificationLogTable extends BaseTable {
         ?int    $rule_id   = null,
         ?string $error     = null,
         array   $context   = []
-    ): int|false {
+    ) {
         return $this->insert( [
             'event_type'    => $event_type,
             'channel'       => $channel,

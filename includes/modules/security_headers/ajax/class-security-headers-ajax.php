@@ -53,11 +53,17 @@ class SecurityHeadersAjax {
     private function field_schema(): array {
         $schema = [];
         foreach ( $this->allowed_keys() as $key => $type ) {
-            $schema[ 'headers_' . $key ] = match ( $type ) {
-                'bool'   => [ 'type' => 'bool' ],
-                'int'    => [ 'type' => 'int', 'default' => 0 ],
-                default  => [ 'type' => 'text', 'default' => '' ],
-            };
+            switch ( $type ) {
+                case 'bool':
+                    $schema[ 'headers_' . $key ] = [ 'type' => 'bool' ];
+                    break;
+                case 'int':
+                    $schema[ 'headers_' . $key ] = [ 'type' => 'int', 'default' => 0 ];
+                    break;
+                default:
+                    $schema[ 'headers_' . $key ] = [ 'type' => 'text', 'default' => '' ];
+                    break;
+            }
         }
         return $schema;
     }

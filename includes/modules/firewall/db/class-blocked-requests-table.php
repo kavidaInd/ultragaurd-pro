@@ -41,17 +41,25 @@ class BlockedRequestsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'request_uri', 'user_agent' => sanitize_textarea_field( (string) $v ),
-                'rule_id', 'user_id'        => $v === null ? null : absint( $v ),
-                default                     => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'request_uri':
+                case 'user_agent':
+                    $out[ $k ] = sanitize_textarea_field( (string) $v );
+                    break;
+                case 'rule_id':
+                case 'user_id':
+                    $out[ $k ] = $v === null ? null : absint( $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
 
     public function record_block( string $ip, string $uri, string $reason, string $threat = 'medium',
-                                   ?int $rule_id = null ): int|false {
+                                   ?int $rule_id = null ) {
         return $this->insert( [
             'ip_address'     => $ip,
             'request_method' => sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ),

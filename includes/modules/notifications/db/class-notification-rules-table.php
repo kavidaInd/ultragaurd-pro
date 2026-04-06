@@ -76,15 +76,29 @@ class NotificationRulesTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'message_template' => wp_kses_post( (string) $v ),
-                'cooldown_minutes' => max( 0, absint( $v ) ),
-                'trigger_count'    => absint( $v ),
-                'is_active'        => (int) (bool) $v,
-                'created_by'       => is_null( $v ) ? null : absint( $v ),
-                'webhook_secret'   => is_null( $v ) ? null : sanitize_text_field( (string) $v ),
-                default            => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'message_template':
+                    $out[ $k ] = wp_kses_post( (string) $v );
+                    break;
+                case 'cooldown_minutes':
+                    $out[ $k ] = max( 0, absint( $v ) );
+                    break;
+                case 'trigger_count':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'is_active':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                case 'created_by':
+                    $out[ $k ] = is_null( $v ) ? null : absint( $v );
+                    break;
+                case 'webhook_secret':
+                    $out[ $k ] = is_null( $v ) ? null : sanitize_text_field( (string) $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }

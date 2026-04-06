@@ -138,9 +138,18 @@ class NotificationsLog extends BasePage {
                 'subject'     => esc_html( substr( $r['subject'] ?? '', 0, 60 ) ),
                 'status'      => [
                     'content' => ucfirst( $status ),
-                    'class'   => match ( $status ) {
-                        'sent'  => 'success', 'failed' => 'danger', 'queued' => 'warning', default => 'secondary',
-                    },
+                    'class'   => (function ( $s ) {
+                        switch ( $s ) {
+                            case 'sent':
+                                return 'success';
+                            case 'failed':
+                                return 'danger';
+                            case 'queued':
+                                return 'warning';
+                            default:
+                                return 'secondary';
+                        }
+                    }) ( $status ),
                 ],
                 'error'   => esc_html( substr( $r['error_message'] ?? '', 0, 80 ) ),
                 'sent_at' => esc_html( $this->format_date_time( $r['sent_at'] ?? $r['created_at'] ?? '' ) ),

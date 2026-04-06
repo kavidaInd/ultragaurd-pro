@@ -291,13 +291,17 @@ class ModuleManagerAjax {
     }
 
     private function upload_error_message( int $code ): string {
-        return match ( $code ) {
-            UPLOAD_ERR_INI_SIZE,
-            UPLOAD_ERR_FORM_SIZE => __( 'The file exceeds the server size limit.', 'ultraguard-security-suite' ),
-            UPLOAD_ERR_PARTIAL   => __( 'The file was only partially uploaded.', 'ultraguard-security-suite' ),
-            UPLOAD_ERR_NO_FILE   => __( 'No file was uploaded.', 'ultraguard-security-suite' ),
-            default              => __( 'File upload failed.', 'ultraguard-security-suite' ),
-        };
+        switch ( $code ) {
+            case UPLOAD_ERR_INI_SIZE:
+            case UPLOAD_ERR_FORM_SIZE:
+                return __( 'The file exceeds the server size limit.', 'ultraguard-security-suite' );
+            case UPLOAD_ERR_PARTIAL:
+                return __( 'The file was only partially uploaded.', 'ultraguard-security-suite' );
+            case UPLOAD_ERR_NO_FILE:
+                return __( 'No file was uploaded.', 'ultraguard-security-suite' );
+            default:
+                return __( 'File upload failed.', 'ultraguard-security-suite' );
+        }
     }
 }
 

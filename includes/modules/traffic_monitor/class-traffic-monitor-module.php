@@ -6,8 +6,11 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\AbstractModule;
+use UltraguardPro\modules\core\traits\SseChannelRegistration;
 
 class TrafficMonitorModule extends AbstractModule {
+
+    use SseChannelRegistration;
 
     public function __construct( Plugin $plugin ) {
         parent::__construct( $plugin );
@@ -51,8 +54,35 @@ class TrafficMonitorModule extends AbstractModule {
         add_action( 'wp_loaded', [ $this, 'maybe_setup_schedule' ] );
         add_action( 'ultraguard_traffic_monitor_prune', [ $this, 'run_prune' ] );
         add_action( 'ultraguard_after_enqueue_assets', [ $this, 'enqueue_assets' ] );
+        add_action( 'ultraguard_pro_register_sse_channels', [ $this, 'register_sse_channels' ] );
 
         do_action( 'ultraguard_pro/traffic_monitor/booted', $this );
+    }
+
+    /**
+     * Register SSE channels for real-time traffic monitoring.
+     * Called via 'ultraguard_pro_register_sse_channels' hook.
+     */
+    public function register_sse_channels(): void {
+        $this->register_sse_channel( 'traffic_stats', function() {
+            $table = $this->get_table( 'traffic_logs' );
+            $stats = [
+                'is_enabled'      => (bool) $this->option( 'traffic_monitor_enabled', true ),
+                'requests_today' => 0,
+                'blocked_today'  => 0,
+            ];
+
+            if ( $table ) {
+                $today = gmdate( 'Y-m-d 00:00:00' );
+                $stats['requests_today'] = (int) $table->count( [ 'created_at >=' => $today ] );
+                $stats['blocked_today'] = (int) $table->count( [
+                    'created_at >=' => $today,
+                    'was_blocked'  => 1,
+                ] );
+            }
+
+            return $stats;
+        }, 15 );
     }
 
     public function maybe_log_request(): void {

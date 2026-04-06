@@ -56,13 +56,23 @@ class LlBlockedIpsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'blocked_by' => absint( $v ),
-                'is_active'  => (int) (bool) $v,
-                'expires_at' => is_null( $v ) ? null : sanitize_text_field( (string) $v ),
-                'reason'     => sanitize_text_field( substr( (string) $v, 0, 200 ) ),
-                default      => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'blocked_by':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'is_active':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                case 'expires_at':
+                    $out[ $k ] = is_null( $v ) ? null : sanitize_text_field( (string) $v );
+                    break;
+                case 'reason':
+                    $out[ $k ] = sanitize_text_field( substr( (string) $v, 0, 200 ) );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
@@ -106,7 +116,7 @@ class LlBlockedIpsTable extends BaseTable {
         string $block_type  = 'manual',
         string $threat_level= 'medium',
         ?string $expires_at = null
-    ): int|false {
+    ) {
         // Update if already exists
         $existing = $this->get_row( [ 'ip_address' => $ip ] );
         if ( $existing && ! empty( $existing['id'] ) ) {

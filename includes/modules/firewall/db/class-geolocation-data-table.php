@@ -42,11 +42,18 @@ class GeolocationDataTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'is_proxy', 'is_tor' => (int) (bool) $v,
-                'threat_score'       => max( 0, min( 100, absint( $v ) ) ),
-                default              => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'is_proxy':
+                case 'is_tor':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                case 'threat_score':
+                    $out[ $k ] = max( 0, min( 100, absint( $v ) ) );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
@@ -62,7 +69,7 @@ class GeolocationDataTable extends BaseTable {
         return $record;
     }
 
-    public function upsert( string $ip, array $geo_data ): int|false {
+    public function upsert( string $ip, array $geo_data ) {
         $existing = $this->get_by_field( 'ip_address', $ip );
         if ( $existing && ! empty( $existing['id'] ) ) {
             $this->update( (int) $existing['id'], array_merge( $geo_data, [ 'cached_at' => current_time( 'mysql', true ) ] ) );

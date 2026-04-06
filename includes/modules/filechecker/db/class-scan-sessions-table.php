@@ -55,18 +55,26 @@ class ScanSessionsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'files_scanned',
-                'changes_found',
-                'added_files',
-                'modified_files',
-                'suspicious',
-                'initiated_by' => absint( $v ),
-                'completed_at',
-                'started_at'   => is_null( $v ) ? null : sanitize_text_field( (string) $v ),
-                'error_message'=> is_null( $v ) ? null : wp_kses_post( (string) $v ),
-                default        => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'files_scanned':
+                case 'changes_found':
+                case 'added_files':
+                case 'modified_files':
+                case 'suspicious':
+                case 'initiated_by':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'completed_at':
+                case 'started_at':
+                    $out[ $k ] = is_null( $v ) ? null : sanitize_text_field( (string) $v );
+                    break;
+                case 'error_message':
+                    $out[ $k ] = is_null( $v ) ? null : wp_kses_post( (string) $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }

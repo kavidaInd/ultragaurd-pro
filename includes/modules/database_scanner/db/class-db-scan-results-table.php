@@ -53,11 +53,17 @@ class DbScanResultsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'matched_pattern', 'content_excerpt' => $v === null ? null : sanitize_textarea_field( (string) $v ),
-                'row_id'                              => (int) $v,
-                default                               => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'matched_pattern':
+                case 'content_excerpt':
+                    $out[ $k ] = $v === null ? null : sanitize_textarea_field( (string) $v );
+                    break;
+                case 'row_id':
+                    $out[ $k ] = (int) $v;
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+            }
         }
         return $out;
     }

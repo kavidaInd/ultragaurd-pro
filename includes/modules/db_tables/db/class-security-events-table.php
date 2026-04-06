@@ -43,17 +43,23 @@ class SecurityEventsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'details' => ( is_array( $v ) ? wp_json_encode( $v ) : (string) $v ),
-                'user_id' => $v === null ? null : absint( $v ),
-                default   => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'details':
+                    $out[ $k ] = ( is_array( $v ) ? wp_json_encode( $v ) : (string) $v );
+                    break;
+                case 'user_id':
+                    $out[ $k ] = $v === null ? null : absint( $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
 
     public function emit( string $event_type, string $severity = 'info', string $module = '',
-                          $details = null ): int|false {
+                          $details = null ) {
         return $this->insert( [
             'event_type' => $event_type,
             'severity'   => $severity,

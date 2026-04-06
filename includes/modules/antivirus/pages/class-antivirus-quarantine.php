@@ -6,7 +6,6 @@
 namespace UltraguardPro\modules\antivirus\pages;
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
-use UltraguardPro\support\UpgradeManager;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class AntivirusQuarantine extends BasePage {
@@ -20,13 +19,20 @@ class AntivirusQuarantine extends BasePage {
 
     private function quarantine_view_modal( array $r ): array {
         $id = (int) ( $r['id'] ?? 0 );
-        $status_class = match ( $r['status'] ?? '' ) {
-            'active'   => 'warning',
-            'cleaned',
-            'restored' => 'success',
-            'deleted'  => 'danger',
-            default    => 'secondary',
-        };
+        switch ( $r['status'] ?? '' ) {
+            case 'active':
+                $status_class = 'warning';
+                break;
+            case 'cleaned':
+            case 'restored':
+                $status_class = 'success';
+                break;
+            case 'deleted':
+                $status_class = 'danger';
+                break;
+            default:
+                $status_class = 'secondary';
+        }
         return [
             'id'      => 'av-view-quar-' . $id,
             /* translators: %d: integer */
@@ -143,21 +149,46 @@ class AntivirusQuarantine extends BasePage {
         $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
 
         $rows = array_map( function( $r ) use ( $nonce, $is_pro ) {
-            $level_class  = match ( $r['threat_level'] ?? '' ) { 'critical' => 'danger', 'high' => 'warning', default => 'info' };
-            $status_class = match ( $r['status'] ?? '' ) {
-                'active'   => 'warning',
-                'cleaned',
-                'restored' => 'success',
-                'deleted'  => 'danger',
-                default    => 'secondary',
-            };
-            $method_label = match ( $r['clean_method'] ?? '' ) {
-                'core'            => __( 'WP Core',         'ultraguard-security-suite' ),
-                'plugin'          => __( 'Plugin',          'ultraguard-security-suite' ),
-                'theme'           => __( 'Theme',           'ultraguard-security-suite' ),
-                'injection_strip' => __( 'Injection Strip', 'ultraguard-security-suite' ),
-                default           => '—',
-            };
+            switch ( $r['threat_level'] ?? '' ) {
+                case 'critical':
+                    $level_class = 'danger';
+                    break;
+                case 'high':
+                    $level_class = 'warning';
+                    break;
+                default:
+                    $level_class = 'info';
+            }
+            switch ( $r['status'] ?? '' ) {
+                case 'active':
+                    $status_class = 'warning';
+                    break;
+                case 'cleaned':
+                case 'restored':
+                    $status_class = 'success';
+                    break;
+                case 'deleted':
+                    $status_class = 'danger';
+                    break;
+                default:
+                    $status_class = 'secondary';
+            }
+            switch ( $r['clean_method'] ?? '' ) {
+                case 'core':
+                    $method_label = __( 'WP Core', 'ultraguard-security-suite' );
+                    break;
+                case 'plugin':
+                    $method_label = __( 'Plugin', 'ultraguard-security-suite' );
+                    break;
+                case 'theme':
+                    $method_label = __( 'Theme', 'ultraguard-security-suite' );
+                    break;
+                case 'injection_strip':
+                    $method_label = __( 'Injection Strip', 'ultraguard-security-suite' );
+                    break;
+                default:
+                    $method_label = '—';
+            }
             return [
                 'id'          => 'ug-row-' . $r['id'],
                 'file'        => esc_html( basename( $r['original_path'] ) ),
@@ -185,9 +216,6 @@ class AntivirusQuarantine extends BasePage {
                 'badge'    => [ 'text' => sprintf( __( '%d active', 'ultraguard-security-suite' ), $stats['active'] ), 'badge_type' => $stats['active'] > 0 ? 'warning' : 'success' ],
             ],
             'data' => array_values( array_filter( [
-                UpgradeManager::should_show_nudge()
-                    ? UpgradeManager::inline_hint( 'file_quarantine', __( 'Pro users can automatically clean malware injections and restore files with one click.', 'ultraguard-security-suite' ) )
-                    : null,
                 [
                     'type' => 'grid', 'columns' => 12, 'gap' => '16px',
                     'items' => [

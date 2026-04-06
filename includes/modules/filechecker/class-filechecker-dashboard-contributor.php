@@ -99,36 +99,32 @@ class FilecheckerDashboardContributor {
         ] );
 
         // ── Coverage bar ───────────────────────────────────────────────────────
-        $coverage_value = match ( true ) {
-            ! $enabled           => 0,
-            $suspicious > 0      => 40,
-            $changed_files > 0   => 70,
-            default              => 100,
-        };
+        $coverage_value = (function ( $en, $sus, $chg ) {
+            if ( ! $en ) { return 0; }
+            if ( $sus > 0 ) { return 40; }
+            if ( $chg > 0 ) { return 70; }
+            return 100;
+        }) ( $enabled, $suspicious, $changed_files );
 
-        $coverage_label = match ( true ) {
-            ! $enabled           => __( 'Monitoring disabled', 'ultraguard-security-suite' ),
-            /* translators: %d: number */
-            $suspicious > 0      => sprintf( _n( '%d suspicious file', '%d suspicious files', $suspicious, 'ultraguard-security-suite' ), $suspicious ),
-            /* translators: %d: number */
-            $changed_files > 0   => sprintf( _n( '%d file changed', '%d files changed', $changed_files, 'ultraguard-security-suite' ), $changed_files ),
-            /* translators: %d: number */
-            $quarantined > 0     => sprintf( _n( '%d file quarantined', '%d files quarantined', $quarantined, 'ultraguard-security-suite' ), $quarantined ),
-            /* translators: %d: number */
-            default              => sprintf( _n( '%d file monitored', '%d files monitored', $total_files, 'ultraguard-security-suite' ), $total_files ),
-        };
+        $coverage_label = (function ( $en, $sus, $chg, $qua, $tot ) {
+            if ( ! $en ) { return __( 'Monitoring disabled', 'ultraguard-security-suite' ); }
+            if ( $sus > 0 ) { return sprintf( _n( '%d suspicious file', '%d suspicious files', $sus, 'ultraguard-security-suite' ), $sus ); }
+            if ( $chg > 0 ) { return sprintf( _n( '%d file changed', '%d files changed', $chg, 'ultraguard-security-suite' ), $chg ); }
+            if ( $qua > 0 ) { return sprintf( _n( '%d file quarantined', '%d files quarantined', $qua, 'ultraguard-security-suite' ), $qua ); }
+            return sprintf( _n( '%d file monitored', '%d files monitored', $tot, 'ultraguard-security-suite' ), $tot );
+        }) ( $enabled, $suspicious, $changed_files, $quarantined, $total_files );
 
         do_action( 'ultraguard_dashboard_register_coverage', [
             'id'       => 'coverage-files',
             'title'    => __( 'File Integrity', 'ultraguard-security-suite' ),
             'value'    => $coverage_value,
             'max'      => 100,
-            'status'   => match ( true ) {
-                $suspicious > 0    => 'danger',
-                $changed_files > 0 => 'warning',
-                $enabled           => 'success',
-                default            => 'secondary',
-            },
+            'status'   => (function ( $sus, $chg, $en ) {
+                if ( $sus > 0 ) { return 'danger'; }
+                if ( $chg > 0 ) { return 'warning'; }
+                if ( $en ) { return 'success'; }
+                return 'secondary';
+            }) ( $suspicious, $changed_files, $enabled ),
             'label'    => $coverage_label,
             'priority' => 40,
         ] );

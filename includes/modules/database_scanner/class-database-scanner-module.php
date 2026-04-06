@@ -17,10 +17,13 @@
 namespace UltraguardPro\modules\database_scanner;
 
 use UltraguardPro\modules\core\AbstractModule;
+use UltraguardPro\modules\core\traits\SseChannelRegistration;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class DatabaseScannerModule extends AbstractModule {
+
+    use SseChannelRegistration;
 
     public function get_id(): string { return 'database_scanner'; }
 
@@ -51,7 +54,31 @@ class DatabaseScannerModule extends AbstractModule {
         // 6. Seed database-type signatures if not already present
         add_action( 'init', [ $this, 'maybe_seed_db_signatures' ], 6 );
 
+        // 7. Register SSE channel for real-time scan updates
+        add_action( 'ultraguard_pro_register_sse_channels', [ $this, 'register_sse_channels' ] );
+
         do_action( 'ultraguard_pro/database_scanner/booted', $this );
+    }
+
+    /**
+     * Register SSE channels for real-time database scan updates.
+     */
+    public function register_sse_channels(): void {
+        $this->register_sse_channel( 'scan_status', function() {
+            $status = get_transient( 'ultraguard_db_scan_status' );
+
+            return [
+                'status'   => $status['status'] ?? 'idle',
+                'progress' => (int) ( $status['progress'] ?? 0 ),
+                'phase'    => $status['phase'] ?? '',
+            ];
+        }, [
+            'idle_ticks'        => 5,
+            'is_active_callback' => function() {
+                $status = get_transient( 'ultraguard_db_scan_status' );
+                return in_array( $status['status'] ?? '', [ 'running', 'queued' ], true );
+            },
+        ] );
     }
 
     // ── Admin pages ────────────────────────────────────────────────────────────

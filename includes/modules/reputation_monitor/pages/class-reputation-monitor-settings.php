@@ -59,13 +59,12 @@ class ReputationMonitorSettings extends BasePage {
                     'type'  => 'card',
                     'title' => __( 'Source Configuration', 'ultraguard-security-suite' ),
                     'data'  => [
-                        [ 'type' => 'text', 'name' => 'reputation_monitor_google_api_key', 'label' => __( 'Google Safe Browsing API Key', 'ultraguard-security-suite' ), 'value' => (string) ( $settings['reputation_monitor_google_api_key'] ?? '' ), 'description' => __( 'Get a key from Google Cloud Console.', 'ultraguard-security-suite' ) ],
-                        [ 'type' => 'toggle', 'name' => 'reputation_monitor_enable_spamhaus', 'label' => __( 'Enable Spamhaus check', 'ultraguard-security-suite' ), 'value' => ! empty( $settings['reputation_monitor_enable_spamhaus'] ) ],
-                        [ 'type' => 'toggle', 'name' => 'reputation_monitor_enable_mxtoolbox', 'label' => __( 'Enable MXToolBox check', 'ultraguard-security-suite' ), 'value' => ! empty( $settings['reputation_monitor_enable_mxtoolbox'] ) ],
-                        [ 'type' => 'text', 'name' => 'reputation_monitor_mxtoolbox_api_key', 'label' => __( 'MXToolBox API Key', 'ultraguard-security-suite' ), 'value' => (string) ( $settings['reputation_monitor_mxtoolbox_api_key'] ?? '' ) ],
-                        [ 'type' => 'toggle', 'name' => 'reputation_monitor_enable_mcafee', 'label' => __( 'Enable McAfee WebAdvisor check', 'ultraguard-security-suite' ), 'value' => ! empty( $settings['reputation_monitor_enable_mcafee'] ) ],
-                        [ 'type' => 'toggle', 'name' => 'reputation_monitor_enable_norton', 'label' => __( 'Enable Norton Safe Web check', 'ultraguard-security-suite' ), 'value' => ! empty( $settings['reputation_monitor_enable_norton'] ) ],
-                        [ 'type' => 'toggle', 'name' => 'reputation_monitor_enable_bing', 'label' => __( 'Enable Bing safety check', 'ultraguard-security-suite' ), 'value' => ! empty( $settings['reputation_monitor_enable_bing'] ) ],
+                        [
+                            'type'       => 'alert-box',
+                            'alert_type' => 'info',
+                            'title'      => __( 'UltraGuard Cloud', 'ultraguard-security-suite' ),
+                            'message'    => __( 'All reputation checks are now powered by UltraGuard Cloud. No third-party API keys are required.', 'ultraguard-security-suite' ),
+                        ],
                     ],
                 ],
                 [

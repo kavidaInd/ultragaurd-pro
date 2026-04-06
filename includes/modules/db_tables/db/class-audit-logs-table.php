@@ -39,11 +39,18 @@ class AuditLogsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'old_values', 'new_values' => ( is_array( $v ) ? wp_json_encode( $v ) : (string) $v ),
-                'user_id'                  => $v === null ? null : absint( $v ),
-                default                    => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'old_values':
+                case 'new_values':
+                    $out[ $k ] = ( is_array( $v ) ? wp_json_encode( $v ) : (string) $v );
+                    break;
+                case 'user_id':
+                    $out[ $k ] = $v === null ? null : absint( $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
@@ -52,7 +59,7 @@ class AuditLogsTable extends BaseTable {
      * Record an admin audit event.
      */
     public function record( string $action, string $entity_type, $entity_id = null,
-                            $old_values = null, $new_values = null ): int|false {
+                            $old_values = null, $new_values = null ) {
         return $this->insert( [
             'action'      => $action,
             'entity_type' => $entity_type,

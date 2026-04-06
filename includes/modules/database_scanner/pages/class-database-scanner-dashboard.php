@@ -90,9 +90,20 @@ class DatabaseScannerDashboard extends BasePage {
             $r           = (array) $r;
             $id          = (int) ( $r['id'] ?? 0 );
             $status      = $r['status'] ?? '';
-            $level_class = match ( $r['threat_level'] ?? '' ) {
-                'critical' => 'danger', 'high' => 'warning', 'medium' => 'info', default => 'secondary',
-            };
+            $threat_level = $r['threat_level'] ?? '';
+            switch ( $threat_level ) {
+                case 'critical':
+                    $level_class = 'danger';
+                    break;
+                case 'high':
+                    $level_class = 'warning';
+                    break;
+                case 'medium':
+                    $level_class = 'info';
+                    break;
+                default:
+                    $level_class = 'secondary';
+            }
 
             // ── View modal ─────────────────────────────────────────────────────
             $view_modal = [

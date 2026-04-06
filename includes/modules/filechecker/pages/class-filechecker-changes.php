@@ -193,12 +193,18 @@ class FilecheckerChanges extends BasePage {
                 'file_path'    => esc_html( $row['file_path']   ?? '' ),
                 'status'       => [
                     'content' => ucfirst( $status ),
-                    'class'   => match ( $status ) {
-                        'suspicious' => 'danger',
-                        'modified'   => 'warning',
-                        'added'      => 'info',
-                        default      => 'secondary',
-                    },
+                    'class'   => (function ( $s ) {
+                        switch ( $s ) {
+                            case 'suspicious':
+                                return 'danger';
+                            case 'modified':
+                                return 'warning';
+                            case 'added':
+                                return 'info';
+                            default:
+                                return 'secondary';
+                        }
+                    }) ( $status ),
                 ],
                 'change_type'  => esc_html( ucwords( str_replace( '_', ' ', $row['change_type'] ?? '—' ) ) ),
                 'file_size'    => ! empty( $row['file_size'] )

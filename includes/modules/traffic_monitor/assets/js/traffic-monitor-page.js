@@ -3,6 +3,11 @@
 
     var intervalId = null;
 
+    // Subscribe to SSE channel when page loads
+    if (window.UltraGuardRealtime) {
+        window.UltraGuardRealtime.subscribe('traffic_monitor_traffic_stats');
+    }
+
     function refreshTraffic() {
         if (!$('#traffic-monitor-table').length) {
             return;

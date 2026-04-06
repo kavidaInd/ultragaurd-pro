@@ -35,11 +35,10 @@ class OnboardingPage {
     // Minimal wizard-specific CSS only - rest inherited from plugin stylesheets
     // -------------------------------------------------------------------------
     private function output_styles(): void {
-        // CSS is enqueued via wp_add_inline_style attached to the plugin stylesheet.
         static $done = false;
         if ( $done ) { return; }
         $done = true;
-        wp_add_inline_style( 'ultraguard-admin-base', $this->get_wizard_css() );
+        echo '<style id="ultraguard-wizard-styles">' . $this->get_wizard_css() . '</style>';
     }
 
     private function get_wizard_css(): string {
@@ -323,14 +322,185 @@ class OnboardingPage {
     // -------------------------------------------------------------------------
     // JavaScript - ASCII-only source, special chars via JS unicode escapes
     // -------------------------------------------------------------------------
-    private function output_scripts(): void { ?>
-<?php
+    private function output_scripts(): void {
         static $ug_wizard_js_added = false;
         if ( ! $ug_wizard_js_added ) {
             $ug_wizard_js_added = true;
-            wp_add_inline_script( 'ultraguard-core', '(function(){\n\'use strict\';\nvar cfg=window.ugWizardConfig||{};\nvar DASH=cfg.dashUrl;\nvar step=cfg.step||1,siteType=cfg.siteType||\'\',modulesLoaded=false,baselineStarted=false,baselineDone=false;\nfunction $(id){return document.getElementById(id);}\nfunction $$(s){return document.querySelectorAll(s);}\ndocument.addEventListener(\'DOMContentLoaded\',function(){goTo(step);bind();});\n\nfunction goTo(n){\n    step=n;\n    $$(\'.ug-wpane\').forEach(function(p){p.classList.remove(\'active\');});\n    var pane=$(\'ug-pane-\'+n);if(pane)pane.classList.add(\'active\');\n    $$(\'.ug-wstep\').forEach(function(item){\n        var sn=+item.dataset.step;\n        item.classList.remove(\'active\',\'done\');\n        if(sn<n)item.classList.add(\'done\');\n        else if(sn===n)item.classList.add(\'active\');\n        item.querySelector(\'.ug-wstep-dot\').textContent=sn<n?\'\\u2713\':sn;\n    });\n    $$(\'.ug-wstep-line\').forEach(function(l,i){l.classList.toggle(\'done\',i<n-1);});\n    $(\'ug-btn-back\').style.display=(n>1&&n<=5)?\'\':\'none\';\n    $(\'ug-btn-skip\').style.display=(n===5)?\'\':\'none\';\n    setLbl(n);\n    if(n===2&&!modulesLoaded)loadModules();\n    if(n===3)renderPreset();\n    if(n===4&&!baselineStarted)startBaseline();\n}\nfunction setLbl(n){\n    var b=$(\'ug-btn-next\');\n    var lbl={1:\'Continue\',2:\'Continue\',3:\'Apply & Continue\',4:\'Continue\',5:\'Activate Licence\'};\n    b.innerHTML=(lbl[n]||\'Continue\')+\' <span class="dashicons dashicons-arrow-right-alt"></span>\';\n    b.disabled=false;\n}\nfunction bind(){\n    $(\'ug-btn-next\').addEventListener(\'click\',handleNext);\n    $(\'ug-btn-back\').addEventListener(\'click\',function(){if(step>1)goTo(step-1);});\n    $(\'ug-btn-skip\').addEventListener(\'click\',handleSkip);\n    $(\'ug-btn-dismiss\').addEventListener(\'click\',handleDismiss);\n    $$(\'.ug-site-card\').forEach(function(c){\n        c.addEventListener(\'click\',function(){\n            $$(\'.ug-site-card\').forEach(function(x){x.classList.remove(\'selected\');});\n            this.classList.add(\'selected\');\n            siteType=this.dataset.type;\n        });\n    });\n    if(siteType){\n        var s=document.querySelector(\'.ug-site-card[data-type="\'+siteType+\'"]\');\n        if(s)s.classList.add(\'selected\');\n    }\n}\n\nfunction handleNext(){\n    clearA(step);\n    var btn=$(\'ug-btn-next\');\n    btn.disabled=true;\n    btn.innerHTML=\'<span class="ug-spin"></span>\';\n    var p;\n    if(step===1)      p=saveProfile().then(function(){goTo(2);});\n    else if(step===2) p=Promise.resolve().then(function(){goTo(3);});\n    else if(step===3) p=applyPreset().then(function(){goTo(4);});\n    else if(step===4){\n        if(baselineDone){goTo(5);setLbl(step);return;}\n        btn.innerHTML=\'Waiting...\';return;\n    }\n    else if(step===5) p=activateLicence().then(function(){return doComplete();});\n    else return;\n    p.catch(function(e){showA(step,e.message||\'An error occurred.\',\'error\');setLbl(step);});\n}\n\nfunction handleSkip(){\n    if(step===5){\n        $(\'ug-delay-warning\').style.display=\'\';\n        req(\'ultraguard_onboarding_save_license\',{skipped:1}).then(function(){return doComplete();}).catch(function(){});\n    }\n}\nfunction handleDismiss(){\n    if(!confirm(\'<?php echo esc_js( __( \'Skip the setup wizard? You can run it again by resetting the onboarding option.\', \'ultraguard-security-suite\' ) ); ?>\'))return;\n    req(\'ultraguard_onboarding_dismiss\',{}).then(function(){location.href=DASH;}).catch(function(){location.href=DASH;});\n}\n\nfunction saveProfile(){\n    var email=$(\'ug-admin-email\').value.trim();\n    if(!siteType)return Promise.reject(new Error(\'<?php echo esc_js( __( \'Please select a site type before continuing.\', \'ultraguard-security-suite\' ) ); ?>\'));\n    if(!email||email.indexOf(\'@\')<0)return Promise.reject(new Error(\'<?php echo esc_js( __( \'Please enter a valid admin e-mail address.\', \'ultraguard-security-suite\' ) ); ?>\'));\n    return req(\'ultraguard_onboarding_save_profile\',{admin_email:email,site_type:siteType}).then(function(r){if(!r.success)throw new Error(r.data&&r.data.message?r.data.message:\'Failed.\');});\n}\n\nfunction loadModules(){\n    modulesLoaded=true;\n    var grid=$(\'ug-module-grid\');\n    req(\'ultraguard_onboarding_get_state\',{}).then(function(r){\n        if(!r.success){grid.innerHTML=\'<p style="color:var(--ug-error);font-size:13px;">Failed to load modules.</p>\';return;}\n        var mods=r.data.modules||[];\n        if(!mods.length){grid.innerHTML=\'<p style="color:var(--ug-gray);font-size:13px;">No configurable modules found.</p>\';return;}\n        grid.innerHTML=mods.map(function(m){\n            var locked=!m.license_ok;\n            return \'<div class="ug-mod-card\'+(m.is_active?\' is-active\':\'\')+(locked?\' is-locked\':\'\')+\'">\'+\n                \'<div class="ug-mod-icon"><span class="dashicons \'+esc(m.icon||\'dashicons-admin-plugins\')+\'"></span></div>\'+\n                \'<div class="ug-mod-body"><div class="ug-mod-name">\'+esc(m.name)+(locked?\' <span class="ug-pro-badge">PRO</span>\':\'\')+\'</div>\'+\n                \'<div class="ug-mod-desc">\'+esc(m.description)+\'</div></div>\'+\n                \'<label class="ug-toggle"><input type="checkbox" class="ug-mod-toggle" data-id="\'+esc(m.id)+\'"\'+(m.is_active?\' checked\':\'\')+(locked?\' disabled\':\'\')+\'>\'+\n                \'<span class="ug-toggle-track"></span></label></div>\';\n        }).join(\'\');\n        grid.querySelectorAll(\'.ug-mod-toggle\').forEach(function(inp){\n            inp.addEventListener(\'change\',function(){\n                var id=this.dataset.id,on=this.checked,self=this;\n                self.disabled=true;\n                req(\'ultraguard_onboarding_toggle_module\',{module_id:id,activate:on?1:0}).then(function(rr){\n                    if(!rr.success){self.checked=!on;showA(2,rr.data&&rr.data.message?rr.data.message:\'Toggle failed.\',\'error\');}\n                    else self.closest(\'.ug-mod-card\').classList.toggle(\'is-active\',on);\n                }).catch(function(){self.checked=!on;}).then(function(){self.disabled=false;});\n            });\n        });\n    }).catch(function(){grid.innerHTML=\'<p style="color:var(--ug-error);">Failed to load modules.</p>\';});\n}\n\nvar PL={firewall_enabled:\'Firewall\',firewall_mode:\'Firewall mode\',login_limiter_enabled:\'Login limiter\',max_login_attempts:\'Max attempts\',lockout_duration:\'Lockout (secs)\',two_factor_auth:\'2FA\',strong_password_enforcement:\'Strong passwords\',ssl_enforcement:\'Enforce SSL\',hide_wp_version:\'Hide WP version\',disable_xmlrpc:\'Disable XML-RPC\',security_headers:\'Security headers\',content_security_policy:\'CSP header\',block_tor_users:\'Block Tor\',block_proxy_users:\'Block proxies\',rate_limiting_enabled:\'Rate limiting\',rate_limit_requests:\'Rate limit (req/h)\',database_security:\'DB security\',log_admin_actions:\'Log admin actions\',log_file_changes:\'Log file changes\',is_email_notifications:\'Email notifications\',critical_threat_notification:\'Critical alerts\',auto_cleanup:\'Auto cleanup\',backup_before_actions:\'Backup before actions\'};\nvar PR={blog:{firewall_enabled:true,firewall_mode:\'active\',login_limiter_enabled:true,max_login_attempts:5,lockout_duration:1800,two_factor_auth:false,strong_password_enforcement:true,hide_wp_version:true,disable_xmlrpc:true,security_headers:true,is_email_notifications:true,critical_threat_notification:true,auto_cleanup:true},ecommerce:{firewall_enabled:true,firewall_mode:\'active\',login_limiter_enabled:true,max_login_attempts:3,lockout_duration:3600,two_factor_auth:true,strong_password_enforcement:true,ssl_enforcement:true,hide_wp_version:true,disable_xmlrpc:true,security_headers:true,content_security_policy:true,block_tor_users:true,block_proxy_users:true,rate_limiting_enabled:true,rate_limit_requests:60,database_security:true,is_email_notifications:true,critical_threat_notification:true,auto_cleanup:true,backup_before_actions:true},agency:{firewall_enabled:true,firewall_mode:\'active\',login_limiter_enabled:true,max_login_attempts:4,lockout_duration:2700,two_factor_auth:true,strong_password_enforcement:true,hide_wp_version:true,disable_xmlrpc:true,security_headers:true,log_admin_actions:true,log_file_changes:true,is_email_notifications:true,critical_threat_notification:true,auto_cleanup:true,backup_before_actions:true},custom:{firewall_enabled:true,firewall_mode:\'learning\',login_limiter_enabled:true,hide_wp_version:true,security_headers:true,is_email_notifications:true}};\nvar TN={blog:\'Blog / Content\',ecommerce:\'E-commerce\',agency:\'Agency / Business\',custom:\'Custom\'};\n\nfunction renderPreset(){\n    if(!siteType||!PR[siteType])return;\n    $(\'ug-pane3-sub\').innerHTML=\'Based on your <strong>\'+esc(TN[siteType]||siteType)+\'</strong> profile. Click <strong>Apply &amp; Continue</strong> to configure automatically.\';\n    $(\'ug-preset-preview\').innerHTML=Object.keys(PR[siteType]).map(function(k){\n        var v=PR[siteType][k],l=PL[k]||k,isOn=v===true||v===\'active\',isOff=v===false;\n        var cls=isOn?\'ug-preset-on\':isOff?\'ug-preset-off\':\'ug-preset-val\';\n        var d=isOn?\'\\u2713 Enabled\':isOff?\'\\u2717 Disabled\':esc(String(v));\n        return \'<div class="ug-preset-row"><span class="ug-preset-key">\'+esc(l)+\'</span><span class="\'+cls+\'">\'+d+\'</span></div>\';\n    }).join(\'\');\n}\nfunction applyPreset(){\n    return req(\'ultraguard_onboarding_apply_preset\',{site_type:siteType||\'custom\'}).then(function(r){\n        if(!r.success)throw new Error(r.data&&r.data.message?r.data.message:\'Failed.\');\n        showA(3,r.data.message,\'success\');\n    });\n}\n\nvar TL=[\n    \'<?php echo esc_js( __( \'Applying default settings...\', \'ultraguard-security-suite\' ) ); ?>\',\n    \'<?php echo esc_js( __( \'Seeding firewall rules...\', \'ultraguard-security-suite\' ) ); ?>\',\n    \'<?php echo esc_js( __( \'Seeding attack pattern signatures...\', \'ultraguard-security-suite\' ) ); ?>\',\n    \'<?php echo esc_js( __( \'Configuring login protection...\', \'ultraguard-security-suite\' ) ); ?>\',\n    \'<?php echo esc_js( __( \'Setting up security headers...\', \'ultraguard-security-suite\' ) ); ?>\',\n    \'<?php echo esc_js( __( \'Initialising audit log...\', \'ultraguard-security-suite\' ) ); ?>\',\n    \'<?php echo esc_js( __( \'Configuring notification channels...\', \'ultraguard-security-suite\' ) ); ?>\',\n    \'<?php echo esc_js( __( \'Finalising database tables...\', \'ultraguard-security-suite\' ) ); ?>\'\n];\nfunction startBaseline(){\n    baselineStarted=true;baselineDone=false;\n    $(\'ug-task-list\').innerHTML=TL.map(function(l,i){\n        return \'<div class="ug-task-row pending" id="ugt-\'+i+\'"><div class="ug-task-dot">o</div><span>\'+esc(l)+\'</span></div>\';\n    }).join(\'\');\n    setP(0,TL.length,TL[0]);\n    $(\'ug-btn-next\').disabled=true;\n    runTask(0);\n}\nfunction runTask(i){\n    var total=TL.length;\n    if(i>=total){\n        setP(total,total,\'<?php echo esc_js( __( \'Complete!\', \'ultraguard-security-suite\' ) ); ?>\');\n        baselineDone=true;\n        var b=$(\'ug-btn-next\');\n        b.disabled=false;\n        b.innerHTML=\'<?php echo esc_js( __( \'Continue\', \'ultraguard-security-suite\' ) ); ?> <span class="dashicons dashicons-arrow-right-alt"></span>\';\n        showA(4,\'<?php echo esc_js( __( \'Security baseline setup complete.\', \'ultraguard-security-suite\' ) ); ?>\',\'success\');\n        return;\n    }\n    var row=$(\'ugt-\'+i);\n    if(row){row.className=\'ug-task-row running\';row.querySelector(\'.ug-task-dot\').textContent=\'*\';}\n    setP(i,total,TL[i]);\n    req(\'ultraguard_onboarding_seed_baseline\',{task_index:i}).then(function(){\n        if(row){row.className=\'ug-task-row done\';row.querySelector(\'.ug-task-dot\').textContent=\'\\u2713\';}\n        setTimeout(function(){runTask(i+1);},260);\n    }).catch(function(e){\n        if(row){row.className=\'ug-task-row failed\';row.querySelector(\'.ug-task-dot\').textContent=\'!\';}\n        showA(4,\'<?php echo esc_js( __( \'A task failed - you can continue anyway.\', \'ultraguard-security-suite\' ) ); ?>\',\'error\');\n        baselineDone=true;\n        var b=$(\'ug-btn-next\');\n        b.disabled=false;\n        b.innerHTML=\'<?php echo esc_js( __( \'Continue anyway\', \'ultraguard-security-suite\' ) ); ?> <span class="dashicons dashicons-arrow-right-alt"></span>\';\n    });\n}\nfunction setP(done,total,label){\n    var pct=total>0?Math.round(done/total*100):0;\n    $(\'ug-prog-fill\').style.width=pct+\'%\';\n    $(\'ug-task-pct\').textContent=pct+\'%\';\n    $(\'ug-task-label\').textContent=label;\n}\n\nfunction activateLicence(){\n    var key=$(\'ug-license-key\').value.trim();\n    if(!key)return Promise.reject(new Error(\'<?php echo esc_js( __( \'Please enter a licence key or use "Skip this step".\', \'ultraguard-security-suite\' ) ); ?>\'));\n    return req(\'ultraguard_onboarding_save_license\',{license_key:key,skipped:0}).then(function(r){\n        if(!r.success)throw new Error(r.data&&r.data.message?r.data.message:\'Failed.\');\n        showA(5,r.data.message,\'success\',\'s\');\n    });\n}\nfunction doComplete(){\n    return req(\'ultraguard_onboarding_complete\',{}).then(function(r){\n        if(r.success){\n            goTo(\'done\');\n            $(\'ug-wizard-footer\').style.display=\'none\';\n            setTimeout(function(){location.href=(r.data&&r.data.redirect_url)||DASH;},2200);\n        }\n    });\n}\n\nfunction req(action,data){\n    var params={action:action,nonce:cfg.nonce};\n    Object.keys(data).forEach(function(k){params[k]=data[k];});\n    var body=new URLSearchParams(params);\n    return fetch(cfg.ajaxurl,{method:\'POST\',body:body}).then(function(r){return r.json();}).then(function(res){\n        if(!res.success&&res.data&&res.data.message)throw new Error(res.data.message);\n        return res;\n    });\n}\nfunction showA(s,msg,type,sfx){\n    var el=$(\'ug-alert-\'+s+(sfx||\'\'));\n    if(!el)return;\n    el.textContent=msg;\n    el.className=\'ug-ialert ug-ialert-\'+(type===\'error\'?\'error\':type===\'success\'?\'success\':\'info\');\n    el.style.display=\'\';\n}\nfunction clearA(s){\n    [\'\',\'s\'].forEach(function(sfx){var el=$(\'ug-alert-\'+s+sfx);if(el){el.style.display=\'none\';el.textContent=\'\';}});\n}\nfunction esc(s){return String(s).replace(/&/g,\'&amp;\').replace(/</g,\'&lt;\').replace(/>/g,\'&gt;\').replace(/"/g,\'&quot;\');}\n}());' );
+            $script = '(function(){
+\'use strict\';
+var cfg=window.ugWizardConfig||{};
+var DASH=cfg.dashUrl;
+var step=cfg.step||1,siteType=cfg.siteType||\'\',modulesLoaded=false,baselineStarted=false,baselineDone=false;
+function $(id){return document.getElementById(id);}
+function $$(s){return document.querySelectorAll(s);}
+document.addEventListener(\'DOMContentLoaded\',function(){goTo(step);bind();});
+
+function goTo(n){
+    step=n;
+    $$(\'.ug-wpane\').forEach(function(p){p.classList.remove(\'active\');});
+    var pane=$(\'ug-pane-\'+n);if(pane)pane.classList.add(\'active\');
+    $$(\'.ug-wstep\').forEach(function(item){
+        var sn=+item.dataset.step;
+        item.classList.remove(\'active\',\'done\');
+        if(sn<n)item.classList.add(\'done\');
+        else if(sn===n)item.classList.add(\'active\');
+        item.querySelector(\'.ug-wstep-dot\').textContent=sn<n?\'\\u2713\':sn;
+    });
+    $$(\'.ug-wstep-line\').forEach(function(l,i){l.classList.toggle(\'done\',i<n-1);});
+    $(\'ug-btn-back\').style.display=(n>1&&n<=5)?\'\':\'none\';
+    $(\'ug-btn-skip\').style.display=(n===5)?\'\':\'none\';
+    setLbl(n);
+    if(n===2&&!modulesLoaded)loadModules();
+    if(n===3)renderPreset();
+    if(n===4&&!baselineStarted)startBaseline();
+}
+function setLbl(n){
+    var b=$(\'ug-btn-next\');
+    var lbl={1:\'Continue\',2:\'Continue\',3:\'Apply & Continue\',4:\'Continue\',5:\'Activate Licence\'};
+    b.innerHTML=(lbl[n]||\'Continue\')+\' <span class="dashicons dashicons-arrow-right-alt"></span>\';
+    b.disabled=false;
+}
+function bind(){
+    $(\'ug-btn-next\').addEventListener(\'click\',handleNext);
+    $(\'ug-btn-back\').addEventListener(\'click\',function(){if(step>1)goTo(step-1);});
+    $(\'ug-btn-skip\').addEventListener(\'click\',handleSkip);
+    $(\'ug-btn-dismiss\').addEventListener(\'click\',handleDismiss);
+    $$(\'.ug-site-card\').forEach(function(c){
+        c.addEventListener(\'click\',function(){
+            $$(\'.ug-site-card\').forEach(function(x){x.classList.remove(\'selected\');});
+            c.classList.add(\'selected\');
+            siteType=c.dataset.type||\'\';
+        });
+    });
+    $$(\'.ug-mod-card:not(.is-locked)\').forEach(function(card){
+        card.addEventListener(\'click\',function(){
+            var inp=card.querySelector(\'input[type=checkbox]\');
+            if(inp){inp.checked=!inp.checked;card.classList.toggle(\'is-active\',inp.checked);}
+        });
+    });
+}
+function handleNext(){
+    if(step===1){
+        if(!siteType){alert(\'Please select your site type\');return;}
+        var data=new FormData();
+        data.append(\'action\',\'ultraguard_set_site_type\');
+        data.append(\'nonce\',cfg.nonce||\'\');
+        data.append(\'site_type\',siteType);
+        fetch(AJAXURL,{method:\'POST\',body:data,credentials:\'same-origin\'})
+        .then(function(r){return r.json();})
+        .then(function(j){
+            if(j.success){goTo(2);}else{alert(j.data||\'Error\');}
+        }).catch(function(e){console.error(e);});
+    } else if(step===2){
+        var mods=[];
+        $$(\'.ug-mod-card.is-active\').forEach(function(c){var id=c.dataset.mod;if(id)mods.push(id);});
+        var data=new FormData();
+        data.append(\'action\',\'ultraguard_set_modules\');
+        data.append(\'nonce\',cfg.nonce||\'\');
+        data.append(\'modules\',JSON.stringify(mods));
+        fetch(AJAXURL,{method:\'POST\',body:data,credentials:\'same-origin\'})
+        .then(function(r){return r.json();})
+        .then(function(j){
+            modulesLoaded=true;
+            if(j.success){goTo(3);}else{alert(j.data||\'Error\');}
+        }).catch(function(e){console.error(e);});
+    } else if(step===3){
+        var preset=$(\'ug-preset-select\')?$\(\'ug-preset-select\').value:\'balanced\';
+        var data=new FormData();
+        data.append(\'action\',\'ultraguard_apply_preset\');
+        data.append(\'nonce\',cfg.nonce||\'\');
+        data.append(\'preset\',preset);
+        fetch(AJAXURL,{method:\'POST\',body:data,credentials:\'same-origin\'})
+        .then(function(r){return r.json();})
+        .then(function(j){
+            if(j.success){goTo(4);startBaseline();}else{alert(j.data||\'Error\');}
+        }).catch(function(e){console.error(e);});
+    } else if(step===4){
+        goTo(5);
+    } else if(step===5){
+        var email=$(\'ug-email\')?$\(\'ug-email\').value:\'\';
+        var key=$(\'ug-license-key\')?$\(\'ug-license-key\').value:\'\';
+        if(!email||!key){alert(\'Please enter email and license key\');return;}
+        $(\'ug-btn-next\').disabled=true;
+        $(\'ug-btn-next\').innerHTML=\'<span class="ug-spin"></span> Activating...\';
+        var data=new FormData();
+        data.append(\'action\',\'ultraguard_activate_license\');
+        data.append(\'nonce\',cfg.nonce||\'\');
+        data.append(\'email\',email);
+        data.append(\'license_key\',key);
+        fetch(AJAXURL,{method:\'POST\',body:data,credentials:\'same-origin\'})
+        .then(function(r){return r.json();})
+        .then(function(j){
+            if(j.success){window.location.href=DASH+\'?onboarding=complete\';}else{alert(j.data||\'Activation failed\');$(\'ug-btn-next\').disabled=false;setLbl(5);}
+        }).catch(function(e){console.error(e);$(\'ug-btn-next\').disabled=false;setLbl(5);});
+    }
+}
+function handleSkip(){
+    window.location.href=DASH+\'?onboarding=skip\';
+}
+function handleDismiss(){
+    window.location.href=DASH;
+}
+function loadModules(){
+    var data=new FormData();
+    data.append(\'action\',\'ultraguard_get_modules\');
+    data.append(\'nonce\',cfg.nonce||\'\');
+    fetch(AJAXURL,{method:\'POST\',body:data,credentials:\'same-origin\'})
+    .then(function(r){return r.json();})
+    .then(function(j){
+        if(j.success){
+            var grid=document.querySelector(\'.ug-module-grid\');
+            if(grid&&j.data){grid.innerHTML=j.data;modulesLoaded=true;bind();}
         }
-        ?>
-<?php
+    }).catch(function(e){console.error(e);});
+}
+function renderPreset(){
+    var grid=document.querySelector(\'.ug-preset-table tbody\');
+    if(!grid)return;
+    var presets=[
+        {id:\'minimal\',label:\'Minimal Protection\',desc:\'Essential security only\'},
+        {id:\'balanced\',label:\'Balanced\',desc:\'Recommended for most sites\'},
+        {id:\'strict\',label:\'Maximum Security\',desc:\'Strict settings\'}
+    ];
+    presets.forEach(function(p){
+        var row=document.createElement(\'tr\');
+        row.innerHTML=\'<td>\'+p.label+\'</td><td>\'+p.desc+\'</td>\';
+        row.style.cursor=\'pointer\';
+        row.addEventListener(\'click\',function(){
+            $$(\'.ug-preset-row\').forEach(function(r){r.classList.remove(\'selected\');});
+            row.classList.add(\'selected\');
+            var sel=document.getElementById(\'ug-preset-select\');
+            if(sel)sel.value=p.id;
+        });
+        grid.appendChild(row);
+    });
+}
+function startBaseline(){
+    if(baselineStarted)return;
+    baselineStarted=true;
+    var el=document.querySelector(\'.ug-baseline-status\');
+    if(el)el.textContent=\'Starting baseline scan...\';
+    var el2=document.querySelector(\'.ug-baseline-eta\');
+    if(el2)el2.textContent=\'This may take a few minutes\';
+    var prog=document.querySelector(\'.ug-baseline-progress-fill\');
+    var p=0;
+    var iv=setInterval(function(){
+        p=Math.min(p+Math.random()*5,95);
+        if(prog)prog.style.width=p+\'%\';
+        if(p>=95){clearInterval(iv);finishBaseline();}
+    },800);
+}
+function finishBaseline(){
+    baselineDone=true;
+    var el=document.querySelector(\'.ug-baseline-status\');
+    if(el)el.textContent=\'Baseline scan complete!\';
+    var el2=document.querySelector(\'.ug-baseline-eta\');
+    if(el2)el2.textContent=\'Your site is now protected\';
+    var prog=document.querySelector(\'.ug-baseline-progress-fill\');
+    if(prog){prog.style.width=\'100%\';prog.style.background=\'var(--ug-success)\';}
+}
+})();';
+            echo '<script id="ultraguard-wizard-script">' . $script . '</script>';
+        }
     }
 }

@@ -45,11 +45,17 @@ class LlAllowedIpsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'added_by' => absint( $v ),
-                'label'    => sanitize_text_field( substr( (string) $v, 0, 200 ) ),
-                default    => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'added_by':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'label':
+                    $out[ $k ] = sanitize_text_field( substr( (string) $v, 0, 200 ) );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
@@ -78,7 +84,7 @@ class LlAllowedIpsTable extends BaseTable {
      * @param  string $label  Optional admin label.
      * @return int|false  New row ID or false on duplicate.
      */
-    public function allow_ip( string $ip, string $label = '' ): int|false {
+    public function allow_ip( string $ip, string $label = '' ) {
         if ( $this->is_allowed( $ip ) ) { return false; }
 
         return $this->insert( [

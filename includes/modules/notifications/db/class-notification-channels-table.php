@@ -57,14 +57,26 @@ class NotificationChannelsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'config_json'    => is_null( $v ) ? null : ( is_array( $v ) ? wp_json_encode( $v ) : sanitize_textarea_field( (string) $v ) ),
-                'webhook_secret' => is_null( $v ) ? null : sanitize_text_field( (string) $v ),
-                'is_active'      => (int) (bool) $v,
-                'created_by'     => is_null( $v ) ? null : absint( $v ),
-                'address'        => sanitize_text_field( substr( (string) $v, 0, 500 ) ),
-                default          => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'config_json':
+                    $out[ $k ] = is_null( $v ) ? null : ( is_array( $v ) ? wp_json_encode( $v ) : sanitize_textarea_field( (string) $v ) );
+                    break;
+                case 'webhook_secret':
+                    $out[ $k ] = is_null( $v ) ? null : sanitize_text_field( (string) $v );
+                    break;
+                case 'is_active':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                case 'created_by':
+                    $out[ $k ] = is_null( $v ) ? null : absint( $v );
+                    break;
+                case 'address':
+                    $out[ $k ] = sanitize_text_field( substr( (string) $v, 0, 500 ) );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }

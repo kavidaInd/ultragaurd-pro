@@ -208,7 +208,7 @@ abstract class BasePage {
      * @param  int|string $timestamp  Unix timestamp or UTC MySQL datetime string.
      * @return string
      */
-    protected function format_time_ago( int|string $timestamp ): string {
+    protected function format_time_ago( $timestamp ): string {
         if ( ! $timestamp ) { return __( 'Never', 'ultraguard-security-suite' ); }
 
         if ( is_string( $timestamp ) ) {

@@ -2388,7 +2388,7 @@ final class LicenseInfo {
             $data       = is_array( $data ) ? $data : [];
             $status     = strtolower( (string) ( $cached_status ?: ( $data['status'] ?? 'free' ) ) );
             $plan       = strtolower( (string) ( $data['plan'] ?? $data['plan_name'] ?? $data['tier'] ?? $data['license_type'] ?? 'free' ) );
-            $free_plans = [ 'free', 'community', 'starter', 'basic', 'local_free' ];
+            $free_plans = [ 'free', 'community', 'starter', 'basic', 'local_free', 'cloud' ];
 
             $data_is_pro = null;
             if ( isset( $data['is_pro'] ) ) {
@@ -2409,7 +2409,7 @@ final class LicenseInfo {
                 if ( $data_is_pro ) {
                     $is_pro = true;
                 } else {
-                    $is_pro = $is_valid;
+                    $is_pro = false;
                 }
             } else {
                 $is_pro = $is_valid && 0 === $free_delay_days && ! in_array( $plan, $free_plans, true );
@@ -2441,7 +2441,7 @@ final class LicenseInfo {
 
         $valid_statuses = [ 'valid', 'lifetime', 'trial', 'active' ];
         $free_statuses  = [ 'free', 'invalid', 'inactive', 'expired', 'revoked', 'cancelled', 'canceled', 'suspended', 'unknown', '' ];
-        $free_plans     = [ 'free', 'community', 'starter', 'basic' ];
+        $free_plans     = [ 'free', 'community', 'starter', 'basic', 'cloud' ];
 
         $data_is_pro = null;
         if ( isset( $data['is_pro'] ) ) {
@@ -2454,7 +2454,7 @@ final class LicenseInfo {
             if ( $data_is_pro ) {
                 $is_pro = true;
             } else {
-                $is_pro = $is_valid;
+                $is_pro = false;
             }
         } elseif ( $is_valid ) {
             $is_pro = '' === $plan || ! in_array( $plan, $free_plans, true );

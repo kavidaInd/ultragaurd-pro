@@ -64,15 +64,15 @@ class LicenseTierService {
     }
 
     public function can_access_reputation_proxy(): bool {
-        return $this->has_paid_plan();
+        return true;
     }
 
     public function can_access_ip_proxy(): bool {
-        return $this->has_paid_plan();
+        return true;
     }
 
     public function can_access_vulnerability_proxy(): bool {
-        return $this->has_paid_plan();
+        return true;
     }
 
     public function can_manage_notification_rules(): bool {

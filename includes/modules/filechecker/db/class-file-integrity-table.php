@@ -60,17 +60,31 @@ class FileIntegrityTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'file_path',
-                'quarantine_path'  => is_null( $v ) ? null : sanitize_textarea_field( (string) $v ),
-                'file_size'        => (int) $v,
-                'is_core_file',
-                'is_approved'      => (int) (bool) $v,
-                'approved_by'      => is_null( $v ) ? null : absint( $v ),
-                'change_type'      => is_null( $v ) ? null : substr( sanitize_text_field( (string) $v ), 0, 80 ),
-                'previous_hash'    => is_null( $v ) ? null : sanitize_text_field( (string) $v ),
-                default            => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'file_path':
+                case 'quarantine_path':
+                    $out[ $k ] = is_null( $v ) ? null : sanitize_textarea_field( (string) $v );
+                    break;
+                case 'file_size':
+                    $out[ $k ] = (int) $v;
+                    break;
+                case 'is_core_file':
+                case 'is_approved':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                case 'approved_by':
+                    $out[ $k ] = is_null( $v ) ? null : absint( $v );
+                    break;
+                case 'change_type':
+                    $out[ $k ] = is_null( $v ) ? null : substr( sanitize_text_field( (string) $v ), 0, 80 );
+                    break;
+                case 'previous_hash':
+                    $out[ $k ] = is_null( $v ) ? null : sanitize_text_field( (string) $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
@@ -101,7 +115,7 @@ class FileIntegrityTable extends BaseTable {
         string $prev_hash   = '',
         string $change_type = '',
         bool   $is_core     = false
-    ): int|false {
+    ) {
         $existing = $this->get_row( [ 'file_path' => $path ] );
 
         // If the file was previously approved and is now modified again,
@@ -288,7 +302,7 @@ class FileIntegrityTable extends BaseTable {
         string  $change_type = '',
         bool    $is_core     = false,
         ?array  $existing    = null
-    ): int|false {
+    ) {
         // If the caller did not supply a preloaded row, fall back to the
         // standard upsert (which will do its own get_row lookup).
         if ( $existing === null ) {

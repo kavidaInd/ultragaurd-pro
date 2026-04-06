@@ -69,8 +69,7 @@ class FilecheckerHistory extends BasePage {
             ];
 
             return [
-                'id'              => 'fc-sess-row-' . $sid,
-                'id'             => 'ug-fc-session-row-' . $sid,
+                'id'              => 'ug-fc-session-row-' . $sid,
                 'data-session-id' => $sid,
                 'scan_type'       => [ 'content' => ucfirst( $s['scan_type'] ?? 'full' ), 'class' => $s['scan_type'] === 'quick' ? 'info' : 'secondary' ],
                 'started_at'      => esc_html( $this->format_date_time( $s['started_at'] ?? '' ) ),
@@ -82,12 +81,18 @@ class FilecheckerHistory extends BasePage {
                 ],
                 'status' => [
                     'content' => ucfirst( $s['status'] ?? 'completed' ),
-                    'class'   => match ( $s['status'] ?? 'completed' ) {
-                        'completed' => 'success',
-                        'failed'    => 'danger',
-                        'cancelled' => 'secondary',
-                        default     => 'info',
-                    },
+                    'class'   => (function ( $st ) {
+                        switch ( $st ) {
+                            case 'completed':
+                                return 'success';
+                            case 'failed':
+                                return 'danger';
+                            case 'cancelled':
+                                return 'secondary';
+                            default:
+                                return 'info';
+                        }
+                    }) ( $s['status'] ?? 'completed' ),
                 ],
                 'actions' => $this->row_actions( [
                     [
@@ -187,13 +192,21 @@ class FilecheckerHistory extends BasePage {
                 'file_path'      => esc_html( $row['file_path']  ?? '' ),
                 'status'         => [
                     'content' => ucfirst( $status ),
-                    'class'   => match ( $status ) {
-                        'suspicious', 'quarantined' => 'danger',
-                        'modified'                  => 'warning',
-                        'added'                     => 'info',
-                        'clean'                     => 'success',
-                        default                     => 'secondary',
-                    },
+                    'class'   => (function ( $st ) {
+                        switch ( $st ) {
+                            case 'suspicious':
+                            case 'quarantined':
+                                return 'danger';
+                            case 'modified':
+                                return 'warning';
+                            case 'added':
+                                return 'info';
+                            case 'clean':
+                                return 'success';
+                            default:
+                                return 'secondary';
+                        }
+                    }) ( $status ),
                 ],
                 'change_type'  => esc_html( ucwords( str_replace( '_', ' ', $row['change_type'] ?? '—' ) ) ),
                 'file_hash'    => esc_html( substr( $row['file_hash'] ?? '', 0, 12 ) . '…' ),

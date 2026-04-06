@@ -6,7 +6,6 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 use UltraguardPro\core\BaseController;
 use UltraguardPro\Plugin;
-use UltraguardPro\support\SecureRemoteTransport;
 use UltraguardPro\support\ServerCommunication;
 
 class ReputationCheckEngine extends BaseController {
@@ -82,118 +81,18 @@ class ReputationCheckEngine extends BaseController {
         return $summary;
     }
 
-    public function check_google_safe_browsing( string $api_key, string $url ): array {
-        if ( $this->should_use_cloud_proxy() ) {
-            $proxy = $this->plugin->server_communication->check_reputation_via_proxy( $url, 'domain' );
-            if ( ! empty( $proxy ) ) {
-                return $proxy;
-            }
-        }
-
-        if ( empty( $api_key ) ) {
-            return $this->make_result( 'google_safebrowsing', 'domain', $url, 'error', 'config', __( 'Google Safe Browsing API key not configured.', 'ultraguard-security-suite' ) );
-        }
-
-        $payload = [
-            'client'     => [ 'clientId' => 'ultraguard-security-suite', 'clientVersion' => defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0.0' ],
-            'threatInfo' => [
-                'threatTypes'      => [ 'MALWARE', 'SOCIAL_ENGINEERING', 'UNWANTED_SOFTWARE' ],
-                'platformTypes'    => [ 'ANY_PLATFORM' ],
-                'threatEntryTypes' => [ 'URL' ],
-                'threatEntries'    => [ [ 'url' => $url ] ],
-            ],
-        ];
-
-        $response = wp_remote_post(
-            'https://safebrowsing.googleapis.com/v4/threatMatches:find?key=' . rawurlencode( $api_key ),
-            [
-                'timeout' => 15,
-                'headers' => [ 'Content-Type' => 'application/json' ],
-                'body'    => wp_json_encode( $payload ),
-            ]
-        );
-
-        if ( is_wp_error( $response ) ) {
-            return $this->make_result( 'google_safebrowsing', 'domain', $url, 'error', 'request_error', $response->get_error_message() );
-        }
-
-        $body = json_decode( wp_remote_retrieve_body( $response ), true );
-        if ( ! empty( $body['matches'][0]['threatType'] ) ) {
+    public function check_site_clean_api( string $site_url ): array {
+        if ( ! $this->should_use_cloud_proxy() ) {
             return $this->make_result(
-                'google_safebrowsing',
+                'ultraguard_network',
                 'domain',
-                $url,
-                'blacklisted',
-                sanitize_text_field( (string) $body['matches'][0]['threatType'] ),
-                __( 'Google Safe Browsing reported a threat match for this URL.', 'ultraguard-security-suite' )
+                $site_url,
+                'error',
+                'not_configured',
+                __( 'UltraGuard Cloud is not connected. Connect to UltraGuard Cloud to enable blacklist monitoring.', 'ultraguard-security-suite' )
             );
         }
 
-        return $this->make_result( 'google_safebrowsing', 'domain', $url, 'clean', '', __( 'No Google Safe Browsing matches detected.', 'ultraguard-security-suite' ) );
-    }
-
-    public function check_spamhaus_dnsbl( string $domain_or_ip ): array {
-        if ( filter_var( $domain_or_ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
-            $lookup = implode( '.', array_reverse( explode( '.', $domain_or_ip ) ) ) . '.zen.spamhaus.org';
-            $listed = checkdnsrr( $lookup, 'A' );
-
-            return $listed
-                ? $this->make_result( 'spamhaus', 'ip', $domain_or_ip, 'blacklisted', 'dnsbl', __( 'Spamhaus DNSBL returned a positive listing for this IP.', 'ultraguard-security-suite' ) )
-                : $this->make_result( 'spamhaus', 'ip', $domain_or_ip, 'clean', '', __( 'No Spamhaus DNSBL listing detected for this IP.', 'ultraguard-security-suite' ) );
-        }
-
-        $host = wp_parse_url( $domain_or_ip, PHP_URL_HOST );
-        $host = $host ? $host : $domain_or_ip;
-        $ip   = gethostbyname( $host );
-
-        if ( empty( $ip ) || $ip === $host ) {
-            return $this->make_result( 'spamhaus', 'domain', $host, 'error', 'resolve_failed', __( 'Unable to resolve domain to an IPv4 address for Spamhaus lookup.', 'ultraguard-security-suite' ) );
-        }
-
-        $result               = $this->check_spamhaus_dnsbl( $ip );
-        $result['target']     = $host;
-        $result['check_type'] = 'domain';
-
-        return $result;
-    }
-
-    public function check_mxtoolbox( string $domain ): array {
-        if ( $this->should_use_cloud_proxy() ) {
-            $proxy = $this->plugin->server_communication->check_reputation_via_proxy( $domain, 'domain' );
-            if ( ! empty( $proxy ) ) {
-                return $proxy;
-            }
-        }
-
-        $api_key = trim( (string) $this->plugin->settings->get_option( 'reputation_monitor_mxtoolbox_api_key', '' ) );
-        if ( empty( $api_key ) ) {
-            return $this->make_result( 'mxtoolbox', 'domain', $domain, 'error', 'config', __( 'MXToolBox API key not configured.', 'ultraguard-security-suite' ) );
-        }
-
-        $response = wp_remote_get(
-            'https://api.mxtoolbox.com/api/v1/Lookup/blacklist/?argument=' . rawurlencode( $domain ),
-            [
-                'timeout' => 15,
-                'headers' => [ 'Authorization' => $api_key ],
-            ]
-        );
-
-        if ( is_wp_error( $response ) ) {
-            return $this->make_result( 'mxtoolbox', 'domain', $domain, 'error', 'request_error', $response->get_error_message() );
-        }
-
-        $body  = json_decode( wp_remote_retrieve_body( $response ), true );
-        $found = false;
-        if ( ! empty( $body['Failed'] ) || ! empty( $body['Information'][0]['Blacklist'] ) ) {
-            $found = true;
-        }
-
-        return $found
-            ? $this->make_result( 'mxtoolbox', 'domain', $domain, 'blacklisted', 'blacklist', __( 'MXToolBox reported this domain or IP on one or more blocklists.', 'ultraguard-security-suite' ) )
-            : $this->make_result( 'mxtoolbox', 'domain', $domain, 'clean', '', __( 'MXToolBox did not report any active blacklist listing.', 'ultraguard-security-suite' ) );
-    }
-
-    public function check_site_clean_api( string $site_url ): array {
         $response = wp_remote_get(
             'https://api.wordpress.org/core/site-health/1.0/?url=' . rawurlencode( $site_url ),
             [ 'timeout' => 12 ]
@@ -231,17 +130,7 @@ class ReputationCheckEngine extends BaseController {
     }
 
     public function get_delisting_url( string $source_id ): string {
-        $map = [
-            'google_safebrowsing' => 'https://search.google.com/search-console/security-issues',
-            'spamhaus'            => 'https://www.spamhaus.org/resource-hub/ip-and-domain-reputation-checker/spamhaus-reputation-checker-troubleshoot-your-listing/',
-            'mcafee'              => 'https://trustedsource.org/',
-            'norton'              => 'https://submit.norton.com/?type=URL',
-            'bing'                => 'https://www.bing.com/webmasters/help/webpage-malware-reexamination-cb51d7a7',
-            'mxtoolbox'           => 'https://mxtoolbox.com/problem/blacklist.aspx',
-            'ultraguard_network'  => self_admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=support' ),
-        ];
-
-        return esc_url_raw( $map[ $source_id ] ?? self_admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=support' ) );
+        return esc_url_raw( self_admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=support' ) );
     }
 
     public function get_check_summary(): array {
@@ -300,202 +189,30 @@ class ReputationCheckEngine extends BaseController {
 
     private function get_sources(): array {
         return [
-            [ 'source_id' => 'google_safebrowsing', 'source_name' => 'Google Safe Browsing', 'check_type' => 'domain' ],
-            [ 'source_id' => 'spamhaus', 'source_name' => 'Spamhaus', 'check_type' => 'ip' ],
-            [ 'source_id' => 'mcafee', 'source_name' => 'McAfee WebAdvisor', 'check_type' => 'domain' ],
-            [ 'source_id' => 'norton', 'source_name' => 'Norton Safe Web', 'check_type' => 'domain' ],
-            [ 'source_id' => 'bing', 'source_name' => 'Bing Webmaster', 'check_type' => 'domain' ],
-            [ 'source_id' => 'mxtoolbox', 'source_name' => 'MXToolBox', 'check_type' => 'domain' ],
             [ 'source_id' => 'ultraguard_network', 'source_name' => 'UltraGuard Network', 'check_type' => 'domain' ],
         ];
     }
 
     private function is_source_enabled( string $source_id ): bool {
-        switch ( $source_id ) {
-            case 'google_safebrowsing':
-                return $this->should_use_cloud_proxy()
-                    || ! empty( $this->plugin->settings->get_option( 'reputation_monitor_google_api_key', '' ) );
-            case 'spamhaus':
-                return (bool) $this->plugin->settings->get_option( 'reputation_monitor_enable_spamhaus', true );
-            case 'mxtoolbox':
-                return $this->should_use_cloud_proxy()
-                    || (
-                        (bool) $this->plugin->settings->get_option( 'reputation_monitor_enable_mxtoolbox', false )
-                        && ! empty( $this->plugin->settings->get_option( 'reputation_monitor_mxtoolbox_api_key', '' ) )
-                    );
-            case 'mcafee':
-                return (bool) $this->plugin->settings->get_option( 'reputation_monitor_enable_mcafee', true );
-            case 'norton':
-                return (bool) $this->plugin->settings->get_option( 'reputation_monitor_enable_norton', true );
-            case 'bing':
-                return (bool) $this->plugin->settings->get_option( 'reputation_monitor_enable_bing', true );
-            default:
-                return true;
-        }
+        return 'ultraguard_network' === $source_id;
     }
 
     private function run_source_check( array $source, string $target, string $site_url ): array {
-        switch ( $source['source_id'] ) {
-            case 'google_safebrowsing':
-                return $this->check_google_safe_browsing( (string) $this->plugin->settings->get_option( 'reputation_monitor_google_api_key', '' ), $site_url );
-            case 'spamhaus':
-                return $this->check_spamhaus_dnsbl( $target );
-            case 'mxtoolbox':
-                return $this->check_mxtoolbox( $target );
-            case 'ultraguard_network':
-                return $this->check_site_clean_api( $site_url );
-            case 'mcafee':
-                return $this->check_mcafee_webadvisor( $target );
-            case 'norton':
-                return $this->check_norton_safe_web( $target );
-            case 'bing':
-                return $this->check_bing_site_safety( $target );
-            default:
-                return [];
-        }
-    }
-
-    private function check_mcafee_webadvisor( string $target ): array {
-        return $this->check_vendor_lookup_page(
-            'mcafee',
-            'domain',
-            $target,
-            'https://www.trustedsource.org/en/feedback/url?action=checksingle&url=' . rawurlencode( $target ),
-            [
-                'blacklisted' => [ 'unsafe', 'dangerous', 'malware', 'phishing', 'poor reputation', 'risky' ],
-                'clean'       => [ 'minimal risk', 'safe', 'no known issues', 'appears safe', 'trusted' ],
-            ],
-            __( 'McAfee TrustedSource lookup did not return a clear blacklist verdict for this target.', 'ultraguard-security-suite' )
-        );
-    }
-
-    private function check_norton_safe_web( string $target ): array {
-        return $this->check_vendor_lookup_page(
-            'norton',
-            'domain',
-            $target,
-            'https://safeweb.norton.com/report/show?url=' . rawurlencode( $target ),
-            [
-                'blacklisted' => [ 'warning', 'unsafe', 'malicious', 'threat', 'caution', 'suspicious' ],
-                'clean'       => [ 'no threats detected', 'safe', 'ok', 'no unsafe content found', 'currently safe' ],
-            ],
-            __( 'Norton Safe Web returned an inconclusive response for this target.', 'ultraguard-security-suite' )
-        );
-    }
-
-    private function check_bing_site_safety( string $target ): array {
-        return $this->check_vendor_lookup_page(
-            'bing',
-            'domain',
-            $target,
-            'https://www.bing.com/webmasters/urlinspection?url=' . rawurlencode( 'https://' . ltrim( $target, '/' ) ),
-            [
-                'blacklisted' => [ 'unsafe', 'malware', 'phishing', 'blocked', 'issue found', 'security issue' ],
-                'clean'       => [ 'no issues found', 'safe', 'passed', 'accessible', 'healthy' ],
-            ],
-            __( 'Bing safety inspection did not expose a public blacklist verdict for this target.', 'ultraguard-security-suite' )
-        );
-    }
-
-    private function check_vendor_lookup_page( string $source_id, string $check_type, string $target, string $url, array $markers, string $fallback_message ): array {
-        $response = SecureRemoteTransport::request( 'GET', $url, [
-            'timeout'   => 15,
-            'sslverify' => true,
-            'headers'   => [
-                'Accept' => 'text/html,application/xhtml+xml',
-            ],
-        ] );
-
-        if ( is_wp_error( $response ) ) {
-            return $this->make_result( $source_id, $check_type, $target, 'error', 'request_error', $response->get_error_message() );
-        }
-
-        $code = (int) wp_remote_retrieve_response_code( $response );
-        if ( $code < 200 || $code >= 300 ) {
-            return $this->make_result(
-                $source_id,
-                $check_type,
-                $target,
-                'error',
-                'http_' . $code,
-                /* translators: %d: integer */
-                sprintf( __( 'The remote source returned HTTP %d during the reputation lookup.', 'ultraguard-security-suite' ), $code )
-            );
-        }
-
-        $body = strtolower( wp_strip_all_tags( (string) wp_remote_retrieve_body( $response ) ) );
-
-        foreach ( (array) ( $markers['blacklisted'] ?? [] ) as $marker ) {
-            if ( '' !== $marker && false !== strpos( $body, strtolower( (string) $marker ) ) ) {
-                return $this->make_result(
-                    $source_id,
-                    $check_type,
-                    $target,
-                    'blacklisted',
-                    'vendor_listing',
-                    __( 'The vendor reputation page reported a blacklist or security warning for this target.', 'ultraguard-security-suite' )
-                );
-            }
-        }
-
-        foreach ( (array) ( $markers['clean'] ?? [] ) as $marker ) {
-            if ( '' !== $marker && false !== strpos( $body, strtolower( (string) $marker ) ) ) {
-                return $this->make_result(
-                    $source_id,
-                    $check_type,
-                    $target,
-                    'clean',
-                    '',
-                    __( 'The vendor reputation page did not report an active blacklist or safety issue for this target.', 'ultraguard-security-suite' )
-                );
-            }
-        }
-
-        return $this->make_result( $source_id, $check_type, $target, 'suspicious', 'inconclusive', $fallback_message );
+        return $this->check_site_clean_api( $site_url );
     }
 
     private function make_result( string $source_id, string $check_type, string $target, string $status, string $threat_type, string $details ): array {
-        $source = [
-            'google_safebrowsing' => 'Google Safe Browsing',
-            'spamhaus'            => 'Spamhaus',
-            'mcafee'              => 'McAfee WebAdvisor',
-            'norton'              => 'Norton Safe Web',
-            'bing'                => 'Bing Webmaster',
-            'mxtoolbox'           => 'MXToolBox',
-            'ultraguard_network'  => 'UltraGuard Network',
-        ];
-
-        $frequency = (string) $this->plugin->settings->get_option( 'reputation_monitor_frequency', 'hourly' );
-        $next_time = time() + $this->interval_seconds( $frequency );
-
         return [
             'source_id'       => $source_id,
-            'source_name'     => $source[ $source_id ] ?? $source_id,
+            'source_name'     => 'UltraGuard Network',
             'check_type'      => $check_type,
             'target'          => $target,
             'status'          => $status,
             'threat_type'     => $threat_type,
             'details'         => $details,
             'last_checked_at' => current_time( 'mysql', true ),
-            'next_check_at'   => gmdate( 'Y-m-d H:i:s', $next_time ),
+            'next_check_at'   => gmdate( 'Y-m-d H:i:s', time() + HOUR_IN_SECONDS ),
         ];
-    }
-
-    private function interval_seconds( string $schedule ): int {
-        switch ( $schedule ) {
-            case 'every_30_minutes':
-                return 30 * MINUTE_IN_SECONDS;
-            case 'every_3_hours':
-                return 3 * HOUR_IN_SECONDS;
-            case 'every_6_hours':
-                return 6 * HOUR_IN_SECONDS;
-            case 'every_12_hours':
-                return 12 * HOUR_IN_SECONDS;
-            case 'daily':
-                return DAY_IN_SECONDS;
-            default:
-                return HOUR_IN_SECONDS;
-        }
     }
 
     private function should_use_cloud_proxy(): bool {

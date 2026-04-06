@@ -131,9 +131,9 @@ class UptimeMonitorDashboard extends BasePage {
                                         'type'       => 'chart',
                                         'chart_type' => 'line',
                                         'height'     => '250px',
-                                        'labels'     => $response['labels'],
+                                        'labels'     => $response['labels'] ?? [],
                                         'datasets'   => [
-                                            [ 'label' => __( 'Response Time', 'ultraguard-security-suite' ), 'data' => $response['values'], 'borderColor' => '#155eef', 'backgroundColor' => 'rgba(21,94,239,0.08)', 'fill' => true ],
+                                            [ 'label' => __( 'Response Time', 'ultraguard-security-suite' ), 'data' => $response['values'] ?? [], 'borderColor' => '#155eef', 'backgroundColor' => 'rgba(21,94,239,0.08)', 'fill' => true ],
                                         ],
                                     ],
                                 ],
@@ -149,9 +149,9 @@ class UptimeMonitorDashboard extends BasePage {
                                         'type'       => 'chart',
                                         'chart_type' => 'bar',
                                         'height'     => '250px',
-                                        'labels'     => $dailyUptime['labels'],
+                                        'labels'     => $dailyUptime['labels'] ?? [],
                                         'datasets'   => [
-                                            [ 'label' => __( 'Uptime %', 'ultraguard-security-suite' ), 'data' => $dailyUptime['values'], 'backgroundColor' => '#157347' ],
+                                            [ 'label' => __( 'Uptime %', 'ultraguard-security-suite' ), 'data' => $dailyUptime['values'] ?? [], 'backgroundColor' => '#157347' ],
                                         ],
                                     ],
                                 ],

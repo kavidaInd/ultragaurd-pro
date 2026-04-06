@@ -270,12 +270,17 @@ class NotificationsRules extends BasePage {
      * @return string
      */
     private function severity_badge_class( string $severity ): string {
-        return match ( $severity ) {
-            'critical', 'high' => 'danger',
-            'medium'           => 'warning',
-            'low'              => 'info',
-            default            => 'secondary'
-        };
+        switch ( $severity ) {
+            case 'critical':
+            case 'high':
+                return 'danger';
+            case 'medium':
+                return 'warning';
+            case 'low':
+                return 'info';
+            default:
+                return 'secondary';
+        }
     }
 
     /**

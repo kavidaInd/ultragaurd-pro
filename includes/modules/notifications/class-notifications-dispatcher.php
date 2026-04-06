@@ -49,13 +49,20 @@ class NotificationsDispatcher {
         $message  = $this->render( $rule['message_template'] ?? '', $context );
         $recipient= $rule['recipient'] ?? '';
 
-        $success = match ( $channel ) {
-            'email'        => $this->send_email( $recipient, $subject, $message, $rule, $context ),
-            'admin_notice' => $this->create_admin_notice( $subject, $message ),
-            'webhook'      => $this->send_webhook( $recipient, $subject, $message, $context, $rule ),
-            'slack'        => $this->send_slack( $recipient, $subject, $message, $context ),
-            default        => false,
-        };
+        $success = (function ( $ch, $rec, $sub, $msg, $r, $ctx ) {
+            switch ( $ch ) {
+                case 'email':
+                    return $this->send_email( $rec, $sub, $msg, $r, $ctx );
+                case 'admin_notice':
+                    return $this->create_admin_notice( $sub, $msg );
+                case 'webhook':
+                    return $this->send_webhook( $rec, $sub, $msg, $ctx, $r );
+                case 'slack':
+                    return $this->send_slack( $rec, $sub, $msg, $ctx );
+                default:
+                    return false;
+            }
+        }) ( $channel, $recipient, $subject, $message, $rule, $context );
 
         // Auto-retry on failure if configured
         if ( ! $success && $this->plugin->settings->get_option( 'notifications_retry_failed', true ) ) {
@@ -91,13 +98,20 @@ class NotificationsDispatcher {
         $message = __( "This is a test notification from UltraGuard.\n\nIf you received this, your notification channel is working correctly.\n\nSite: {site_url}\nTime: {time}", 'ultraguard-security-suite' );
         $message = $this->render( $message, $context );
 
-        return match ( $channel ) {
-            'email'        => $this->send_email( $recipient, $subject, $message, [], $context ),
-            'admin_notice' => $this->create_admin_notice( $subject, $message ),
-            'webhook'      => $this->send_webhook( $recipient, $subject, $message, $context, [] ),
-            'slack'        => $this->send_slack( $recipient, $subject, $message, $context ),
-            default        => false,
-        };
+        return (function ( $ch ) {
+            switch ( $ch ) {
+                case 'email':
+                    return $this->send_email( $recipient, $subject, $message, [], $context );
+                case 'admin_notice':
+                    return $this->create_admin_notice( $subject, $message );
+                case 'webhook':
+                    return $this->send_webhook( $recipient, $subject, $message, $context, [] );
+                case 'slack':
+                    return $this->send_slack( $recipient, $subject, $message, $context );
+                default:
+                    return false;
+            }
+        }) ( $channel );
     }
 
     /**
@@ -195,12 +209,17 @@ class NotificationsDispatcher {
      * @return string
      */
     private function map_tone( string $severity ): string {
-        return match ( $severity ) {
-            'critical', 'high' => 'danger',
-            'medium'           => 'warning',
-            'success'          => 'success',
-            default            => 'info',
-        };
+        switch ( $severity ) {
+            case 'critical':
+            case 'high':
+                return 'danger';
+            case 'medium':
+                return 'warning';
+            case 'success':
+                return 'success';
+            default:
+                return 'info';
+        }
     }
 
     /**
@@ -269,9 +288,11 @@ class NotificationsDispatcher {
 
         $format = $this->plugin->settings->get_option( 'notifications_webhook_format', 'json' );
 
-        $body = match ( $format ) {
-            'slack' => wp_json_encode( $this->build_slack_blocks( $subject, $message, $context ) ),
-            default => wp_json_encode( [
+        $body = (function ( $fmt ) {
+            if ( 'slack' === $fmt ) {
+                return wp_json_encode( $this->build_slack_blocks( $subject, $message, $context ?? [] ) );
+            }
+            return wp_json_encode( [
                 'event'     => $context['event_type'] ?? 'security_event',
                 'severity'  => $context['severity']   ?? 'medium',
                 'subject'   => $subject,
@@ -280,8 +301,8 @@ class NotificationsDispatcher {
                 'site'      => get_bloginfo( 'name' ),
                 'site_url'  => home_url(),
                 'timestamp' => current_time( 'U' ),
-            ] ),
-        };
+            ] );
+        }) ( $format );
 
         $headers = [ 'Content-Type' => 'application/json' ];
 
@@ -339,13 +360,20 @@ class NotificationsDispatcher {
      */
     private function build_slack_blocks( string $subject, string $message, array $context ): array {
         $severity = strtolower( $context['severity'] ?? 'medium' );
-        $emoji    = match ( $severity ) {
-            'critical' => ':rotating_light:',
-            'high'     => ':warning:',
-            'medium'   => ':large_yellow_circle:',
-            'low'      => ':large_blue_circle:',
-            default    => ':information_source:',
-        };
+        $emoji = (function ( $sev ) {
+            switch ( $sev ) {
+                case 'critical':
+                    return ':rotating_light:';
+                case 'high':
+                    return ':warning:';
+                case 'medium':
+                    return ':large_yellow_circle:';
+                case 'low':
+                    return ':large_blue_circle:';
+                default:
+                    return ':information_source:';
+            }
+        }) ( $severity );
 
         $fields = [];
         if ( ! empty( $context['ip'] ) ) {

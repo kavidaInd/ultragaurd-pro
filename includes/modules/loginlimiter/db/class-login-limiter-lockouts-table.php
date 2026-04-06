@@ -42,12 +42,20 @@ class LoginLimiterLockoutsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'attempts_count' => absint( $v ),
-                'is_active'      => (int) (bool) $v,
-                'released_by'    => is_null( $v ) ? null : absint( $v ),
-                default          => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'attempts_count':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'is_active':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                case 'released_by':
+                    $out[ $k ] = is_null( $v ) ? null : absint( $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
@@ -84,7 +92,7 @@ class LoginLimiterLockoutsTable extends BaseTable {
      * @param  string|null $username
      * @return int|false   New row ID or false.
      */
-    public function lockout( string $ip, int $duration_minutes, int $attempts, ?string $username = null ): int|false {
+    public function lockout( string $ip, int $duration_minutes, int $attempts, ?string $username = null ) {
         // All datetime values stored in UTC so is_locked_out() comparison is timezone-safe.
         $now       = gmdate( 'Y-m-d H:i:s' );
         $unlock_at = gmdate( 'Y-m-d H:i:s', time() + ( $duration_minutes * 60 ) );

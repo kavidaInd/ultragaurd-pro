@@ -48,18 +48,27 @@ class SecurityAlertsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'message'     => wp_kses_post( (string) $v ),
-                'resolved_by' => $v === null ? null : absint( $v ),
-                'is_read', 'resolved' => (int) (bool) $v,
-                default       => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'message':
+                    $out[ $k ] = wp_kses_post( (string) $v );
+                    break;
+                case 'resolved_by':
+                    $out[ $k ] = $v === null ? null : absint( $v );
+                    break;
+                case 'is_read':
+                case 'resolved':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
 
     public function raise( string $alert_type, string $title, string $message,
-                           string $severity = 'medium', string $module = '' ): int|false {
+                           string $severity = 'medium', string $module = '' ) {
         return $this->insert( [
             'alert_type' => $alert_type,
             'title'      => $title,

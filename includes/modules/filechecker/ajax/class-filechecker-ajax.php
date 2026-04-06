@@ -269,8 +269,14 @@ class FilecheckerAjax {
         }
 
         // Flush caches on both affected tables
-        $this->integrity_table()?->clear_all_caches();
-        $this->quarantine_table()?->clear_all_caches();
+        $integrity_table = $this->integrity_table();
+        if ( $integrity_table ) {
+            $integrity_table->clear_all_caches();
+        }
+        $quarantine_table = $this->quarantine_table();
+        if ( $quarantine_table ) {
+            $quarantine_table->clear_all_caches();
+        }
 
         AjaxResponseBuilder::make()
             ->success( __( 'File quarantined successfully.', 'ultraguard-security-suite' ) )
@@ -522,8 +528,14 @@ class FilecheckerAjax {
             return;
         }
 
-        $this->integrity_table()?->clear_all_caches();
-        $this->quarantine_table()?->clear_all_caches();
+        $integrity_table = $this->integrity_table();
+        if ( $integrity_table ) {
+            $integrity_table->clear_all_caches();
+        }
+        $quarantine_table = $this->quarantine_table();
+        if ( $quarantine_table ) {
+            $quarantine_table->clear_all_caches();
+        }
 
         AjaxResponseBuilder::make()
             ->success( __( 'File restored to original location.', 'ultraguard-security-suite' ) )

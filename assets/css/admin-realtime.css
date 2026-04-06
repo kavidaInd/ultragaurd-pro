@@ -29,7 +29,7 @@
     --ug-rt-bg-card   : #ffffff;
     --ug-rt-border    : #e2e8f0;
     --ug-rt-radius    : 8px;
-    --ug-rt-transition: 0.3s ease;
+    --ug-rt-transition: 0.15s ease;
 }
 
 /* Utility: used by JS _cl() helper to show/hide realtime rows */
@@ -60,7 +60,7 @@
 .ug-badge-excellent  { background: #bbf7d0; color: #14532d; }
 .ug-badge-protected  { background: #d1fae5; color: #065f46; }
 .ug-badge-active     { background: #dbeafe; color: #1e40af; }
-.ug-badge-scanning   { background: #dbeafe; color: #1e40af; animation: ug-blink 1.2s infinite; }
+.ug-badge-scanning   { background: #dbeafe; color: #1e40af; }
 .ug-badge-warning    { background: #fef3c7; color: #92400e; }
 .ug-badge-danger     { background: #fee2e2; color: #991b1b; }
 .ug-badge-critical   { background: #fee2e2; color: #7f1d1d; }
@@ -75,7 +75,7 @@
 .ug-badge-protected::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ug-rt-ok); }
 
 .ug-badge-active::before     { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ug-rt-scanning); }
-.ug-badge-scanning::before   { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ug-rt-scanning); animation: ug-pulse 1s infinite; }
+.ug-badge-scanning::before   { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ug-rt-scanning); }
 .ug-badge-warning::before    { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ug-rt-warning); }
 .ug-badge-danger::before,
 .ug-badge-critical::before   { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ug-rt-danger); }
@@ -97,21 +97,14 @@
     height           : 100%;
     border-radius    : 999px;
     background       : linear-gradient(90deg, var(--ug-rt-scanning), #60a5fa);
-    transition       : width 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    transition       : width 0.2s ease-out;
     min-width        : 0;
     position         : relative;
     overflow         : hidden;
 }
 
-/* Shimmer on active scanning */
-.ug-scanning-active [data-rt$="-progress"]::after {
-    content    : '';
-    position   : absolute;
-    top        : 0; left: -60%;
-    width      : 60%; height: 100%;
-    background : linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-    animation  : ug-shimmer 1.5s infinite;
-}
+/* Shimmer on active scanning - removed for performance */
+/* .ug-scanning-active [data-rt$="-progress"]::after { ... } */
 
 [data-rt-progress-label] {
     font-size   : 11px;
@@ -372,10 +365,8 @@
     to   { opacity: 1; transform: translateY(0); }
 }
 
-/* New rows in live table animate in */
-.ug-rt-table tbody tr {
-    animation: ug-slide-in 0.25s ease both;
-}
+/* New rows in live table - removed animation for performance */
+/* .ug-rt-table tbody tr { animation: ug-slide-in 0.25s ease both; } */
 
 /* =====================================================================
    Dark-mode support (WordPress 6.4+ admin dark preference)

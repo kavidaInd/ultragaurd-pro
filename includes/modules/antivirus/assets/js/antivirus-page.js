@@ -113,6 +113,8 @@
                     panel().data('scan-id', scanId);
                     setRunningUI(true);
                     startPolling();
+                    // Trigger event for SSE realtime engine to subscribe
+                    $(document).trigger('ultraguard:scan:started', [data]);
                 }
             }
         });
@@ -137,6 +139,8 @@
                     panel().data('scan-id', currentScanId);
                     setRunningUI(true);
                     startPolling();
+                    // Trigger event for SSE realtime engine to subscribe
+                    $(document).trigger('ultraguard:scan:started', [resp.data]);
                 }
             });
     }
@@ -164,6 +168,8 @@
                            .attr('data-running', '1');
                     setRunningUI(true);
                     startPolling();
+                    // Trigger event for SSE realtime engine to subscribe
+                    $(document).trigger('ultraguard:scan:started', [resp.data]);
                     showToast('info', resp.data.message || 'Scan started');
                 } else {
                     showToast('error', (resp.data && resp.data.message) || 'Failed to start scan');

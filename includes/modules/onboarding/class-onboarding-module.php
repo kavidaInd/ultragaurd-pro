@@ -92,7 +92,23 @@ class OnboardingModule extends AbstractModule {
         if ( ! current_user_can( 'activate_plugins' ) ) {
             return;
         }
+        $this->enqueue_deactivation_assets();
         ( new pages\DeactivationModal( $this->plugin ) )->render();
+    }
+
+    /**
+     * Enqueue assets for the deactivation modal on plugins.php.
+     */
+    private function enqueue_deactivation_assets(): void {
+        $url = defined( 'ULTRAGUARD_PRO_URL' )     ? ULTRAGUARD_PRO_URL     : '';
+        $ver = defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0.0';
+
+        if ( empty( $url ) ) { return; }
+
+        wp_enqueue_style( 'dashicons' );
+        wp_enqueue_style( 'ultraguard-fontawesome', $url . 'assets/css/fontawesome-all.min.css', [], '6.5.2' );
+        wp_enqueue_style( 'ultraguard-admin-base',   $url . 'assets/css/admin-base.css', ['ultraguard-fontawesome'], $ver );
+        wp_enqueue_script( 'ultraguard-core' );
     }
 
     /**
@@ -113,10 +129,13 @@ class OnboardingModule extends AbstractModule {
         if ( empty( $url ) ) { return; }
 
         wp_enqueue_style( 'dashicons' );
-        wp_enqueue_style( 'ultraguard-admin-base',       $url . 'assets/css/admin-base.css',       [],                   $ver );
+        wp_enqueue_style( 'ultraguard-fontawesome',    $url . 'assets/css/fontawesome-all.min.css', [],                   '6.5.2' );
+        wp_enqueue_style( 'ultraguard-admin-base',       $url . 'assets/css/admin-base.css',       ['ultraguard-fontawesome'], $ver );
         wp_enqueue_style( 'ultraguard-admin-components', $url . 'assets/css/admin-components.css', ['ultraguard-admin-base'],       $ver );
         wp_enqueue_style( 'ultraguard-admin-utilities',  $url . 'assets/css/admin-utilities.css',  ['ultraguard-admin-components'], $ver );
         wp_enqueue_style( 'ultraguard-admin-theme',      $url . 'assets/css/admin-theme.css',      ['ultraguard-admin-components'], $ver );
+
+        wp_enqueue_script( 'ultraguard-core' );
     }
 
     // ── Admin menu ────────────────────────────────────────────────────────────

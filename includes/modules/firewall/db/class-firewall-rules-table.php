@@ -53,18 +53,27 @@ class FirewallRulesTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                // match_value stores regex/string patterns — must NOT go through
-                // sanitize_textarea_field() which calls wp_strip_all_tags() and
-                // destroys patterns like /<script[\s>]/i  →  /]/i. Use the
-                // regex-safe sanitizer that only strips null bytes + validates UTF-8.
-                'match_value'  => FirewallRulesTable::sanitize_regex_pattern( (string) $v ),
-                'description'  => sanitize_textarea_field( (string) $v ),
-                'priority', 'hits_count'     => absint( $v ),
-                'is_active'                  => (int) (bool) $v,
-                'created_by'                 => $v === null ? null : absint( $v ),
-                default                      => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'match_value':
+                    $out[ $k ] = FirewallRulesTable::sanitize_regex_pattern( (string) $v );
+                    break;
+                case 'description':
+                    $out[ $k ] = sanitize_textarea_field( (string) $v );
+                    break;
+                case 'priority':
+                case 'hits_count':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'is_active':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                case 'created_by':
+                    $out[ $k ] = $v === null ? null : absint( $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }

@@ -315,10 +315,15 @@ class FirewallDashboard extends BasePage {
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     private function threat_badge( string $level ): string {
-        return match ( strtolower( $level ) ) {
-            'critical', 'high' => 'danger',
-            'medium'           => 'warning',
-            default            => 'info',
-        };
+        $level = strtolower( $level );
+        switch ( $level ) {
+            case 'critical':
+            case 'high':
+                return 'danger';
+            case 'medium':
+                return 'warning';
+            default:
+                return 'info';
+        }
     }
 }

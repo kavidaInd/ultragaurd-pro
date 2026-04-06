@@ -60,18 +60,28 @@ class QuarantineTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'original_path', 'quarantine_path',
-                'clean_backup_path',
-                'restore_reason', 'notes' => sanitize_textarea_field( (string) $v ),
-                'file_size'               => absint( $v ),
-                'restored_by'             => $v === null ? null : absint( $v ),
-                // clean_method is a short enum-like varchar — plain sanitize_text_field is correct.
-                // cleaned_at is a datetime string — pass through as-is (validated upstream).
-                'clean_method'            => $v === null ? null : sanitize_text_field( (string) $v ),
-                'cleaned_at'              => $v === null ? null : sanitize_text_field( (string) $v ),
-                default                   => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'original_path':
+                case 'quarantine_path':
+                case 'clean_backup_path':
+                case 'restore_reason':
+                case 'notes':
+                    $out[ $k ] = sanitize_textarea_field( (string) $v );
+                    break;
+                case 'file_size':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'restored_by':
+                    $out[ $k ] = $v === null ? null : absint( $v );
+                    break;
+                case 'clean_method':
+                case 'cleaned_at':
+                    $out[ $k ] = $v === null ? null : sanitize_text_field( (string) $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }

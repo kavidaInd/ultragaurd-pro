@@ -24,12 +24,15 @@
 namespace UltraguardPro\modules\loginlimiter;
 
 use UltraguardPro\modules\core\AbstractModule;
+use UltraguardPro\modules\core\traits\SseChannelRegistration;
 use UltraguardPro\core\Utils;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class LoginLimiterModule extends AbstractModule {
+
+    use SseChannelRegistration;
 
     // ── Identity & license ─────────────────────────────────────────────────────
 
@@ -104,8 +107,51 @@ class LoginLimiterModule extends AbstractModule {
         add_action( 'ultraguard_after_enqueue_assets',  [ $this, 'enqueue_assets' ] );
         add_filter( 'ultraguard_pro/compliance/available_sections', [ $this, 'add_compliance_sections' ] );
         add_filter( 'ultraguard_pro/compliance/collect_data', [ $this, 'add_compliance_data' ], 10, 4 );
+        add_action( 'ultraguard_pro_register_sse_channels', [ $this, 'register_sse_channels' ] );
 
         do_action( 'ultraguard_pro/login_limiter/booted', $this );
+    }
+
+    /**
+     * Register SSE channels for real-time login monitoring.
+     * Called via 'ultraguard_pro_register_sse_channels' hook.
+     */
+    public function register_sse_channels(): void {
+        $this->register_sse_channel( 'login_status', function() {
+            $attempts_table = $this->get_table( 'login_attempts' );
+            $lockouts_table = $this->get_table( 'login_limiter_lockouts' );
+
+            $stats = [
+                'is_enabled'      => (bool) $this->option( 'login_protect_enabled', true ),
+                'attempts_today' => 0,
+                'failed_today'   => 0,
+                'blocked_today'  => 0,
+                'active_lockouts'=> 0,
+            ];
+
+            if ( $attempts_table ) {
+                $today = gmdate( 'Y-m-d 00:00:00' );
+                $stats['attempts_today'] = (int) $attempts_table->count( [ 'created_at >=' => $today ] );
+                $stats['failed_today'] = (int) $attempts_table->count( [
+                    'created_at >=' => $today,
+                    'status'       => 'failed',
+                ] );
+                $stats['blocked_today'] = (int) $attempts_table->count( [
+                    'created_at >=' => $today,
+                    'status'       => 'blocked',
+                ] );
+            }
+
+            if ( $lockouts_table ) {
+                $now = gmdate( 'Y-m-d H:i:s' );
+                $stats['active_lockouts'] = (int) $lockouts_table->count( [
+                    'is_active'   => 1,
+                    'unlock_at >' => $now,
+                ] );
+            }
+
+            return $stats;
+        }, 20 );
     }
 
     // ── Admin pages ────────────────────────────────────────────────────────────

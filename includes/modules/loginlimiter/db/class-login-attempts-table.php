@@ -47,11 +47,17 @@ class LoginAttemptsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'user_agent'   => is_null( $v ) ? null : sanitize_textarea_field( (string) $v ),
-                'country_code' => is_null( $v ) ? null : strtoupper( substr( sanitize_key( (string) $v ), 0, 5 ) ),
-                default        => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'user_agent':
+                    $out[ $k ] = is_null( $v ) ? null : sanitize_textarea_field( (string) $v );
+                    break;
+                case 'country_code':
+                    $out[ $k ] = is_null( $v ) ? null : strtoupper( substr( sanitize_key( (string) $v ), 0, 5 ) );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
@@ -70,7 +76,7 @@ class LoginAttemptsTable extends BaseTable {
      * @param  string $status    'success' | 'failed' | 'blocked'
      * @return int|false  New row ID or false.
      */
-    public function log_attempt( string $ip, string $username, string $status = 'failed' ): int|false {
+    public function log_attempt( string $ip, string $username, string $status = 'failed' ) {
         $country_code = strtoupper( (string) Utils::get_country_from_ip( $ip ) );
 
         return $this->insert( [

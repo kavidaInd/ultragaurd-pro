@@ -113,12 +113,12 @@ class DashboardDataHandler extends BaseController {
         $score   = max( 0, $score - ( $threats * 5 ) );
         $score   = min( 100, $score );
 
-        $level = match ( true ) {
-            $score >= 80 => 'excellent',
-            $score >= 60 => 'good',
-            $score >= 40 => 'warning',
-            default      => 'critical',
-        };
+        $level = (function ( $s ) {
+            if ( $s >= 80 ) { return 'excellent'; }
+            if ( $s >= 60 ) { return 'good'; }
+            if ( $s >= 40 ) { return 'warning'; }
+            return 'critical';
+        }) ( $score );
 
         return [
             'score'        => $score,

@@ -369,11 +369,16 @@ class LoginAttemptsPage extends BasePage {
             'username'        => esc_html( $r['username']    ?? '' ),
             'status'          => [
                 'content' => ucfirst( $r['status'] ?? '' ),
-                'class'   => match ( $r['status'] ?? '' ) {
-                    'failed'  => 'danger',
-                    'blocked' => 'warning',
-                    default   => 'success',
-                },
+                'class'   => (function ( $s ) {
+                    switch ( $s ) {
+                        case 'failed':
+                            return 'danger';
+                        case 'blocked':
+                            return 'warning';
+                        default:
+                            return 'success';
+                    }
+                }) ( $r['status'] ?? '' ),
             ],
             'user_agent' => esc_html( substr( $r['user_agent'] ?? '', 0, 60 ) ),
             'country'    => esc_html( $r['country_code'] ?? '—' ),
@@ -445,7 +450,7 @@ class LoginAttemptsPage extends BasePage {
                                 'type'  => 'card',
                                 'title' => __( 'Failed Attempts — Last 24 Hours', 'ultraguard-security-suite' ),
                                 'icon'  => 'dashicons-chart-bar',
-                                'data'  => [ [ 'type' => 'chart', 'chart_type' => 'bar', 'height' => '200px', 'labels' => $chart['labels'], 'datasets' => [ [ 'label' => __( 'Failed Logins', 'ultraguard-security-suite' ), 'data' => $chart['data'], 'backgroundColor' => 'rgba(239,68,68,0.6)', 'borderColor' => '#ef4444' ] ], 'security_theme' => true ] ],
+                                'data'  => [ [ 'type' => 'chart', 'chart_type' => 'bar', 'height' => '200px', 'labels' => $chart['labels'] ?? [], 'datasets' => [ [ 'label' => __( 'Failed Logins', 'ultraguard-security-suite' ), 'data' => $chart['data'] ?? [], 'backgroundColor' => 'rgba(239,68,68,0.6)', 'borderColor' => '#ef4444' ] ], 'security_theme' => true ] ],
                             ],
                         ],
                         [
@@ -518,11 +523,17 @@ class IpManagementPage extends BasePage {
             'source'      => esc_html( ucfirst( $r['block_type'] ?? 'manual' ) ),
             'severity'    => [
                 'content' => ucfirst( $r['threat_level'] ?? 'medium' ),
-                'class'   => match ( $r['threat_level'] ?? 'medium' ) {
-                    'critical', 'high' => 'danger',
-                    'medium'           => 'warning',
-                    default            => 'info',
-                },
+                'class'   => (function ( $t ) {
+                    switch ( $t ) {
+                        case 'critical':
+                        case 'high':
+                            return 'danger';
+                        case 'medium':
+                            return 'warning';
+                        default:
+                            return 'info';
+                    }
+                }) ( $r['threat_level'] ?? 'medium' ),
             ],
             'expires'    => esc_html( $r['expires_at'] ?? __( 'Never', 'ultraguard-security-suite' ) ),
             'created_at' => esc_html( $this->format_date_time( $r['created_at'] ?? '' ) ),

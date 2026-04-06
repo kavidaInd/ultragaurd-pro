@@ -40,12 +40,21 @@ class UserActivityTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'user_id', 'object_id' => is_null( $v ) ? null : absint( $v ),
-                'description'          => is_null( $v ) ? null : wp_kses_post( (string) $v ),
-                'user_agent'           => is_null( $v ) ? null : sanitize_textarea_field( (string) $v ),
-                default                => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'user_id':
+                case 'object_id':
+                    $out[ $k ] = is_null( $v ) ? null : absint( $v );
+                    break;
+                case 'description':
+                    $out[ $k ] = is_null( $v ) ? null : wp_kses_post( (string) $v );
+                    break;
+                case 'user_agent':
+                    $out[ $k ] = is_null( $v ) ? null : sanitize_textarea_field( (string) $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
@@ -65,7 +74,7 @@ class UserActivityTable extends BaseTable {
      * @param  array|null  $object       Optional [ 'type' => ..., 'id' => ... ]
      * @return int|false
      */
-    public function record( int $user_id, string $type, string $description = '', ?array $object = null ): int|false {
+    public function record( int $user_id, string $type, string $description = '', ?array $object = null ) {
         return $this->insert( [
             'user_id'       => $user_id,
             'activity_type' => $type,

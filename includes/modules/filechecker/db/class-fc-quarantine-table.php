@@ -57,17 +57,27 @@ class FcQuarantineTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'original_path',
-                'quarantine_path' => is_null( $v ) ? null : sanitize_textarea_field( (string) $v ),
-                'file_size'       => absint( $v ),
-                'quarantined_by'  => absint( $v ),
-                'file_hash'       => sanitize_text_field( (string) $v ),
-                'restored_at',
-                'deleted_at',
-                'quarantined_at'  => is_null( $v ) ? null : sanitize_text_field( (string) $v ),
-                default           => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'original_path':
+                case 'quarantine_path':
+                    $out[ $k ] = is_null( $v ) ? null : sanitize_textarea_field( (string) $v );
+                    break;
+                case 'file_size':
+                case 'quarantined_by':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'file_hash':
+                    $out[ $k ] = sanitize_text_field( (string) $v );
+                    break;
+                case 'restored_at':
+                case 'deleted_at':
+                case 'quarantined_at':
+                    $out[ $k ] = is_null( $v ) ? null : sanitize_text_field( (string) $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }

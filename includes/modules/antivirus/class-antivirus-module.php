@@ -8,10 +8,13 @@
 namespace UltraguardPro\modules\antivirus;
 
 use UltraguardPro\modules\core\AbstractModule;
+use UltraguardPro\modules\core\traits\SseChannelRegistration;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class AntivirusModule extends AbstractModule {
+
+    use SseChannelRegistration;
 
     public function get_id(): string { return 'antivirus'; }
 
@@ -74,10 +77,13 @@ class AntivirusModule extends AbstractModule {
         // 7. Email notifications
         ( new AntivirusNotifications( $this->plugin ) )->register();
 
+        // 8. Register SSE channel for real-time scan updates
+        add_action( 'ultraguard_pro_register_sse_channels', [ $this, 'register_sse_channels' ] );
+
         // 9. Protect quarantine directory
         add_action( 'init', [ $this, 'protect_quarantine_dir' ] );
 
-        // 11. Module-owned assets — JS + CSS loaded only on antivirus pages
+        // 10. Module-owned assets — JS + CSS loaded only on antivirus pages
         add_action( 'ultraguard_after_enqueue_assets', [ $this, 'enqueue_assets' ] );
         add_filter( 'ultraguard_pro/compliance/available_sections', [ $this, 'add_compliance_sections' ] );
         add_filter( 'ultraguard_pro/compliance/collect_data', [ $this, 'add_compliance_data' ], 10, 4 );
@@ -537,5 +543,46 @@ class AntivirusModule extends AbstractModule {
         if ( ( $meta['scan_id'] ?? '' ) === $scan_id ) {
             update_option( 'ultraguard_active_scan', array_merge( $meta, $updates ), false );
         }
+    }
+
+    /**
+     * Register SSE channels for real-time scan updates.
+     * Called via 'ultraguard_pro_register_sse_channels' hook.
+     */
+    public function register_sse_channels(): void {
+        $this->register_sse_channel( 'status', function() {
+            $scan = get_option( 'ultraguard_active_scan', [] );
+            $is_scanning = ( ( $scan['status'] ?? '' ) === 'running' );
+
+            return [
+                'status'             => $is_scanning ? 'scanning' : 'idle',
+                'status_label'       => $is_scanning ? __( 'Scanning', 'ultraguard-security-suite' ) : __( 'Idle', 'ultraguard-security-suite' ),
+                'is_scanning'        => $is_scanning,
+                'progress'           => (int) ( $scan['progress'] ?? 0 ),
+                'progress_label'     => ( $scan['progress'] ?? 0 ) . '%',
+                'phase_label'        => $scan['phase'] ?? '',
+                'current_file'      => $scan['current_file'] ?? '',
+                'files_scanned'      => (int) ( $scan['files_scanned'] ?? 0 ),
+                'total_files'        => (int) ( $scan['total_files'] ?? 0 ),
+                'threats_found'      => (int) ( $scan['threats_found'] ?? 0 ),
+                'infected_files'     => (int) ( $scan['infected_files'] ?? 0 ),
+                'suspicious_files'  => (int) ( $scan['suspicious_files'] ?? 0 ),
+                'clean_files'        => (int) ( $scan['clean_files'] ?? 0 ),
+                'quarantined'        => (int) ( $scan['quarantined'] ?? 0 ),
+                'last_scan_human'   => $scan['last_scan_human'] ?? '',
+                'elapsed_human'      => $scan['elapsed_human'] ?? '',
+                'estimated_human'   => $scan['estimated_human'] ?? '',
+                'scan_type'          => $scan['scan_type'] ?? '',
+                'current_batch'      => (int) ( $scan['current_batch'] ?? 0 ),
+                'total_batches'      => (int) ( $scan['total_batches'] ?? 0 ),
+                'scan_just_completed' => (bool) ( $scan['scan_just_completed'] ?? false ),
+            ];
+        }, [
+            'idle_ticks'        => 5,
+            'is_active_callback' => function() {
+                $scan = get_option( 'ultraguard_active_scan', [] );
+                return ( ( $scan['status'] ?? '' ) === 'running' );
+            },
+        ] );
     }
 }

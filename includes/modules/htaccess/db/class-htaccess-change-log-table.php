@@ -79,17 +79,31 @@ class HtaccessChangeLogTable extends BaseTable {
 	protected function sanitize_data( $data ) {
 		$out = [];
 		foreach ( (array) $data as $k => $v ) {
-			$out[ $k ] = match ( $k ) {
-				'user_id'       => absint( $v ),
-				'file_size'     => absint( $v ),
-				'backup_path',
-				'feature_key'   => is_null( $v ) ? null : sanitize_text_field( (string) $v ),
-				'content_hash'  => preg_replace( '/[^a-f0-9]/i', '', (string) $v ),
-				'ip_address'    => sanitize_text_field( (string) $v ),
-				'user_login'    => sanitize_user( (string) $v ),
-				'change_reason' => sanitize_key( (string) $v ),
-				default         => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-			};
+			switch ( $k ) {
+				case 'user_id':
+				case 'file_size':
+					$out[ $k ] = absint( $v );
+					break;
+				case 'backup_path':
+				case 'feature_key':
+					$out[ $k ] = is_null( $v ) ? null : sanitize_text_field( (string) $v );
+					break;
+				case 'content_hash':
+					$out[ $k ] = preg_replace( '/[^a-f0-9]/i', '', (string) $v );
+					break;
+				case 'ip_address':
+					$out[ $k ] = sanitize_text_field( (string) $v );
+					break;
+				case 'user_login':
+					$out[ $k ] = sanitize_user( (string) $v );
+					break;
+				case 'change_reason':
+					$out[ $k ] = sanitize_key( (string) $v );
+					break;
+				default:
+					$out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+					break;
+			}
 		}
 		return $out;
 	}

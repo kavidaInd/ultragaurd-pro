@@ -39,12 +39,20 @@ class UserSessionsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'user_id'   => absint( $v ),
-                'is_active' => (int) (bool) $v,
-                'user_agent'=> is_null( $v ) ? null : sanitize_textarea_field( (string) $v ),
-                default     => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'user_id':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'is_active':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                case 'user_agent':
+                    $out[ $k ] = is_null( $v ) ? null : sanitize_textarea_field( (string) $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }

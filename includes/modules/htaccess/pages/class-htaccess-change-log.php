@@ -207,12 +207,18 @@ class HtaccessChangeLog extends BasePage {
 	 * Map a change_reason slug to a badge colour class.
 	 */
 	private function reason_badge_class( string $reason ): string {
-		return match ( true ) {
-			$reason === 'reset'                                    => 'danger',
-			$reason === 'manual_save'                              => 'primary',
-			in_array( $reason, [ 'import', 'restore' ], true )    => 'warning',
-			str_starts_with( $reason, 'before_' )                 => 'secondary',
-			default                                                => 'info',
-		};
+		if ( $reason === 'reset' ) {
+			return 'danger';
+		}
+		if ( $reason === 'manual_save' ) {
+			return 'primary';
+		}
+		if ( in_array( $reason, [ 'import', 'restore' ], true ) ) {
+			return 'warning';
+		}
+		if ( str_starts_with( $reason, 'before_' ) ) {
+			return 'secondary';
+		}
+		return 'info';
 	}
 }

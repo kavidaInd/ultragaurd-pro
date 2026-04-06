@@ -26,12 +26,15 @@
 namespace UltraguardPro\modules\firewall;
 
 use UltraguardPro\modules\core\AbstractModule;
+use UltraguardPro\modules\core\traits\SseChannelRegistration;
 use UltraguardPro\support\LicenseInfo;
 use UltraguardPro\support\SecureRemoteTransport;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class FirewallModule extends AbstractModule {
+
+    use SseChannelRegistration;
 
     public function get_id(): string { return 'firewall'; }
 
@@ -92,6 +95,44 @@ class FirewallModule extends AbstractModule {
         add_filter( 'ultraguard_pro/compliance/collect_data', [ $this, 'add_compliance_data' ], 10, 4 );
 
         do_action( 'ultraguard_pro/firewall/booted', $this );
+        add_action( 'ultraguard_pro_register_sse_channels', [ $this, 'register_sse_channels' ] );
+    }
+
+    /**
+     * Register SSE channels for real-time firewall updates.
+     * Called via 'ultraguard_pro_register_sse_channels' hook.
+     */
+    public function register_sse_channels(): void {
+        $this->register_sse_channel( 'firewall_status', function() {
+            $blocked_table = $this->get_table( 'blocked_requests' );
+            $rules_table    = $this->get_table( 'firewall_rules' );
+            $bl_table       = $this->get_table( 'ip_blacklist' );
+
+            $stats = [
+                'blocked_today'   => 0,
+                'blocked_week'    => 0,
+                'active_rules'    => 0,
+                'blacklisted_ips' => 0,
+                'is_enabled'      => $this->is_enabled(),
+            ];
+
+            if ( $blocked_table ) {
+                $today = gmdate( 'Y-m-d 00:00:00' );
+                $week  = gmdate( 'Y-m-d H:i:s', strtotime( '-7 days' ) );
+                $stats['blocked_today'] = (int) $blocked_table->count( [ 'created_at >=' => $today ] );
+                $stats['blocked_week']  = (int) $blocked_table->count( [ 'created_at >=' => $week ] );
+            }
+
+            if ( $rules_table ) {
+                $stats['active_rules'] = (int) $rules_table->count( [ 'is_active' => 1 ] );
+            }
+
+            if ( $bl_table ) {
+                $stats['blacklisted_ips'] = (int) $bl_table->count( [ 'is_active' => 1 ] );
+            }
+
+            return $stats;
+        }, 30 );
     }
 
     // ── Admin pages ────────────────────────────────────────────────────────────
@@ -383,11 +424,15 @@ class FirewallModule extends AbstractModule {
         $mode = (string) \UltraguardPro\ultraguard_pro()->get_option( 'country_blocking_mode', 'none' );
         $list = (array)  \UltraguardPro\ultraguard_pro()->get_option( 'blocked_countries', [] );
 
-        $should_block = match ( $mode ) {
-            'blacklist' => in_array( $country, $list, true ),
-            'whitelist' => ! in_array( $country, $list, true ),
-            default     => false,
-        };
+        $should_block = false;
+        switch ( $mode ) {
+            case 'blacklist':
+                $should_block = in_array( $country, $list, true );
+                break;
+            case 'whitelist':
+                $should_block = ! in_array( $country, $list, true );
+                break;
+        }
 
         if ( $should_block ) {
             $this->log_request( $ip, 'blocked', 'medium', null, 'Geo-blocked: ' . $country );
@@ -731,14 +776,26 @@ class FirewallModule extends AbstractModule {
 
         foreach ( $rules_table->get_active_rules() as $rule ) {
             $field   = $rule['match_field'] ?? 'ip';
-            $subject = match ( $field ) {
-                'ip'     => $ip,
-                'uri'    => $uri,
-                'method' => $method,
-                'ua'     => $ua,
-                'host'   => $host,
-                default  => '',
-            };
+            switch ( $field ) {
+                case 'ip':
+                    $subject = $ip;
+                    break;
+                case 'uri':
+                    $subject = $uri;
+                    break;
+                case 'method':
+                    $subject = $method;
+                    break;
+                case 'ua':
+                    $subject = $ua;
+                    break;
+                case 'host':
+                    $subject = $host;
+                    break;
+                default:
+                    $subject = '';
+                    break;
+            }
             if ( ! $subject ) { continue; }
 
             if ( $this->compare( $subject, $rule['match_value'] ?? '', $rule['match_operator'] ?? 'equals' ) ) {
@@ -1076,13 +1133,20 @@ class FirewallModule extends AbstractModule {
      * @return string           Threat level string.
      */
     private function threat_level_for_check( string $opt_key ): string {
-        return match ( $opt_key ) {
-            'firewall_sql_injection_scan', 'firewall_rce_protection',
-            'firewall_xxe_protection', 'firewall_ssrf_protection' => 'critical',
-            'firewall_xss_scan', 'firewall_rfi_protection',
-            'firewall_cmdi_protection', 'firewall_lfi_protection' => 'high',
-            default => 'medium',
-        };
+        switch ( $opt_key ) {
+            case 'firewall_sql_injection_scan':
+            case 'firewall_rce_protection':
+            case 'firewall_xxe_protection':
+            case 'firewall_ssrf_protection':
+                return 'critical';
+            case 'firewall_xss_scan':
+            case 'firewall_rfi_protection':
+            case 'firewall_cmdi_protection':
+            case 'firewall_lfi_protection':
+                return 'high';
+            default:
+                return 'medium';
+        }
     }
 
     /**
@@ -1130,16 +1194,24 @@ class FirewallModule extends AbstractModule {
      * @return bool
      */
     private function compare( string $subject, string $pattern, string $operator ): bool {
-        return match ( $operator ) {
-            'equals'       => $subject === $pattern,
-            'not_equals'   => $subject !== $pattern,
-            'contains'     => str_contains( $subject, $pattern ),
-            'not_contains' => ! str_contains( $subject, $pattern ),
-            'starts_with'  => str_starts_with( $subject, $pattern ),
-            'ends_with'    => str_ends_with( $subject, $pattern ),
-            'regex'        => (bool) @preg_match( $pattern, $subject ),
-            default        => false,
-        };
+        switch ( $operator ) {
+            case 'equals':
+                return $subject === $pattern;
+            case 'not_equals':
+                return $subject !== $pattern;
+            case 'contains':
+                return str_contains( $subject, $pattern );
+            case 'not_contains':
+                return ! str_contains( $subject, $pattern );
+            case 'starts_with':
+                return str_starts_with( $subject, $pattern );
+            case 'ends_with':
+                return str_ends_with( $subject, $pattern );
+            case 'regex':
+                return (bool) @preg_match( $pattern, $subject );
+            default:
+                return false;
+        }
     }
 
     /**

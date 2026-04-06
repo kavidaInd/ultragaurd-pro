@@ -271,7 +271,17 @@ class HtaccessPage extends BasePage {
 
         $preset_cards = [];
         foreach ( $presets as $preset ) {
-            $risk_badge_type = match ( $preset['risk'] ) { 'high' => 'danger', 'medium' => 'warning', default => 'success' };
+            $risk = $preset['risk'];
+            switch ( $risk ) {
+                case 'high':
+                    $risk_badge_type = 'danger';
+                    break;
+                case 'medium':
+                    $risk_badge_type = 'warning';
+                    break;
+                default:
+                    $risk_badge_type = 'success';
+            }
             $preset_cards[] = [
                 'type'  => 'card',
                 'title' => $preset['title'],

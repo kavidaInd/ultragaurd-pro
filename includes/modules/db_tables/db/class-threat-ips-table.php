@@ -68,17 +68,26 @@ class ThreatIpsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'attack_types' => is_null( $v ) ? null
-                               : ( is_array( $v ) ? wp_json_encode( $v ) : sanitize_textarea_field( (string) $v ) ),
-                'report_count' => max( 1, absint( $v ) ),
-                'is_active'    => (int) (bool) $v,
-                'expires_at',
-                'first_seen',
-                'last_seen',
-                'synced_at'    => is_null( $v ) ? null : sanitize_text_field( (string) $v ),
-                default        => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'attack_types':
+                    $out[ $k ] = is_null( $v ) ? null : ( is_array( $v ) ? wp_json_encode( $v ) : sanitize_textarea_field( (string) $v ) );
+                    break;
+                case 'report_count':
+                    $out[ $k ] = max( 1, absint( $v ) );
+                    break;
+                case 'is_active':
+                    $out[ $k ] = (int) (bool) $v;
+                    break;
+                case 'expires_at':
+                case 'first_seen':
+                case 'last_seen':
+                case 'synced_at':
+                    $out[ $k ] = is_null( $v ) ? null : sanitize_text_field( (string) $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }

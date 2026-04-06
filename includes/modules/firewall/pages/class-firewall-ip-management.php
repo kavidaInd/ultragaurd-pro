@@ -507,21 +507,32 @@ class FirewallIpManagement extends BasePage {
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     private function severity_badge( string $sev ): string {
-        return match ( strtolower( $sev ) ) {
-            'critical'       => 'danger',
-            'high'           => 'danger',
-            'medium'         => 'warning',
-            'low', 'none'    => 'secondary',
-            default          => 'info',
-        };
+        $sev = strtolower( $sev );
+        switch ( $sev ) {
+            case 'critical':
+            case 'high':
+                return 'danger';
+            case 'medium':
+                return 'warning';
+            case 'low':
+            case 'none':
+                return 'secondary';
+            default:
+                return 'info';
+        }
     }
 
     private function source_badge( string $src ): string {
-        return match ( strtolower( $src ) ) {
-            'auto'       => 'warning',
-            'reputation' => 'info',
-            'manual'     => 'secondary',
-            default      => 'secondary',
-        };
+        $src = strtolower( $src );
+        switch ( $src ) {
+            case 'auto':
+                return 'warning';
+            case 'reputation':
+                return 'info';
+            case 'manual':
+                return 'secondary';
+            default:
+                return 'secondary';
+        }
     }
 }

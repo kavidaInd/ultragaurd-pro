@@ -45,12 +45,18 @@ class DashboardContributor {
         $value   = (int) ( $score['score'] ?? 0 );
         $level   = (string) ( $score['level'] ?? 'warning' );
 
-        $class = match ( $level ) {
-            'excellent' => 'success',
-            'good'      => 'info',
-            'warning'   => 'warning',
-            default     => 'danger',
-        };
+        $class = (function ( $l ) {
+            switch ( $l ) {
+                case 'excellent':
+                    return 'success';
+                case 'good':
+                    return 'info';
+                case 'warning':
+                    return 'warning';
+                default:
+                    return 'danger';
+            }
+        }) ( $level );
 
         // ── Security score stat card (highest priority = leftmost) ────────
         do_action( 'ultraguard_dashboard_register_stat', [

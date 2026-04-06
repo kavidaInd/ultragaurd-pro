@@ -43,18 +43,26 @@ class FirewallLogsTable extends BaseTable {
     protected function sanitize_data( $data ): array {
         $out = [];
         foreach ( $data as $k => $v ) {
-            $out[ $k ] = match ( $k ) {
-                'request_uri', 'user_agent' => sanitize_textarea_field( (string) $v ),
-                'rule_id', 'user_id'        => $v === null ? null : absint( $v ),
-                'response_code'             => $v === null ? null : absint( $v ),
-                default                     => is_string( $v ) ? sanitize_text_field( $v ) : $v,
-            };
+            switch ( $k ) {
+                case 'request_uri':
+                case 'user_agent':
+                    $out[ $k ] = sanitize_textarea_field( (string) $v );
+                    break;
+                case 'rule_id':
+                case 'user_id':
+                case 'response_code':
+                    $out[ $k ] = $v === null ? null : absint( $v );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
         }
         return $out;
     }
 
     public function log_request( string $ip, string $method, string $uri, string $action = 'allowed',
-                                  string $threat = 'none', ?int $rule_id = null ): int|false {
+                                  string $threat = 'none', ?int $rule_id = null ) {
         return $this->insert( [
             'ip_address'     => $ip,
             'request_method' => strtoupper( $method ),

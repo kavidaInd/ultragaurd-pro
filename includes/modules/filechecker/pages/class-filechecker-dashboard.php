@@ -33,7 +33,6 @@ class FilecheckerDashboard extends BasePage {
     // ── Main scheme ────────────────────────────────────────────────────────────
 
     public function get_scheme( $context ): array {
-        $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
         $preview_mode = $this->is_soft_gated_module_preview( 'filechecker' );
 
         $db   = $this->plugin->modules->get_db_tables();
@@ -105,8 +104,6 @@ class FilecheckerDashboard extends BasePage {
             ],
 
             'data' => array_values( array_filter( [
-                // Pro upsell card — shown only to free users, auto-hidden for Pro
-                ! $is_pro ? $this->pro_upsell_card( 'file_integrity_scan' ) : [],
                 $preview_mode ? $this->soft_gated_preview_data_notice(
                     __( 'File Integrity Checker', 'ultraguard-security-suite' ),
                     __( 'These changed files, quarantine counts, and scan summaries are sample integrity records. Upgrade to scan your live filesystem and review real modifications safely.', 'ultraguard-security-suite' )
@@ -328,12 +325,18 @@ class FilecheckerDashboard extends BasePage {
                 'file'         => esc_html( basename( $row['file_path'] ?? '' ) ),
                 'status'       => [
                     'content' => ucfirst( $status ),
-                    'class'   => match ( $status ) {
-                        'suspicious' => 'danger',
-                        'modified'   => 'warning',
-                        'added'      => 'info',
-                        default      => 'secondary',
-                    },
+                    'class'   => (function ( $st ) {
+                        switch ( $st ) {
+                            case 'suspicious':
+                                return 'danger';
+                            case 'modified':
+                                return 'warning';
+                            case 'added':
+                                return 'info';
+                            default:
+                                return 'secondary';
+                        }
+                    }) ( $status ),
                 ],
                 'type'         => esc_html( ucwords( str_replace( '_', ' ', $row['change_type'] ?? '—' ) ) ),
                 'detected'     => esc_html( $this->format_date_time( $row['last_checked_at'] ?? '' ) ),

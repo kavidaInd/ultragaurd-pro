@@ -110,24 +110,23 @@ class LoginLimiterDashboardContributor {
         ] );
 
         // ── Coverage bar ───────────────────────────────────────────────────────
-        $coverage_value = match ( true ) {
-            ! $enabled       => 0,
-            $lockouts > 20   => 60,
-            $lockouts > 0    => 80,
-            $two_fa          => 100,
-            default          => 85,
-        };
+        $coverage_value = (function ( $en, $lo ) {
+            if ( ! $en ) { return 0; }
+            if ( $lo > 20 ) { return 60; }
+            if ( $lo > 0 ) { return 80; }
+            return 85;
+        }) ( $enabled, $lockouts );
 
         do_action( 'ultraguard_dashboard_register_coverage', [
             'id'       => 'coverage-login',
             'title'    => __( 'Login Security', 'ultraguard-security-suite' ),
             'value'    => $coverage_value,
             'max'      => 100,
-            'status'   => match ( true ) {
-                ! $enabled     => 'secondary',
-                $lockouts > 20 => 'warning',
-                default        => 'success',
-            },
+            'status'   => (function ( $en, $lo ) {
+                if ( ! $en ) { return 'secondary'; }
+                if ( $lo > 20 ) { return 'warning'; }
+                return 'success';
+            }) ( $enabled, $lockouts ),
             'label'    => $lockouts > 0
                 /* translators: %d: number */
                 ? sprintf( _n( '%d active lockout', '%d active lockouts', $lockouts, 'ultraguard-security-suite' ), $lockouts )

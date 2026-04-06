@@ -121,7 +121,16 @@ class AntivirusFileScanner extends BasePage {
         $infected_rows = $scan_t ? $scan_t->get_by( [ 'status' => 'infected' ], 100, 'created_at', 'DESC' ) : [];
         $result_rows   = array_map( function( $r ) use ( $nonce ) {
             $id          = (int) ( $r['id'] ?? 0 );
-            $level_class = match ( $r['threat_level'] ?? '' ) { 'critical' => 'danger', 'high' => 'warning', 'medium' => 'warning', default => 'info' };
+            $level_class = 'info';
+            switch ( $r['threat_level'] ?? '' ) {
+                case 'critical':
+                    $level_class = 'danger';
+                    break;
+                case 'high':
+                case 'medium':
+                    $level_class = 'warning';
+                    break;
+            }
             $view        = $this->detection_view_data( $r );
 
             // View modal: full details read-only

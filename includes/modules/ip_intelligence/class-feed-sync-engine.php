@@ -25,7 +25,6 @@ class FeedSyncEngine extends BaseController {
     public function sync_all_feeds(): array {
         $summary = [
             'cloud_reputation'   => 0,
-            'spamhaus'           => 0,
             'ultraguard_network' => 0,
             'total'              => 0,
             'synced_at'          => current_time( 'mysql', true ),
@@ -35,15 +34,11 @@ class FeedSyncEngine extends BaseController {
             $summary['cloud_reputation'] = $this->sync_cloud_reputation_feed();
         }
 
-        if ( $this->plugin->settings->get_option( 'ip_intelligence_enable_spamhaus', true ) ) {
-            $summary['spamhaus'] = $this->sync_spamhaus_zen();
-        }
-
         if ( $this->plugin->settings->get_option( 'ip_intelligence_enable_ultraguard_network', true ) ) {
             $summary['ultraguard_network'] = $this->sync_ultraguard_network();
         }
 
-        $summary['total'] = $summary['cloud_reputation'] + $summary['spamhaus'] + $summary['ultraguard_network'];
+        $summary['total'] = $summary['cloud_reputation'] + $summary['ultraguard_network'];
         update_option( 'ip_intelligence_last_sync', $summary['synced_at'], false );
         update_option( 'ip_intelligence_last_sync_summary', $summary, false );
 
@@ -84,61 +79,6 @@ class FeedSyncEngine extends BaseController {
                 'country_code'    => '',
                 'is_active'       => 1,
                 'expires_at'      => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ),
-                'last_seen_at'    => current_time( 'mysql', true ),
-                'reports_count'   => 1,
-            ] ) ) {
-                $count++;
-            }
-        }
-
-        return $count;
-    }
-
-    public function sync_spamhaus_zen(): int {
-        $response = SecureRemoteTransport::request( 'GET', 'https://www.spamhaus.org/drop/drop.txt', [
-            'timeout'   => 20,
-            'sslverify' => true,
-        ] );
-
-        if ( is_wp_error( $response ) ) {
-            return 0;
-        }
-
-        $code = (int) wp_remote_retrieve_response_code( $response );
-        if ( $code < 200 || $code >= 300 ) {
-            return 0;
-        }
-
-        $body  = (string) wp_remote_retrieve_body( $response );
-        $lines = preg_split( '/\r\n|\r|\n/', $body );
-
-        $count = 0;
-        foreach ( (array) $lines as $line ) {
-            $line = trim( (string) $line );
-            if ( '' === $line || '#' === $line[0] || ';' === $line[0] ) {
-                continue;
-            }
-
-            $parts = preg_split( '/\s*;\s*/', $line );
-            $cidr  = sanitize_text_field( (string) ( $parts[0] ?? '' ) );
-            if ( '' === $cidr ) {
-                continue;
-            }
-
-            $ip_type = str_contains( $cidr, ':' ) ? 'ipv6' : 'ipv4';
-            if ( str_contains( $cidr, '/' ) ) {
-                $ip_type = 'cidr';
-            }
-
-            if ( $this->upsert_feed_record( [
-                'ip_address'      => $cidr,
-                'ip_type'         => $ip_type,
-                'threat_category' => 'spam',
-                'confidence'      => 95,
-                'source'          => 'spamhaus',
-                'country_code'    => '',
-                'is_active'       => 1,
-                'expires_at'      => gmdate( 'Y-m-d H:i:s', time() + 7 * DAY_IN_SECONDS ),
                 'last_seen_at'    => current_time( 'mysql', true ),
                 'reports_count'   => 1,
             ] ) ) {

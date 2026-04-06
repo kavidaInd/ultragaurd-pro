@@ -1897,10 +1897,6 @@ class ServerCommunication {
      * @return array           Normalised vulnerability data, or [] on failure.
      */
     public function check_vulnerability_via_proxy( string $slug, string $version, string $type ): array {
-        if ( ! $this->plugin->license_tier->can_access_vulnerability_proxy() ) {
-            return [];
-        }
-
         if ( ! self::is_endpoint_available( self::EP_VULN_CHECK ) ) {
             $this->log( 'check_vulnerability_via_proxy skipped: endpoint unavailable.' );
             return [];

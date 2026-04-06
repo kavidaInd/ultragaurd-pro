@@ -27,6 +27,7 @@ class ComplianceReportsDashboard extends BasePage {
         $reports = $table && method_exists( $table, 'get_recent' ) ? $table->get_recent( 25 ) : [];
         $sections = $engine->get_available_sections();
         $stats    = $this->build_stats( $reports );
+        $is_paid  = $this->plugin->license_tier->has_paid_plan();
 
         return [
             'type'      => 'page',
@@ -59,6 +60,12 @@ class ComplianceReportsDashboard extends BasePage {
                         [ 'span' => 3, 'component' => [ 'type' => 'stat-card', 'title' => __( 'Available Sections', 'ultraguard-security-suite' ), 'value' => count( $sections ), 'format' => 'number', 'icon' => 'dashicons-list-view', 'class' => 'secondary' ] ],
                     ],
                 ],
+                ! $is_paid ? [
+                    'type'       => 'alert-box',
+                    'alert_type' => 'warning',
+                    'title'      => __( '⚠️ Data Delay Notice', 'ultraguard-security-suite' ),
+                    'message'    => __( 'Your site is on the Free plan. Threat intelligence feeds (malware signatures, firewall rules, IP blacklists) are delayed by 24-72 hours. Reports generated from local data may not reflect the latest security status. Upgrade to Cloud plan for real-time threat intelligence and up-to-date compliance reports.', 'ultraguard-security-suite' ),
+                ] : null,
                 [
                     'type'    => 'grid',
                     'columns' => 12,

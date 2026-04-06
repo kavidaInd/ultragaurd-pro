@@ -6,8 +6,11 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\AbstractModule;
+use UltraguardPro\modules\core\traits\SseChannelRegistration;
 
 class IpIntelligenceModule extends AbstractModule {
+
+    use SseChannelRegistration;
 
     public function __construct( Plugin $plugin ) {
         parent::__construct( $plugin );
@@ -60,8 +63,46 @@ class IpIntelligenceModule extends AbstractModule {
         add_action( 'ultraguard_pro/firewall/ip_blocked', [ $this, 'learn_from_block' ], 10, 3 );
         ( new IpIntelligenceNotifications( $this->plugin ) )->register();
         delete_option( 'ip_intelligence_abuseipdb_api_key' );
+        add_action( 'ultraguard_pro_register_sse_channels', [ $this, 'register_sse_channels' ] );
 
         do_action( 'ultraguard_pro/ip_intelligence/booted', $this );
+    }
+
+    /**
+     * Register SSE channels for real-time IP intelligence updates.
+     * Called via 'ultraguard_pro_register_sse_channels' hook.
+     */
+    public function register_sse_channels(): void {
+        $this->register_sse_channel( 'ip_intel_status', function() {
+            $cache_table = $this->get_table( 'ip_reputation_cache' );
+            $feed_table = $this->get_table( 'threat_feed' );
+
+            $stats = [
+                'is_enabled'    => (bool) $this->option( 'ip_intelligence_enabled', true ),
+                'cached_ips'    => 0,
+                'threat_ips'    => 0,
+                'high_threat'   => 0,
+                'last_sync'     => '',
+            ];
+
+            if ( $cache_table ) {
+                $stats['cached_ips'] = (int) $cache_table->count();
+                $stats['high_threat'] = (int) $cache_table->count( [
+                    'abuse_score >=' => (int) $this->option( 'ip_intelligence_abuse_score_threshold', 75 ),
+                ] );
+            }
+
+            if ( $feed_table ) {
+                $stats['threat_ips'] = (int) $feed_table->count( [ 'is_active' => 1 ] );
+            }
+
+            $last_sync = get_transient( 'ultraguard_ip_intel_last_sync' );
+            if ( $last_sync ) {
+                $stats['last_sync'] = $last_sync;
+            }
+
+            return $stats;
+        }, 30 );
     }
 
     public function maybe_check_request_ip(): void {

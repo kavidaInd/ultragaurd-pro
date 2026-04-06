@@ -187,11 +187,18 @@ class FirewallLogs extends BasePage {
     }
 
     private function threat_badge( string $level ): string {
-        return match ( strtolower( $level ) ) {
-            'critical', 'high' => 'danger',
-            'medium'           => 'warning',
-            'low', 'none'      => 'secondary',
-            default            => 'info',
-        };
+        $level = strtolower( $level );
+        switch ( $level ) {
+            case 'critical':
+            case 'high':
+                return 'danger';
+            case 'medium':
+                return 'warning';
+            case 'low':
+            case 'none':
+                return 'secondary';
+            default:
+                return 'info';
+        }
     }
 }

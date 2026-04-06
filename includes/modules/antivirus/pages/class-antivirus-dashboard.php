@@ -6,8 +6,6 @@
 namespace UltraguardPro\modules\antivirus\pages;
 use UltraguardPro\Plugin;
 use UltraguardPro\modules\core\BasePage;
-use UltraguardPro\support\UpgradeManager;
-use UltraguardPro\support\LicenseInfo;
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class AntivirusDashboard extends BasePage {
@@ -71,20 +69,6 @@ class AntivirusDashboard extends BasePage {
             ? sprintf( _n( '%d threat', '%d threats', $threats, 'ultraguard-security-suite' ), $threats )
             : __( 'Clean', 'ultraguard-security-suite' );
 
-        $is_pro = \UltraguardPro\support\LicenseInfo::instance()->isPro();
-
-        // Free plan keeps all local scanning available and only nudges toward
-        // cloud-backed automation and verification services.
-        $free_scan_hint = [];
-        if ( ! $is_pro ) {
-            $free_scan_hint = [
-                'type'       => 'alert-box',
-                'alert_type' => 'info',
-                'title'      => __( 'Manual Scans Are Fully Available', 'ultraguard-security-suite' ),
-                'message'    => __( 'Run local quick or full scans whenever you need to. UltraGuard Cloud plans add scheduled scanning and cloud verification for suspicious files.', 'ultraguard-security-suite' ),
-            ];
-        }
-
         $scheme = [
             'type'      => 'page',
             'id'        => 'ultraguard-antivirus-dashboard',
@@ -102,10 +86,6 @@ class AntivirusDashboard extends BasePage {
                 ],
             ],
             'data' => array_values( array_filter( [
-                // Pro upsell card for free users (shows scheduled scanning benefit)
-                $is_pro ? [] : $this->pro_upsell_card( 'scheduled_av_scan' ),
-
-                $free_scan_hint ?: [],
                 $is_running ? [
                     'type'       => 'alert-box',
                     'alert_type' => 'info',
@@ -385,9 +365,17 @@ class AntivirusDashboard extends BasePage {
             return [ [ 'type' => 'paragraph', 'content' => __( '✓ No threats found. Your site appears clean.', 'ultraguard-security-suite' ) ] ];
         }
         $rows = array_map( function( $r ) use ( $nonce ) {
-            $level_class = match ( $r['threat_level'] ?? 'medium' ) {
-                'critical' => 'danger', 'high' => 'warning', default => 'info'
-            };
+            $threat_level = $r['threat_level'] ?? 'medium';
+            switch ( $threat_level ) {
+                case 'critical':
+                    $level_class = 'danger';
+                    break;
+                case 'high':
+                    $level_class = 'warning';
+                    break;
+                default:
+                    $level_class = 'info';
+            }
             return [
                 'file'    => basename( $r['file_path'] ),
                 'path'    => $r['file_path'],

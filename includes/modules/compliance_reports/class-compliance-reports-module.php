@@ -141,21 +141,21 @@ class ComplianceReportsModule extends AbstractModule {
         $report_title  = esc_html( (string) ( $report['report_title'] ?? 'Compliance Report' ) );
         $dashboard_url = esc_url( admin_url( 'admin.php?page=ultraguard-security-suite-dashboard&ug_page=compliance-reports' ) );
 
-        $toolbar = '<div id="ug-print-toolbar" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:linear-gradient(135deg,#1e3a8a,#1e40af);color:#e2e8f0;padding:10px 24px;display:flex;align-items:center;gap:12px;font-family:system-ui,sans-serif;font-size:14px;box-shadow:0 2px 12px rgba(0,0,0,.4);">'
+        $toolbar = '<link rel="stylesheet" href="' . esc_url( plugins_url( 'assets/css/compliance-print.css', ULTRAGUARD_PRO_PLUGIN_FILE ) ) . '">'
+            . '<script src="' . esc_url( plugins_url( 'assets/js/compliance-print.js', ULTRAGUARD_PRO_PLUGIN_FILE ) ) . '"></script>'
+            . '<div id="ug-print-toolbar" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:linear-gradient(135deg,#1e3a8a,#1e40af);color:#e2e8f0;padding:10px 24px;display:flex;align-items:center;gap:12px;font-family:system-ui,sans-serif;font-size:14px;box-shadow:0 2px 12px rgba(0,0,0,.4);height:54px;box-sizing:border-box;">'
             . '<span style="flex:1;font-weight:700;color:#93c5fd;">&#128737; <strong>UltraGuard Security Suite</strong> &mdash; ' . $report_title . '</span>'
             . '<button onclick="window.print()" style="background:#3b82f6;color:#fff;border:none;border-radius:6px;padding:8px 18px;font-size:13px;font-weight:700;cursor:pointer;">&#128424; Print / Save as PDF</button>'
             . '<button onclick="window.close()" style="background:transparent;color:#94a3b8;border:1px solid #334155;border-radius:6px;padding:8px 14px;font-size:13px;cursor:pointer;">&times; Close</button>'
             . '<a href="' . $dashboard_url . '" style="color:#93c5fd;font-size:12px;text-decoration:none;padding:8px 10px;border-radius:6px;border:1px solid #3b82f6;">&larr; Compliance Reports</a>'
             . '</div>'
-            . '<div style="height:54px;"></div>'
-            . '<link rel="stylesheet" href="' . esc_url( plugins_url( 'assets/css/compliance-print.css', ULTRAGUARD_PRO_PLUGIN_FILE ) ) . '">'
-            . '<script src="' . esc_url( plugins_url( 'assets/js/compliance-print.js', ULTRAGUARD_PRO_PLUGIN_FILE ) ) . '"></script>';
+            . '<style>body{margin:0;padding-top:54px !important;} @media print{#ug-print-toolbar{display:none !important;}body{padding-top:0 !important;}}</style>';
 
-        // Inject toolbar before </body>; append if tag is missing
-        if ( false !== stripos( $html_content, '</body>' ) ) {
-            $html_content = str_ireplace( '</body>', $toolbar . '</body>', $html_content );
+        // Inject toolbar at the beginning of <body> or after <html>
+        if ( false !== stripos( $html_content, '<body' ) ) {
+            $html_content = preg_replace( '/(<body[^>]*>)/i', '$1' . $toolbar, $html_content, 1 );
         } else {
-            $html_content .= $toolbar;
+            $html_content = $toolbar . $html_content;
         }
 
         nocache_headers();

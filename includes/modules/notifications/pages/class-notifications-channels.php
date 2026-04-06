@@ -198,12 +198,7 @@ class NotificationsChannels extends BasePage {
                 'name'            => esc_html( $r['name'] ?? '' ),
                 'type'            => [
                     'content' => ucfirst( str_replace( '_', ' ', $ch_type ) ),
-                    'class'   => match ( $ch_type ) {
-                        'slack'        => 'warning',
-                        'webhook'      => 'info',
-                        'admin_notice' => 'secondary',
-                        default        => 'info',
-                    },
+                    'class'   => $this->get_channel_type_class( $ch_type ),
                 ],
                 'address'     => esc_html( substr( $r['address'] ?? '', 0, 50 ) . ( strlen( $r['address'] ?? '' ) > 50 ? '…' : '' ) ),
                 'last_tested' => $r['last_tested_at']
@@ -229,6 +224,19 @@ class NotificationsChannels extends BasePage {
             ];
         }
         return $data;
+    }
+
+    private function get_channel_type_class( string $ch_type ): string {
+        switch ( $ch_type ) {
+            case 'slack':
+                return 'warning';
+            case 'webhook':
+                return 'info';
+            case 'admin_notice':
+                return 'secondary';
+            default:
+                return 'info';
+        }
     }
 }
 

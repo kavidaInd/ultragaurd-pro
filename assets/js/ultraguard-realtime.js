@@ -94,7 +94,7 @@
                 $(document).trigger('ultraguard:scan:completed', [d]);
             }
         },
-        file_scanner_status: function (d) {
+        filechecker_scanner_status: function (d) {
             _sb('[data-rt="file-scanner-status"]', d.status, d.status_label);
             _tx('[data-rt="file-scanner-files-checked"]', _f(d.files_checked));
             _tx('[data-rt="file-scanner-changes"]',       _f(d.changes_detected));
@@ -134,7 +134,7 @@
             _cl('[data-rt="htaccess-integrity-icon"]', 'ug-ok',   !!d.integrity_ok);
             _cl('[data-rt="htaccess-integrity-icon"]', 'ug-warn', !d.integrity_ok);
         },
-        login_status: function (d) {
+        login_limiter_login_status: function (d) {
             _tx('[data-rt="login-attempts-today"]', _f(d.attempts_today));
             _tx('[data-rt="login-locked-now"]',     _f(d.locked_now));
             _tx('[data-rt="login-blocked-ips"]',    _f(d.blocked_ips));
@@ -143,7 +143,7 @@
             if (d.recent_attempts && d.recent_attempts.length)
                 _lt('[data-rt="login-attempts-table"]', d.recent_attempts, ['time_human','username','ip','status']);
         },
-        firewall_status: function (d) {
+        firewall_firewall_status: function (d) {
             _sb('[data-rt="firewall-status"]', d.status, d.status_label);
             _tx('[data-rt="firewall-blocked-today"]', _f(d.blocked_today));
             _tx('[data-rt="firewall-blocked-total"]', _f(d.blocked_total));
@@ -152,7 +152,7 @@
             if (d.recent_blocks && d.recent_blocks.length)
                 _lt('[data-rt="firewall-blocks-table"]', d.recent_blocks, ['time_human','ip','rule','action']);
         },
-        security_score: function (d) {
+        dashboard_security_score: function (d) {
             _tx('[data-rt="security-score-value"]', d.score);
             _tx('[data-rt="security-score-label"]', d.label);
             var $a = $('[data-rt="security-score-arc"]');
@@ -164,7 +164,7 @@
             _sb('[data-rt="dashboard-status-badge"]', d.level, d.status_text);
         },
         // ── Vulnerability Scanner ─────────────────────────────────────────────
-        vuln_scan_status: function (d) {
+        vulnerability_scan_status: function (d) {
             var running = d.status === 'running' || d.status === 'queued';
             var pct     = parseFloat(d.progress) || 0;
             var phase   = d.phase || '';
@@ -229,7 +229,7 @@
         },
 
         // ── Database Scanner ──────────────────────────────────────────────────
-        db_scan_status: function (d) {
+        database_scanner_scan_status: function (d) {
             var running = d.status === 'running' || d.status === 'queued';
             var pct     = parseFloat(d.progress) || 0;
             var phase   = d.phase || '';
@@ -327,7 +327,7 @@
             }
         },
 
-        threat_feed: function (d) {
+        dashboard_threat_feed: function (d) {
             _tx('[data-rt="threats-blocked-count"]',  _f(d.threats_blocked));
             _tx('[data-rt="threats-detected-count"]', _f(d.threats_detected));
             if (d.feed && d.feed.length) {
@@ -462,16 +462,19 @@
 
     /* --- Fallback polling --- */
     var _fbActions = {
-        antivirus_status      : 'ultraguard_rt_antivirus_status',
-        file_scanner_status   : 'ultraguard_rt_file_scanner_status',
-        htaccess_status       : 'ultraguard_rt_htaccess_status',
-        login_status          : 'ultraguard_rt_login_status',
-        firewall_status       : 'ultraguard_rt_firewall_status',
-        security_score        : 'ultraguard_rt_security_score',
-        threat_feed           : 'ultraguard_rt_threat_feed',
-        filechecker_progress  : 'ultraguard_rt_filechecker_progress',
-        db_scan_status        : 'ultraguard_rt_db_scan_status',
-        vuln_scan_status      : 'ultraguard_rt_vuln_scan_status'
+        antivirus_status               : 'ultraguard_rt_antivirus_status',
+        filechecker_scanner_status    : 'ultraguard_rt_filechecker_scanner_status',
+        htaccess_status               : 'ultraguard_rt_htaccess_status',
+        login_limiter_login_status    : 'ultraguard_rt_login_limiter_login_status',
+        firewall_firewall_status      : 'ultraguard_rt_firewall_firewall_status',
+        dashboard_security_score      : 'ultraguard_rt_dashboard_security_score',
+        dashboard_threat_feed         : 'ultraguard_rt_dashboard_threat_feed',
+        filechecker_progress          : 'ultraguard_rt_filechecker_progress',
+        database_scanner_scan_status  : 'ultraguard_rt_database_scanner_scan_status',
+        vulnerability_scan_status     : 'ultraguard_rt_vulnerability_scan_status',
+        uptime_monitor_uptime_status  : 'ultraguard_rt_uptime_monitor_uptime_status',
+        traffic_monitor_traffic_stats : 'ultraguard_rt_traffic_monitor_traffic_stats',
+        ip_intelligence_ip_intel_status: 'ultraguard_rt_ip_intelligence_ip_intel_status'
     };
     function _startFb(ch) {
         if (_fbTimers[ch]) return;
@@ -535,6 +538,52 @@
 
     $(document).ready(function () {
         if (_subs.size > 0) window.UltraGuardRealtime.start();
+
+        // Auto-subscribe based on data-rt attributes found on page
+        var dataRtElements = document.querySelectorAll('[data-rt]');
+        if (dataRtElements.length > 0) {
+            var channelMap = {
+                // Antivirus
+                'antivirus-status': 'antivirus_status',
+                // FileChecker
+                'file-scanner-status': 'filechecker_scanner_status',
+                'filechecker-progress': 'filechecker_progress',
+                'fc-progress': 'filechecker_progress',
+                // Security Headers
+                'htaccess-status': 'htaccess_status',
+                // Login Limiter
+                'login-status': 'login_limiter_login_status',
+                'login-attempts-today': 'login_limiter_login_status',
+                // Firewall
+                'firewall-status': 'firewall_firewall_status',
+                'firewall-blocked-today': 'firewall_firewall_status',
+                // Dashboard
+                'security-score-value': 'dashboard_security_score',
+                'security-score-arc': 'dashboard_security_score',
+                'threat-feed-list': 'dashboard_threat_feed',
+                // Vulnerability Scanner
+                'vuln-progress-bar': 'vulnerability_scan_status',
+                'vuln-stop-btn': 'vulnerability_scan_status',
+                'vuln-scan-btn': 'vulnerability_scan_status',
+                // Database Scanner
+                'db-progress-bar': 'database_scanner_scan_status',
+                'db-stop-btn': 'database_scanner_scan_status',
+                'db-scan-btn': 'database_scanner_scan_status',
+                // Uptime Monitor
+                'uptime-status': 'uptime_monitor_uptime_status',
+                // Traffic Monitor
+                'traffic-stats': 'traffic_monitor_traffic_stats',
+                // IP Intelligence
+                'ip-intel-status': 'ip_intelligence_ip_intel_status'
+            };
+
+            dataRtElements.forEach(function (el) {
+                var rtAttr = el.getAttribute('data-rt');
+                if (rtAttr && channelMap[rtAttr]) {
+                    window.UltraGuardRealtime.subscribe(channelMap[rtAttr]);
+                }
+            });
+        }
 
         // When a scan is triggered (button click or external event),
         // ensure antivirus_status is subscribed and force an immediate refresh
