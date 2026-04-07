@@ -63,6 +63,11 @@ class ServerCommunication {
     public const EP_PULL_HTACCESS    = '/intelligence/htaccess-rules';
     public const EP_PULL_MANIFEST    = '/intelligence/manifest';
 
+    // Pull endpoints — additional intelligence
+    public const EP_PULL_ATTACK_PATTERNS = '/intelligence/attack-patterns';
+    public const EP_PULL_COUNTRY_CODES   = '/intelligence/country-codes';
+    public const EP_PULL_WOO_SKIMMER    = '/intelligence/woo-skimmer';
+
     // Pull endpoints — new (Pro / tiered)
     public const EP_PULL_DB_PATTERNS        = '/intelligence/db-patterns';
     public const EP_PULL_CLOUD_SCAN_HASHES  = '/intelligence/scan-hashes';
@@ -78,6 +83,8 @@ class ServerCommunication {
 
     // Reputation proxy (Pro only)
     public const EP_REPUTATION_CHECK = '/reputation/check';
+    public const EP_DOMAIN_REPUTATION = '/domain/reputation';
+    public const EP_DOMAIN_REPUTATION_HISTORY = '/domain/reputation/history';
 
     // Vulnerability proxy (Pro only)
     public const EP_VULN_CHECK = '/vulnerability/check';
@@ -91,10 +98,12 @@ class ServerCommunication {
     public const EP_COMPLIANCE_STATUS   = '/reports/status';
     public const EP_COMPLIANCE_DOWNLOAD = '/reports/download';
 
-    // Agency dashboard endpoints (server-side stubs — implement later)
+    // Agency dashboard endpoints
     public const EP_AGENCY_SITES_REGISTER = '/agency/sites/register';
     public const EP_AGENCY_SITES_LIST     = '/agency/sites/list';
     public const EP_AGENCY_SITE_DETAIL    = '/agency/sites/{site_id}';
+    public const EP_AGENCY_SITE_DEREGISTER = '/agency/sites/{site_id}/deregister';
+    public const EP_AGENCY_SITE_REVOKE    = '/agency/sites/{site_id}/revoke';
     public const EP_AGENCY_ALERTS_STREAM  = '/agency/alerts/stream';
     public const EP_AGENCY_REPORT_RENDER  = '/agency/reports/render';
     public const EP_AGENCY_BULK_ACTION    = '/agency/actions/bulk';
@@ -163,6 +172,18 @@ class ServerCommunication {
             'default_free' => 'weekly',
             'offset'       => 300,
         ],
+        'attack_patterns' => [
+            'hook'         => 'ultraguard_si_pull_attack_patterns',
+            'default_pro'  => 'daily',
+            'default_free' => 'weekly',
+            'offset'       => 330,
+        ],
+        'country_codes' => [
+            'hook'         => 'ultraguard_si_pull_country_codes',
+            'default_pro'  => 'weekly',
+            'default_free' => 'weekly',
+            'offset'       => 340,
+        ],
         'db_patterns' => [
             'hook'         => 'ultraguard_si_pull_db_patterns',
             'default_pro'  => 'daily',
@@ -174,6 +195,12 @@ class ServerCommunication {
             'default_pro'  => 'hourly',
             'default_free' => 'never',   // Pro-only cloud resource
             'offset'       => 420,
+        ],
+        'woo_skimmer' => [
+            'hook'         => 'ultraguard_si_pull_woo_skimmer',
+            'default_pro'  => 'daily',
+            'default_free' => 'weekly',
+            'offset'       => 450,
         ],
     ];
 
@@ -217,6 +244,9 @@ class ServerCommunication {
         add_action( 'ultraguard_si_pull_htaccess',           [ $this, 'pull_htaccess'           ] );
         add_action( 'ultraguard_si_pull_db_patterns',        [ $this, 'pull_db_patterns'        ] );
         add_action( 'ultraguard_si_pull_cloud_scan_hashes',  [ $this, 'pull_cloud_scan_hashes'  ] );
+        add_action( 'ultraguard_si_pull_attack_patterns',    [ $this, 'pull_attack_patterns'    ] );
+        add_action( 'ultraguard_si_pull_country_codes',      [ $this, 'pull_country_codes'      ] );
+        add_action( 'ultraguard_si_pull_woo_skimmer',        [ $this, 'pull_woo_skimmer'        ] );
 
         // ── PULL: schedule cron events if not already registered ──────────────
         add_action( 'wp_loaded', [ $this, 'maybe_schedule_crons' ] );
@@ -1165,6 +1195,177 @@ class ServerCommunication {
     }
 
     // =========================================================================
+    // ATTACK PATTERNS (Pro/Free)
+    // =========================================================================
+
+    /**
+     * Pull attack patterns from the intelligence feed.
+     */
+    public function pull_attack_patterns(): void {
+        $current_version = get_option( self::OPT_SYNC_PREFIX . 'attack_patterns_version', '0' );
+
+        $response = $this->blocking_get( self::EP_PULL_ATTACK_PATTERNS, [
+            'current_version' => $current_version,
+        ] );
+
+        if ( ! $response['success'] ) {
+            $this->log( 'pull_attack_patterns failed: ' . ( $response['message'] ?? 'unknown' ) );
+            return;
+        }
+        if ( ! empty( $response['up_to_date'] ) ) { return; }
+        if ( ! $this->is_update_available( $response['released_at'] ?? '' ) ) {
+            $this->log( 'pull_attack_patterns: update not yet available for free tier.' );
+            return;
+        }
+
+        $patterns = $response['patterns'] ?? [];
+        if ( empty( $patterns ) ) { return; }
+
+        update_option( 'ultraguard_cloud_attack_patterns', $patterns, false );
+        update_option( self::OPT_SYNC_PREFIX . 'attack_patterns_version', sanitize_text_field( $response['version'] ?? $current_version ), false );
+
+        do_action( 'ultraguard_si/attack_patterns_updated', count( $patterns ) );
+        do_action( 'ultraguard_si/pull_complete', 'attack_patterns', sanitize_text_field( (string) ( $response['released_at'] ?? current_time( 'mysql', true ) ) ), LicenseTierService::instance()->is_pro() );
+        $this->log( sprintf( 'pull_attack_patterns: stored %d patterns (v%s).', count( $patterns ), $response['version'] ?? '?' ) );
+    }
+
+    // =========================================================================
+    // COUNTRY CODES (Pro/Free)
+    // =========================================================================
+
+    /**
+     * Pull country codes from the intelligence feed.
+     */
+    public function pull_country_codes(): void {
+        $current_version = get_option( self::OPT_SYNC_PREFIX . 'country_codes_version', '0' );
+
+        $response = $this->blocking_get( self::EP_PULL_COUNTRY_CODES, [
+            'current_version' => $current_version,
+        ] );
+
+        if ( ! $response['success'] ) {
+            $this->log( 'pull_country_codes failed: ' . ( $response['message'] ?? 'unknown' ) );
+            return;
+        }
+        if ( ! empty( $response['up_to_date'] ) ) { return; }
+        if ( ! $this->is_update_available( $response['released_at'] ?? '' ) ) {
+            $this->log( 'pull_country_codes: update not yet available for free tier.' );
+            return;
+        }
+
+        $countries = $response['countries'] ?? [];
+        if ( empty( $countries ) ) { return; }
+
+        update_option( 'ultraguard_cloud_country_codes', $countries, false );
+        update_option( self::OPT_SYNC_PREFIX . 'country_codes_version', sanitize_text_field( $response['version'] ?? $current_version ), false );
+
+        do_action( 'ultraguard_si/country_codes_updated', count( $countries ) );
+        do_action( 'ultraguard_si/pull_complete', 'country_codes', sanitize_text_field( (string) ( $response['released_at'] ?? current_time( 'mysql', true ) ) ), LicenseTierService::instance()->is_pro() );
+        $this->log( sprintf( 'pull_country_codes: stored %d countries (v%s).', count( $countries ), $response['version'] ?? '?' ) );
+    }
+
+    // =========================================================================
+    // WOO SKIMMER PATTERNS (Pro/Free)
+    // =========================================================================
+
+    /**
+     * Pull WooCommerce skimmer patterns from the intelligence feed.
+     */
+    public function pull_woo_skimmer(): void {
+        $current_version = get_option( self::OPT_SYNC_PREFIX . 'woo_skimmer_version', '0' );
+
+        $response = $this->blocking_get( self::EP_PULL_WOO_SKIMMER, [
+            'current_version' => $current_version,
+        ] );
+
+        if ( ! $response['success'] ) {
+            $this->log( 'pull_woo_skimmer failed: ' . ( $response['message'] ?? 'unknown' ) );
+            return;
+        }
+        if ( ! empty( $response['up_to_date'] ) ) { return; }
+        if ( ! $this->is_update_available( $response['released_at'] ?? '' ) ) {
+            $this->log( 'pull_woo_skimmer: update not yet available for free tier.' );
+            return;
+        }
+
+        $patterns = $response['patterns'] ?? [];
+        if ( empty( $patterns ) ) { return; }
+
+        update_option( 'ultraguard_cloud_woo_skimmer', $patterns, false );
+        update_option( self::OPT_SYNC_PREFIX . 'woo_skimmer_version', sanitize_text_field( $response['version'] ?? $current_version ), false );
+
+        do_action( 'ultraguard_si/woo_skimmer_updated', count( $patterns ) );
+        do_action( 'ultraguard_si/pull_complete', 'woo_skimmer', sanitize_text_field( (string) ( $response['released_at'] ?? current_time( 'mysql', true ) ) ), LicenseTierService::instance()->is_pro() );
+        $this->log( sprintf( 'pull_woo_skimmer: stored %d skimmer patterns (v%s).', count( $patterns ), $response['version'] ?? '?' ) );
+    }
+
+    // =========================================================================
+    // INTELLIGENCE MANIFEST (Pro/Free)
+    // =========================================================================
+
+    /**
+     * Pull the intelligence manifest containing feed metadata.
+     * Used to determine which feeds are available and their current versions.
+     *
+     * @return array Manifest data or empty array on failure.
+     */
+    public function pull_manifest(): array {
+        $response = $this->blocking_get( self::EP_PULL_MANIFEST, [] );
+
+        if ( ! $response['success'] ) {
+            $this->log( 'pull_manifest failed: ' . ( $response['message'] ?? 'unknown' ) );
+            return [];
+        }
+
+        $manifest = $response['feeds'] ?? [];
+        if ( empty( $manifest ) ) {
+            return [];
+        }
+
+        update_option( 'ultraguard_cloud_manifest', $manifest, false );
+
+        do_action( 'ultraguard_si/manifest_updated', $manifest );
+        $this->log( 'pull_manifest: updated feed manifest.' );
+
+        return $manifest;
+    }
+
+    // =========================================================================
+    // DASHBOARD CONFIG (Pro)
+    // =========================================================================
+
+    /**
+     * Fetch dashboard configuration from the server.
+     * Returns feed configuration and settings for the dashboard.
+     *
+     * @return array Dashboard config or empty array on failure.
+     */
+    public function fetch_dashboard_config(): array {
+        if ( ! $this->plugin->license_tier->has_paid_plan() ) {
+            return [];
+        }
+
+        $response = $this->blocking_get( self::EP_DASHBOARD_CONFIG, [] );
+
+        if ( ! $response['success'] ) {
+            $this->log( 'fetch_dashboard_config failed: ' . ( $response['message'] ?? 'unknown' ) );
+            return [];
+        }
+
+        $config = $response['feeds'] ?? [];
+        if ( empty( $config ) ) {
+            return [];
+        }
+
+        update_option( 'ultraguard_cloud_dashboard_config', $config, false );
+
+        do_action( 'ultraguard_si/dashboard_config_updated', $config );
+        $this->log( 'fetch_dashboard_config: updated dashboard configuration.' );
+
+        return $config;
+    }
+
+    // =========================================================================
     // CRON SCHEDULING
     // =========================================================================
 
@@ -1884,6 +2085,111 @@ class ServerCommunication {
         }
 
         $this->log( 'check_reputation_via_proxy: all endpoints failed, returning empty for local fallback.' );
+        return [];
+    }
+
+    /**
+     * Check domain reputation via the UltraGuard server proxy.
+     * Falls back silently on network error.
+     *
+     * @param  string $domain Domain to check.
+     * @return array          Domain reputation data, or [] on failure.
+     */
+    public function check_domain_reputation( string $domain ): array {
+        if ( ! $this->plugin->license_tier->can_access_reputation_proxy() ) {
+            return [];
+        }
+
+        if ( ! self::is_endpoint_available( self::EP_DOMAIN_REPUTATION ) ) {
+            $this->log( 'check_domain_reputation skipped: endpoint unavailable.' );
+            return [];
+        }
+
+        $payload = [
+            'domain'   => sanitize_text_field( $domain ),
+            'site_url' => home_url(),
+        ];
+
+        $transport_key = $this->get_transport_license_key();
+
+        foreach ( self::endpointUrlCandidates( self::EP_DOMAIN_REPUTATION ) as $url ) {
+            $result = SecureRemoteTransport::signed_request_json(
+                'POST',
+                $url,
+                self::EP_DOMAIN_REPUTATION,
+                $payload,
+                $transport_key,
+                home_url(),
+                'UltraGuardPro/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0' ),
+                [
+                    'blocking'  => true,
+                    'timeout'   => 15,
+                    'sslverify' => self::shouldVerifySslForUrl( $url ),
+                ],
+                $this->require_signed_responses(),
+                $this->get_transport_identity_key()
+            );
+
+            if ( empty( $result['success'] ) ) { continue; }
+
+            $body = is_array( $result['body'] ?? null ) ? $result['body'] : [];
+            return $body;
+        }
+
+        $this->log( 'check_domain_reputation: all endpoints failed, returning empty.' );
+        return [];
+    }
+
+    /**
+     * Get domain reputation history from the server.
+     *
+     * @param  string $domain Domain to get history for.
+     * @param  int    $limit  Maximum number of history entries.
+     * @return array          History data, or [] on failure.
+     */
+    public function get_domain_reputation_history( string $domain, int $limit = 30 ): array {
+        if ( ! $this->plugin->license_tier->can_access_reputation_proxy() ) {
+            return [];
+        }
+
+        if ( ! self::is_endpoint_available( self::EP_DOMAIN_REPUTATION_HISTORY ) ) {
+            $this->log( 'get_domain_reputation_history skipped: endpoint unavailable.' );
+            return [];
+        }
+
+        $payload = [
+            'domain'   => sanitize_text_field( $domain ),
+            'limit'    => absint( $limit ),
+            'site_url' => home_url(),
+        ];
+
+        $transport_key = $this->get_transport_license_key();
+
+        foreach ( self::endpointUrlCandidates( self::EP_DOMAIN_REPUTATION_HISTORY ) as $url ) {
+            $result = SecureRemoteTransport::signed_request_json(
+                'GET',
+                $url,
+                self::EP_DOMAIN_REPUTATION_HISTORY,
+                $payload,
+                $transport_key,
+                home_url(),
+                'UltraGuardPro/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0' ),
+                [
+                    'blocking'  => true,
+                    'timeout'   => 15,
+                    'sslverify' => self::shouldVerifySslForUrl( $url ),
+                ],
+                $this->require_signed_responses(),
+                $this->get_transport_identity_key()
+            );
+
+            if ( empty( $result['success'] ) ) { continue; }
+
+            $body = is_array( $result['body'] ?? null ) ? $result['body'] : [];
+            return $body;
+        }
+
+        $this->log( 'get_domain_reputation_history: all endpoints failed, returning empty.' );
         return [];
     }
 

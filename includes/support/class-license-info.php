@@ -340,12 +340,10 @@ final class LicenseInfo {
     const ENDPOINT_IP_CHECK = '/ip/check';
     const ENDPOINT_IP_CHECK_BULK = '/ip/check-bulk';
     const ENDPOINT_IP_REPORT = '/ip/report';
-    const ENDPOINT_BLACKLIST = '/ip/blacklist';
     const ENDPOINT_WHITELIST = '/ip/whitelist';
     const ENDPOINT_BLACKLIST_SYNC = '/ip/blacklist/sync';
 
     /** Firewall endpoints */
-    const ENDPOINT_FIREWALL_RULES = '/firewall/rules';
     const ENDPOINT_FIREWALL_UPDATE = '/firewall/update';
     const ENDPOINT_FIREWALL_SYNC = '/firewall/sync';
 
@@ -2701,7 +2699,17 @@ final class LicenseInfo {
         }
 
         if ( ! empty( $license_payload ) ) {
+            if ( ! empty( $license_payload['license_key'] ) ) {
+                update_option( self::OPTION_KEY, $license_payload['license_key'], false );
+                $this->license_key = $license_payload['license_key'];
+            }
             update_option( self::OPTION_DATA, array_merge( $stored, $license_payload ), false );
+            $state_changed = true;
+        }
+
+        if ( isset( $result['license_key'] ) && is_string( $result['license_key'] ) && '' !== $result['license_key'] ) {
+            update_option( self::OPTION_KEY, $result['license_key'], false );
+            $this->license_key = $result['license_key'];
             $state_changed = true;
         }
 
