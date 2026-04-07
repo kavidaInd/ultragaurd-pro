@@ -98,15 +98,8 @@ class ServerCommunication {
     public const EP_COMPLIANCE_STATUS   = '/reports/status';
     public const EP_COMPLIANCE_DOWNLOAD = '/reports/download';
 
-    // Agency dashboard endpoints
+    // Agency dashboard endpoints (client registration only - other endpoints are for server dashboard)
     public const EP_AGENCY_SITES_REGISTER = '/agency/sites/register';
-    public const EP_AGENCY_SITES_LIST     = '/agency/sites/list';
-    public const EP_AGENCY_SITE_DETAIL    = '/agency/sites/{site_id}';
-    public const EP_AGENCY_SITE_DEREGISTER = '/agency/sites/{site_id}/deregister';
-    public const EP_AGENCY_SITE_REVOKE    = '/agency/sites/{site_id}/revoke';
-    public const EP_AGENCY_ALERTS_STREAM  = '/agency/alerts/stream';
-    public const EP_AGENCY_REPORT_RENDER  = '/agency/reports/render';
-    public const EP_AGENCY_BULK_ACTION    = '/agency/actions/bulk';
 
     /** Push queue WP option key. */
     private const PUSH_QUEUE_OPTION  = 'ultraguard_push_queue';
@@ -714,6 +707,11 @@ class ServerCommunication {
         if ( isset( $this->pushed_this_request[ $dedup_key ] ) ) { return; }
         $this->pushed_this_request[ $dedup_key ] = true;
 
+        // Check if IP/signature already locally blacklisted before pushing
+        if ( $this->should_skip_crowd_report( $type, $payload ) ) {
+            return;
+        }
+
         $event = $this->build_event( $type, $payload );
 
         // 1. Fire-and-forget non-blocking push
@@ -721,6 +719,78 @@ class ServerCommunication {
 
         // 2. Also persist to queue for retry / batch processing
         $this->enqueue( $event );
+    }
+
+    /**
+     * Check if event should be skipped for crowd intelligence.
+     * Skip if IP/signature is already locally blacklisted or known malware.
+     *
+     * @param string $type    Event type.
+     * @param array  $payload Event payload.
+     * @return bool True if should skip pushing to server.
+     */
+    private function should_skip_crowd_report( string $type, array $payload ): bool {
+        $db_tables = $this->plugin->modules->get_db_tables();
+        if ( ! $db_tables ) {
+            return false;
+        }
+
+        $skip_for_crowd = [ 'hack_attempt', 'brute_force', 'blocked_ip', 'malicious_ip', 'login_blocked' ];
+        $skip_for_signature = [ 'malware_detected', 'signature_match', 'file_quarantined', 'malware_quarantined' ];
+
+        if ( in_array( $type, $skip_for_crowd, true ) ) {
+            $ip = $payload['ip_address'] ?? $payload['ip'] ?? $payload['blocked_ip'] ?? '';
+            if ( empty( $ip ) ) {
+                return false;
+            }
+
+            // Check local blacklist table
+            $bl_table = $db_tables->get_table( 'ip_blacklist' );
+            if ( $bl_table && method_exists( $bl_table, 'get' ) ) {
+                $entry = $bl_table->get( [ 'ip_address' => $ip, 'is_active' => 1 ] );
+                if ( ! empty( $entry ) ) {
+                    return true;
+                }
+            }
+
+            // Check threat IPs table
+            $threat_t = $db_tables->get_table( 'threat_ips' );
+            if ( $threat_t && method_exists( $threat_t, 'get_by' ) ) {
+                $entries = $threat_t->get_by( [ 'ip_address' => $ip, 'is_active' => 1 ], 1 );
+                if ( ! empty( $entries ) ) {
+                    return true;
+                }
+            }
+        }
+
+        if ( in_array( $type, $skip_for_signature, true ) ) {
+            $file_hash = $payload['file_hash'] ?? $payload['malware_hash'] ?? '';
+            $signature_id = $payload['signature_id'] ?? '';
+
+            if ( ! empty( $file_hash ) ) {
+                // Check if malware hash is already in local signatures
+                $sig_table = $db_tables->get_table( 'signatures' );
+                if ( $sig_table && method_exists( $sig_table, 'get_by' ) ) {
+                    $entries = $sig_table->get_by( [ 'signature_hash' => $file_hash, 'is_active' => 1 ], 1 );
+                    if ( ! empty( $entries ) ) {
+                        return true;
+                    }
+                }
+            }
+
+            if ( ! empty( $signature_id ) ) {
+                // Check if signature is already known locally
+                $sig_table = $db_tables->get_table( 'signatures' );
+                if ( $sig_table && method_exists( $sig_table, 'get_by' ) ) {
+                    $entries = $sig_table->get_by( [ 'signature_id' => $signature_id, 'is_active' => 1 ], 1 );
+                    if ( ! empty( $entries ) ) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -2343,28 +2413,6 @@ class ServerCommunication {
         $this->log( 'push_dashboard_snapshot: snapshot dispatched.' );
     }
 
-    // =========================================================================
-    // AGENCY DASHBOARD  (stubs — implement server-side later)
-    // =========================================================================
-
-    /**
-     * Register this site with the agency dashboard pool.
-     * No-ops when the license is not Agency tier.
-     */
-    public function register_with_agency_dashboard(): void {
-        if ( ! $this->is_agency_license() ) { return; }
-
-        $payload = [
-            'site_url'    => home_url(),
-            'site_name'   => sanitize_text_field( get_bloginfo( 'name' ) ),
-            'license_key' => $this->get_license_key(),
-            'registered_at' => ( new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) ) )->format( 'Y-m-d\TH:i:s\Z' ),
-        ];
-
-        $this->dispatch_nonblocking( self::EP_AGENCY_SITES_REGISTER, $payload );
-        $this->log( 'register_with_agency_dashboard: registration dispatched.' );
-    }
-
     /**
      * Whether the active license is Agency tier.
      *
@@ -2392,5 +2440,27 @@ class ServerCommunication {
         if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
             \UltraguardPro\core\Logger::error( '[UltraGuard SI] ' . $message );
         }
+    }
+
+    // =========================================================================
+    // AGENCY REGISTRATION (Client -> Server)
+    // =========================================================================
+
+    /**
+     * Register this site with the agency dashboard pool.
+     * No-ops when the license is not Agency tier.
+     */
+    public function register_with_agency_dashboard(): void {
+        if ( ! $this->is_agency_license() ) { return; }
+
+        $payload = [
+            'site_url'    => home_url(),
+            'site_name'   => sanitize_text_field( get_bloginfo( 'name' ) ),
+            'license_key' => $this->get_license_key(),
+            'registered_at' => ( new \DateTimeImmutable( 'now', new \DateTimeZone( 'UTC' ) ) )->format( 'Y-m-d\TH:i:s\Z' ),
+        ];
+
+        $this->dispatch_nonblocking( self::EP_AGENCY_SITES_REGISTER, $payload );
+        $this->log( 'register_with_agency_dashboard: registration dispatched.' );
     }
 }

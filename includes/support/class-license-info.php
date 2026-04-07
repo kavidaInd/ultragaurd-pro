@@ -1139,7 +1139,29 @@ final class LicenseInfo {
      * @return bool
      */
     public function isPro(): bool {
-        return (bool) ( $this->getStatus()['is_pro'] ?? false );
+        $status = $this->getStatus();
+        if ( ! empty( $status['site_revoked'] ) ) {
+            return false;
+        }
+        return (bool) ( $status['is_pro'] ?? false );
+    }
+
+    /**
+     * Check if this site has been revoked from an agency license.
+     *
+     * @return bool
+     */
+    public function isSiteRevoked(): bool {
+        return (bool) ( $this->getStatus()['site_revoked'] ?? false );
+    }
+
+    /**
+     * Get the revocation timestamp if site was revoked.
+     *
+     * @return string
+     */
+    public function getRevokedAt(): string {
+        return (string) ( $this->getStatus()['revoked_at'] ?? '' );
     }
 
     /**
@@ -2353,13 +2375,23 @@ final class LicenseInfo {
         }
 
         $result = $this->callApi(
-            self::ENDPOINT_VALIDATE,
+            self::ENDPOINT_STATUS,
             [
                 'license_key' => $this->license_key,
-                'email'       => $this->license_email,
                 'site_url'    => home_url(),
             ]
         );
+
+        if ( empty( $result['success'] ) ) {
+            $result = $this->callApi(
+                self::ENDPOINT_VALIDATE,
+                [
+                    'license_key' => $this->license_key,
+                    'email'       => $this->license_email,
+                    'site_url'    => home_url(),
+                ]
+            );
+        }
 
         if ( empty( $result['success'] ) ) {
             $this->maybeDowngradeToFree( $result, 'status_refresh' );
@@ -2431,6 +2463,8 @@ final class LicenseInfo {
                 'messages'     => is_array( $messages ) ? $messages : [],
                 'free_layout'  => is_array( $data['free_layout'] ?? null ) ? $data['free_layout'] : [],
                 'update_delay' => $is_pro ? 0 : $free_delay_days,
+                'site_revoked' => false,
+                'revoked_at'   => '',
             ];
         }
 
@@ -2487,6 +2521,8 @@ final class LicenseInfo {
             'messages'     => is_array( $messages ) ? $messages : [],
             'free_layout'  => is_array( $data['free_layout'] ?? null ) ? $data['free_layout'] : [],
             'update_delay' => $is_pro ? 0 : max( 0, $free_delay_days ),
+            'site_revoked' => isset( $data['site_revoked'] ) && $data['site_revoked'],
+            'revoked_at'   => $data['revoked_at'] ?? '',
         ];
     }
 
@@ -2677,6 +2713,12 @@ final class LicenseInfo {
         }
         if ( isset( $result['free_layout'] ) && is_array( $result['free_layout'] ) ) {
             $license_payload['free_layout'] = $result['free_layout'];
+        }
+        if ( isset( $result['site_revoked'] ) ) {
+            $license_payload['site_revoked'] = (bool) $result['site_revoked'];
+        }
+        if ( isset( $result['revoked_at'] ) ) {
+            $license_payload['revoked_at'] = sanitize_text_field( $result['revoked_at'] );
         }
         if ( isset( $result['transport'] ) && is_array( $result['transport'] ) ) {
             $transport = $result['transport'];
