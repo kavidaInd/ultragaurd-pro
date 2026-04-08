@@ -308,6 +308,13 @@ class LoginLimiterModule extends AbstractModule {
     public function maybe_block_request(): void {
         if ( ! $this->option( 'loginlimiter_enabled', true ) ) { return; }
 
+        $uri = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
+        if ( $uri ) {
+            $extension = strtolower( pathinfo( parse_url( $uri, PHP_URL_PATH ), PATHINFO_EXTENSION ) );
+            $static_extensions = [ 'css', 'js', 'jpg', 'jpeg', 'png', 'gif', 'ico', 'svg', 'woff', 'woff2', 'ttf', 'eot', 'otf', 'mp4', 'webm', 'pdf', 'zip', 'gz' ];
+            if ( in_array( $extension, $static_extensions, true ) ) { return; }
+        }
+
         $ip      = Utils::get_client_ip();
         $lo_t    = $this->get_table( 'login_limiter_lockouts' );
         $block_t = $this->get_table( 'll_blocked_ips' );

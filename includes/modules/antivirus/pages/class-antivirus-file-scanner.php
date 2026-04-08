@@ -104,6 +104,7 @@ class AntivirusFileScanner extends BasePage {
         $clean       = $scan_t ? $scan_t->count( [ 'status' => 'clean' ] ) : 0;
         $quarantined = $scan_t ? $scan_t->count( [ 'status' => 'quarantined' ] ) : 0;
         $active_scan = get_option( 'ultraguard_active_scan', [] );
+        $is_pro      = \UltraguardPro\support\LicenseInfo::instance()->isPro();
         // Treat stale scans as idle in the initial page render.
         // JS will confirm via AJAX and cancel them server-side on first poll.
         if ( ( $active_scan['status'] ?? '' ) === 'running' ) {
@@ -119,7 +120,7 @@ class AntivirusFileScanner extends BasePage {
 
         // Build results rows
         $infected_rows = $scan_t ? $scan_t->get_by( [ 'status' => 'infected' ], 100, 'created_at', 'DESC' ) : [];
-        $result_rows   = array_map( function( $r ) use ( $nonce ) {
+        $result_rows   = array_map( function( $r ) use ( $nonce, $is_pro ) {
             $id          = (int) ( $r['id'] ?? 0 );
             $level_class = 'info';
             switch ( $r['threat_level'] ?? '' ) {
@@ -193,6 +194,31 @@ class AntivirusFileScanner extends BasePage {
                         'confirm' => __( 'Mark this detection as a false positive?', 'ultraguard-security-suite' ),
                     ],
                 ];
+                if ( $is_pro ) {
+                    $btns[] = [
+                        'type'         => 'button',
+                        'text'         => '',
+                        'icon'         => 'dashicons-cloud',
+                        'button_style' => 'primary',
+                        'title'        => __( 'Submit for Deep Analysis', 'ultraguard-security-suite' ),
+                        'ajax'         => [
+                            'action'  => 'ultraguard_antivirus_submit_deep_analysis',
+                            'nonce'   => $nonce,
+                            'data'    => [ 'result_id' => $id ],
+                            'confirm' => __( 'Submit this file to UltraGuard cloud for deep analysis? Results will be checked every 10 minutes.', 'ultraguard-security-suite' ),
+                        ],
+                    ];
+                } else {
+                    $btns[] = [
+                        'type'         => 'button',
+                        'text'         => '',
+                        'icon'         => 'dashicons-cloud',
+                        'button_style' => 'secondary',
+                        'title'        => __( 'Submit for Deep Analysis (Pro Only)', 'ultraguard-security-suite' ),
+                        'attributes'   => [ 'disabled' => 'disabled' ],
+                        'class'        => 'ultraguard-pro-only',
+                    ];
+                }
             }
 
             $btns[] = [

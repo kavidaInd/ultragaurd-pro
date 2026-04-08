@@ -113,6 +113,8 @@ class ServerCommunication {
     /** Option keys for storing pull state. */
     private const OPT_BL_HASH        = 'ultraguard_si_blacklist_hash';
     private const OPT_SIG_VERSION    = 'ultraguard_si_sig_version';
+    private const OPT_LAST_PULL_BL  = 'ultraguard_si_last_pull_blacklist';
+    private const OPT_LAST_PULL_SIG = 'ultraguard_si_last_pull_signatures';
     private const OPT_VULN_VERSION   = 'ultraguard_si_vuln_version';
     private const OPT_FW_HASH        = 'ultraguard_si_fw_hash';
     private const OPT_HTA_HASH       = 'ultraguard_si_hta_hash';
@@ -722,75 +724,53 @@ class ServerCommunication {
     }
 
     /**
-     * Check if event should be skipped for crowd intelligence.
-     * Skip if IP/signature is already locally blacklisted or known malware.
+     * Report a false positive (IP/signature that's incorrectly flagged).
+     * Sends revocation request to server.
      *
-     * @param string $type    Event type.
-     * @param array  $payload Event payload.
-     * @return bool True if should skip pushing to server.
+     * @param string $feed_key    The feed type (blacklist, signatures, etc).
+     * @param string $item_key   The IP address or signature ID being falsely flagged.
+     * @param string $reason     Optional reason for the false positive report.
+     * @return array Response from server.
      */
-    private function should_skip_crowd_report( string $type, array $payload ): bool {
-        $db_tables = $this->plugin->modules->get_db_tables();
-        if ( ! $db_tables ) {
-            return false;
+    public function report_false_positive( string $feed_key, string $item_key, string $reason = '' ): array {
+        $payload = [
+            'feed_key'   => sanitize_key( $feed_key ),
+            'item_key'   => sanitize_text_field( $item_key ),
+            'reason'     => sanitize_text_field( $reason ),
+            'site_url'   => home_url(),
+        ];
+
+        $result = $this->blocking_post( LicenseInfo::ENDPOINT_REPORT_FALSE_POSITIVE, $payload );
+
+        if ( ! empty( $result['success'] ) ) {
+            $this->log( "False positive reported: {$feed_key}:{$item_key}" );
+        } else {
+            $this->log( "Failed to report false positive: " . ( $result['message'] ?? 'unknown' ) );
         }
 
-        $skip_for_crowd = [ 'hack_attempt', 'brute_force', 'blocked_ip', 'malicious_ip', 'login_blocked' ];
-        $skip_for_signature = [ 'malware_detected', 'signature_match', 'file_quarantined', 'malware_quarantined' ];
+        return $result;
+    }
 
-        if ( in_array( $type, $skip_for_crowd, true ) ) {
-            $ip = $payload['ip_address'] ?? $payload['ip'] ?? $payload['blocked_ip'] ?? '';
-            if ( empty( $ip ) ) {
-                return false;
-            }
+    /**
+     * Convenience method to report an IP as false positive.
+     *
+     * @param string $ip_address The IP address to report.
+     * @param string $reason     Optional reason.
+     * @return array
+     */
+    public function report_ip_false_positive( string $ip_address, string $reason = '' ): array {
+        return $this->report_false_positive( 'blacklist', $ip_address, $reason );
+    }
 
-            // Check local blacklist table
-            $bl_table = $db_tables->get_table( 'ip_blacklist' );
-            if ( $bl_table && method_exists( $bl_table, 'get' ) ) {
-                $entry = $bl_table->get( [ 'ip_address' => $ip, 'is_active' => 1 ] );
-                if ( ! empty( $entry ) ) {
-                    return true;
-                }
-            }
-
-            // Check threat IPs table
-            $threat_t = $db_tables->get_table( 'threat_ips' );
-            if ( $threat_t && method_exists( $threat_t, 'get_by' ) ) {
-                $entries = $threat_t->get_by( [ 'ip_address' => $ip, 'is_active' => 1 ], 1 );
-                if ( ! empty( $entries ) ) {
-                    return true;
-                }
-            }
-        }
-
-        if ( in_array( $type, $skip_for_signature, true ) ) {
-            $file_hash = $payload['file_hash'] ?? $payload['malware_hash'] ?? '';
-            $signature_id = $payload['signature_id'] ?? '';
-
-            if ( ! empty( $file_hash ) ) {
-                // Check if malware hash is already in local signatures
-                $sig_table = $db_tables->get_table( 'signatures' );
-                if ( $sig_table && method_exists( $sig_table, 'get_by' ) ) {
-                    $entries = $sig_table->get_by( [ 'signature_hash' => $file_hash, 'is_active' => 1 ], 1 );
-                    if ( ! empty( $entries ) ) {
-                        return true;
-                    }
-                }
-            }
-
-            if ( ! empty( $signature_id ) ) {
-                // Check if signature is already known locally
-                $sig_table = $db_tables->get_table( 'signatures' );
-                if ( $sig_table && method_exists( $sig_table, 'get_by' ) ) {
-                    $entries = $sig_table->get_by( [ 'signature_id' => $signature_id, 'is_active' => 1 ], 1 );
-                    if ( ! empty( $entries ) ) {
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
+    /**
+     * Convenience method to report a signature as false positive.
+     *
+     * @param string $signature_id The signature ID to report.
+     * @param string $reason       Optional reason.
+     * @return array
+     */
+    public function report_signature_false_positive( string $signature_id, string $reason = '' ): array {
+        return $this->report_false_positive( 'signatures', $signature_id, $reason );
     }
 
     /**
@@ -971,10 +951,11 @@ class ServerCommunication {
      * Stores results in the `ultraguard_threat_ips` table.
      */
     public function pull_blacklist(): void {
-        $current_hash = get_option( self::OPT_BL_HASH, '' );
-
+        $last_pull = get_option( self::OPT_LAST_PULL_BL, '' );
+        
         $response = $this->blocking_get( self::EP_PULL_BLACKLIST, [
-            'current_hash' => $current_hash,
+            'current_hash' => get_option( self::OPT_BL_HASH, '' ),
+            'revoked_since' => $last_pull,
         ] );
 
         if ( ! $response['success'] ) {
@@ -982,33 +963,78 @@ class ServerCommunication {
             return;
         }
 
-        // No changes since last sync
         if ( ! empty( $response['up_to_date'] ) ) { return; }
 
-        // Check tier delay
         if ( ! $this->is_update_available( $response['released_at'] ?? '' ) ) {
             $this->log( 'pull_blacklist: update not yet available for free tier.' );
             return;
         }
 
-        $entries = $response['entries'] ?? [];
-        if ( empty( $entries ) ) { return; }
-
-        // Persist to the threat intelligence DB table
-        $db_tables = $this->plugin->modules->get_db_tables();
-        $ti_table = $db_tables ? $db_tables->get_table( 'threat_ips' ) : null;
-        if ( $ti_table ) {
-            $ti_table->upsert_batch( $entries, 'blacklist' );
+        $revoked_items = $response['revoked_items'] ?? [];
+        if ( ! empty( $revoked_items ) ) {
+            $this->remove_revoked_blacklist_entries( $revoked_items );
         }
 
-        // Also push to WP options cache so the firewall can do in-memory checks
-        update_option( self::OPT_BL_HASH, $response['hash'] ?? '', false );
-        delete_transient( 'ultraguard_threat_bl_cache' );
+        $entries = $response['entries'] ?? [];
+        if ( ! empty( $entries ) ) {
+            $db_tables = $this->plugin->modules->get_db_tables();
+            $ti_table = $db_tables ? $db_tables->get_table( 'threat_ips' ) : null;
+            if ( $ti_table ) {
+                $ti_table->upsert_batch( $entries, 'blacklist' );
+            }
 
+            update_option( self::OPT_BL_HASH, $response['hash'] ?? '', false );
+            delete_transient( 'ultraguard_threat_bl_cache' );
+        }
+
+        update_option( self::OPT_LAST_PULL_BL, current_time( 'mysql', 1 ), false );
         update_option( self::OPT_LAST_PULL, time() );
+        
         do_action( 'ultraguard_si/blacklist_updated', count( $entries ) );
         do_action( 'ultraguard_si/pull_complete', 'blacklist', sanitize_text_field( (string) ( $response['released_at'] ?? current_time( 'mysql', true ) ) ), LicenseTierService::instance()->is_pro() );
-        $this->log( sprintf( 'pull_blacklist: applied %d entries.', count( $entries ) ) );
+        
+        $this->log( sprintf( 'pull_blacklist: applied %d entries, removed %d revoked.', count( $entries ), count( $revoked_items ) ) );
+    }
+
+    /**
+     * Remove revoked IP entries from local database.
+     */
+    private function remove_revoked_blacklist_entries( array $revoked_items ): void {
+        if ( empty( $revoked_items ) ) {
+            return;
+        }
+
+        global $wpdb;
+        $ips = [];
+        foreach ( $revoked_items as $item ) {
+            $ip = sanitize_text_field( $item['item_key'] ?? '' );
+            if ( ! empty( $ip ) ) {
+                $ips[] = $ip;
+            }
+        }
+
+        if ( empty( $ips ) ) {
+            return;
+        }
+
+        $placeholders = implode( ',', array_fill( 0, count( $ips ), '%s' ) );
+        
+        $wpdb->query(
+            $wpdb->prepare(
+                "DELETE FROM {$wpdb->prefix}ultraguard_threat_ips WHERE ip_address IN ($placeholders)",
+                $ips
+            )
+        );
+
+        $wpdb->query(
+            $wpdb->prepare(
+                "DELETE FROM {$wpdb->prefix}ultraguard_ip_blacklist WHERE ip_address IN ($placeholders)",
+                $ips
+            )
+        );
+
+        $this->log( "Removed " . count( $ips ) . " revoked IPs from local DB" );
+        delete_transient( 'ultraguard_threat_bl_cache' );
     }
 
     // =========================================================================
@@ -1020,15 +1046,91 @@ class ServerCommunication {
      * Writes new signatures into the antivirus `malware_signatures` table.
      */
     public function pull_signatures(): void {
-        $current_version = get_option( self::OPT_SIG_VERSION, '0' );
-
+        $last_pull = get_option( self::OPT_LAST_PULL_SIG, '' );
+        
         $response = $this->blocking_get( self::EP_PULL_SIGNATURES, [
-            'current_version' => $current_version,
+            'current_version' => get_option( self::OPT_SIG_VERSION, '0' ),
+            'revoked_since' => $last_pull,
         ] );
 
         if ( ! $response['success'] ) {
             $this->log( 'pull_signatures failed: ' . ( $response['message'] ?? 'unknown' ) );
             return;
+        }
+
+        if ( ! empty( $response['up_to_date'] ) ) { return; }
+
+        if ( ! $this->is_update_available( $response['released_at'] ?? '' ) ) {
+            $this->log( 'pull_signatures: update not yet available for free tier.' );
+            return;
+        }
+
+        $revoked_items = $response['revoked_items'] ?? [];
+        if ( ! empty( $revoked_items ) ) {
+            $this->remove_revoked_signatures( $revoked_items );
+        }
+
+        $signatures = $response['signatures'] ?? [];
+        if ( ! empty( $signatures ) ) {
+            $this->store_signatures( $signatures, $response['version'] ?? '0' );
+        }
+
+        update_option( self::OPT_LAST_PULL_SIG, current_time( 'mysql', 1 ), false );
+        update_option( self::OPT_LAST_PULL, time() );
+
+        do_action( 'ultraguard_si/signatures_updated', count( $signatures ) );
+        do_action( 'ultraguard_si/pull_complete', 'signatures', sanitize_text_field( (string) ( $response['released_at'] ?? current_time( 'mysql', true ) ) ), LicenseTierService::instance()->is_pro() );
+
+        $this->log( sprintf( 'pull_signatures: applied %d, removed %d revoked (v%s).', count( $signatures ), count( $revoked_items ), $response['version'] ?? '?' ) );
+    }
+
+    /**
+     * Remove revoked signature entries from local database.
+     */
+    private function remove_revoked_signatures( array $revoked_items ): void {
+        if ( empty( $revoked_items ) ) {
+            return;
+        }
+
+        global $wpdb;
+
+        foreach ( $revoked_items as $item ) {
+            $signature_id = sanitize_text_field( $item['item_key'] ?? '' );
+            if ( empty( $signature_id ) ) {
+                continue;
+            }
+
+            $wpdb->query(
+                $wpdb->prepare(
+                    "UPDATE {$wpdb->prefix}ultraguard_malware_signatures 
+                     SET is_active = 0, updated_at = %s 
+                     WHERE signature_id = %s",
+                    current_time( 'mysql', 1 ),
+                    $signature_id
+                )
+            );
+
+            $table_exists = $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT COUNT(*) FROM information_schema.tables 
+                     WHERE table_schema = DATABASE() AND table_name = %s",
+                    $wpdb->prefix . 'ultraguard_filechecker_signatures'
+                )
+            );
+
+            if ( $table_exists ) {
+                $wpdb->query(
+                    $wpdb->prepare(
+                        "UPDATE {$wpdb->prefix}ultraguard_filechecker_signatures 
+                         SET is_active = 0, updated_at = %s 
+                         WHERE signature_id = %s",
+                        current_time( 'mysql', 1 ),
+                        $signature_id
+                    )
+                );
+            }
+
+            $this->log( "Removed revoked signature from local DB: {$signature_id}" );
         }
         if ( ! empty( $response['up_to_date'] ) ) { return; }
         if ( ! $this->is_update_available( $response['released_at'] ?? '' ) ) {
@@ -2014,6 +2116,72 @@ class ServerCommunication {
         }
 
         $this->log( 'submit_cloud_scan failed: ' . $last_error );
+        return $unknown;
+    }
+
+    /**
+     * Poll for cloud scan result by scan_id.
+     *
+     * @param  string $scan_id  The scan ID returned from submit_cloud_scan.
+     * @return array            Result shape with verdict, confidence, pattern_name, etc.
+     */
+    public function get_cloud_scan_result( string $scan_id ): array {
+        $unknown = [
+            'verdict'          => 'unknown',
+            'confidence'       => 0,
+            'pattern_name'     => '',
+            'suggested_action' => 'manual_review',
+            'signature_id'     => null,
+        ];
+
+        if ( ! $this->plugin->license_tier->can_access_cloud_scan() || ! LicenseInfo::instance()->isValid() ) {
+            return $unknown;
+        }
+
+        if ( ! self::is_endpoint_available( self::EP_CLOUD_SCAN_RESULT ) ) {
+            $this->log( 'get_cloud_scan_result skipped: endpoint unavailable.' );
+            return $unknown;
+        }
+
+        $transport_key = $this->get_transport_license_key();
+        $endpoint       = str_replace( '{scan_id}', rawurlencode( $scan_id ), self::EP_CLOUD_SCAN_RESULT );
+        $last_error     = 'Scan result fetch failed';
+
+        foreach ( self::endpointUrlCandidates( $endpoint ) as $url ) {
+            $result = SecureRemoteTransport::signed_request_json(
+                'GET',
+                $url,
+                $endpoint,
+                [],
+                $transport_key,
+                home_url(),
+                'UltraGuardPro/' . ( defined( 'ULTRAGUARD_PRO_VERSION' ) ? ULTRAGUARD_PRO_VERSION : '1.0' ),
+                [
+                    'blocking'  => true,
+                    'timeout'   => 15,
+                    'sslverify' => self::shouldVerifySslForUrl( $url ),
+                ],
+                $this->require_signed_responses(),
+                $this->get_transport_identity_key()
+            );
+
+            if ( empty( $result['success'] ) ) {
+                $last_error = (string) ( $result['message'] ?? $last_error );
+                continue;
+            }
+
+            $body = is_array( $result['body'] ?? null ) ? $result['body'] : [];
+
+            return [
+                'verdict'          => sanitize_key( $body['verdict']          ?? 'unknown' ),
+                'confidence'       => min( 100, max( 0, (int) ( $body['confidence'] ?? 0 ) ) ),
+                'pattern_name'     => sanitize_text_field( $body['pattern_name']     ?? '' ),
+                'suggested_action' => sanitize_key( $body['suggested_action'] ?? 'manual_review' ),
+                'signature_id'     => isset( $body['signature_id'] ) ? sanitize_text_field( (string) $body['signature_id'] ) : null,
+            ];
+        }
+
+        $this->log( 'get_cloud_scan_result failed: ' . $last_error );
         return $unknown;
     }
 

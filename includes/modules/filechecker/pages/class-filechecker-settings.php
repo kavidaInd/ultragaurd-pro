@@ -33,7 +33,7 @@ class FilecheckerSettings extends BasePage {
 
         $is_enabled = (bool) $s( 'filechecker_enabled', true );
 
-        return apply_filters( 'ultraguard_filechecker_settings_scheme', [
+        $scheme = [
             'type'      => 'page',
             'id'        => 'ultraguard-filechecker-settings',
             'page_slug' => 'filechecker-settings',
@@ -47,19 +47,31 @@ class FilecheckerSettings extends BasePage {
                     'badge_type' => $is_enabled ? 'success' : 'secondary',
                 ],
                 'actions' => [
-                    $this->create_ajax_button(
-                        __( 'Run Integrity Check Now', 'ultraguard-security-suite' ),
-                        'ultraguard_fc_run_integrity_check', [], 'secondary', 'dashicons-search'
-                    ),
-                    $this->create_ajax_button(
-                        __( 'Reset Baseline', 'ultraguard-security-suite' ),
-                        'ultraguard_fc_reset_baseline', [], 'warning', 'dashicons-image-rotate',
-                        __( 'Mark all current file hashes as the new trusted baseline?', 'ultraguard-security-suite' )
-                    ),
+                    [
+                        'type'         => 'button',
+                        'text'         => __( 'Run Integrity Check Now', 'ultraguard-security-suite' ),
+                        'button_style' => 'secondary',
+                        'icon'         => 'dashicons-search',
+                        'ajax'         => [
+                            'action' => 'ultraguard_fc_run_integrity_check',
+                            'nonce'  => $nonce,
+                        ],
+                    ],
+                    [
+                        'type'         => 'button',
+                        'text'         => __( 'Reset Baseline', 'ultraguard-security-suite' ),
+                        'button_style' => 'warning',
+                        'icon'         => 'dashicons-image-rotate',
+                        'ajax'         => [
+                            'action'  => 'ultraguard_fc_reset_baseline',
+                            'nonce'   => $nonce,
+                            'confirm' => __( 'Mark all current file hashes as the new trusted baseline?', 'ultraguard-security-suite' ),
+                        ],
+                    ],
                 ],
             ],
 
-            'data' => [
+            'data' => [[
                 'type' => 'tabs',
                 'id'   => 'filechecker-settings-tabs',
                 'tabs' => [
@@ -239,7 +251,7 @@ class FilecheckerSettings extends BasePage {
 
                 ],
             ],
-
+],
             'form' => [
                 'enable'     => true,
                 'id'         => 'filechecker-settings-form',
@@ -251,6 +263,8 @@ class FilecheckerSettings extends BasePage {
                     'button_style' => 'primary',
                 ],
             ],
-        ], $context );
+        ];
+
+        return $scheme;
     }
 }

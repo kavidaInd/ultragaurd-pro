@@ -53,6 +53,7 @@ class DatabaseScannerModule extends AbstractModule {
 
         // 6. Seed database-type signatures if not already present
         add_action( 'init', [ $this, 'maybe_seed_db_signatures' ], 6 );
+        add_action( 'admin_init', [ $this, 'maybe_seed_db_signatures' ] );
 
         // 7. Register SSE channel for real-time scan updates
         add_action( 'ultraguard_pro_register_sse_channels', [ $this, 'register_sse_channels' ] );

@@ -56,7 +56,7 @@ class UpsellTriggerEngine {
             return false;
         }
 
-        if ( ! ultraguard_current_user_can_manage() ) {
+        if ( ! \UltraguardPro\ultraguard_current_user_can_manage() ) {
             return false;
         }
 

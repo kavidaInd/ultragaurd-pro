@@ -140,7 +140,17 @@ class LoginUrlEngine extends BaseController {
 
         $table = $this->getTable( 'login_protect_stats' );
         $ip    = Utils::get_client_ip();
-        $country_code = strtoupper( (string) Utils::get_country_from_ip( $ip ) );
+        
+        $cache_key = 'ug_login_geo_' . md5( $ip );
+        $country_code = get_transient( $cache_key );
+        if ( $country_code === false ) {
+            $country_code = strtoupper( (string) Utils::get_country_from_ip( $ip ) );
+            if ( 'XX' !== $country_code && preg_match( '/^[A-Z]{2}$/', $country_code ) ) {
+                set_transient( $cache_key, $country_code, 6 * HOUR_IN_SECONDS );
+            } else {
+                $country_code = '';
+            }
+        }
 
         if ( $table && method_exists( $table, 'insert' ) ) {
             $table->insert(
@@ -148,7 +158,7 @@ class LoginUrlEngine extends BaseController {
                     'ip_address'     => $ip,
                     'attempted_url'  => sanitize_textarea_field( $uri ),
                     'user_agent'     => sanitize_textarea_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ),
-                    'country_code'   => ( 'XX' !== $country_code && preg_match( '/^[A-Z]{2}$/', $country_code ) ) ? $country_code : '',
+                    'country_code'   => $country_code,
                     'was_redirected' => $redirected ? 1 : 0,
                     'created_at'     => current_time( 'mysql', true ),
                 ]
@@ -196,7 +206,11 @@ class LoginUrlEngine extends BaseController {
         }
 
         $key = 'ultraguard_login_protect_hits_' . md5( $ip . gmdate( 'YmdH' ) );
-        $hits = (int) get_transient( $key ) + 1;
+        $hits = (int) get_transient( $key );
+        if ( $hits === false ) {
+            $hits = 0;
+        }
+        $hits++;
         set_transient( $key, $hits, HOUR_IN_SECONDS );
 
         if ( $hits >= max( 1, (int) $this->plugin->settings->get_option( 'login_protect_auto_block_threshold', 5 ) ) ) {

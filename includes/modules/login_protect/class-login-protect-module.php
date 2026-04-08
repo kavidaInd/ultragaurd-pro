@@ -55,22 +55,37 @@ class LoginProtectModule extends AbstractModule {
         if ( ! $this->option( 'login_protect_enabled', true ) ) {
             return;
         }
+
+        $uri = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
+        if ( $uri ) {
+            $extension = strtolower( pathinfo( parse_url( $uri, PHP_URL_PATH ), PATHINFO_EXTENSION ) );
+            $static_extensions = [ 'css', 'js', 'jpg', 'jpeg', 'png', 'gif', 'ico', 'svg', 'woff', 'woff2', 'ttf', 'eot', 'otf', 'mp4', 'webm', 'pdf', 'zip', 'gz' ];
+            if ( in_array( $extension, $static_extensions, true ) ) { return; }
+        }
+
         ( new LoginUrlEngine( $this->plugin ) )->intercept_login_url();
     }
 
     public function hook_login_url_filters(): void {
-        $engine = new LoginUrlEngine( $this->plugin );
         add_filter( 'site_url', [ $this, 'filter_site_login_url' ], 20, 4 );
         add_filter( 'network_site_url', [ $this, 'filter_network_login_url' ], 20, 3 );
-        add_filter( 'login_url', [ $engine, 'filter_login_url' ], 20, 2 );
+        add_filter( 'login_url', [ $this, 'filter_login_url' ], 20, 2 );
     }
 
     public function filter_site_login_url( $url, $path, $scheme, $blog_id ) {
-        return ( new LoginUrlEngine( $this->plugin ) )->filter_login_url( $url, (string) $path );
+        return $this->filter_login_url( $url, (string) $path );
     }
 
     public function filter_network_login_url( $url, $path, $scheme ) {
-        return ( new LoginUrlEngine( $this->plugin ) )->filter_login_url( $url, (string) $path );
+        return $this->filter_login_url( $url, (string) $path );
+    }
+
+    public function filter_login_url( string $url, string $path = '' ): string {
+        static $engine = null;
+        if ( $engine === null ) {
+            $engine = new LoginUrlEngine( $this->plugin );
+        }
+        return $engine->filter_login_url( $url, $path );
     }
 
     public function on_login_failed( string $username ): void {

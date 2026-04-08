@@ -24,6 +24,13 @@ class TrafficCaptureEngine extends BaseController {
             return;
         }
 
+        $uri = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
+        if ( $uri ) {
+            $extension = strtolower( pathinfo( parse_url( $uri, PHP_URL_PATH ), PATHINFO_EXTENSION ) );
+            $static_extensions = [ 'css', 'js', 'jpg', 'jpeg', 'png', 'gif', 'ico', 'svg', 'woff', 'woff2', 'ttf', 'eot', 'otf', 'mp4', 'webm', 'pdf', 'zip', 'gz' ];
+            if ( in_array( $extension, $static_extensions, true ) ) { return; }
+        }
+
         $ip = $this->resolve_ip_address();
         if ( ! $ip ) {
             return;
@@ -49,7 +56,9 @@ class TrafficCaptureEngine extends BaseController {
         }
 
         $classification = $this->classify_request( $uri, $user_agent );
-        $geo            = $this->resolve_geo_data( $ip, true );
+        
+        $geo = $this->get_transient_geo( $ip );
+        
         $payload        = [
             'ip_address'      => $ip,
             'ip_country'      => $geo['country_code'],
@@ -74,6 +83,19 @@ class TrafficCaptureEngine extends BaseController {
         if ( $classification['threat_level'] === 'high' || $classification['threat_level'] === 'critical' ) {
             $this->maybe_auto_block_ip( $ip, $classification );
         }
+    }
+
+    private function get_transient_geo( string $ip ): array {
+        $cache_key = 'ug_tgeo_' . md5( $ip );
+        $cached = get_transient( $cache_key );
+        
+        if ( $cached !== false ) {
+            return $cached;
+        }
+        
+        $geo = $this->resolve_geo_data( $ip, true );
+        set_transient( $cache_key, $geo, 6 * HOUR_IN_SECONDS );
+        return $geo;
     }
 
     public function insert_log( array $payload ): bool {

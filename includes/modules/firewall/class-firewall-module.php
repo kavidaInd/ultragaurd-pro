@@ -36,6 +36,8 @@ class FirewallModule extends AbstractModule {
 
     use SseChannelRegistration;
 
+    private array $request_cache = [];
+
     public function get_id(): string { return 'firewall'; }
 
     /**
@@ -89,6 +91,7 @@ class FirewallModule extends AbstractModule {
         add_action( 'ultraguard_firewall_seed_patterns', [ $this, 'seed_firewall_data' ] );
         add_action( 'ultraguard_firewall_sync_seed_data', [ $this, 'seed_firewall_data' ] );
         add_action( 'init', [ $this, 'maybe_seed_firewall_data' ], 6 );
+        add_action( 'admin_init', [ $this, 'maybe_seed_firewall_data' ] );
         add_action( 'ultraguard_pro/firewall/block_ip', [ $this, 'handle_external_block_ip' ], 10, 3 );
         add_action( 'ultraguard_pro/firewall/whitelist_ip', [ $this, 'handle_external_whitelist_ip' ], 10, 3 );
         add_filter( 'ultraguard_pro/compliance/available_sections', [ $this, 'add_compliance_sections' ] );
@@ -197,6 +200,7 @@ class FirewallModule extends AbstractModule {
         );
 
         if ( false !== $saved ) {
+            $this->invalidate_ip_cache( $ip );
             do_action( 'ultraguard_pro/firewall/ip_blocked', $ip, $source, $reason );
             do_action( 'ultraguard_ip_list_updated' );
         }
@@ -220,6 +224,7 @@ class FirewallModule extends AbstractModule {
             }
         }
 
+        $this->invalidate_ip_cache( $ip );
         do_action( 'ultraguard_pro/firewall/ip_whitelisted', $ip, $source, $reason );
         do_action( 'ultraguard_ip_list_updated' );
     }
@@ -312,14 +317,18 @@ class FirewallModule extends AbstractModule {
         if ( $this->is_safe_admin_request() )  { return; }
         if ( $this->is_rest_api_request() )    { return; }
         if ( $this->is_trusted_preview_crawler() ) { return; }
+        if ( $this->is_static_asset_request() ) { return; }
 
-        $ip = \UltraguardPro\core\Utils::get_client_ip();
+        $ip = $this->get_ip();
         if ( ! $ip ) { return; }
 
         // 0. Cloud threat intelligence — check against globally crowd-sourced blacklist
-        $db_tables = $this->plugin->modules->get_db_tables();
-        $threat_t  = $db_tables ? $db_tables->get_table( 'threat_ips' ) : null;
-        if ( $threat_t && $threat_t->is_threat( $ip ) ) {
+        $is_threat = $this->get_cached_value( 'threat_' . $ip, false, function() use ( $ip ) {
+            $db_tables = $this->plugin->modules->get_db_tables();
+            $threat_t  = $db_tables ? $db_tables->get_table( 'threat_ips' ) : null;
+            return $threat_t ? $threat_t->is_threat( $ip ) : false;
+        } );
+        if ( $is_threat ) {
             $this->block( $ip, 'Cloud threat intelligence blacklist', 'high' );
         }
 
@@ -337,19 +346,18 @@ class FirewallModule extends AbstractModule {
         }
 
         // 4. Geo-blocking
-        if ( $this->opt( 'firewall_geo_blocking', false ) ) {
-            $this->check_geo_block( $ip );
-        }
+        $this->check_geo_block( $ip );
 
         // 5. Bot / bad UA detection
         if ( $this->opt( 'firewall_bot_protection', true ) ) {
             $this->check_bad_bot( $ip );
         }
 
+        // 5. Bot / bad UA detection
+        $this->check_bad_bot( $ip );
+
         // 6. Proxy / VPN / datacenter blocking
-        if ( $this->opt( 'firewall_block_proxies', false ) ) {
-            $this->check_proxy( $ip );
-        }
+        $this->check_proxy( $ip );
 
         // 7. WAF — SQLi, XSS, RFI, RCE, traversal, XXE, SSRF, CMDi, LFI
         if ( $this->opt( 'firewall_waf_enabled', true ) ) {
@@ -360,37 +368,87 @@ class FirewallModule extends AbstractModule {
         $this->run_custom_rules( $ip );
     }
 
+    private function get_cached( string $key, callable $callback ): bool {
+        if ( array_key_exists( $key, $this->request_cache ) ) {
+            return $this->request_cache[ $key ];
+        }
+        $this->request_cache[ $key ] = $callback();
+        return $this->request_cache[ $key ];
+    }
+
+    private function get_cached_value( string $key, $default, callable $callback ) {
+        if ( array_key_exists( $key, $this->request_cache ) ) {
+            return $this->request_cache[ $key ];
+        }
+        $this->request_cache[ $key ] = $callback();
+        return $this->request_cache[ $key ] ?? $default;
+    }
+
+    private function get_cached_table( string $name ) {
+        $cache_key = 'table_' . $name;
+        if ( array_key_exists( $cache_key, $this->request_cache ) ) {
+            return $this->request_cache[ $cache_key ];
+        }
+        $this->request_cache[ $cache_key ] = $this->get_table( $name );
+        return $this->request_cache[ $cache_key ];
+    }
+
+    private function get_ip(): string {
+        $ip = \UltraguardPro\core\Utils::get_client_ip() ?: '';
+        
+        if ( ! $ip ) { return ''; }
+        
+        return $ip;
+    }
+
+    private function get_transient_cached( string $key, $default, callable $callback, int $ttl = HOUR_IN_SECONDS ) {
+        $cached = get_transient( $key );
+        if ( $cached !== false && $cached !== null ) {
+            return $cached;
+        }
+        
+        $result = $callback();
+        if ( $result !== null && $result !== false ) {
+            set_transient( $key, $result, $ttl );
+        }
+        return $result ?? $default;
+    }
+
     // ── Whitelist / blacklist ──────────────────────────────────────────────────
 
     private function is_whitelisted( string $ip ): bool {
-        $wl = $this->get_table( 'ip_whitelist' );
-        if ( ! $wl ) { return false; }
-        if ( $wl->is_whitelisted( $ip ) ) { return true; }
-        foreach ( $wl->get_by( [ 'is_active' => 1 ], 500 ) as $r ) {
-            if ( ! empty( $r['ip_range'] ) && $this->ip_in_cidr( $ip, $r['ip_range'] ) ) {
-                return true;
+        return $this->get_cached( 'whitelisted_' . $ip, function() use ( $ip ) {
+            $wl = $this->get_cached_table( 'ip_whitelist' );
+            if ( ! $wl ) { return false; }
+            if ( $wl->is_whitelisted( $ip ) ) { return true; }
+            foreach ( $wl->get_by( [ 'is_active' => 1 ], 500 ) as $r ) {
+                if ( ! empty( $r['ip_range'] ) && $this->ip_in_cidr( $ip, $r['ip_range'] ) ) {
+                    return true;
+                }
             }
-        }
-        return false;
+            return false;
+        } );
     }
 
     private function is_blacklisted( string $ip ): bool {
-        $bl = $this->get_table( 'ip_blacklist' );
-        if ( ! $bl ) { return false; }
-        if ( $bl->is_blocked( $ip ) ) { return true; }
-        foreach ( $bl->get_by( [ 'is_active' => 1 ], 1000 ) as $r ) {
-            if ( ! empty( $r['ip_range'] ) && $this->ip_in_cidr( $ip, $r['ip_range'] ) ) {
-                $bl->increment_field( 'hits_count', [ 'id' => $r['id'] ] );
-                return true;
+        return $this->get_cached( 'blacklisted_' . $ip, function() use ( $ip ) {
+            $bl = $this->get_cached_table( 'ip_blacklist' );
+            if ( ! $bl ) { return false; }
+            if ( $bl->is_blocked( $ip ) ) { return true; }
+            foreach ( $bl->get_by( [ 'is_active' => 1 ], 1000 ) as $r ) {
+                if ( ! empty( $r['ip_range'] ) && $this->ip_in_cidr( $ip, $r['ip_range'] ) ) {
+                    $bl->increment_field( 'hits_count', [ 'id' => $r['id'] ] );
+                    return true;
+                }
             }
-        }
-        return false;
+            return false;
+        } );
     }
 
     // ── Rate limiting ──────────────────────────────────────────────────────────
 
     private function check_rate_limit( string $ip ): void {
-        $rl_table   = $this->get_table( 'rate_limiting' );
+        $rl_table   = $this->get_cached_table( 'rate_limiting' );
         if ( ! $rl_table ) { return; }
 
         $max_req    = (int) $this->opt( 'firewall_rate_limit_requests', 200 );
@@ -403,7 +461,7 @@ class FirewallModule extends AbstractModule {
             $this->log_request( $ip, 'blocked', 'medium', null, 'Rate limit exceeded' );
 
             if ( $action === 'block' ) {
-                $bl = $this->get_table( 'ip_blacklist' );
+                $bl = $this->get_cached_table( 'ip_blacklist' );
                 if ( $bl ) {
                     $bl->block_ip( $ip, 'Rate limit exceeded', 'auto', 'medium',
                         gmdate( 'Y-m-d H:i:s', time() + HOUR_IN_SECONDS ) );
@@ -418,7 +476,12 @@ class FirewallModule extends AbstractModule {
     // ── Geo-blocking ───────────────────────────────────────────────────────────
 
     private function check_geo_block( string $ip ): void {
-        $country = $this->get_country_code( $ip );
+        if ( ! $this->opt( 'firewall_geo_blocking', false ) ) { return; }
+
+        $cache_key = 'ug_geo_' . md5( $ip );
+        $country = $this->get_transient_cached( $cache_key, null, function() use ( $ip ) {
+            return $this->get_country_code( $ip );
+        }, 6 * HOUR_IN_SECONDS );
         if ( ! $country ) { return; }
 
         $mode = (string) \UltraguardPro\ultraguard_pro()->get_option( 'country_blocking_mode', 'none' );
@@ -467,6 +530,8 @@ class FirewallModule extends AbstractModule {
     // ── Bot detection ──────────────────────────────────────────────────────────
 
     private function check_bad_bot( string $ip ): void {
+        if ( ! $this->opt( 'firewall_bot_protection', true ) ) { return; }
+
         $ua = strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ) );
 
         if ( ! $ua ) {
@@ -495,10 +560,17 @@ class FirewallModule extends AbstractModule {
     // ── Proxy / VPN detection ─────────────────────────────────────────────────
 
     private function check_proxy( string $ip ): void {
-        $geo = $this->get_table( 'geolocation_data' );
-        if ( ! $geo ) { return; }
-        $cached = $geo->get_for_ip( $ip );
-        if ( $cached && ! empty( $cached['is_proxy'] ) ) {
+        if ( ! $this->opt( 'firewall_block_proxies', false ) ) { return; }
+
+        $cache_key = 'ug_proxy_' . md5( $ip );
+        $is_proxy = $this->get_transient_cached( $cache_key, null, function() use ( $ip ) {
+            $geo = $this->get_cached_table( 'geolocation_data' );
+            if ( ! $geo ) { return null; }
+            $cached = $geo->get_for_ip( $ip );
+            return $cached && ! empty( $cached['is_proxy'] ) ? true : null;
+        }, 6 * HOUR_IN_SECONDS );
+
+        if ( $is_proxy ) {
             $this->log_request( $ip, 'blocked', 'medium', null, 'Proxy/VPN detected' );
             $this->block( $ip, 'Proxy/VPN detected', 'medium' );
         }
@@ -845,6 +917,13 @@ class FirewallModule extends AbstractModule {
     public function throttle_login_page(): void {
         if ( ! $this->opt( 'firewall_login_throttle', true ) ) { return; }
 
+        $uri = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
+        if ( $uri ) {
+            $extension = strtolower( pathinfo( parse_url( $uri, PHP_URL_PATH ), PATHINFO_EXTENSION ) );
+            $static_extensions = [ 'css', 'js', 'jpg', 'jpeg', 'png', 'gif', 'ico', 'svg', 'woff', 'woff2', 'ttf', 'eot', 'otf', 'mp4', 'webm', 'pdf', 'zip', 'gz' ];
+            if ( in_array( $extension, $static_extensions, true ) ) { return; }
+        }
+
         $ip = \UltraguardPro\core\Utils::get_client_ip();
 
         // 0.0.0.0 is the fallback when the real IP could not be determined
@@ -1082,6 +1161,8 @@ class FirewallModule extends AbstractModule {
             );
         }
 
+        $this->invalidate_ip_cache( $ip );
+
         do_action( 'ultraguard_request_blocked', $ip, $reason, $threat );
 
         $code    = str_contains( $reason, 'Rate limit' ) ? 429 : 403;
@@ -1094,6 +1175,11 @@ class FirewallModule extends AbstractModule {
         status_header( $code );
         nocache_headers();
         wp_die( esc_html( $message ), esc_html__( 'Access Denied', 'ultraguard-security-suite' ), [ 'response' => absint( $code ) ] );
+    }
+
+    private function invalidate_ip_cache( string $ip ): void {
+        delete_transient( 'ug_geo_' . md5( $ip ) );
+        delete_transient( 'ug_proxy_' . md5( $ip ) );
     }
 
     /**
@@ -1363,5 +1449,15 @@ class FirewallModule extends AbstractModule {
             str_contains( $uri, '/' . $prefix ) ||
             str_contains( $uri, '/index.php/' . $prefix )
         );
+    }
+
+    private function is_static_asset_request(): bool {
+        $uri = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
+        if ( ! $uri ) { return false; }
+
+        $extension = strtolower( pathinfo( parse_url( $uri, PHP_URL_PATH ), PATHINFO_EXTENSION ) );
+        $static_extensions = [ 'css', 'js', 'jpg', 'jpeg', 'png', 'gif', 'ico', 'svg', 'woff', 'woff2', 'ttf', 'eot', 'otf', 'mp4', 'webm', 'pdf', 'zip', 'gz' ];
+
+        return in_array( $extension, $static_extensions, true );
     }
 }

@@ -251,5 +251,103 @@ class ScanResultsTable extends BaseTable {
     }
 }
 
+// DeepAnalysisTable
+// =============================================================================
+
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+class DeepAnalysisTable extends \UltraguardPro\db\BaseTable {
+
+    protected $table_name  = 'ultraguard_deep_analysis';
+    protected $cache_group = 'ultraguard_deep_analysis';
+
+    public function get_defaults(): array {
+        return [
+            'id'               => 0,
+            'scan_result_id'   => 0,
+            'scan_id'          => '',
+            'file_path'        => '',
+            'file_hash'        => null,
+            'file_size'        => 0,
+            'threat_type'      => null,
+            'status'           => 'pending',
+            'verdict'          => null,
+            'confidence'       => 0,
+            'pattern_name'     => null,
+            'suggested_action' => null,
+            'created_at'       => '',
+            'updated_at'       => '',
+        ];
+    }
+
+    protected function validate_data( $data ) {
+        if ( empty( $data['scan_result_id'] ) || empty( $data['file_path'] ) ) {
+            return false;
+        }
+        $valid_statuses = [ 'pending', 'processing', 'completed', 'failed' ];
+        if ( isset( $data['status'] ) && ! in_array( $data['status'], $valid_statuses, true ) ) {
+            $data['status'] = 'pending';
+        }
+        return $data;
+    }
+
+    protected function sanitize_data( $data ): array {
+        $out = [];
+        foreach ( $data as $k => $v ) {
+            switch ( $k ) {
+                case 'file_path':
+                case 'suggested_action':
+                    $out[ $k ] = sanitize_textarea_field( (string) $v );
+                    break;
+                case 'file_size':
+                case 'scan_result_id':
+                    $out[ $k ] = absint( $v );
+                    break;
+                case 'confidence':
+                    $out[ $k ] = min( 100, max( 0, (int) $v ) );
+                    break;
+                default:
+                    $out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+                    break;
+            }
+        }
+        return $out;
+    }
+
+    public function get_pending(): array {
+        return $this->get_by( [ 'status' => 'pending' ], 100 );
+    }
+
+    public function get_by_scan_result_id( int $scan_result_id ): array {
+        $results = $this->get_by( [ 'scan_result_id' => $scan_result_id ], 1 );
+        return ! empty( $results ) ? $results[0] : [];
+    }
+
+    public function mark_completed( int $id, array $result ): bool {
+        return $this->update( $id, [
+            'status'           => 'completed',
+            'verdict'          => $result['verdict'] ?? null,
+            'confidence'       => $result['confidence'] ?? 0,
+            'pattern_name'     => $result['pattern_name'] ?? null,
+            'suggested_action' => $result['suggested_action'] ?? null,
+        ] );
+    }
+
+    public function mark_failed( int $id ): bool {
+        return $this->update( $id, [ 'status' => 'failed' ] );
+    }
+
+    protected function invalidate_caches_after_insert() {
+    }
+
+    protected function invalidate_caches_after_update( $id ) {
+        $this->clear_all_caches();
+    }
+
+    protected function invalidate_caches_after_bulk() {
+        $this->clear_all_caches();
+    }
+}
+
 // QuarantineTable
 // =============================================================================

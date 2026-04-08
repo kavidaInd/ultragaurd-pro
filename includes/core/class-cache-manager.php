@@ -75,16 +75,16 @@ class CacheManager {
             // DB-query cache: max age of any SQL result before a fresh DB read
             // is forced. Writes auto-invalidate immediately; the TTL is a
             // safety fallback only.
-            'db_query_ttl'     => 2 * MINUTE_IN_SECONDS,
+            'db_query_ttl'     => 5 * MINUTE_IN_SECONDS,
             // Kept so BaseTable can resolve short/very-short durations without
             // needing its own constant. All reads still go through db_query.
-            'short_ttl'        => 2 * MINUTE_IN_SECONDS,
+            'short_ttl'        => 5 * MINUTE_IN_SECONDS,
             // Legacy keys — retained so apply_filters callbacks referencing
             // them don't error; values are never consumed internally.
             'render_ttl'       => 0,
             'realtime_ttl'     => 0,
             'asset_ttl'        => 0,
-            'default_ttl'      => 2 * MINUTE_IN_SECONDS,
+            'default_ttl'      => 5 * MINUTE_IN_SECONDS,
         ];
 
         $this->config = apply_filters( 'ultraguard_cache_config', $defaults );

@@ -47,6 +47,7 @@ class AntivirusModule extends AbstractModule {
         add_action( 'ultraguard_antivirus_seed_signatures', [ $this, 'seed_signatures' ] );
         add_action( 'ultraguard_antivirus_sync_signatures', [ $this, 'seed_signatures' ] );
         add_action( 'init', [ $this, 'maybe_seed_signatures' ], 5 );
+        add_action( 'admin_init', [ $this, 'maybe_seed_signatures' ] );
         add_action( 'wp_loaded', [ $this, 'maybe_schedule_signature_sync' ] );
 
         // 3. AJAX handlers via dedicated class
@@ -87,6 +88,13 @@ class AntivirusModule extends AbstractModule {
         add_action( 'ultraguard_after_enqueue_assets', [ $this, 'enqueue_assets' ] );
         add_filter( 'ultraguard_pro/compliance/available_sections', [ $this, 'add_compliance_sections' ] );
         add_filter( 'ultraguard_pro/compliance/collect_data', [ $this, 'add_compliance_data' ], 10, 4 );
+
+        // 11. Deep analysis polling (Pro only) — every 10 minutes
+        add_filter( 'cron_schedules', [ $this, 'register_deep_analysis_cron_schedules' ] );
+        if ( $this->tier()->can_access_cloud_scan() ) {
+            add_action( 'ultraguard_deep_analysis_poll', [ $this, 'poll_deep_analysis_results' ] );
+            add_action( 'wp_loaded', [ $this, 'maybe_schedule_deep_analysis_poll' ] );
+        }
 
         do_action( 'ultraguard_pro/antivirus/booted', $this );
     }
@@ -467,9 +475,16 @@ class AntivirusModule extends AbstractModule {
      * Ensure the quarantine directory has protective files preventing web access.
      */
     public function protect_quarantine_dir(): void {
+        if ( get_transient( 'ultraguard_quarantine_protected' ) ) {
+            return;
+        }
+
         $upload_dir     = wp_upload_dir();
         $quarantine_dir = trailingslashit( $upload_dir['basedir'] ) . 'ultraguard-quarantine/';
-        if ( ! is_dir( $quarantine_dir ) ) { return; }
+        if ( ! is_dir( $quarantine_dir ) ) {
+            set_transient( 'ultraguard_quarantine_protected', '1', DAY_IN_SECONDS );
+            return;
+        }
 
         $htaccess = $quarantine_dir . '.htaccess';
         if ( ! file_exists( $htaccess ) ) {
@@ -479,9 +494,25 @@ class AntivirusModule extends AbstractModule {
         if ( ! file_exists( $index ) ) {
             file_put_contents( $index, '<?php // Silence is golden.' );
         }
+
+        set_transient( 'ultraguard_quarantine_protected', '1', DAY_IN_SECONDS );
     }
 
-    // ── Private helpers ───────────────────────────────────────────────────────
+    /**
+     * Register custom cron schedule for deep analysis polling (every 10 minutes).
+     *
+     * @param array $schedules WordPress cron schedules.
+     * @return array
+     */
+    public function register_deep_analysis_cron_schedules( array $schedules ): array {
+        $schedules['ultraguard_deep_analysis_10min'] = [
+            'interval' => 600,
+            'display'  => __( 'Every 10 Minutes', 'ultraguard-security-suite' ),
+        ];
+        return $schedules;
+    }
+
+    // ── Private helpers ───────────────────────────────────────────────────────────
 
     /**
      * Flush all four antivirus table caches in one call.
@@ -584,5 +615,95 @@ class AntivirusModule extends AbstractModule {
                 return ( ( $scan['status'] ?? '' ) === 'running' );
             },
         ] );
+    }
+
+    /**
+     * Schedule the deep analysis polling cron (every 10 minutes).
+     */
+    public function maybe_schedule_deep_analysis_poll(): void {
+        if ( ! $this->tier()->can_access_cloud_scan() ) {
+            wp_clear_scheduled_hook( 'ultraguard_deep_analysis_poll' );
+            return;
+        }
+
+        if ( ! wp_next_scheduled( 'ultraguard_deep_analysis_poll' ) ) {
+            wp_schedule_event( time() + 600, 'ultraguard_deep_analysis_10min', 'ultraguard_deep_analysis_poll' );
+        }
+    }
+
+    /**
+     * Poll pending deep analysis records and update results.
+     */
+    public function poll_deep_analysis_results(): void {
+        if ( ! $this->tier()->can_access_cloud_scan() ) {
+            return;
+        }
+
+        global $wpdb;
+        $table_name = $wpdb->prefix . 'ultraguard_deep_analysis';
+
+        $pending = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM {$table_name} WHERE status = %s ORDER BY created_at ASC LIMIT 50",
+                'pending'
+            ),
+            ARRAY_A
+        );
+
+        if ( empty( $pending ) ) {
+            return;
+        }
+
+        foreach ( $pending as $record ) {
+            $result = $this->plugin->server_communication->get_cloud_scan_result( $record['scan_id'] );
+
+            if ( ! empty( $result['verdict'] ) && 'unknown' !== $result['verdict'] ) {
+                $wpdb->update(
+                    $table_name,
+                    [
+                        'status'           => 'completed',
+                        'verdict'          => $result['verdict'],
+                        'confidence'       => $result['confidence'] ?? 0,
+                        'pattern_name'     => $result['pattern_name'] ?? null,
+                        'suggested_action' => $result['suggested_action'] ?? null,
+                    ],
+                    [ 'id' => $record['id'] ],
+                    [ '%s', '%s', '%d', '%s', '%s' ],
+                    [ '%d' ]
+                );
+
+                $details = maybe_unserialize( $wpdb->get_var(
+                    $wpdb->prepare(
+                        "SELECT details FROM {$wpdb->prefix}ultraguard_scan_results WHERE id = %d",
+                        $record['scan_result_id']
+                    )
+                ) );
+                $details = is_array( $details ) ? $details : [];
+                $details['deep_analysis'] = $result;
+
+                $wpdb->update(
+                    $wpdb->prefix . 'ultraguard_scan_results',
+                    [ 'details' => maybe_serialize( $details ) ],
+                    [ 'id' => $record['scan_result_id'] ],
+                    [ '%s' ],
+                    [ '%d' ]
+                );
+
+                if ( 'malware' === $result['verdict'] && ( $result['confidence'] ?? 0 ) >= 70 ) {
+                    do_action( 'ultraguard_pro/deep_analysis/malware_confirmed', $record['scan_result_id'], $result );
+                }
+            } else {
+                $created = strtotime( $record['created_at'] );
+                if ( time() - $created > 3600 ) {
+                    $wpdb->update(
+                        $table_name,
+                        [ 'status' => 'failed' ],
+                        [ 'id' => $record['id'] ],
+                        [ '%s' ],
+                        [ '%d' ]
+                    );
+                }
+            }
+        }
     }
 }

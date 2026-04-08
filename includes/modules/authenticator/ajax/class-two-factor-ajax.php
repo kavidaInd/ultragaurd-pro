@@ -122,8 +122,25 @@ class TwoFactorAjax extends AbstractAjaxHandler {
         $codes = $this->engine()->generate_backup_codes( $count );
         $table = $this->t( 'totp_credentials' );
 
-        if ( ! $table || ! $table->replace_backup_codes( get_current_user_id(), $this->engine()->hash_backup_codes( $codes ) ) ) {
+        if ( ! $table ) {
             $this->send_error( __( 'Unable to regenerate backup codes.', 'ultraguard-security-suite' ), 500, 'backup_failed' );
+        }
+
+        $row = $table->get_for_user( get_current_user_id() );
+        if ( $row ) {
+            $table->update( (int) $row['id'], [
+                'backup_codes'    => wp_json_encode( $this->engine()->hash_backup_codes( $codes ) ),
+                'failed_attempts' => 0,
+                'locked_until'    => null,
+            ] );
+        } else {
+            $table->insert( [
+                'user_id'         => get_current_user_id(),
+                'backup_codes'    => wp_json_encode( $this->engine()->hash_backup_codes( $codes ) ),
+                'is_enabled'      => 0,
+                'failed_attempts' => 0,
+                'locked_until'    => null,
+            ] );
         }
 
         do_action( 'ultraguard_pro/two_factor/backup_regenerated', get_current_user_id(), [ 'source' => 'user_request' ] );
@@ -185,6 +202,10 @@ class TwoFactorAjax extends AbstractAjaxHandler {
 
         if ( ! $pending || ! $table ) {
             $this->send_error( __( 'Verification session expired.', 'ultraguard-security-suite' ), 403, 'session_expired' );
+        }
+
+        if ( method_exists( $table, 'is_locked' ) && $table->is_locked( (int) $pending['user_id'] ) ) {
+            $this->send_error( __( 'Account is temporarily locked due to too many failed attempts. Please try again later.', 'ultraguard-security-suite' ), 403, 'account_locked' );
         }
 
         if ( ! $this->engine()->verify_backup_code( (int) $pending['user_id'], $code ) ) {

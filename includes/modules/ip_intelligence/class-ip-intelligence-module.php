@@ -107,6 +107,30 @@ class IpIntelligenceModule extends AbstractModule {
 
     public function maybe_check_request_ip(): void {
         if ( ! $this->option( 'ip_intelligence_enabled', true ) ) { return; }
+        
+        $uri = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
+        if ( $uri ) {
+            $extension = strtolower( pathinfo( parse_url( $uri, PHP_URL_PATH ), PATHINFO_EXTENSION ) );
+            $static_extensions = [ 'css', 'js', 'jpg', 'jpeg', 'png', 'gif', 'ico', 'svg', 'woff', 'woff2', 'ttf', 'eot', 'otf', 'mp4', 'webm', 'pdf', 'zip', 'gz' ];
+            if ( in_array( $extension, $static_extensions, true ) ) { return; }
+        }
+
+        if ( is_user_logged_in() && \UltraguardPro\ultraguard_current_user_can_manage() ) {
+            return;
+        }
+
+        $ip = \UltraguardPro\core\Utils::get_client_ip();
+        if ( ! $ip ) { return; }
+
+        $cache_key = 'ug_ip_checked_' . md5( $ip );
+        $checked = get_transient( $cache_key );
+        
+        if ( $checked !== false ) {
+            return;
+        }
+        
+        set_transient( $cache_key, '1', HOUR_IN_SECONDS );
+
         ( new FeedSyncEngine( $this->plugin ) )->maybe_check_request_ip();
     }
 

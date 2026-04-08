@@ -194,6 +194,18 @@ final class Plugin {
         }
 
         do_action( 'ultraguard_pro/early_security_init/after', $this );
+
+        $login_limiter = $this->modules->get( 'login_limiter' );
+        if ( $login_limiter ) {
+            $uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+            if ( strpos( $uri, 'wp-login.php' ) !== false || strpos( $uri, 'wp-signup.php' ) !== false ) {
+                if ( method_exists( $login_limiter, 'maybe_block_locked_out_ip' ) ) {
+                    $login_limiter->maybe_block_locked_out_ip();
+                }
+            }
+        }
+
+        do_action( 'ultraguard_pro/early_security_init/after', $this );
     }
 
     // ── Admin bootstrap ───────────────────────────────────────────────────────

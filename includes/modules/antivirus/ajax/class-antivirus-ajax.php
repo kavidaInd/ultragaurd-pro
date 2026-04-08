@@ -83,6 +83,7 @@ class AntivirusAjax {
             'ultraguard_antivirus_clear_results'       => 'handle_clear_results',
             'ultraguard_save_antivirus_settings'       => 'handle_save_settings',
             'ultraguard_antivirus_scan_single_file'    => 'handle_scan_single_file',
+            'ultraguard_antivirus_submit_deep_analysis' => 'handle_submit_deep_analysis',
             // Section A — Malware Cleaner
             'ultraguard_antivirus_clean_file'          => 'handle_clean_file',
             // Row-level record mutations (table action buttons)
@@ -431,6 +432,94 @@ class AntivirusAjax {
             ->success( __( 'Marked as false positive.', 'ultraguard-security-suite' ) )
             ->addNotification( __( 'Marked as false positive.', 'ultraguard-security-suite' ), 'success' )
             ->addRemove( $row_sel, true, 250 );
+
+        if ( '' !== $modal_id ) {
+            $response->closeModal( $modal_id );
+        }
+
+        $this->apply_antivirus_dom_updates( $response );
+        $response->send();
+    }
+
+    /**
+     * Submit a file for deep cloud analysis (Pro only).
+     */
+    public function handle_submit_deep_analysis(): void {
+        $this->verify();
+
+        if ( ! $this->plugin->license_tier->can_access_cloud_scan() ) {
+            AjaxResponseBuilder::make()->error( __( 'Deep analysis is available for Pro and Agency plans only.', 'ultraguard-security-suite' ) )->send();
+            return;
+        }
+
+        $result_id  = absint( $_POST['result_id'] ?? 0 );
+        $modal_id   = sanitize_key( wp_unslash( $_POST['modal_id'] ?? ''  ) );
+        $scan_table = $this->get_table( 'scan_results' );
+
+        if ( ! $result_id || ! $scan_table ) {
+            AjaxResponseBuilder::make()->error( __( 'Invalid request.', 'ultraguard-security-suite' ) )->send();
+            return;
+        }
+
+        $result = $scan_table->get( $result_id );
+        if ( empty( $result['file_path'] ) || ! file_exists( $result['file_path'] ) ) {
+            AjaxResponseBuilder::make()->error( __( 'File not found.', 'ultraguard-security-suite' ) )->send();
+            return;
+        }
+
+        global $wpdb;
+        $table_name = $wpdb->prefix . 'ultraguard_deep_analysis';
+
+        $existing = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT id FROM {$table_name} WHERE scan_result_id = %d AND status = 'pending' LIMIT 1",
+                $result_id
+            )
+        );
+        if ( $existing ) {
+            AjaxResponseBuilder::make()->error( __( 'This file is already pending deep analysis.', 'ultraguard-security-suite' ) )->send();
+            return;
+        }
+
+        $scan_id = 'deep_analysis_' . time() . '_' . wp_generate_password( 8, false );
+
+        $cloud_result = $this->plugin->cloud_scan_proxy->scan_file(
+            $result['file_path'],
+            $result['threat_type'] ?? 'unknown',
+            $scan_id
+        );
+
+        if ( empty( $cloud_result['verdict'] ) || 'unknown' === $cloud_result['verdict'] ) {
+            $wpdb->insert(
+                $table_name,
+                [
+                    'scan_result_id' => $result_id,
+                    'scan_id'       => $scan_id,
+                    'file_path'     => $result['file_path'],
+                    'file_hash'     => $result['file_hash'] ?? null,
+                    'file_size'     => $result['file_size'] ?? 0,
+                    'threat_type'   => $result['threat_type'] ?? null,
+                    'status'        => 'pending',
+                ],
+                [ '%d', '%s', '%s', '%s', '%d', '%s', '%s' ]
+            );
+        }
+
+        $existing_details = is_array( $result['details'] ) ? $result['details'] : [];
+        $existing_details['deep_analysis'] = $cloud_result;
+
+        $scan_table->update( $result_id, [
+            'details' => maybe_serialize( $existing_details ),
+        ] );
+
+        $response = AjaxResponseBuilder::make()
+            ->success( __( 'Submitted for deep analysis.', 'ultraguard-security-suite' ) )
+            ->addNotification(
+                'unknown' === ( $cloud_result['verdict'] ?? 'unknown' )
+                    ? __( 'File submitted. Results will be checked automatically every 10 minutes.', 'ultraguard-security-suite' )
+                    : __( 'Analysis complete.', 'ultraguard-security-suite' ),
+                'unknown' === ( $cloud_result['verdict'] ?? 'unknown' ) ? 'info' : 'success'
+            );
 
         if ( '' !== $modal_id ) {
             $response->closeModal( $modal_id );

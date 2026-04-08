@@ -353,6 +353,9 @@ final class LicenseInfo {
     const ENDPOINT_REPORT_STATS = '/report/stats';
     const ENDPOINT_REPORT_BATCH = '/report/batch';
 
+    /** False positive reporting */
+    const ENDPOINT_REPORT_FALSE_POSITIVE = '/intelligence/report-false-positive';
+
     /** Data sync endpoints */
     const ENDPOINT_SYNC_ALL = '/sync/all';
     const ENDPOINT_SYNC_STATUS = '/sync/status';

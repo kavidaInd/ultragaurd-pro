@@ -27,6 +27,7 @@ class AntivirusSchema extends AbstractModuleSchema {
             'quarantine'          => \UltraguardPro\modules\antivirus\db\QuarantineTable::class,
             'malware_signatures'  => \UltraguardPro\modules\antivirus\db\MalwareSignaturesTable::class,
             'vulnerability_scans' => \UltraguardPro\modules\antivirus\db\VulnerabilityScansTable::class,
+            'deep_analysis'       => \UltraguardPro\modules\antivirus\db\DeepAnalysisTable::class,
         ];
     }
 
@@ -131,6 +132,31 @@ class AntivirusSchema extends AbstractModuleSchema {
   KEY idx_severity        (severity),
   KEY idx_status          (status),
   KEY idx_cve_id          (cve_id)
+) {$cs};",
+
+            // ── deep_analysis ──────────────────────────────────────────────────
+            $this->table( 'ultraguard_deep_analysis' ) =>
+            "CREATE TABLE {$this->table('ultraguard_deep_analysis')} (
+  id                bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  scan_result_id    bigint(20) UNSIGNED NOT NULL,
+  scan_id           varchar(64)  NOT NULL DEFAULT '',
+  file_path         text         NOT NULL,
+  file_hash         varchar(64)  DEFAULT NULL,
+  file_size         bigint(20)   UNSIGNED DEFAULT 0,
+  threat_type       varchar(100) DEFAULT NULL,
+  status            varchar(20)  NOT NULL DEFAULT 'pending',
+  verdict           varchar(20)  DEFAULT NULL,
+  confidence        int          DEFAULT 0,
+  pattern_name      varchar(255) DEFAULT NULL,
+  suggested_action  varchar(50)  DEFAULT NULL,
+  created_at        datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at        datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_scan_result_id (scan_result_id),
+  KEY idx_status         (status),
+  KEY idx_scan_id        (scan_id),
+  KEY idx_file_hash      (file_hash),
+  KEY idx_created_at     (created_at)
 ) {$cs};",
 
         ];
